@@ -1,0 +1,48 @@
+"Praat chronological TextGrid text file"
+0 2.5   ! Time domain.
+4   ! Number of tiers.
+"IntervalTier" "words" 0 2.5
+"IntervalTier" """odd""" 0 2.5
+"TextTier" "points" 0 2.5
+"IntervalTier" "empty" 0 2.5
+
+! words:
+1 0 2.00001e-05
+""
+
+! "odd":
+2 0 2.5
+""""
+
+! empty:
+4 0 2.5
+""
+
+! words:
+1 2.00001e-05 0.1
+"She said ""hé"" ! no <comment>"
+
+! words:
+1 0.1 0.3333333333333333
+"ʃæ 😀 -12"
+
+! points:
+3 0.14285714285714285 
+""
+
+! words:
+1 0.3333333333333333 1.3
+" a
+b	c "
+
+! points:
+3 0.7 
+"x"
+
+! words:
+1 1.3 2.5
+""
+
+! points:
+3 2.5 
+"H*"

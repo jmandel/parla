@@ -1,0 +1,21 @@
+[package]
+name = "praatrs-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Speech analysis: pitch, formants, intensity, voice quality, annotation and resynthesis"
+
+[features]
+default = ["compressed", "simd"]
+# Decoders for FLAC, MP3, OGG and M4A. The web app has them in a module of their own.
+compressed = ["dep:symphonia"]
+# AVX, SSE or Neon in the Fourier transforms, if the processor has it. Without it, the plain code that browsers run.
+simd = ["rustfft/avx", "rustfft/sse", "rustfft/neon"]
+
+[dependencies]
+rustfft = { version = "6", default-features = false }
+serde = { workspace = true }
+symphonia = { version = "0.6.1", optional = true, default-features = false, features = ["flac", "mp3", "ogg", "vorbis", "aac", "isomp4"] }
+
+[dev-dependencies]
+serde_json = { workspace = true }

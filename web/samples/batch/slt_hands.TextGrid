@@ -1,0 +1,166 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = 0 
+xmax = 1.5750625 
+tiers? <exists> 
+size = 3 
+item []: 
+    item [1]:
+        class = "IntervalTier" 
+        name = "words" 
+        xmin = 0 
+        xmax = 1.5750625 
+        intervals: size = 7 
+        intervals [1]:
+            xmin = 0.0 
+            xmax = 0.187 
+            text = "" 
+        intervals [2]:
+            xmin = 0.187 
+            xmax = 0.51825 
+            text = "Wash" 
+        intervals [3]:
+            xmin = 0.51825 
+            xmax = 0.63075 
+            text = "your" 
+        intervals [4]:
+            xmin = 0.63075 
+            xmax = 0.9995 
+            text = "hands" 
+        intervals [5]:
+            xmin = 0.9995 
+            xmax = 1.08075 
+            text = "of" 
+        intervals [6]:
+            xmin = 1.08075 
+            xmax = 1.41825 
+            text = "me" 
+        intervals [7]:
+            xmin = 1.41825 
+            xmax = 1.5750625 
+            text = "" 
+    item [2]:
+        class = "IntervalTier" 
+        name = "phones" 
+        xmin = 0 
+        xmax = 1.5750625 
+        intervals: size = 17 
+        intervals [1]:
+            xmin = 0.0 
+            xmax = 0.187 
+            text = "" 
+        intervals [2]:
+            xmin = 0.187 
+            xmax = 0.262 
+            text = "w" 
+        intervals [3]:
+            xmin = 0.262 
+            xmax = 0.3745 
+            text = "aa" 
+        intervals [4]:
+            xmin = 0.3745 
+            xmax = 0.51825 
+            text = "sh" 
+        intervals [5]:
+            xmin = 0.51825 
+            xmax = 0.537 
+            text = "y" 
+        intervals [6]:
+            xmin = 0.537 
+            xmax = 0.5745 
+            text = "ao" 
+        intervals [7]:
+            xmin = 0.5745 
+            xmax = 0.63075 
+            text = "r" 
+        intervals [8]:
+            xmin = 0.63075 
+            xmax = 0.70575 
+            text = "hh" 
+        intervals [9]:
+            xmin = 0.70575 
+            xmax = 0.862 
+            text = "ae" 
+        intervals [10]:
+            xmin = 0.862 
+            xmax = 0.90575 
+            text = "n" 
+        intervals [11]:
+            xmin = 0.90575 
+            xmax = 0.93075 
+            text = "d" 
+        intervals [12]:
+            xmin = 0.93075 
+            xmax = 0.9995 
+            text = "z" 
+        intervals [13]:
+            xmin = 0.9995 
+            xmax = 1.037 
+            text = "ah" 
+        intervals [14]:
+            xmin = 1.037 
+            xmax = 1.08075 
+            text = "v" 
+        intervals [15]:
+            xmin = 1.08075 
+            xmax = 1.162 
+            text = "m" 
+        intervals [16]:
+            xmin = 1.162 
+            xmax = 1.41825 
+            text = "iy" 
+        intervals [17]:
+            xmin = 1.41825 
+            xmax = 1.5750625 
+            text = "" 
+    item [3]:
+        class = "IntervalTier" 
+        name = "vowels" 
+        xmin = 0 
+        xmax = 1.5750625 
+        intervals: size = 11 
+        intervals [1]:
+            xmin = 0.0 
+            xmax = 0.262 
+            text = "" 
+        intervals [2]:
+            xmin = 0.262 
+            xmax = 0.3745 
+            text = "aa" 
+        intervals [3]:
+            xmin = 0.3745 
+            xmax = 0.537 
+            text = "" 
+        intervals [4]:
+            xmin = 0.537 
+            xmax = 0.5745 
+            text = "ao" 
+        intervals [5]:
+            xmin = 0.5745 
+            xmax = 0.70575 
+            text = "" 
+        intervals [6]:
+            xmin = 0.70575 
+            xmax = 0.862 
+            text = "ae" 
+        intervals [7]:
+            xmin = 0.862 
+            xmax = 0.9995 
+            text = "" 
+        intervals [8]:
+            xmin = 0.9995 
+            xmax = 1.037 
+            text = "ah" 
+        intervals [9]:
+            xmin = 1.037 
+            xmax = 1.162 
+            text = "" 
+        intervals [10]:
+            xmin = 1.162 
+            xmax = 1.41825 
+            text = "iy" 
+        intervals [11]:
+            xmin = 1.41825 
+            xmax = 1.5750625 
+            text = "" 

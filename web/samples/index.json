@@ -1,0 +1,91 @@
+[
+  {
+    "id": "woman",
+    "title": "Sentence, woman",
+    "file": "sentence_woman.wav",
+    "textGrid": "sentence_woman.TextGrid",
+    "speaker": "adultFemale",
+    "natural": true,
+    "source": "http://festvox.org/cmu_arctic/",
+    "licence": "CMU ARCTIC licence (free use with notice)",
+    "shows": "Voiced speech with moving formants, a noisy f and sh, and creak at the start of “of”, with word and phone labels."
+  },
+  {
+    "id": "man",
+    "title": "Sentence, man",
+    "file": "sentence_man.wav",
+    "textGrid": "sentence_man.TextGrid",
+    "speaker": "adultMale",
+    "natural": true,
+    "source": "http://festvox.org/cmu_arctic/",
+    "licence": "CMU ARCTIC licence (free use with notice)",
+    "shows": "The same sentence with a lower pitch and lower formants, with word and phone labels."
+  },
+  {
+    "id": "vowel",
+    "title": "Sustained vowel, man",
+    "file": "vowel.wav",
+    "textGrid": null,
+    "speaker": "adultMale",
+    "natural": true,
+    "source": "https://zenodo.org/records/1193957",
+    "licence": "CC BY 4.0",
+    "shows": "The vowel “a” sung on one note by a trained singer: a regular voice with low jitter and shimmer."
+  },
+  {
+    "id": "creaky",
+    "title": "Creaky voice, man",
+    "file": "creaky.wav",
+    "textGrid": null,
+    "speaker": "adultMale",
+    "pitchFloor": 40,
+    "natural": true,
+    "source": "https://zenodo.org/records/1193957",
+    "licence": "CC BY 4.0",
+    "shows": "Vocal fry, made on purpose by a trained singer: separate pulses, then a voice of 50 to 100 Hz, which needs a pitch floor of 40 Hz."
+  },
+  {
+    "id": "batch",
+    "title": "Vowels of two women, for Batch",
+    "files": [
+      {
+        "file": "batch/clb_hands.wav",
+        "textGrid": "batch/clb_hands.TextGrid"
+      },
+      {
+        "file": "batch/clb_hate.wav",
+        "textGrid": "batch/clb_hate.TextGrid"
+      },
+      {
+        "file": "batch/clb_land.wav",
+        "textGrid": "batch/clb_land.TextGrid"
+      },
+      {
+        "file": "batch/clb_old.wav",
+        "textGrid": "batch/clb_old.TextGrid"
+      },
+      {
+        "file": "batch/slt_hands.wav",
+        "textGrid": "batch/slt_hands.TextGrid"
+      },
+      {
+        "file": "batch/slt_hate.wav",
+        "textGrid": "batch/slt_hate.TextGrid"
+      },
+      {
+        "file": "batch/slt_land.wav",
+        "textGrid": "batch/slt_land.TextGrid"
+      },
+      {
+        "file": "batch/slt_old.wav",
+        "textGrid": "batch/slt_old.TextGrid"
+      }
+    ],
+    "tier": "vowels",
+    "speaker": "adultFemale",
+    "natural": true,
+    "source": "http://festvox.org/cmu_arctic/",
+    "licence": "CMU ARCTIC licence (free use with notice)",
+    "shows": "Eight short sentences whose tier “vowels” gives a table of formants by vowel."
+  }
+]

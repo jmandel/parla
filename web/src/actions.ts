@@ -1,0 +1,466 @@
+// Everything the user can do. Components call these; nothing else changes the store.
+import { engine, messageOf } from "./engine-instance";
+import type { AnnotationTier, RecordingInfo, TierPoint } from "./engine/types";
+import { claim } from "./claim";
+import { type Doc, newDoc } from "./doc/doc";
+import { change, endGesture, redo as redoHistory, startHistory, undo as undoHistory } from "./doc/history";
+import { toResultTime } from "./doc/points";
+import * as tiers from "./doc/tiers";
+import { lastCrash, opened, opening } from "./opening";
+import * as player from "./audio/player";
+import { type StoredAudio, audioKey, forget, listRecents, loadAudio, loadWork, saveAudio, saveWork, trim } from "./storage";
+import { type Layer, type Mode, type Origin, type SampleEntry, type State, type TierFocus, store } from "./store";
+import { type Range, type View, clampRange, reveal, scrollBy, wholeView, zoomAt, zoomToRange } from "./view/timeline";
+
+const { get, set } = store;
+
+export const report = (e: unknown) => set({ error: messageOf(e), busy: null });
+export const notify = (notice: string) => set({ notice });
+export const dismiss = () => set({ error: null, notice: null });
+
+// ---- Documents
+
+export function edit(f: (d: Doc) => Doc, gesture: string | null = null): void {
+  const h = get().history;
+  if (h) set({ history: change(h, f(h.present), gesture) });
+}
+export const editTiers = (f: (t: AnnotationTier[]) => AnnotationTier[], gesture: string | null = null) =>
+  edit((d) => {
+    const next = f(d.tiers);
+    return next === d.tiers ? d : { ...d, tiers: next };
+  }, gesture);
+export const finishGesture = () => set((s) => (s.history ? { history: endGesture(s.history) } : {}));
+
+/** After undo and redo the selected item may no longer exist. */
+function validFocus(f: TierFocus | null, d: Doc): TierFocus | null {
+  if (!f || !d.tiers.length) return null;
+  const tier = Math.min(f.tier, d.tiers.length - 1);
+  const item = Math.min(f.item, tiers.itemCount(d.tiers[tier]!) - 1);
+  const mark = f.mark !== null && f.mark < tiers.marks(d.tiers[tier]!).length ? f.mark : null;
+  return { tier, item, mark };
+}
+function step(f: typeof undoHistory<Doc>): void {
+  const { history, focus } = get();
+  if (!history) return;
+  const next = f(history);
+  set({ history: next, focus: validFocus(focus, next.present), editingLabel: false, point: null });
+}
+export const undo = () => step(undoHistory);
+export const redo = () => step(redoHistory);
+
+// ---- Opening and saving
+
+const isTextGrid = (f: File) => /\.textgrid$/i.test(f.name);
+
+/** Older saved work may lack settings that were added later. */
+function complete(saved: Doc, fresh: Doc): Doc {
+  const settings = Object.fromEntries(
+    Object.entries(fresh.settings).map(([k, v]) => [k, { ...v, ...saved.settings[k as keyof Doc["settings"]] }]),
+  ) as unknown as Doc["settings"];
+  return { ...fresh, ...saved, settings };
+}
+
+/** Makes the first document of a recording that is not stored yet. */
+type Prepare = (d: Doc, duration: number) => Doc;
+
+/** Shows a recording with the work that is stored for it. Returns its key. */
+async function show(
+  audio: StoredAudio,
+  named: string | Promise<string>,
+  name: string,
+  origin?: Origin,
+  prepare: Prepare = (d) => d,
+): Promise<string> {
+  stopPlaying();
+  const defaults = get().defaults ?? (await engine.defaults());
+  const stored = Promise.resolve(named).then(async (key) => ({ key, work: await loadWork(key).catch(() => undefined) }));
+  // The engine takes ownership of what it gets, so it gets a copy.
+  const info: RecordingInfo =
+    audio.type === "file"
+      ? await engine.open(audio.bytes.slice(0))
+      : await engine.openSamples(audio.channels.map((c) => c.slice()), audio.sampleRate);
+  const { key, work } = await stored;
+  opening(key);
+  const previous = get().recording;
+  const fresh = newDoc(defaults);
+  const doc = work ? complete(work.doc, fresh) : prepare(fresh, info.duration);
+  set({
+    defaults,
+    recording: { info, key, name, origin },
+    history: startHistory(doc),
+    view: work?.view.duration === info.duration ? work.view : wholeView(info.duration),
+    selection: work?.selection ?? null,
+    focus: doc.tiers.length ? { tier: 0, item: -1, mark: null } : null,
+    editingLabel: false,
+    mode: get().mode === "batch" ? "analyze" : get().mode,
+    busy: null,
+    error: null,
+    notice: null,
+    crashedWith: null,
+    medianPitch: null,
+  });
+  if (previous) void engine.close(previous.info.id).catch(() => {});
+  void claim(key).then((alone) => {
+    if (!alone && get().recording?.key === key) notify("This recording is also open in another tab. Annotate it in one of them only: the last change in either replaces the work of the other.");
+  });
+  // The address of the page opens what it shows.
+  if (origin) globalThis.history.replaceState(null, "", `#sample=${origin.sample}`);
+  else clearLink();
+  return key;
+}
+
+export const clearLink = () => location.hash && globalThis.history.replaceState(null, "", location.pathname + location.search);
+
+async function openAudio(audio: StoredAudio, name: string, origin?: Origin, prepare?: Prepare): Promise<void> {
+  // Naming the audio and opening it take about as long; neither needs the other.
+  const key = await show(audio, audioKey(audio), name, origin, prepare);
+  try {
+    await saveAudio(key, audio);
+    await saveNow();
+    await trim();
+    set({ recents: await listRecents() });
+  } catch (e) {
+    set({ notice: `This recording is open but could not be saved in the browser: ${messageOf(e)}` });
+  }
+}
+
+async function openTextGrid(file: File): Promise<void> {
+  const { recording } = get();
+  if (!recording) throw new Error("Open the recording first, then its TextGrid.");
+  const grid = await engine.parseTextGrid(await file.arrayBuffer());
+  const { tiers: added, difference } = tiers.fitTiers(grid, recording.info.duration);
+  editTiers((t) => [...t, ...added]);
+  const first = get().history!.present.tiers.length - added.length;
+  set({
+    focus: added.length ? { tier: first, item: -1, mark: null } : get().focus,
+    notice: difference
+      ? `The TextGrid lasts ${Math.abs(difference).toFixed(3)} s ${difference > 0 ? "longer" : "shorter"} than the recording. Its tiers were fitted to the recording.`
+      : null,
+  });
+}
+
+/** One recording opens; TextGrids go to the open recording; several recordings go to Batch. */
+export async function openFiles(files: Iterable<File>): Promise<void> {
+  const all = [...files];
+  const audio = all.filter((f) => !isTextGrid(f));
+  if (audio.length > 1) {
+    const { addFiles } = await import("./batch");
+    set({ mode: "batch" });
+    return addFiles(all);
+  }
+  try {
+    if (audio[0]) {
+      set({ busy: `Opening ${audio[0].name}…`, error: null });
+      await openAudio({ type: "file", bytes: await audio[0].arrayBuffer() }, audio[0].name);
+    }
+    for (const f of all.filter(isTextGrid)) await openTextGrid(f);
+  } catch (e) {
+    report(e);
+  }
+}
+
+export async function showSample({ id, natural, source, licence }: SampleEntry, file: File, prepare: Prepare): Promise<void> {
+  await openAudio({ type: "file", bytes: await file.arrayBuffer() }, file.name, { sample: id, natural, source, licence }, prepare);
+}
+
+export async function openMicrophone(samples: Float32Array, sampleRate: number): Promise<void> {
+  try {
+    if (!samples.length) throw new Error("Nothing was recorded.");
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}.${pad(now.getMinutes())}.${pad(now.getSeconds())}`;
+    await openAudio({ type: "samples", channels: [samples], sampleRate }, `recording ${stamp}.wav`);
+  } catch (e) {
+    report(e);
+  }
+}
+
+export async function openRecent(key: string): Promise<void> {
+  opening(key);
+  try {
+    const [audio, work] = await Promise.all([loadAudio(key), loadWork(key)]);
+    if (!audio || !work) throw new Error("This recording is no longer stored in the browser.");
+    set({ busy: `Opening ${work.name}…`, error: null });
+    await show(audio, key, work.name, work.origin);
+    await saveNow();
+    set({ recents: await listRecents() });
+  } catch (e) {
+    opened();
+    report(e);
+  }
+}
+
+/** An empty name changes nothing. */
+export function rename(name: string): void {
+  const { recording } = get();
+  set({ renaming: false, ...(recording && name ? { recording: { ...recording, name } } : {}) });
+  saveNow()
+    .then(listRecents)
+    .then((recents) => set({ recents }), () => {});
+}
+
+export async function forgetRecent(key: string): Promise<void> {
+  await forget(key).catch(report);
+  if (get().crashedWith?.key === key) set({ crashedWith: null });
+  if (get().recording?.key === key) {
+    stopPlaying();
+    void engine.close(get().recording!.info.id).catch(() => {});
+    set({ recording: null, history: null, selection: null, focus: null });
+  }
+  set({ recents: await listRecents().catch(() => []) });
+}
+
+async function saveNow(): Promise<void> {
+  const { recording, history, view, selection } = get();
+  if (!recording || !history) return;
+  const { key, name, origin, info } = recording;
+  await saveWork({ key, name, origin, duration: info.duration, opened: Date.now(), doc: history.present, view, selection });
+}
+
+function autosave(): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const save = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    saveNow().catch((e) => set({ notice: `Your work could not be saved in the browser: ${messageOf(e)}` }));
+  };
+  store.subscribe((s, before) => {
+    if (!s.recording || s.recording !== before.recording) return;
+    if (s.history?.present === before.history?.present && s.view === before.view && s.selection === before.selection) return;
+    clearTimeout(timer);
+    timer = setTimeout(save, 400);
+  });
+  addEventListener("pagehide", () => timer !== undefined && save());
+}
+
+const PREFERENCES = ["layers", "unit", "spectrumOpen", "moreVoice", "settingsOpen", "input"] as const;
+
+function preferences(): void {
+  try {
+    set(JSON.parse(localStorage.getItem("praatrs") ?? "{}"));
+  } catch {
+    // Unreadable preferences: start with the standard ones.
+  }
+  store.subscribe((s, before) => {
+    if (PREFERENCES.every((k) => s[k] === before[k])) return;
+    try {
+      localStorage.setItem("praatrs", JSON.stringify(Object.fromEntries(PREFERENCES.map((k) => [k, s[k]]))));
+    } catch {
+      // Storage is unavailable; preferences last for this visit.
+    }
+  });
+}
+
+/** Loads the engine's defaults and the recording of the last visit. */
+export async function start(): Promise<void> {
+  preferences();
+  autosave();
+  const defaults = engine.defaults().then((d) => set({ defaults: d }));
+  const recents = await listRecents().catch(() => []);
+  set({ recents });
+  const samples = await import("./samples");
+  void samples.loadSamples().then((list) => set({ samples: list }), () => {});
+  const linked = samples.linkedSample();
+  addEventListener("hashchange", () => {
+    const id = samples.linkedSample();
+    if (id && id !== get().recording?.origin?.sample) void samples.openSample(id);
+  });
+  const crashedWith = recents.find((r) => r.key === lastCrash());
+  if (crashedWith) {
+    clearLink();
+    set({ crashedWith });
+  } else if (linked) await samples.openSample(linked);
+  else if (recents[0]) await openRecent(recents[0].key);
+  await defaults.catch(report);
+}
+
+// ---- View and selection
+
+export const setMode = (mode: Mode) => {
+  stopPlaying();
+  set({ mode, editingLabel: false, point: null });
+};
+export const setView = (view: View) => set({ view });
+export const zoom = (factor: number, at?: number) =>
+  set(({ view, selection }) => {
+    const middle = selection && (selection.from + selection.to) / 2;
+    const visible = middle !== null && middle >= view.from && middle <= view.to;
+    return { view: zoomAt(view, factor, at ?? (visible ? middle : (view.from + view.to) / 2)) };
+  });
+export const scroll = (seconds: number) => set((s) => ({ view: scrollBy(s.view, seconds) }));
+export const showAll = () => set((s) => ({ view: wholeView(s.view.duration) }));
+export const showSelection = () =>
+  set((s) => (s.selection && s.selection.to > s.selection.from ? { view: zoomToRange(s.view, s.selection) } : {}));
+
+/** The current item of the current tier follows the selection. */
+export const select = (r: Range | null) =>
+  set((s) => {
+    const selection = r && clampRange(r, s.view.duration);
+    const tier = s.focus && s.history?.present.tiers[s.focus.tier];
+    if (!tier) return { selection };
+    const at = selection?.from ?? -1;
+    const item = !selection ? -1 : tier.type === "intervals" ? tiers.itemAt(tier, at) : tier.points.findIndex((p) => p.time === at);
+    return { selection, focus: { tier: s.focus!.tier, item, mark: null } };
+  });
+
+/** Escape: stop, or else deselect. */
+export function escape(): void {
+  if (get().playing) return stopPlaying();
+  select(null);
+  dismiss();
+}
+/** Select and scroll so that `follow` is visible. */
+export const selectAndShow = (r: Range, follow: number) => {
+  select(r);
+  set((s) => ({ view: reveal(s.view, Math.min(Math.max(follow, 0), s.view.duration)) }));
+};
+export const toggleLayer = (l: Layer) => set((s) => ({ layers: { ...s.layers, [l]: !s.layers[l] } }));
+
+// ---- Annotation
+
+const tierList = () => get().history?.present.tiers ?? [];
+
+export function addTier(type: AnnotationTier["type"]): void {
+  const { recording, focus } = get();
+  if (!recording) return;
+  const list = tierList();
+  const at = focus ? focus.tier + 1 : list.length;
+  editTiers((t) => tiers.insertTier(t, at, tiers.newTier(type, tiers.freeName(t), recording.info.duration)));
+  set({ focus: { tier: at, item: type === "intervals" ? 0 : -1, mark: null } });
+}
+
+export function deleteTier(i: number): void {
+  editTiers((t) => tiers.removeTier(t, i));
+  set({ focus: tierList().length ? { tier: Math.max(0, i - 1), item: 0, mark: null } : null });
+}
+
+export function shiftTier(i: number, by: -1 | 1): void {
+  const before = tierList();
+  editTiers((t) => tiers.moveTier(t, i, i + by));
+  if (tierList() !== before) set((s) => ({ focus: s.focus && { ...s.focus, tier: i + by } }));
+}
+
+/** Enter: a boundary at the cursor, or around the selection. The first one makes an interval tier. */
+export function addBoundary(): void {
+  const { selection } = get();
+  if (!selection) return set({ notice: "Place the cursor or select a part first." });
+  if (!tierList().length) addTier("intervals");
+  const tier = get().focus?.tier ?? 0;
+  editTiers((t) => tiers.addMark(t, tier, selection));
+  const t = tierList()[tier]!;
+  const middle = (selection.from + selection.to) / 2;
+  const item = t.type === "points" ? tiers.itemAt(t, selection.from) : tiers.itemAt(t, middle);
+  // A new interval or point needs a label; a single boundary is often followed by another one.
+  set({ focus: { tier, item, mark: null }, editingLabel: t.type === "points" || selection.to > selection.from });
+}
+
+/** The boundary or point that Delete removes: the one clicked last, or the one at the cursor. */
+export function targetMark(s: State): number | null {
+  const tier = s.focus && s.history?.present.tiers[s.focus.tier];
+  if (!tier) return null;
+  if (s.focus!.mark !== null) return s.focus!.mark;
+  if (!s.selection || s.selection.from !== s.selection.to) return null;
+  const i = tiers.marks(tier).indexOf(s.selection.from);
+  return i < 0 ? null : i;
+}
+
+export function removeBoundary(): void {
+  const { focus } = get();
+  const mark = targetMark(get());
+  if (!focus || mark === null) return;
+  editTiers((t) => tiers.removeMark(t, focus.tier, mark));
+  const t = tierList()[focus.tier];
+  set({ focus: t ? { ...focus, item: Math.min(focus.item, tiers.itemCount(t) - 1), mark: null } : null });
+}
+
+export function focusItem(tier: number, item: number, mark: number | null = null): void {
+  const t = tierList()[tier];
+  const range = t && tiers.itemRange(t, item);
+  if (range) selectAndShow(range, range.from);
+  set({ focus: { tier, item, mark: t?.type === "points" ? item : mark }, editingLabel: false });
+}
+
+/** The next or previous interval or point. False when there is none, so that Tab can leave the tiers. */
+export function nextItem(by: 1 | -1): boolean {
+  const { focus } = get();
+  const t = focus && tierList()[focus.tier];
+  if (!t) return false;
+  const item = focus.item + by;
+  if (item < 0 || item >= tiers.itemCount(t)) return false;
+  focusItem(focus.tier, item);
+  return true;
+}
+
+export const editLabel = () => {
+  const { focus } = get();
+  const t = focus && tierList()[focus.tier];
+  if (t && focus.item >= 0 && focus.item < tiers.itemCount(t)) set({ editingLabel: true });
+};
+
+// ---- Playback
+
+export function stopPlaying(): void {
+  player.stop();
+  if (get().playing) set({ playing: null });
+}
+
+async function playSamples(info: RecordingInfo, r: Range, what: "original" | "result"): Promise<void> {
+  const channels = await engine.samples(info.id, r.from, r.to);
+  set({ playing: { what, from: r.from } });
+  await player.play(channels, info.sampleRate, () => set({ playing: null }));
+}
+
+/** The selection, from the cursor to the end, or everything. */
+function playRange(): Range {
+  const { selection, recording } = get();
+  const end = recording!.info.duration;
+  if (!selection) return { from: 0, to: end };
+  if (selection.to > selection.from) return selection;
+  return { from: selection.from < end ? selection.from : 0, to: end };
+}
+
+export async function play(what: "original" | "result" = "original"): Promise<void> {
+  if (!get().recording) return;
+  stopPlaying();
+  try {
+    const r = playRange();
+    if (what === "original") return await playSamples(get().recording!.info, r, what);
+    const { durationPoints } = get().history!.present;
+    const info = await result();
+    const [from, to] = [toResultTime(durationPoints, r.from), toResultTime(durationPoints, r.to)];
+    await playSamples(info, { from, to: Math.min(to, info.duration) }, what);
+  } catch (e) {
+    set({ playing: null });
+    report(e);
+  }
+}
+
+/** The edited pitch points; before any edit, those of the recording itself. */
+export async function pitchPointsNow(): Promise<TierPoint[]> {
+  const { recording, history, points } = get();
+  const { pitchPoints, manipulation } = history!.present;
+  if (pitchPoints) return pitchPoints;
+  if (points.value && !points.pending) return points.value;
+  return engine.pitchPoints(recording!.info.id, manipulation, null, "playback");
+}
+
+let made: { on: unknown[]; info: Promise<RecordingInfo> } | null = null;
+
+/** The recording with the edited pitch and duration; made again only after a change. */
+export async function result(): Promise<RecordingInfo> {
+  const { recording, history } = get();
+  const { manipulation, durationPoints } = history!.present;
+  const pitchPoints = await pitchPointsNow();
+  const on = [recording!.info.id, manipulation, pitchPoints, durationPoints];
+  if (made && made.on.every((x, i) => x === on[i])) return made.info;
+  const old = made;
+  const mine = { on, info: engine.resynthesise(recording!.info.id, manipulation, pitchPoints, durationPoints) };
+  made = mine;
+  void old?.info.then((i) => engine.close(i.id)).catch(() => {});
+  try {
+    return await mine.info;
+  } catch (e) {
+    if (made === mine) made = null;
+    throw e;
+  }
+}

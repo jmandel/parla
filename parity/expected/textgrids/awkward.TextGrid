@@ -1,0 +1,203 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = 0 
+xmax = 14.285714285714286 
+tiers? <exists> 
+size = 4 
+item []: 
+    item [1]:
+        class = "IntervalTier" 
+        name = "a ""tier"" ʃ" 
+        xmin = 0 
+        xmax = 14.285714285714286 
+        intervals: size = 23 
+        intervals [1]:
+            xmin = 0 
+            xmax = 0.101234567890123 
+            text = "" 
+        intervals [2]:
+            xmin = 0.101234567890123 
+            xmax = 0.2017459426538823 
+            text = " " 
+        intervals [3]:
+            xmin = 0.2017459426538823 
+            xmax = 0.30213833431108617 
+            text = """" 
+        intervals [4]:
+            xmin = 0.30213833431108617 
+            xmax = 0.402469135780246 
+            text = """""" 
+        intervals [5]:
+            xmin = 0.402469135780246 
+            xmax = 0.5027605777251535 
+            text = "a ""b"" c" 
+        intervals [6]:
+            xmin = 0.5027605777251535 
+            xmax = 0.6030240613836259 
+            text = "!" 
+        intervals [7]:
+            xmin = 0.6030240613836259 
+            xmax = 0.7032663596138913 
+            text = "! no comment" 
+        intervals [8]:
+            xmin = 0.7032663596138913 
+            xmax = 0.8034918853077646 
+            text = "<exists>" 
+        intervals [9]:
+            xmin = 0.8034918853077646 
+            xmax = 0.903703703670369 
+            text = "12" 
+        intervals [10]:
+            xmin = 0.903703703670369 
+            xmax = 1.003904046458897 
+            text = "-1.5e3" 
+        intervals [11]:
+            xmin = 1.003904046458897 
+            xmax = 1.1040945984697588 
+            text = "ʔaʕ̟ tʰ˥˩" 
+        intervals [12]:
+            xmin = 1.1040945984697588 
+            xmax = 1.2042766686221724 
+            text = "日本語" 
+        intervals [13]:
+            xmin = 1.2042766686221724 
+            xmax = 1.30445129783088 
+            text = "مرحبا" 
+        intervals [14]:
+            xmin = 1.30445129783088 
+            xmax = 1.4046193300655527 
+            text = "😀👩‍👩‍👧" 
+        intervals [15]:
+            xmin = 1.4046193300655527 
+            xmax = 1.5047814608782089 
+            text = "\ae\t^h" 
+        intervals [16]:
+            xmin = 1.5047814608782089 
+            xmax = 1.604938271560492 
+            text = "line one
+line two" 
+        intervals [17]:
+            xmin = 1.604938271560492 
+            xmax = 1.7050902538129733 
+            text = "	tab	" 
+        intervals [18]:
+            xmin = 1.7050902538129733 
+            xmax = 1.805237827961647 
+            text = "%i #b _s" 
+        intervals [19]:
+            xmin = 1.805237827961647 
+            xmax = 1.9053813566719866 
+            text = "intervals [3]:" 
+        intervals [20]:
+            xmin = 1.9053813566719866 
+            xmax = 2.005521155450307 
+            text = "é" 
+        intervals [21]:
+            xmin = 2.005521155450307 
+            xmax = 2.105657500807051 
+            text = "é" 
+        intervals [22]:
+            xmin = 2.105657500807051 
+            xmax = 2.205790636688405 
+            text = " " 
+        intervals [23]:
+            xmin = 2.205790636688405 
+            xmax = 14.285714285714286 
+            text = "a\""" 
+    item [2]:
+        class = "TextTier" 
+        name = "" 
+        xmin = 0 
+        xmax = 14.285714285714286 
+        points: size = 23 
+        points [1]:
+            number = 0.101234567890123 
+            mark = "" 
+        points [2]:
+            number = 0.2017459426538823 
+            mark = " " 
+        points [3]:
+            number = 0.30213833431108617 
+            mark = """" 
+        points [4]:
+            number = 0.402469135780246 
+            mark = """""" 
+        points [5]:
+            number = 0.5027605777251535 
+            mark = "a ""b"" c" 
+        points [6]:
+            number = 0.6030240613836259 
+            mark = "!" 
+        points [7]:
+            number = 0.7032663596138913 
+            mark = "! no comment" 
+        points [8]:
+            number = 0.8034918853077646 
+            mark = "<exists>" 
+        points [9]:
+            number = 0.903703703670369 
+            mark = "12" 
+        points [10]:
+            number = 1.003904046458897 
+            mark = "-1.5e3" 
+        points [11]:
+            number = 1.1040945984697588 
+            mark = "ʔaʕ̟ tʰ˥˩" 
+        points [12]:
+            number = 1.2042766686221724 
+            mark = "日本語" 
+        points [13]:
+            number = 1.30445129783088 
+            mark = "مرحبا" 
+        points [14]:
+            number = 1.4046193300655527 
+            mark = "😀👩‍👩‍👧" 
+        points [15]:
+            number = 1.5047814608782089 
+            mark = "\ae\t^h" 
+        points [16]:
+            number = 1.604938271560492 
+            mark = "line one
+line two" 
+        points [17]:
+            number = 1.7050902538129733 
+            mark = "	tab	" 
+        points [18]:
+            number = 1.805237827961647 
+            mark = "%i #b _s" 
+        points [19]:
+            number = 1.9053813566719866 
+            mark = "intervals [3]:" 
+        points [20]:
+            number = 2.005521155450307 
+            mark = "é" 
+        points [21]:
+            number = 2.105657500807051 
+            mark = "é" 
+        points [22]:
+            number = 2.205790636688405 
+            mark = " " 
+        points [23]:
+            number = 14.285714285714286 
+            mark = "a\""" 
+    item [3]:
+        class = "IntervalTier" 
+        name = "empty" 
+        xmin = 0 
+        xmax = 14.285714285714286 
+        intervals: size = 1 
+        intervals [1]:
+            xmin = 0 
+            xmax = 14.285714285714286 
+            text = "" 
+    item [4]:
+        class = "IntervalTier" 
+        name = "a ""tier"" ʃ" 
+        xmin = 0 
+        xmax = 14.285714285714286 
+        intervals: size = 1 
+        intervals [1]:
+            xmin = 0 
+            xmax = 14.285714285714286 
+            text = "" 

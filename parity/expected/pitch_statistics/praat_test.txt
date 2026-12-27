@@ -1,0 +1,826 @@
+ac
+range	0	0	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	-1	2.0029705215419504	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	-1	2.0029705215419504	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	-1	2.0029705215419504	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	-1	2.0029705215419504	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	2.0029705215419504	3.0029705215419504	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	2.0029705215419504	3.0029705215419504	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	2.0029705215419504	3.0029705215419504	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	2.0029705215419504	3.0029705215419504	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.09648526077097513	0.17148526077097515	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.09648526077097513	0.17148526077097515	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.09648526077097513	0.17148526077097515	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.09648526077097513	0.17148526077097515	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.10398526077097514	0.22398526077097514	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.10398526077097514	0.22398526077097514	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.10398526077097514	0.22398526077097514	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.10398526077097514	0.22398526077097514	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.09948526077097514	0.10998526077097513	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.09948526077097514	0.10998526077097513	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.09948526077097514	0.10998526077097513	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.09948526077097514	0.10998526077097513	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08598526077097514	0.28098526077097513	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08598526077097514	0.28098526077097513	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08598526077097514	0.28098526077097513	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08598526077097514	0.28098526077097513	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.09648526077097513	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.09648526077097513	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.09648526077097513	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.09648526077097513	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17148526077097515	0.24648526077097516	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17148526077097515	0.24648526077097516	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17148526077097515	0.24648526077097516	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17148526077097515	0.24648526077097516	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17898526077097515	0.29898526077097515	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17898526077097515	0.29898526077097515	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17898526077097515	0.29898526077097515	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17898526077097515	0.29898526077097515	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17448526077097515	0.18498526077097516	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17448526077097515	0.18498526077097516	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17448526077097515	0.18498526077097516	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.17448526077097515	0.18498526077097516	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.16098526077097514	0.35598526077097514	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.16098526077097514	0.35598526077097514	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.16098526077097514	0.35598526077097514	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.16098526077097514	0.35598526077097514	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.17148526077097515	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.17148526077097515	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.17148526077097515	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.17148526077097515	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.24648526077097513	0.3214852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.24648526077097513	0.3214852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.24648526077097513	0.3214852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.24648526077097513	0.3214852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.2539852607709751	0.37398526077097516	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.2539852607709751	0.37398526077097516	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.2539852607709751	0.37398526077097516	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.2539852607709751	0.37398526077097516	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.24948526077097513	0.2599852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.24948526077097513	0.2599852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.24948526077097513	0.2599852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.24948526077097513	0.2599852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.23598526077097512	0.4309852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.23598526077097512	0.4309852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.23598526077097512	0.4309852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.23598526077097512	0.4309852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.24648526077097513	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.24648526077097513	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.24648526077097513	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.24648526077097513	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3214852607709751	0.3964852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3214852607709751	0.3964852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3214852607709751	0.3964852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3214852607709751	0.3964852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3289852607709751	0.4489852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3289852607709751	0.4489852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3289852607709751	0.4489852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3289852607709751	0.4489852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3244852607709751	0.3349852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3244852607709751	0.3349852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3244852607709751	0.3349852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3244852607709751	0.3349852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3109852607709751	0.5059852607709752	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3109852607709751	0.5059852607709752	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3109852607709751	0.5059852607709752	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3109852607709751	0.5059852607709752	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.3214852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.3214852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.3214852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.3214852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3964852607709751	0.47148526077097513	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3964852607709751	0.47148526077097513	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3964852607709751	0.47148526077097513	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3964852607709751	0.47148526077097513	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.40398526077097513	0.5239852607709752	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.40398526077097513	0.5239852607709752	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.40398526077097513	0.5239852607709752	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.40398526077097513	0.5239852607709752	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3994852607709751	0.40998526077097514	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3994852607709751	0.40998526077097514	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3994852607709751	0.40998526077097514	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3994852607709751	0.40998526077097514	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3859852607709751	0.5809852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3859852607709751	0.5809852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3859852607709751	0.5809852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3859852607709751	0.5809852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.3964852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.3964852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.3964852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.3964852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47148526077097513	0.5464852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47148526077097513	0.5464852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47148526077097513	0.5464852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47148526077097513	0.5464852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47898526077097514	0.5989852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47898526077097514	0.5989852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47898526077097514	0.5989852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47898526077097514	0.5989852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47448526077097514	0.48498526077097515	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47448526077097514	0.48498526077097515	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47448526077097514	0.48498526077097515	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.47448526077097514	0.48498526077097515	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.4609852607709751	0.6559852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.4609852607709751	0.6559852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.4609852607709751	0.6559852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.4609852607709751	0.6559852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.47148526077097513	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.47148526077097513	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.47148526077097513	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.47148526077097513	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5314852607709751	0.6064852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5314852607709751	0.6064852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5314852607709751	0.6064852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5314852607709751	0.6064852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5389852607709751	0.6589852607709752	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5389852607709751	0.6589852607709752	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5389852607709751	0.6589852607709752	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5389852607709751	0.6589852607709752	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5344852607709751	0.5449852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5344852607709751	0.5449852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5344852607709751	0.5449852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5344852607709751	0.5449852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5209852607709752	0.7159852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5209852607709752	0.7159852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5209852607709752	0.7159852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5209852607709752	0.7159852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.5314852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.5314852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.5314852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.5314852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6064852607709751	0.681485260770975	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6064852607709751	0.681485260770975	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6064852607709751	0.681485260770975	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6064852607709751	0.681485260770975	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.613985260770975	0.7339852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.613985260770975	0.7339852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.613985260770975	0.7339852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.613985260770975	0.7339852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6094852607709751	0.619985260770975	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6094852607709751	0.619985260770975	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6094852607709751	0.619985260770975	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6094852607709751	0.619985260770975	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5959852607709751	0.7909852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5959852607709751	0.7909852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5959852607709751	0.7909852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5959852607709751	0.7909852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6064852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6064852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6064852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6064852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6814852607709752	0.7564852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6814852607709752	0.7564852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6814852607709752	0.7564852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6814852607709752	0.7564852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6889852607709751	0.8089852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6889852607709751	0.8089852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6889852607709751	0.8089852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6889852607709751	0.8089852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6844852607709752	0.6949852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6844852607709752	0.6949852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6844852607709752	0.6949852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6844852607709752	0.6949852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6709852607709752	0.8659852607709752	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6709852607709752	0.8659852607709752	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6709852607709752	0.8659852607709752	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6709852607709752	0.8659852607709752	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6814852607709752	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6814852607709752	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6814852607709752	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6814852607709752	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7564852607709751	0.8314852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7564852607709751	0.8314852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7564852607709751	0.8314852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7564852607709751	0.8314852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7639852607709751	0.8839852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7639852607709751	0.8839852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7639852607709751	0.8839852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7639852607709751	0.8839852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7594852607709751	0.7699852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7594852607709751	0.7699852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7594852607709751	0.7699852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7594852607709751	0.7699852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7459852607709752	0.9409852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7459852607709752	0.9409852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7459852607709752	0.9409852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7459852607709752	0.9409852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.7564852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.7564852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.7564852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.7564852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8314852607709751	0.906485260770975	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8314852607709751	0.906485260770975	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8314852607709751	0.906485260770975	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8314852607709751	0.906485260770975	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.838985260770975	0.958985260770975	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.838985260770975	0.958985260770975	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.838985260770975	0.958985260770975	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.838985260770975	0.958985260770975	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8344852607709751	0.844985260770975	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8344852607709751	0.844985260770975	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8344852607709751	0.844985260770975	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8344852607709751	0.844985260770975	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8209852607709751	1.0159852607709752	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8209852607709751	1.0159852607709752	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8209852607709751	1.0159852607709752	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8209852607709751	1.0159852607709752	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.8314852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.8314852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.8314852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.8314852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9064852607709751	0.9814852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9064852607709751	0.9814852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9064852607709751	0.9814852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9064852607709751	0.9814852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9139852607709751	1.0339852607709752	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9139852607709751	1.0339852607709752	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9139852607709751	1.0339852607709752	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9139852607709751	1.0339852607709752	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9094852607709751	0.9199852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9094852607709751	0.9199852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9094852607709751	0.9199852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9094852607709751	0.9199852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8959852607709752	1.0909852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8959852607709752	1.0909852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8959852607709752	1.0909852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8959852607709752	1.0909852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.9064852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.9064852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.9064852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.9064852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+value	0.03648526077097513	0	--undefined--	--undefined--
+value	0.03648526077097513	1	--undefined--	--undefined--
+value	0.03648526077097513	2	--undefined--	--undefined--
+value	0.03648526077097513	3	--undefined--	--undefined--
+value	0.008358087679516252	0	--undefined--	--undefined--
+value	0.016716175359032505	0	--undefined--	--undefined--
+value	0.025074263038548757	0	--undefined--	--undefined--
+value	0.07398526077097513	0	--undefined--	--undefined--
+value	0.04179043839758126	0	--undefined--	--undefined--
+value	0.050148526077097515	0	--undefined--	--undefined--
+value	0.058506613756613764	0	--undefined--	--undefined--
+value	0.09648526077097513	0	--undefined--	--undefined--
+value	0.07522278911564627	0	--undefined--	--undefined--
+value	0.08358087679516252	0	--undefined--	--undefined--
+value	0.08358087679516252	1	--undefined--	--undefined--
+value	0.08358087679516252	2	--undefined--	--undefined--
+value	0.08358087679516252	3	--undefined--	--undefined--
+value	0.09193896447467877	0	--undefined--	--undefined--
+value	0.13398526077097514	0	--undefined--	--undefined--
+value	0.10865513983371128	0	--undefined--	--undefined--
+value	0.11701322751322753	0	--undefined--	--undefined--
+value	0.12537131519274378	0	--undefined--	--undefined--
+value	0.15648526077097513	0	--undefined--	--undefined--
+value	0.14208749055177627	0	--undefined--	--undefined--
+value	0.15044557823129254	0	--undefined--	--undefined--
+value	0.15880366591080877	0	--undefined--	--undefined--
+value	0.19398526077097514	0	--undefined--	--undefined--
+value	0.19398526077097514	1	--undefined--	--undefined--
+value	0.19398526077097514	2	--undefined--	--undefined--
+value	0.19398526077097514	3	--undefined--	--undefined--
+value	0.17551984126984127	0	--undefined--	--undefined--
+value	0.18387792894935753	0	--undefined--	--undefined--
+value	0.1922360166288738	0	--undefined--	--undefined--
+value	0.21648526077097513	0	--undefined--	--undefined--
+value	0.2089521919879063	0	--undefined--	--undefined--
+value	0.21731027966742256	0	--undefined--	--undefined--
+value	0.2256683673469388	0	--undefined--	--undefined--
+value	0.2539852607709751	0	--undefined--	--undefined--
+value	0.2423845427059713	0	--undefined--	--undefined--
+value	0.25074263038548755	0	--undefined--	--undefined--
+value	0.25074263038548755	1	--undefined--	--undefined--
+value	0.25074263038548755	2	--undefined--	--undefined--
+value	0.25074263038548755	3	--undefined--	--undefined--
+value	0.25910071806500384	0	--undefined--	--undefined--
+value	0.2764852607709751	0	--undefined--	--undefined--
+value	0.2758168934240363	0	--undefined--	--undefined--
+value	0.28417498110355255	0	--undefined--	--undefined--
+value	0.29253306878306884	0	--undefined--	--undefined--
+value	0.3139852607709751	0	--undefined--	--undefined--
+value	0.3092492441421013	0	--undefined--	--undefined--
+value	0.31760733182161754	0	--undefined--	--undefined--
+value	0.32596541950113384	0	--undefined--	--undefined--
+value	0.35148526077097514	0	--undefined--	--undefined--
+value	0.35148526077097514	1	--undefined--	--undefined--
+value	0.35148526077097514	2	--undefined--	--undefined--
+value	0.35148526077097514	3	--undefined--	--undefined--
+value	0.3426815948601663	0	--undefined--	--undefined--
+value	0.35103968253968254	0	--undefined--	--undefined--
+value	0.35939777021919883	0	--undefined--	--undefined--
+value	0.3889852607709751	0	--undefined--	--undefined--
+value	0.3761139455782313	0	--undefined--	--undefined--
+value	0.3844720332577476	0	--undefined--	--undefined--
+value	0.3928301209372638	0	--undefined--	--undefined--
+value	0.41148526077097514	0	--undefined--	--undefined--
+value	0.40954629629629635	0	--undefined--	--undefined--
+value	0.4179043839758126	0	--undefined--	--undefined--
+value	0.4179043839758126	1	--undefined--	--undefined--
+value	0.4179043839758126	2	--undefined--	--undefined--
+value	0.4179043839758126	3	--undefined--	--undefined--
+value	0.4262624716553288	0	--undefined--	--undefined--
+value	0.4489852607709751	0	--undefined--	--undefined--
+value	0.44297864701436135	0	--undefined--	--undefined--
+value	0.4513367346938776	0	--undefined--	--undefined--
+value	0.4596948223733938	0	--undefined--	--undefined--
+value	0.47148526077097513	0	--undefined--	--undefined--
+value	0.47641099773242634	0	--undefined--	--undefined--
+value	0.4847690854119426	0	--undefined--	--undefined--
+value	0.4931271730914588	0	--undefined--	--undefined--
+value	0.5089852607709751	0	--undefined--	--undefined--
+value	0.5089852607709751	1	--undefined--	--undefined--
+value	0.5089852607709751	2	--undefined--	--undefined--
+value	0.5089852607709751	3	--undefined--	--undefined--
+value	0.5098433484504913	0	--undefined--	--undefined--
+value	0.5182014361300077	0	--undefined--	--undefined--
+value	0.5265595238095239	0	--undefined--	--undefined--
+value	0.5314852607709751	0	--undefined--	--undefined--
+value	0.5432756991685563	0	--undefined--	--undefined--
+value	0.5516337868480726	0	--undefined--	--undefined--
+value	0.5599918745275889	0	--undefined--	--undefined--
+value	0.5689852607709751	0	--undefined--	--undefined--
+value	0.5767080498866213	0	--undefined--	--undefined--
+value	0.5850661375661377	0	--undefined--	--undefined--
+value	0.5850661375661377	1	--undefined--	--undefined--
+value	0.5850661375661377	2	--undefined--	--undefined--
+value	0.5850661375661377	3	--undefined--	--undefined--
+value	0.5934242252456539	0	--undefined--	--undefined--
+value	0.5914852607709751	0	--undefined--	--undefined--
+value	0.6101404006046863	0	--undefined--	--undefined--
+value	0.6184984882842026	0	--undefined--	--undefined--
+value	0.6268565759637189	0	--undefined--	--undefined--
+value	0.6289852607709752	0	--undefined--	--undefined--
+value	0.6435727513227515	0	--undefined--	--undefined--
+value	0.6519308390022677	0	--undefined--	--undefined--
+value	0.6602889266817838	0	--undefined--	--undefined--
+value	0.6664852607709751	0	--undefined--	--undefined--
+value	0.6664852607709751	1	--undefined--	--undefined--
+value	0.6664852607709751	2	--undefined--	--undefined--
+value	0.6664852607709751	3	--undefined--	--undefined--
+value	0.6770051020408164	0	--undefined--	--undefined--
+value	0.6853631897203326	0	--undefined--	--undefined--
+value	0.6937212773998489	0	--undefined--	--undefined--
+value	0.7039852607709751	0	--undefined--	--undefined--
+value	0.7104374527588815	0	--undefined--	--undefined--
+value	0.7187955404383977	0	--undefined--	--undefined--
+value	0.7271536281179138	0	--undefined--	--undefined--
+value	0.7264852607709751	0	--undefined--	--undefined--
+value	0.7438698034769464	0	--undefined--	--undefined--
+value	0.7522278911564626	0	--undefined--	--undefined--
+value	0.7522278911564626	1	--undefined--	--undefined--
+value	0.7522278911564626	2	--undefined--	--undefined--
+value	0.7522278911564626	3	--undefined--	--undefined--
+value	0.7605859788359789	0	--undefined--	--undefined--
+value	0.7639852607709751	0	--undefined--	--undefined--
+value	0.7773021541950115	0	--undefined--	--undefined--
+value	0.7856602418745277	0	--undefined--	--undefined--
+value	0.7940183295540438	0	--undefined--	--undefined--
+value	0.7864852607709751	0	--undefined--	--undefined--
+value	0.8107345049130764	0	--undefined--	--undefined--
+value	0.8190925925925927	0	--undefined--	--undefined--
+value	0.8274506802721089	0	--undefined--	--undefined--
+value	0.8239852607709751	0	--undefined--	--undefined--
+value	0.8239852607709751	1	--undefined--	--undefined--
+value	0.8239852607709751	2	--undefined--	--undefined--
+value	0.8239852607709751	3	--undefined--	--undefined--
+value	0.8441668556311415	0	--undefined--	--undefined--
+value	0.8525249433106576	0	--undefined--	--undefined--
+value	0.8608830309901738	0	--undefined--	--undefined--
+value	0.8464852607709751	0	--undefined--	--undefined--
+value	0.8775992063492064	0	--undefined--	--undefined--
+value	0.8859572940287227	0	--undefined--	--undefined--
+value	0.894315381708239	0	--undefined--	--undefined--
+value	0.8839852607709751	0	--undefined--	--undefined--
+value	0.9110315570672715	0	--undefined--	--undefined--
+value	0.9193896447467876	0	--undefined--	--undefined--
+value	0.9193896447467876	1	--undefined--	--undefined--
+value	0.9193896447467876	2	--undefined--	--undefined--
+value	0.9193896447467876	3	--undefined--	--undefined--
+value	0.927747732426304	0	--undefined--	--undefined--
+value	0.9064852607709751	0	--undefined--	--undefined--
+value	0.9444639077853364	0	--undefined--	--undefined--
+value	0.9528219954648527	0	--undefined--	--undefined--
+value	0.961180083144369	0	--undefined--	--undefined--
+value	0.9439852607709751	0	--undefined--	--undefined--
+value	0.9778962585034014	0	--undefined--	--undefined--
+value	0.9862543461829176	0	--undefined--	--undefined--
+value	0.994612433862434	0	--undefined--	--undefined--
+value	0.9814852607709751	0	--undefined--	--undefined--
+value	0.9814852607709751	1	--undefined--	--undefined--
+value	0.9814852607709751	2	--undefined--	--undefined--
+value	0.9814852607709751	3	--undefined--	--undefined--
+cc
+range	0	0	0	413.91589672160825	194.23893500804527	127.9464308822428	540.6192772289222	567.2289971054627	123.46446106006337	574.9525314321673
+range	0	0	1	296.03421131137776	122.18713480088171	115.0324971009124	376.5201790199143	389.77867904187286	111.38432177897916	393.56781268160523
+range	0	0	2	21.559371360231705	11.515451570289475	4.266478176869106	29.21531769002651	30.047175208417237	3.649149904381613	30.281314210193877
+range	0	0	3	8.626085021923224	3.3006403761134737	3.7233057819620328	10.807009130823886	11.130787192343645	3.6123088093023554	11.222824211510542
+range	-1	2.0029705215419504	0	413.91589672160825	194.23893500804527	127.9464308822428	540.6192772289222	567.2289971054627	123.46446106006337	574.9525314321673
+range	-1	2.0029705215419504	1	296.03421131137776	122.18713480088171	115.0324971009124	376.5201790199143	389.77867904187286	111.38432177897916	393.56781268160523
+range	-1	2.0029705215419504	2	21.559371360231705	11.515451570289475	4.266478176869106	29.21531769002651	30.047175208417237	3.649149904381613	30.281314210193877
+range	-1	2.0029705215419504	3	8.626085021923224	3.3006403761134737	3.7233057819620328	10.807009130823886	11.130787192343645	3.6123088093023554	11.222824211510542
+range	2.0029705215419504	3.0029705215419504	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	2.0029705215419504	3.0029705215419504	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	2.0029705215419504	3.0029705215419504	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	2.0029705215419504	3.0029705215419504	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08815192743764176	0.10481859410430842	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08815192743764176	0.10481859410430842	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08815192743764176	0.10481859410430842	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08815192743764176	0.10481859410430842	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08981859410430842	0.1164852607709751	0	141.56598624648964	--undefined--	141.81933928311526	141.81933928311526	141.81933928311526	140.80592713661272	141.81933928311526
+range	0.08981859410430842	0.1164852607709751	1	125.97190248329953	--undefined--	126.17361509842159	126.17361509842159	126.17361509842159	125.36676463793333	126.17361509842159
+range	0.08981859410430842	0.1164852607709751	2	6.017500613370477	--undefined--	6.048651360075343	6.048651360075343	6.048651360075343	5.924048373255877	6.048651360075343
+range	0.08981859410430842	0.1164852607709751	3	4.053573393678762	--undefined--	4.059632274792904	4.059632274792904	4.059632274792904	4.035396750336332	4.059632274792904
+range	0.08881859410430842	0.09115192743764176	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08881859410430842	0.09115192743764176	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08881859410430842	0.09115192743764176	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08881859410430842	0.09115192743764176	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.08581859410430842	0.12915192743764176	0	139.19392564091353	2.110567049556128	136.7009074950581	139.7925149901102	141.81933928311526	136.35736715812416	141.81933928311526
+range	0.08581859410430842	0.12915192743764176	1	124.0803850164968	1.6844914731266791	122.08930741140857	124.55991417744507	126.17361509842159	121.81392565250981	126.17361509842159
+range	0.08581859410430842	0.12915192743764176	2	5.723578171664898	0.26267244470770407	5.412273844451968	5.7994453864364095	6.048651360075343	5.368583292237728	6.048651360075343
+range	0.08581859410430842	0.12915192743764176	3	3.9967065458875592	0.050668582299809924	3.93679286092118	4.011161225879761	4.059632274792904	3.928488803723255	4.059632274792904
+range	0	0.08815192743764176	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.08815192743764176	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.08815192743764176	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.08815192743764176	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.16481859410430846	0.18148526077097513	0	126.49250535519054	0.9911147030135216	124.64546743153852	126.229679786165	127.4064971964915	124.64546743153852	127.98185689558836
+range	0.16481859410430846	0.18148526077097513	1	113.85122759849382	0.8059236683109687	112.34797267532146	113.63797670904609	114.59428941662883	112.34797267532146	115.0612372881458
+range	0.16481859410430846	0.18148526077097513	2	4.068197241099625	0.1357724761956089	3.8139650649100223	4.032613971010692	4.193266210328365	3.8139650649100223	4.271271645641224
+range	0.16481859410430846	0.18148526077097513	3	3.687404281948768	0.02450594683363287	3.641670433964592	3.6809282419059386	3.7099960700213472	3.641670433964592	3.724178506409352
+range	0.16648526077097514	0.1931519274376418	0	125.72178551106306	1.4355326613111872	123.58256169721089	126.1321222411467	127.31365977020279	123.46446106006337	127.69417704603993
+range	0.16648526077097514	0.1931519274376418	1	113.22369932482928	1.1689952552401979	111.48068686861339	113.55861847658318	114.51886113905996	111.38432177897916	114.82776335238731
+range	0.16648526077097514	0.1931519274376418	2	3.9618722498213743	0.19819400728188996	3.6656314204344542	4.01922364867586	4.180605023549771	3.649149904381613	4.232268927984794
+range	0.16648526077097514	0.1931519274376418	3	3.668308164562052	0.035576369988469664	3.615244971768579	3.6785146510760534	3.7077036197575537	3.6123088093023554	3.7170872882153496
+range	0.16548526077097514	0.16781859410430847	0	127.66540906108507	--undefined--	--undefined--	--undefined--	--undefined--	127.46403316640118	127.86678495576899
+range	0.16548526077097514	0.16781859410430847	1	114.80441595881146	--undefined--	--undefined--	--undefined--	--undefined--	114.64098420378052	114.9678477138424
+range	0.16548526077097514	0.16781859410430847	2	4.228368656219152	--undefined--	--undefined--	--undefined--	--undefined--	4.20106675385965	4.255670558578652
+range	0.16548526077097514	0.16781859410430847	3	3.7163781663959488	--undefined--	--undefined--	--undefined--	--undefined--	3.7114143136601476	3.7213420191317508
+range	0.16248526077097514	0.20581859410430847	0	126.10000628678158	1.5823123212964108	123.7006623343584	126.229679786165	127.86678495576899	123.46446106006337	128.21906799881728
+range	0.16248526077097514	0.20581859410430847	1	113.53120096483747	1.2878154092070604	111.57705195824762	113.63797670904609	114.9678477138424	111.38432177897916	115.25362224819948
+range	0.16248526077097514	0.20581859410430847	2	4.013642325729225	0.21781971909882408	3.682112936487295	4.032613971010692	4.255670558578653	3.649149904381613	4.303317219832106
+range	0.16248526077097514	0.20581859410430847	3	3.6776575992511127	0.03917981584564626	3.6181811342348027	3.6809282419059386	3.721342019131751	3.6123088093023554	3.730019432389279
+range	0	0.16481859410430846	0	133.83924520297356	4.463244653000163	128.01574419604964	133.20603295282643	139.9467983915062	127.9063879291692	141.81933928311526
+range	0	0.16481859410430846	1	119.78157894604423	3.5864824371740034	115.08872085386776	119.28300659405252	124.68291540833121	115.00002553505352	126.17361509842159
+range	0	0.16481859410430846	2	5.037057411264364	0.5750303909826195	4.2758495848113505	4.9639127085639565	5.818540617693619	4.261072390067542	6.048651360075343
+range	0	0.16481859410430846	3	3.866961620995509	0.10830483757801389	3.7250129244064842	3.852085554594609	4.014858678780829	3.7223200026782033	4.059632274792904
+range	0.2381519274376418	0.25481859410430846	0	574.2863211701957	--undefined--	574.2863211701957	574.2863211701957	574.2863211701957	574.2863211701957	574.2863211701957
+range	0.2381519274376418	0.25481859410430846	1	393.2419996587902	--undefined--	393.2419996587902	393.2419996587902	393.2419996587902	393.2419996587902	393.2419996587902
+range	0.2381519274376418	0.25481859410430846	2	30.261242385856455	--undefined--	30.261242385856455	30.261242385856455	30.261242385856455	30.261242385856455	30.261242385856455
+range	0.2381519274376418	0.25481859410430846	3	11.214918841311992	--undefined--	11.214918841311992	11.214918841311992	11.214918841311992	11.214918841311992	11.214918841311992
+range	0.23981859410430847	0.2664852607709751	0	568.5856343251957	5.654226725520445	563.0236018122355	568.759602451095	574.4773675000874	562.4261682524016	574.2863211701957
+range	0.23981859410430847	0.2664852607709751	1	390.4408626300622	2.780660166779706	387.70459367503065	390.52879269626584	393.3355388724268	387.40756170202883	393.2419996587902
+range	0.23981859410430847	0.2664852607709751	2	30.087889445688898	0.17222667726934535	29.91835593594423	30.093478030251305	30.267011237805086	29.89976261114591	30.261242385856455
+range	0.23981859410430847	0.2664852607709751	3	11.146843116864042	0.06759774179793988	11.080316644676921	11.1490005434968	11.217189322761344	11.073068668797688	11.214918841311992
+range	0.23881859410430847	0.2411519274376418	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.23881859410430847	0.2411519274376418	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.23881859410430847	0.2411519274376418	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.23881859410430847	0.2411519274376418	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.23581859410430847	0.2791519274376418	0	566.9461642938603	6.182599943364083	559.7089894738917	565.1433470309114	574.2863211701957	559.7089894738917	574.2863211701957
+range	0.23581859410430847	0.2791519274376418	1	389.6326900192437	3.043380432581411	386.06414553394984	388.7509778701078	393.2419996587902	386.06414553394984	393.2419996587902
+range	0.23581859410430847	0.2791519274376418	2	30.037718141332313	0.1886728960976386	29.816123028159343	29.983402194132474	30.261242385856455	29.816123028159343	30.261242385856455
+range	0.23581859410430847	0.2791519274376418	3	11.127180468544154	0.07400861371124916	11.040350277420238	11.105787060175139	11.214918841311992	11.040350277420238	11.214918841311992
+range	0	0.2381519274376418	0	131.48900100899434	5.305113666673306	125.61783551675144	130.47711156984775	139.84394279057554	123.46446106006337	141.81933928311526
+range	0	0.2381519274376418	1	117.8831327169452	4.275109714373526	113.13987397348063	117.08151041488416	124.60091458774045	111.38432177897916	126.17361509842159
+range	0	0.2381519274376418	2	4.725977659860564	0.6937498974426605	3.9482728479117255	4.6053561183736935	5.805810463522146	3.649149904381613	6.048651360075343
+range	0	0.2381519274376418	3	3.8094577527935853	0.12931491306648774	3.665771872361695	3.7854540522561066	4.012393710180117	3.6123088093023554	4.059632274792904
+range	0.31481859410430846	0.3314852607709751	0	574.2042188917802	--undefined--	572.0341125246572	573.8300626215865	575.6260127185159	572.7075938110057	574.9525314321673
+range	0.31481859410430846	0.3314852607709751	1	393.20159002236124	--undefined--	392.1395443105539	393.01847869273934	393.89741307492477	392.46914470387344	393.56781268160523
+range	0.31481859410430846	0.3314852607709751	2	30.25873773876107	--undefined--	30.193265971605932	30.247449503044667	30.3016330344834	30.213584795895457	30.281314210193877
+range	0.31481859410430846	0.3314852607709751	3	11.213936223834764	--undefined--	11.188161059575014	11.209492229996878	11.23082340041874	11.196160248483213	11.222824211510542
+range	0.3164852607709751	0.3431519274376418	0	569.2431865096081	4.323825587465197	565.6310541369345	567.3200283329942	574.9525314321673	565.532826224182	574.9525314321673
+range	0.3164852607709751	0.3431519274376418	1	390.76607209263824	2.1232086286876704	388.99146737227005	389.82349275095385	393.56781268160523	388.9431011512268	393.56781268160523
+range	0.3164852607709751	0.3431519274376418	2	30.108142632639673	0.13131490668348184	29.998335945717265	30.0499535635928	30.281314210193877	29.995336761808066	30.281314210193877
+range	0.3164852607709751	0.3431519274376418	3	11.154764324917155	0.05158851705860506	11.111638716804524	11.131876992754918	11.222824211510542	11.110462443974106	11.222824211510542
+range	0.3154852607709751	0.31781859410430846	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3154852607709751	0.31781859410430846	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3154852607709751	0.31781859410430846	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3154852607709751	0.31781859410430846	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.3124852607709751	0.35581859410430844	0	565.5388196768533	7.197867517436066	553.7855303433479	566.0369775366186	574.0545563837027	551.7758330803789	574.9525314321673
+range	0.3124852607709751	0.35581859410430844	1	388.9358217286952	3.5552643961349895	383.120427658001	389.1915489875637	393.1283454905125	382.1255976631836	393.56781268160523
+range	0.3124852607709751	0.35581859410430844	2	29.9942637737584	0.2211479747293834	29.63192362606366	30.01075563808846	30.254222444474507	29.56991122828479	30.281314210193877
+range	0.3124852607709751	0.35581859410430844	3	11.11019934449965	0.0865589047528573	10.968529781004317	11.116506486189984	11.21215862629961	10.944290795120663	11.222824211510542
+range	0	0.31481859410430846	0	212.1292164321177	172.4575572117924	126.07358771413573	133.17809739183696	564.757938809334	123.46446106006337	574.2863211701957
+range	0	0.31481859410430846	1	168.20712480996346	107.6465643253713	113.51100353710544	119.26051768468741	388.56072619827563	111.38432177897916	393.2419996587902
+range	0	0.31481859410430846	2	9.413337008281259	10.039239113301052	4.01118945527496	4.96028201752079	29.97157560173461	3.649149904381613	30.261242385856455
+range	0	0.31481859410430846	3	5.164591589043691	2.8991771964193993	3.677066496578122	3.8514057301352835	11.1011560755391	3.6123088093023554	11.214918841311992
+range	0.38815192743764176	0.4048185941043084	0	567.1379658779312	--undefined--	567.1379658779312	567.1379658779312	567.1379658779312	567.1379658779312	567.1379658779312
+range	0.38815192743764176	0.4048185941043084	1	389.7338653327919	--undefined--	389.7338653327919	389.7338653327919	389.7338653327919	389.7338653327919	389.7338653327919
+range	0.38815192743764176	0.4048185941043084	2	30.044396853241672	--undefined--	30.044396853241672	30.044396853241672	30.044396853241672	30.044396853241672	30.044396853241672
+range	0.38815192743764176	0.4048185941043084	3	11.129697391932371	--undefined--	11.129697391932371	11.129697391932371	11.129697391932371	11.129697391932371	11.129697391932371
+range	0.3898185941043084	0.4164852607709751	0	530.3401100990357	33.204822319801124	513.6686184718127	516.1706229873204	576.4612428621167	491.4907467006831	567.1379658779312
+range	0.3898185941043084	0.4164852607709751	1	371.13933784627136	16.873867883667714	362.75874503242574	364.05070502829966	394.4419372736687	351.0400913490803	389.7338653327919
+range	0.3898185941043084	0.4164852607709751	2	28.86047176352073	1.081279165760981	28.330089353733108	28.414176421478462	30.343860647661515	27.54765744140549	30.044396853241672
+range	0.3898185941043084	0.4164852607709751	3	10.673330154223395	0.4150095950892098	10.468047256272422	10.499996506594584	11.245214190322503	10.175814458185936	11.129697391932371
+range	0.3888185941043084	0.39115192743764177	0	567.1379658779312	--undefined--	--undefined--	--undefined--	--undefined--	567.1379658779312	567.1379658779312
+range	0.3888185941043084	0.39115192743764177	1	389.7338653327919	--undefined--	--undefined--	--undefined--	--undefined--	389.7338653327919	389.7338653327919
+range	0.3888185941043084	0.39115192743764177	2	30.04439685324167	--undefined--	--undefined--	--undefined--	--undefined--	30.044396853241672	30.044396853241672
+range	0.3888185941043084	0.39115192743764177	3	11.129697391932371	--undefined--	--undefined--	--undefined--	--undefined--	11.129697391932371	11.129697391932371
+range	0.3858185941043084	0.42915192743764174	0	507.1937299876483	44.71533549279413	467.2124556363348	491.4907467006831	566.920417979447	466.89901097453946	572.1430453722944
+range	0.3858185941043084	0.42915192743764174	1	358.9742929286485	23.078749767464167	338.19659233156295	351.0400913490803	389.6267253027865	338.02715778128135	392.1901614619288
+range	0.3858185941043084	0.42915192743764174	2	28.05271158009334	1.503974413288569	26.68893621075823	27.54765744140549	30.03775178025847	26.677328057248147	30.196225829200383
+range	0.3858185941043084	0.42915192743764174	3	10.37053297019957	0.5708090304915756	9.8553903706648	10.175814458185936	11.127091547263015	9.851129769100707	11.189367017061972
+range	0	0.38815192743764176	0	329.62348326908807	218.86438235540334	126.37874567462865	139.96394099166133	572.5085522471695	123.46446106006337	574.9525314321673
+range	0	0.38815192743764176	1	241.6308972290858	136.6981472510588	113.75919466818259	124.696582211763	392.37162239500367	111.38432177897916	393.56781268160523
+range	0	0.38815192743764176	2	16.264171204425264	12.751461094612392	4.05303819392973	5.820662310055532	30.207566238180263	3.649149904381613	30.281314210193877
+range	0	0.38815192743764176	3	7.142750115487194	3.6822860662028236	3.684614237192423	4.015269506880948	11.193792515484363	3.6123088093023554	11.222824211510542
+range	0.4648185941043084	0.4814852607709751	0	520.6050404566734	29.41834939952745	481.13171966844385	531.1097600950252	545.7005184654901	481.0145182435826	545.7521522559495
+range	0.4648185941043084	0.4814852607709751	1	366.1655099220478	15.242261227534064	345.67164426506594	371.6969052960983	379.07699080413846	345.6091580710188	379.10291389062843
+range	0.4648185941043084	0.4814852607709751	2	28.539612761237173	0.9962971429488529	27.197178368033665	28.907222720259334	29.377312275018628	27.192965266370162	29.37895097655404
+range	0.4648185941043084	0.4814852607709751	3	10.55074308075159	0.3774324526534062	10.042902766711292	10.68848840578853	10.869661138482869	10.041339491393693	10.87029585681345
+range	0.4664852607709751	0.49315192743764175	0	514.1441855030516	30.511361722689774	481.0145182435826	525.7010292426419	545.2358143513557	481.0145182435826	545.4939833036526
+range	0.4664852607709751	0.49315192743764175	1	362.8226151117094	15.826046681515743	345.6091580710188	368.9452635126284	378.843683025729	345.6091580710188	378.9732984581787
+range	0.4664852607709751	0.49315192743764175	2	28.321423865602643	1.0356508135518763	27.192965266370162	28.730910713879652	29.362563961199918	27.192965266370162	29.37075746887698
+range	0.4664852607709751	0.49315192743764175	3	10.46800612379226	0.3920411503527859	10.041339491393693	10.620801267580546	10.863948673507636	10.041339491393693	10.867122265160543
+range	0.4654852607709751	0.4678185941043084	0	545.4681664084229	--undefined--	--undefined--	--undefined--	--undefined--	545.287448141815	545.6488846750307
+range	0.4654852607709751	0.4678185941043084	1	378.9603369149338	--undefined--	--undefined--	--undefined--	--undefined--	378.86960611221895	379.05106771764855
+range	0.4654852607709751	0.4678185941043084	2	29.369938118109275	--undefined--	--undefined--	--undefined--	--undefined--	29.36420266273533	29.375673573483216
+range	0.4654852607709751	0.4678185941043084	3	10.866804905995252	--undefined--	--undefined--	--undefined--	--undefined--	10.864583391838217	10.869026420152286
+range	0.46248526077097507	0.5058185941043084	0	520.4404673829133	30.231494919217006	481.13171966844385	531.1097600950252	545.7005184654901	481.0145182435826	549.1005230837765
+range	0.46248526077097507	0.5058185941043084	1	366.0630846174476	15.654195408096209	345.67164426506594	371.6969052960983	379.07699080413846	345.6091580710188	380.779931773447
+range	0.46248526077097507	0.5058185941043084	2	28.531746142979625	1.0225953535061725	27.197178368033665	28.907222720259334	29.377312275018628	27.192965266370162	29.484705158025122
+range	0.46248526077097507	0.5058185941043084	3	10.548056706535274	0.3875516829594706	10.042902766711292	10.68848840578853	10.869661138482869	10.041339491393693	10.911322517654867
+range	0	0.4648185941043084	0	384.70473392793997	205.57581620354853	127.50739873097265	536.2987443727826	568.8223282530716	123.46446106006337	574.9525314321673
+range	0	0.4648185941043084	1	277.3731386154478	129.17315418141553	114.67618291603885	374.3372992355326	390.56237808565453	111.38432177897916	393.56781268160523
+range	0	0.4648185941043084	2	19.768619613719796	12.156300952933162	4.2069499098820895	29.076442507294406	30.09572204762938	3.649149904381613	30.281314210193877
+range	0	0.4648185941043084	3	8.119262132411805	3.4878991693939496	3.7124834675200207	10.753443709557253	11.149839857301798	3.6123088093023554	11.222824211510542
+range	0.5381519274376417	0.5548185941043084	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5381519274376417	0.5548185941043084	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5381519274376417	0.5548185941043084	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5381519274376417	0.5548185941043084	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5398185941043084	0.566485260770975	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5398185941043084	0.566485260770975	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5398185941043084	0.566485260770975	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5398185941043084	0.566485260770975	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5388185941043084	0.5411519274376417	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5388185941043084	0.5411519274376417	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5388185941043084	0.5411519274376417	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5388185941043084	0.5411519274376417	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5358185941043084	0.5791519274376418	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5358185941043084	0.5791519274376418	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5358185941043084	0.5791519274376418	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.5358185941043084	0.5791519274376418	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.5381519274376417	0	396.44112787635106	199.8939287593569	127.75965256717552	530.9998868077123	567.8833908030232	123.46446106006337	574.9525314321673
+range	0	0.5381519274376417	1	285.0841042002992	125.77940034668272	114.88091666456393	371.6412813740805	390.1005747514666	111.38432177897916	393.56781268160523
+range	0	0.5381519274376417	2	20.53583152604096	11.860692173174982	4.2411591587664015	28.903676610587027	30.067116745106517	3.649149904381613	30.281314210193877
+range	0	0.5381519274376417	3	8.33084992952777	3.398128128302526	3.718701961266704	10.6871224885689	11.138613066959998	3.6123088093023554	11.222824211510542
+range	0.6148185941043085	0.6314852607709752	0	547.4873885308724	5.641800852276437	539.4898276793533	547.9581648890992	553.9668574166868	539.42432851261	553.9668574166868
+range	0.6148185941043085	0.6314852607709752	1	379.96754705084356	2.8300687845646855	375.9505966850831	380.2090830577554	383.21081023720086	375.9179165798363	383.21081023720086
+range	0.6148185941043085	0.6314852607709752	2	29.43319198777067	0.17875084015984136	29.179149087757118	29.448789018719673	29.63759598812648	29.177096181766345	29.63759598812648
+range	0.6148185941043085	0.6314852607709752	3	10.891410167571738	0.06927293734167016	10.793041294809747	10.897368309005671	10.970737216904553	10.792242873457239	10.970737216904553
+range	0.6164852607709752	0.6431519274376418	0	549.3453552723512	5.480685362955954	541.5855317280556	548.7956770821567	555.8001630422992	539.42432851261	556.539154978018
+range	0.6164852607709752	0.6431519274376418	1	380.89754142223717	2.744563107617459	377.005179877084	380.6282982084813	384.12312497238264	375.9179165798363	384.4908468346036
+range	0.6164852607709752	0.6431519274376418	2	29.491805075209964	0.17305456586050416	29.245968978451778	29.475209247801047	29.69475934437292	29.177096181766345	29.717798292972905
+range	0.6164852607709752	0.6431519274376418	3	10.914156987987989	0.06714008605994655	10.818883224500127	10.907621879911801	10.9930062239798	10.792242873457239	11.001981858786579
+range	0.6154852607709752	0.6178185941043085	0	553.9668574166868	--undefined--	--undefined--	--undefined--	--undefined--	553.9668574166868	553.9668574166868
+range	0.6154852607709752	0.6178185941043085	1	383.21081023720086	--undefined--	--undefined--	--undefined--	--undefined--	383.21081023720086	383.21081023720086
+range	0.6154852607709752	0.6178185941043085	2	29.63759598812648	--undefined--	--undefined--	--undefined--	--undefined--	29.63759598812648	29.63759598812648
+range	0.6154852607709752	0.6178185941043085	3	10.970737216904553	--undefined--	--undefined--	--undefined--	--undefined--	10.970737216904553	10.970737216904553
+range	0.6124852607709752	0.6558185941043085	0	549.3453552723512	5.480685362955952	541.5855317280556	548.7956770821567	555.8001630422992	539.42432851261	556.539154978018
+range	0.6124852607709752	0.6558185941043085	1	380.89754142223717	2.744563107617457	377.005179877084	380.6282982084813	384.12312497238264	375.9179165798363	384.4908468346036
+range	0.6124852607709752	0.6558185941043085	2	29.49180507520996	0.1730545658605041	29.245968978451778	29.475209247801047	29.69475934437292	29.177096181766345	29.717798292972905
+range	0.6124852607709752	0.6558185941043085	3	10.914156987987987	0.06714008605994652	10.818883224500127	10.907621879911801	10.9930062239798	10.792242873457239	11.001981858786579
+range	0	0.6148185941043085	0	396.44112787635106	199.8939287593569	127.75965256717552	530.9998868077123	567.8833908030232	123.46446106006337	574.9525314321673
+range	0	0.6148185941043085	1	285.0841042002992	125.77940034668272	114.88091666456393	371.6412813740805	390.1005747514666	111.38432177897916	393.56781268160523
+range	0	0.6148185941043085	2	20.53583152604096	11.860692173174982	4.2411591587664015	28.903676610587027	30.067116745106517	3.649149904381613	30.281314210193877
+range	0	0.6148185941043085	3	8.33084992952777	3.398128128302526	3.718701961266704	10.6871224885689	11.138613066959998	3.6123088093023554	11.222824211510542
+range	0.6881519274376418	0.7048185941043085	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6881519274376418	0.7048185941043085	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6881519274376418	0.7048185941043085	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6881519274376418	0.7048185941043085	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6898185941043085	0.7164852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6898185941043085	0.7164852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6898185941043085	0.7164852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6898185941043085	0.7164852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6888185941043085	0.6911519274376418	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6888185941043085	0.6911519274376418	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6888185941043085	0.6911519274376418	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6888185941043085	0.6911519274376418	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6858185941043085	0.7291519274376418	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6858185941043085	0.7291519274376418	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6858185941043085	0.7291519274376418	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.6858185941043085	0.7291519274376418	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.6881519274376418	0	413.91589672160825	194.23893500804527	127.9464308822428	540.6192772289222	567.2289971054627	123.46446106006337	574.9525314321673
+range	0	0.6881519274376418	1	296.03421131137776	122.18713480088171	115.0324971009124	376.5201790199143	389.77867904187286	111.38432177897916	393.56781268160523
+range	0	0.6881519274376418	2	21.559371360231705	11.515451570289475	4.266478176869106	29.21531769002651	30.047175208417237	3.649149904381613	30.281314210193877
+range	0	0.6881519274376418	3	8.626085021923224	3.3006403761134737	3.7233057819620328	10.807009130823886	11.130787192343645	3.6123088093023554	11.222824211510542
+range	0.7648185941043084	0.7814852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7648185941043084	0.7814852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7648185941043084	0.7814852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7648185941043084	0.7814852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7664852607709751	0.7931519274376417	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7664852607709751	0.7931519274376417	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7664852607709751	0.7931519274376417	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7664852607709751	0.7931519274376417	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7654852607709751	0.7678185941043084	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7654852607709751	0.7678185941043084	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7654852607709751	0.7678185941043084	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7654852607709751	0.7678185941043084	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7624852607709751	0.8058185941043084	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7624852607709751	0.8058185941043084	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7624852607709751	0.8058185941043084	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.7624852607709751	0.8058185941043084	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.7648185941043084	0	413.91589672160825	194.23893500804527	127.9464308822428	540.6192772289222	567.2289971054627	123.46446106006337	574.9525314321673
+range	0	0.7648185941043084	1	296.03421131137776	122.18713480088171	115.0324971009124	376.5201790199143	389.77867904187286	111.38432177897916	393.56781268160523
+range	0	0.7648185941043084	2	21.559371360231705	11.515451570289475	4.266478176869106	29.21531769002651	30.047175208417237	3.649149904381613	30.281314210193877
+range	0	0.7648185941043084	3	8.626085021923224	3.3006403761134737	3.7233057819620328	10.807009130823886	11.130787192343645	3.6123088093023554	11.222824211510542
+range	0.8381519274376418	0.8548185941043085	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8381519274376418	0.8548185941043085	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8381519274376418	0.8548185941043085	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8381519274376418	0.8548185941043085	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8398185941043085	0.8664852607709751	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8398185941043085	0.8664852607709751	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8398185941043085	0.8664852607709751	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8398185941043085	0.8664852607709751	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8388185941043085	0.8411519274376418	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8388185941043085	0.8411519274376418	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8388185941043085	0.8411519274376418	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8388185941043085	0.8411519274376418	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8358185941043085	0.8791519274376418	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8358185941043085	0.8791519274376418	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8358185941043085	0.8791519274376418	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.8358185941043085	0.8791519274376418	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.8381519274376418	0	413.91589672160825	194.23893500804527	127.9464308822428	540.6192772289222	567.2289971054627	123.46446106006337	574.9525314321673
+range	0	0.8381519274376418	1	296.03421131137776	122.18713480088171	115.0324971009124	376.5201790199143	389.77867904187286	111.38432177897916	393.56781268160523
+range	0	0.8381519274376418	2	21.559371360231705	11.515451570289475	4.266478176869106	29.21531769002651	30.047175208417237	3.649149904381613	30.281314210193877
+range	0	0.8381519274376418	3	8.626085021923224	3.3006403761134737	3.7233057819620328	10.807009130823886	11.130787192343645	3.6123088093023554	11.222824211510542
+range	0.9148185941043084	0.9314852607709752	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9148185941043084	0.9314852607709752	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9148185941043084	0.9314852607709752	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9148185941043084	0.9314852607709752	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9164852607709751	0.9431519274376418	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9164852607709751	0.9431519274376418	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9164852607709751	0.9431519274376418	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9164852607709751	0.9431519274376418	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9154852607709751	0.9178185941043084	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9154852607709751	0.9178185941043084	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9154852607709751	0.9178185941043084	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9154852607709751	0.9178185941043084	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9124852607709751	0.9558185941043085	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9124852607709751	0.9558185941043085	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9124852607709751	0.9558185941043085	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.9124852607709751	0.9558185941043085	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+range	0	0.9148185941043084	0	413.91589672160825	194.23893500804527	127.9464308822428	540.6192772289222	567.2289971054627	123.46446106006337	574.9525314321673
+range	0	0.9148185941043084	1	296.03421131137776	122.18713480088171	115.0324971009124	376.5201790199143	389.77867904187286	111.38432177897916	393.56781268160523
+range	0	0.9148185941043084	2	21.559371360231705	11.515451570289475	4.266478176869106	29.21531769002651	30.047175208417237	3.649149904381613	30.281314210193877
+range	0	0.9148185941043084	3	8.626085021923224	3.3006403761134737	3.7233057819620328	10.807009130823886	11.130787192343645	3.6123088093023554	11.222824211510542
+value	0.01481859410430843	0	--undefined--	--undefined--
+value	0.01481859410430843	1	--undefined--	--undefined--
+value	0.01481859410430843	2	--undefined--	--undefined--
+value	0.01481859410430843	3	--undefined--	--undefined--
+value	0.008358087679516252	0	--undefined--	--undefined--
+value	0.016716175359032505	0	--undefined--	--undefined--
+value	0.025074263038548757	0	--undefined--	--undefined--
+value	0.046485260770975104	0	--undefined--	--undefined--
+value	0.04179043839758126	0	--undefined--	--undefined--
+value	0.050148526077097515	0	--undefined--	--undefined--
+value	0.058506613756613764	0	--undefined--	--undefined--
+value	0.07815192743764177	0	--undefined--	--undefined--
+value	0.07522278911564627	0	--undefined--	--undefined--
+value	0.08358087679516252	0	--undefined--	--undefined--
+value	0.08358087679516252	1	--undefined--	--undefined--
+value	0.08358087679516252	2	--undefined--	--undefined--
+value	0.08358087679516252	3	--undefined--	--undefined--
+value	0.09193896447467877	0	--undefined--	--undefined--
+value	0.11315192743764177	0	141.81933928311526	141.81933928311526
+value	0.10865513983371128	0	--undefined--	--undefined--
+value	0.11701322751322753	0	139.7925149901102	140.48489839088393
+value	0.12537131519274378	0	137.24585286599182	137.15549202642373
+value	0.14481859410430845	0	132.0278693530602	132.0278693530602
+value	0.14208749055177627	0	133.23396851381588	133.016063863854
+value	0.15044557823129254	0	129.8423370347817	130.2383154352277
+value	0.15880366591080877	0	129.4826374162081	129.255459467075
+value	0.17648526077097512	0	126.03456469612841	126.1321222411467
+value	0.17648526077097512	1	113.47926024412028	113.55861847658318
+value	0.17648526077097512	2	4.005833326341027	4.01922364867586
+value	0.17648526077097512	3	3.676101060246168	3.6785146510760534
+value	0.17551984126984127	0	126.229679786165	126.18863261501275
+value	0.18387792894935753	0	123.46446106006337	123.79774052248987
+value	0.1922360166288738	0	--undefined--	--undefined--
+value	0.2081519274376418	0	--undefined--	--undefined--
+value	0.2089521919879063	0	--undefined--	--undefined--
+value	0.21731027966742256	0	--undefined--	--undefined--
+value	0.2256683673469388	0	--undefined--	--undefined--
+value	0.2431519274376418	0	--undefined--	--undefined--
+value	0.2423845427059713	0	--undefined--	--undefined--
+value	0.25074263038548755	0	--undefined--	--undefined--
+value	0.25074263038548755	1	--undefined--	--undefined--
+value	0.25074263038548755	2	--undefined--	--undefined--
+value	0.25074263038548755	3	--undefined--	--undefined--
+value	0.25910071806500384	0	572.3758578712786	569.7687087594767
+value	0.2748185941043084	0	--undefined--	--undefined--
+value	0.2758168934240363	0	--undefined--	--undefined--
+value	0.28417498110355255	0	--undefined--	--undefined--
+value	0.29253306878306884	0	--undefined--	--undefined--
+value	0.3064852607709751	0	--undefined--	--undefined--
+value	0.3092492441421013	0	--undefined--	--undefined--
+value	0.31760733182161754	0	--undefined--	--undefined--
+value	0.32596541950113384	0	--undefined--	--undefined--
+value	0.3381519274376418	0	565.6310541369345	565.6310541369345
+value	0.3381519274376418	1	388.99146737227005	388.99146737227005
+value	0.3381519274376418	2	29.998335945717265	29.998335945717265
+value	0.3381519274376418	3	11.111638716804524	11.111638716804524
+value	0.3426815948601663	0	567.3200283329942	566.0789435917997
+value	0.35103968253968254	0	553.4531458399059	555.5578021853217
+value	0.35939777021919883	0	557.6860278813342	557.8234221857849
+value	0.37315192743764175	0	--undefined--	--undefined--
+value	0.3761139455782313	0	--undefined--	--undefined--
+value	0.3844720332577476	0	574.2880794413072	574.2880794413072
+value	0.3928301209372638	0	--undefined--	--undefined--
+value	0.4048185941043084	0	--undefined--	--undefined--
+value	0.40954629629629635	0	566.4128062163173	545.3959655107178
+value	0.4179043839758126	0	468.8958741769689	472.25180195543425
+value	0.4179043839758126	1	339.1061109997558	340.8786182851996
+value	0.4179043839758126	2	26.751211017786986	26.869504080705376
+value	0.4179043839758126	3	9.878256785045757	9.922451858947527
+value	0.4262624716553288	0	468.42049848394726	468.2058696059752
+value	0.4364852607709751	0	537.6645477191286	536.9816460459556
+value	0.44297864701436135	0	543.2547111436679	542.580006243555
+value	0.4513367346938776	0	550.3076490340242	550.1966023096761
+value	0.4596948223733938	0	--undefined--	--undefined--
+value	0.4681519274376418	0	545.2358143513557	545.2358143513557
+value	0.47641099773242634	0	525.7010292426419	504.9132364923009
+value	0.4847690854119426	0	--undefined--	--undefined--
+value	0.4931271730914588	0	--undefined--	--undefined--
+value	0.5031519274376418	0	--undefined--	--undefined--
+value	0.5031519274376418	1	--undefined--	--undefined--
+value	0.5031519274376418	2	--undefined--	--undefined--
+value	0.5031519274376418	3	--undefined--	--undefined--
+value	0.5098433484504913	0	--undefined--	--undefined--
+value	0.5182014361300077	0	--undefined--	--undefined--
+value	0.5265595238095239	0	--undefined--	--undefined--
+value	0.5348185941043084	0	--undefined--	--undefined--
+value	0.5432756991685563	0	--undefined--	--undefined--
+value	0.5516337868480726	0	--undefined--	--undefined--
+value	0.5599918745275889	0	--undefined--	--undefined--
+value	0.5698185941043085	0	--undefined--	--undefined--
+value	0.5767080498866213	0	--undefined--	--undefined--
+value	0.5850661375661377	0	--undefined--	--undefined--
+value	0.5850661375661377	1	--undefined--	--undefined--
+value	0.5850661375661377	2	--undefined--	--undefined--
+value	0.5850661375661377	3	--undefined--	--undefined--
+value	0.5934242252456539	0	--undefined--	--undefined--
+value	0.5981519274376418	0	--undefined--	--undefined--
+value	0.6101404006046863	0	--undefined--	--undefined--
+value	0.6184984882842026	0	553.9668574166868	553.2034636662845
+value	0.6268565759637189	0	549.6331892752141	545.6914237570948
+value	0.6331519274376418	0	546.4755078416941	547.2168363653966
+value	0.6435727513227515	0	--undefined--	--undefined--
+value	0.6519308390022677	0	--undefined--	--undefined--
+value	0.6602889266817838	0	--undefined--	--undefined--
+value	0.6648185941043084	0	--undefined--	--undefined--
+value	0.6648185941043084	1	--undefined--	--undefined--
+value	0.6648185941043084	2	--undefined--	--undefined--
+value	0.6648185941043084	3	--undefined--	--undefined--
+value	0.6770051020408164	0	--undefined--	--undefined--
+value	0.6853631897203326	0	--undefined--	--undefined--
+value	0.6937212773998489	0	--undefined--	--undefined--
+value	0.6998185941043085	0	--undefined--	--undefined--
+value	0.7104374527588815	0	--undefined--	--undefined--
+value	0.7187955404383977	0	--undefined--	--undefined--
+value	0.7271536281179138	0	--undefined--	--undefined--
+value	0.7281519274376418	0	--undefined--	--undefined--
+value	0.7438698034769464	0	--undefined--	--undefined--
+value	0.7522278911564626	0	--undefined--	--undefined--
+value	0.7522278911564626	1	--undefined--	--undefined--
+value	0.7522278911564626	2	--undefined--	--undefined--
+value	0.7522278911564626	3	--undefined--	--undefined--
+value	0.7605859788359789	0	--undefined--	--undefined--
+value	0.7631519274376418	0	--undefined--	--undefined--
+value	0.7773021541950115	0	--undefined--	--undefined--
+value	0.7856602418745277	0	--undefined--	--undefined--
+value	0.7940183295540438	0	--undefined--	--undefined--
+value	0.7948185941043084	0	--undefined--	--undefined--
+value	0.8107345049130764	0	--undefined--	--undefined--
+value	0.8190925925925927	0	--undefined--	--undefined--
+value	0.8274506802721089	0	--undefined--	--undefined--
+value	0.8298185941043085	0	--undefined--	--undefined--
+value	0.8298185941043085	1	--undefined--	--undefined--
+value	0.8298185941043085	2	--undefined--	--undefined--
+value	0.8298185941043085	3	--undefined--	--undefined--
+value	0.8441668556311415	0	--undefined--	--undefined--
+value	0.8525249433106576	0	--undefined--	--undefined--
+value	0.8608830309901738	0	--undefined--	--undefined--
+value	0.8581519274376418	0	--undefined--	--undefined--
+value	0.8775992063492064	0	--undefined--	--undefined--
+value	0.8859572940287227	0	--undefined--	--undefined--
+value	0.894315381708239	0	--undefined--	--undefined--
+value	0.8931519274376418	0	--undefined--	--undefined--
+value	0.9110315570672715	0	--undefined--	--undefined--
+value	0.9193896447467876	0	--undefined--	--undefined--
+value	0.9193896447467876	1	--undefined--	--undefined--
+value	0.9193896447467876	2	--undefined--	--undefined--
+value	0.9193896447467876	3	--undefined--	--undefined--
+value	0.927747732426304	0	--undefined--	--undefined--
+value	0.9248185941043084	0	--undefined--	--undefined--
+value	0.9444639077853364	0	--undefined--	--undefined--
+value	0.9528219954648527	0	--undefined--	--undefined--
+value	0.961180083144369	0	--undefined--	--undefined--
+value	0.9598185941043085	0	--undefined--	--undefined--
+value	0.9778962585034014	0	--undefined--	--undefined--
+value	0.9862543461829176	0	--undefined--	--undefined--
+value	0.994612433862434	0	--undefined--	--undefined--
+value	0.9914852607709751	0	--undefined--	--undefined--
+value	0.9914852607709751	1	--undefined--	--undefined--
+value	0.9914852607709751	2	--undefined--	--undefined--
+value	0.9914852607709751	3	--undefined--	--undefined--

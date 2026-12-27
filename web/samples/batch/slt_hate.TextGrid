@@ -1,0 +1,170 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = 0 
+xmax = 1.7550625 
+tiers? <exists> 
+size = 3 
+item []: 
+    item [1]:
+        class = "IntervalTier" 
+        name = "words" 
+        xmin = 0 
+        xmax = 1.7550625 
+        intervals: size = 8 
+        intervals [1]:
+            xmin = 0.0 
+            xmax = 0.187 
+            text = "" 
+        intervals [2]:
+            xmin = 0.187 
+            xmax = 0.4245 
+            text = "Don't" 
+        intervals [3]:
+            xmin = 0.4245 
+            xmax = 0.54325 
+            text = "you" 
+        intervals [4]:
+            xmin = 0.54325 
+            xmax = 0.85575 
+            text = "see" 
+        intervals [5]:
+            xmin = 0.85575 
+            xmax = 0.9745 
+            text = "I" 
+        intervals [6]:
+            xmin = 0.9745 
+            xmax = 1.28075 
+            text = "hate" 
+        intervals [7]:
+            xmin = 1.28075 
+            xmax = 1.51825 
+            text = "you" 
+        intervals [8]:
+            xmin = 1.51825 
+            xmax = 1.7550625 
+            text = "" 
+    item [2]:
+        class = "IntervalTier" 
+        name = "phones" 
+        xmin = 0 
+        xmax = 1.7550625 
+        intervals: size = 16 
+        intervals [1]:
+            xmin = 0.0 
+            xmax = 0.187 
+            text = "" 
+        intervals [2]:
+            xmin = 0.187 
+            xmax = 0.2495 
+            text = "d" 
+        intervals [3]:
+            xmin = 0.2495 
+            xmax = 0.387 
+            text = "ow" 
+        intervals [4]:
+            xmin = 0.387 
+            xmax = 0.40575 
+            text = "n" 
+        intervals [5]:
+            xmin = 0.40575 
+            xmax = 0.4245 
+            text = "t" 
+        intervals [6]:
+            xmin = 0.4245 
+            xmax = 0.462 
+            text = "y" 
+        intervals [7]:
+            xmin = 0.462 
+            xmax = 0.54325 
+            text = "uw" 
+        intervals [8]:
+            xmin = 0.54325 
+            xmax = 0.70575 
+            text = "s" 
+        intervals [9]:
+            xmin = 0.70575 
+            xmax = 0.85575 
+            text = "iy" 
+        intervals [10]:
+            xmin = 0.85575 
+            xmax = 0.9745 
+            text = "ay" 
+        intervals [11]:
+            xmin = 0.9745 
+            xmax = 1.09325 
+            text = "hh" 
+        intervals [12]:
+            xmin = 1.09325 
+            xmax = 1.2495 
+            text = "ey" 
+        intervals [13]:
+            xmin = 1.2495 
+            xmax = 1.28075 
+            text = "t" 
+        intervals [14]:
+            xmin = 1.28075 
+            xmax = 1.36825 
+            text = "y" 
+        intervals [15]:
+            xmin = 1.36825 
+            xmax = 1.51825 
+            text = "uw" 
+        intervals [16]:
+            xmin = 1.51825 
+            xmax = 1.7550625 
+            text = "" 
+    item [3]:
+        class = "IntervalTier" 
+        name = "vowels" 
+        xmin = 0 
+        xmax = 1.7550625 
+        intervals: size = 12 
+        intervals [1]:
+            xmin = 0.0 
+            xmax = 0.2495 
+            text = "" 
+        intervals [2]:
+            xmin = 0.2495 
+            xmax = 0.387 
+            text = "ow" 
+        intervals [3]:
+            xmin = 0.387 
+            xmax = 0.462 
+            text = "" 
+        intervals [4]:
+            xmin = 0.462 
+            xmax = 0.54325 
+            text = "uw" 
+        intervals [5]:
+            xmin = 0.54325 
+            xmax = 0.70575 
+            text = "" 
+        intervals [6]:
+            xmin = 0.70575 
+            xmax = 0.85575 
+            text = "iy" 
+        intervals [7]:
+            xmin = 0.85575 
+            xmax = 0.9745 
+            text = "ay" 
+        intervals [8]:
+            xmin = 0.9745 
+            xmax = 1.09325 
+            text = "" 
+        intervals [9]:
+            xmin = 1.09325 
+            xmax = 1.2495 
+            text = "ey" 
+        intervals [10]:
+            xmin = 1.2495 
+            xmax = 1.36825 
+            text = "" 
+        intervals [11]:
+            xmin = 1.36825 
+            xmax = 1.51825 
+            text = "uw" 
+        intervals [12]:
+            xmin = 1.51825 
+            xmax = 1.7550625 
+            text = "" 

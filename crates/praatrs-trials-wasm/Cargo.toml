@@ -1,0 +1,17 @@
+[package]
+name = "praatrs-trials-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+praatrs-core = { workspace = true }
+praatrs-trials = { path = "../praatrs-trials" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+js-sys = "0.3"
+# Must be the version of the wasm-bindgen command (web/scripts/build-trials-wasm.sh).
+wasm-bindgen = "=0.2.131"

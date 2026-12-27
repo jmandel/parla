@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="What the app does, how its results compare with Praat's, keyboard, privacy, licences." />
+    <title>About praatrs</title>
+    <link rel="icon" href="./public/icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)" />
+    <!-- Colours and type as in src/styles.css. -->
+    <style>
+      :root { --bg: #ffffff; --panel: #f5f5f3; --ink: #16181d; --muted: #595e68; --line: #d3d4d6; --accent: #1d5bbf; color-scheme: light dark; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #131417; --panel: #1c1e22; --ink: #eceded; --muted: #a3a8b1; --line: #3a3d43; --accent: #8ab4ff; }
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body { background: var(--bg); color: var(--ink); font: 0.9375rem/1.5 system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif; -webkit-text-size-adjust: 100%; }
+      header { background: var(--panel); border-bottom: 1px solid var(--line); }
+      header div, main { max-width: 46rem; margin: 0 auto; padding: 0.6rem 1rem; }
+      header div { display: flex; gap: 0.6rem; align-items: center; }
+      header img { width: 1.5rem; height: 1.5rem; }
+      main { padding-bottom: 3rem; }
+      h1 { font-size: 1rem; flex: 1; }
+      h2 { font-size: 1rem; margin: 1.8rem 0 0.4rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--line); }
+      h3 { font-size: inherit; margin: 1rem 0 0.2rem; }
+      p, ul { margin: 0.5rem 0; }
+      ul { padding-left: 1.2rem; }
+      li { margin: 0.25rem 0; }
+      a { color: var(--accent); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .scroll { overflow-x: auto; margin: 0.6rem 0; }
+      table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+      th, td { text-align: left; font-weight: 400; vertical-align: top; padding: 0.2rem 0.8rem 0.2rem 0; border-bottom: 1px solid var(--line); }
+      thead th { color: var(--muted); }
+      .numbers td, .numbers thead th:not(:first-child) { text-align: right; }
+      .numbers td { white-space: nowrap; }
+      kbd { font: inherit; white-space: nowrap; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.3em; background: var(--panel); }
+      .keys td:first-child { width: 14rem; line-height: 1.8; }
+      @media (max-width: 30rem) { .keys td:first-child { width: 45%; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div><img src="./public/icon.svg" alt="" /><h1>About</h1><a href="./">Open the app</a></div>
+    </header>
+    <main>
+      <p>
+        praatrs measures, annotates and modifies recorded speech, in the browser. Its analyses are those of
+        <a href="https://praat.org">Praat</a> by Paul Boersma and David Weenink, translated from Praat’s source code (version 7.0.04)
+        into Rust and compared with that version. The interface is new. This site is not affiliated with Praat.
+      </p>
+      <ul>
+        <li><b>Analyze:</b> waveform and spectrogram with pitch, formants and intensity; measurements of a selection, including
+          harmonics-to-noise ratio, jitter, shimmer, CPPS and spectral moments; interval and point tiers, read and written as TextGrid.</li>
+        <li><b>Edit pitch &amp; duration:</b> move, add and remove pitch and duration points, and hear and save the result.</li>
+        <li><b>Batch:</b> measure many recordings, whole or by labelled intervals of a tier, into one table.</li>
+      </ul>
+      <p>
+        It does not have Praat’s scripting language, picture window, speech synthesis, listening experiments, statistics or
+        learning models. It can export a Praat script that repeats the measurements on screen.
+      </p>
+
+      <h2 id="praat">Comparison with Praat</h2>
+      <p>
+        Praat measured eleven recordings with standard and other settings. The tests repeat every one of those measurements from
+        the same audio files. These are the largest differences found.
+      </p>
+      <div class="scroll">
+        <table class="numbers">
+          <thead><tr><th scope="col">Quantity</th><th scope="col">Values compared</th><th scope="col">In the browser</th><th scope="col">Command line</th></tr></thead>
+          <tbody>
+          <!-- comparison.ts -->
+          <tr><th scope="row">Voiced or voiceless</th><td>30,110</td><td>none</td><td>none</td></tr>
+          <tr><th scope="row">Pitch</th><td>81,379</td><td>0.00007 %</td><td>0.00003 %</td></tr>
+          <tr><th scope="row">Formant frequency</th><td>45,459</td><td>0.00009 %</td><td>&lt; 0.000001 %</td></tr>
+          <tr><th scope="row">Formant bandwidth</th><td>45,459</td><td>0.0010 %</td><td>&lt; 0.000001 %</td></tr>
+          <tr><th scope="row">Intensity</th><td>33,786</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Harmonicity (HNR)</th><td>9,789</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Spectrogram</th><td>38,555</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Spectrum</th><td>9,645</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Long-term average spectrum</th><td>7,576</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Times of glottal pulses</th><td>9,824</td><td>&lt; 0.000001 ms</td><td>&lt; 0.000001 ms</td></tr>
+          <tr><th scope="row">Jitter, shimmer, H1−H2</th><td>5,005</td><td>0.000002 %</td><td>&lt; 0.000001 %</td></tr>
+          <tr><th scope="row">CPPS</th><td>4,240</td><td>0.00002 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Samples after changing pitch and duration</th><td>52,956</td><td>&lt; 0.000001 % of full scale</td><td>none</td></tr>
+          <!-- end -->
+          </tbody>
+        </table>
+      </div>
+      <p>
+        In the browser, a few frames next to digital silence are left out. What remains there is only rounding errors, and
+        Praat’s own answer changes when the recording is made louder or softer.
+        Two of the recordings come with Praat; the others are synthetic. None is of a disordered voice.
+        <a href="https://github.com/jmandel/praatrs/tree/main/parity">The recordings, Praat’s answers and the tests</a> are in the source code.
+      </p>
+      <h3>Differences on purpose</h3>
+      <ul>
+        <li><b>Zooming does not change a value.</b> Praat’s editor analyses the part in view, so a value can depend on the zoom. Here
+          the whole recording is analysed, as by the commands in Praat’s Objects window (“To Pitch…” and so on). Compare with those.</li>
+        <li><b>Voice measures use raw cross-correlation</b> with a floor of 75 Hz and a ceiling of 600 Hz, which can be changed. Praat’s editor uses the
+          pitch method that is on display. A creaky voice needs a lower floor: in the creaky sample, the voice repeats 45 to 99 times
+          per second, and this analysis gives a mean pitch of 126 Hz with a floor of 75 Hz and of 68 Hz with a floor of 40 Hz.</li>
+        <li><b>CPPS with the fit method “Robust slow”</b>, the standard one, has one value. Praat 7.0.04 gives a different one each time,
+          and on seven recordings it was always higher than here, by 0.2 to 0.65 dB. So do not expect the same number. The comparison above uses the
+          values that Praat repeats for single frames. The other two fit methods of Praat do not vary.</li>
+        <li><b>Undefined values</b> are shown as “–”.</li>
+        <li><b>MP3, OGG and M4A</b> are read by other software than in Praat. Samples from MP3 differ by up to a millionth of full scale.</li>
+      </ul>
+
+      <h2 id="trials">Trials</h2>
+      <p>
+        <a href="./trials.html">Trials</a> is a separate page for experiments with hundreds of short recordings, such as altered-feedback
+        sessions made with Audapter. It computes formants for a whole session, points out trials to check, and keeps every decision in a log.
+        It follows the procedure that the Speech Motor Neuroscience Group at the University of Wisconsin–Madison describes in its public manual
+        (<a href="https://kb.wisc.edu/smng/89601">general analysis guide</a>, <a href="https://kb.wisc.edu/smng/81114">check_dataVals</a>), and
+        reads and writes the files of the group’s tools. It is independent of the group and not endorsed by it.
+      </p>
+
+      <h2 id="keyboard">Keyboard</h2>
+      <p>On a Mac, use <kbd>⌘</kbd> for <kbd>Ctrl</kbd>. Everything can also be done by mouse or touch.</p>
+      <div class="scroll">
+        <table class="keys">
+          <tbody>
+            <tr><td><kbd>Space</kbd></td><td>Play the selection, or from the cursor; stop</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Stop playing; or remove the selection</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>O</kbd></td><td>Open</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Save: the TextGrid, the edited sound, or the table in Batch</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd>, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd></td><td>Undo, redo</td></tr>
+            <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td>Move the cursor; with <kbd>Shift</kbd>, select</td></tr>
+            <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Zoom; also <kbd>Ctrl</kbd> and wheel, or pinch</td></tr>
+            <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd></td><td>Scroll; also wheel</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2"><b>Annotating</b></th></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Add a boundary at the cursor, or around the selection</td></tr>
+            <tr><td><kbd>F2</kbd></td><td>Edit the label; also double-click</td></tr>
+            <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd> <kbd>Tab</kbd></td><td>Next or previous interval</td></tr>
+            <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Other tier</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Remove the boundary</td></tr>
+            <tr><td><kbd>Shift</kbd> and drag</td><td>Move aligned boundaries in all tiers together</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2"><b>Editing pitch and duration</b></th></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Add a point at the cursor</td></tr>
+            <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Raise or lower the point, or those in the selection</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Remove them</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="privacy">Privacy</h2>
+      <p>
+        Recordings and annotations stay on this device. They are analysed in the browser and never sent anywhere; the site has no
+        server that could receive them, no accounts, no cookies and no usage statistics. Work in progress is saved in the browser’s
+        storage and is lost if you clear it. That storage belongs to the whole address joshuamandel.com, so other pages there could
+        read it too. The page itself comes from GitHub Pages, and GitHub sees that it was requested.
+      </p>
+
+      <h2 id="browsers">Browsers and recording</h2>
+      <p>
+        Tested in Chromium only so far. It needs Chrome or Edge 110, Firefox 115, Safari 16.4, or later.
+        Echo cancellation, noise suppression and automatic gain are switched off for recording, since they change the voice. Chrome and Edge
+        give the app the sound of the microphone directly. In other browsers it passes through the browser’s audio system, which now
+        and then may lose about a hundredth of a second; for measurements that depend on exact timing, record in Chrome or Edge.
+      </p>
+
+      <h2 id="licences">Licences and credits</h2>
+      <p>
+        Paul Boersma and David Weenink (University of Amsterdam) wrote Praat, and the methods are theirs or were implemented by them. In
+        publications, cite Praat for the methods, and name praatrs as the software used.
+        Both programs are free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License</a>,
+        version 3 or later, and come without any warranty.
+      </p>
+      <ul>
+        <li><a href="https://github.com/jmandel/praatrs">Source code</a></li>
+        <li><a href="./licences.txt">Notices of other software in this site</a></li>
+        <li><a href="./samples/LICENSES.md">Sources and licences of the sample recordings</a>: CMU ARCTIC (Carnegie Mellon University) and
+          VocalSet (Wilkins, Seetharaman, Wahl and Pardo, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</li>
+      </ul>
+    </main>
+  </body>
+</html>

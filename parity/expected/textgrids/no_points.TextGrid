@@ -1,0 +1,14 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = -1.5 
+xmax = 1e-06 
+tiers? <exists> 
+size = 1 
+item []: 
+    item [1]:
+        class = "TextTier" 
+        name = "only" 
+        xmin = -1.5 
+        xmax = 1e-06 
+        points: size = 0 

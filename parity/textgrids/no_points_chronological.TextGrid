@@ -1,0 +1,4 @@
+"Praat chronological TextGrid text file"
+-1.5 1e-06   ! Time domain.
+1   ! Number of tiers.
+"TextTier" "only" -1.5 1e-06

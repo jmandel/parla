@@ -1,0 +1,600 @@
+set	1
+range	0	0.5
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.065	0.165
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.13	0.1925
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.195	0.24045454545454548
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.26	0.2957142857142857
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.325	0.35441176470588237
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.39	0.41500000000000004
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+at	0.03937007874015748
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.07874015748031496
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.11811023622047245
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.15748031496062992
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.1968503937007874
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.2362204724409449
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.2755905511811024
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.31496062992125984
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.35433070866141736
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.3937007874015748
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.4330708661417323
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.4724409448818898
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	--undefined--	--undefined--
+harmonicity_at	--undefined--
+set	2
+range	0	0.5
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.065	0.165
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.13	0.1925
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.195	0.24045454545454548
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.26	0.2957142857142857
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.325	0.35441176470588237
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.39	0.41500000000000004
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+at	0.03937007874015748
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	--undefined--	--undefined--
+harmonicity_at	--undefined--
+at	0.07874015748031496
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.11811023622047245
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.15748031496062992
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.1968503937007874
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.2362204724409449
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.2755905511811024
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.31496062992125984
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.35433070866141736
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.3937007874015748
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.4330708661417323
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.4724409448818898
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	--undefined--	--undefined--
+harmonicity_at	--undefined--
+set	3
+range	0	0.5
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.065	0.165
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.13	0.1925
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.195	0.24045454545454548
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.26	0.2957142857142857
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.325	0.35441176470588237
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+range	0.39	0.41500000000000004
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+at	0.03937007874015748
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.07874015748031496
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.11811023622047245
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.15748031496062992
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.1968503937007874
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.2362204724409449
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.2755905511811024
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.31496062992125984
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.35433070866141736
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.3937007874015748
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.4330708661417323
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.4724409448818898
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--

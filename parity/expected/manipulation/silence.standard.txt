@@ -1,0 +1,1134 @@
+settings	0.01	75	600
+result same	1	8000	0.5
+block	0	200	0	0
+block	200	400	0	0
+block	400	600	0	0
+block	600	800	0	0
+block	800	1000	0	0
+block	1000	1200	0	0
+block	1200	1400	0	0
+block	1400	1600	0	0
+block	1600	1800	0	0
+block	1800	2000	0	0
+block	2000	2200	0	0
+block	2200	2400	0	0
+block	2400	2600	0	0
+block	2600	2800	0	0
+block	2800	3000	0	0
+block	3000	3200	0	0
+block	3200	3400	0	0
+block	3400	3600	0	0
+block	3600	3800	0	0
+block	3800	4000	0	0
+block	4000	4200	0	0
+block	4200	4400	0	0
+block	4400	4600	0	0
+block	4600	4800	0	0
+block	4800	5000	0	0
+block	5000	5200	0	0
+block	5200	5400	0	0
+block	5400	5600	0	0
+block	5600	5800	0	0
+block	5800	6000	0	0
+block	6000	6200	0	0
+block	6200	6400	0	0
+block	6400	6600	0	0
+block	6600	6800	0	0
+block	6800	7000	0	0
+block	7000	7200	0	0
+block	7200	7400	0	0
+block	7400	7600	0	0
+block	7600	7800	0	0
+block	7800	8000	0	0
+sample	26	0
+sample	106	0
+sample	186	0
+sample	266	0
+sample	346	0
+sample	426	0
+sample	506	0
+sample	586	0
+sample	666	0
+sample	746	0
+sample	826	0
+sample	906	0
+sample	986	0
+sample	1066	0
+sample	1146	0
+sample	1226	0
+sample	1306	0
+sample	1386	0
+sample	1466	0
+sample	1546	0
+sample	1626	0
+sample	1706	0
+sample	1786	0
+sample	1866	0
+sample	1946	0
+sample	2026	0
+sample	2106	0
+sample	2186	0
+sample	2266	0
+sample	2346	0
+sample	2426	0
+sample	2506	0
+sample	2586	0
+sample	2666	0
+sample	2746	0
+sample	2826	0
+sample	2906	0
+sample	2986	0
+sample	3066	0
+sample	3146	0
+sample	3226	0
+sample	3306	0
+sample	3386	0
+sample	3466	0
+sample	3546	0
+sample	3626	0
+sample	3706	0
+sample	3786	0
+sample	3866	0
+sample	3946	0
+sample	4026	0
+sample	4106	0
+sample	4186	0
+sample	4266	0
+sample	4346	0
+sample	4426	0
+sample	4506	0
+sample	4586	0
+sample	4666	0
+sample	4746	0
+sample	4826	0
+sample	4906	0
+sample	4986	0
+sample	5066	0
+sample	5146	0
+sample	5226	0
+sample	5306	0
+sample	5386	0
+sample	5466	0
+sample	5546	0
+sample	5626	0
+sample	5706	0
+sample	5786	0
+sample	5866	0
+sample	5946	0
+sample	6026	0
+sample	6106	0
+sample	6186	0
+sample	6266	0
+sample	6346	0
+sample	6426	0
+sample	6506	0
+sample	6586	0
+sample	6666	0
+sample	6746	0
+sample	6826	0
+sample	6906	0
+sample	6986	0
+sample	7066	0
+sample	7146	0
+sample	7226	0
+sample	7306	0
+sample	7386	0
+sample	7466	0
+sample	7546	0
+sample	7626	0
+sample	7706	0
+sample	7786	0
+sample	7866	0
+sample	7946	0
+result raised	1	8000	0.5
+block	0	200	0	0
+block	200	400	0	0
+block	400	600	0	0
+block	600	800	0	0
+block	800	1000	0	0
+block	1000	1200	0	0
+block	1200	1400	0	0
+block	1400	1600	0	0
+block	1600	1800	0	0
+block	1800	2000	0	0
+block	2000	2200	0	0
+block	2200	2400	0	0
+block	2400	2600	0	0
+block	2600	2800	0	0
+block	2800	3000	0	0
+block	3000	3200	0	0
+block	3200	3400	0	0
+block	3400	3600	0	0
+block	3600	3800	0	0
+block	3800	4000	0	0
+block	4000	4200	0	0
+block	4200	4400	0	0
+block	4400	4600	0	0
+block	4600	4800	0	0
+block	4800	5000	0	0
+block	5000	5200	0	0
+block	5200	5400	0	0
+block	5400	5600	0	0
+block	5600	5800	0	0
+block	5800	6000	0	0
+block	6000	6200	0	0
+block	6200	6400	0	0
+block	6400	6600	0	0
+block	6600	6800	0	0
+block	6800	7000	0	0
+block	7000	7200	0	0
+block	7200	7400	0	0
+block	7400	7600	0	0
+block	7600	7800	0	0
+block	7800	8000	0	0
+sample	26	0
+sample	106	0
+sample	186	0
+sample	266	0
+sample	346	0
+sample	426	0
+sample	506	0
+sample	586	0
+sample	666	0
+sample	746	0
+sample	826	0
+sample	906	0
+sample	986	0
+sample	1066	0
+sample	1146	0
+sample	1226	0
+sample	1306	0
+sample	1386	0
+sample	1466	0
+sample	1546	0
+sample	1626	0
+sample	1706	0
+sample	1786	0
+sample	1866	0
+sample	1946	0
+sample	2026	0
+sample	2106	0
+sample	2186	0
+sample	2266	0
+sample	2346	0
+sample	2426	0
+sample	2506	0
+sample	2586	0
+sample	2666	0
+sample	2746	0
+sample	2826	0
+sample	2906	0
+sample	2986	0
+sample	3066	0
+sample	3146	0
+sample	3226	0
+sample	3306	0
+sample	3386	0
+sample	3466	0
+sample	3546	0
+sample	3626	0
+sample	3706	0
+sample	3786	0
+sample	3866	0
+sample	3946	0
+sample	4026	0
+sample	4106	0
+sample	4186	0
+sample	4266	0
+sample	4346	0
+sample	4426	0
+sample	4506	0
+sample	4586	0
+sample	4666	0
+sample	4746	0
+sample	4826	0
+sample	4906	0
+sample	4986	0
+sample	5066	0
+sample	5146	0
+sample	5226	0
+sample	5306	0
+sample	5386	0
+sample	5466	0
+sample	5546	0
+sample	5626	0
+sample	5706	0
+sample	5786	0
+sample	5866	0
+sample	5946	0
+sample	6026	0
+sample	6106	0
+sample	6186	0
+sample	6266	0
+sample	6346	0
+sample	6426	0
+sample	6506	0
+sample	6586	0
+sample	6666	0
+sample	6746	0
+sample	6826	0
+sample	6906	0
+sample	6986	0
+sample	7066	0
+sample	7146	0
+sample	7226	0
+sample	7306	0
+sample	7386	0
+sample	7466	0
+sample	7546	0
+sample	7626	0
+sample	7706	0
+sample	7786	0
+sample	7866	0
+sample	7946	0
+result lowered	1	8000	0.5
+block	0	200	0	0
+block	200	400	0	0
+block	400	600	0	0
+block	600	800	0	0
+block	800	1000	0	0
+block	1000	1200	0	0
+block	1200	1400	0	0
+block	1400	1600	0	0
+block	1600	1800	0	0
+block	1800	2000	0	0
+block	2000	2200	0	0
+block	2200	2400	0	0
+block	2400	2600	0	0
+block	2600	2800	0	0
+block	2800	3000	0	0
+block	3000	3200	0	0
+block	3200	3400	0	0
+block	3400	3600	0	0
+block	3600	3800	0	0
+block	3800	4000	0	0
+block	4000	4200	0	0
+block	4200	4400	0	0
+block	4400	4600	0	0
+block	4600	4800	0	0
+block	4800	5000	0	0
+block	5000	5200	0	0
+block	5200	5400	0	0
+block	5400	5600	0	0
+block	5600	5800	0	0
+block	5800	6000	0	0
+block	6000	6200	0	0
+block	6200	6400	0	0
+block	6400	6600	0	0
+block	6600	6800	0	0
+block	6800	7000	0	0
+block	7000	7200	0	0
+block	7200	7400	0	0
+block	7400	7600	0	0
+block	7600	7800	0	0
+block	7800	8000	0	0
+sample	26	0
+sample	106	0
+sample	186	0
+sample	266	0
+sample	346	0
+sample	426	0
+sample	506	0
+sample	586	0
+sample	666	0
+sample	746	0
+sample	826	0
+sample	906	0
+sample	986	0
+sample	1066	0
+sample	1146	0
+sample	1226	0
+sample	1306	0
+sample	1386	0
+sample	1466	0
+sample	1546	0
+sample	1626	0
+sample	1706	0
+sample	1786	0
+sample	1866	0
+sample	1946	0
+sample	2026	0
+sample	2106	0
+sample	2186	0
+sample	2266	0
+sample	2346	0
+sample	2426	0
+sample	2506	0
+sample	2586	0
+sample	2666	0
+sample	2746	0
+sample	2826	0
+sample	2906	0
+sample	2986	0
+sample	3066	0
+sample	3146	0
+sample	3226	0
+sample	3306	0
+sample	3386	0
+sample	3466	0
+sample	3546	0
+sample	3626	0
+sample	3706	0
+sample	3786	0
+sample	3866	0
+sample	3946	0
+sample	4026	0
+sample	4106	0
+sample	4186	0
+sample	4266	0
+sample	4346	0
+sample	4426	0
+sample	4506	0
+sample	4586	0
+sample	4666	0
+sample	4746	0
+sample	4826	0
+sample	4906	0
+sample	4986	0
+sample	5066	0
+sample	5146	0
+sample	5226	0
+sample	5306	0
+sample	5386	0
+sample	5466	0
+sample	5546	0
+sample	5626	0
+sample	5706	0
+sample	5786	0
+sample	5866	0
+sample	5946	0
+sample	6026	0
+sample	6106	0
+sample	6186	0
+sample	6266	0
+sample	6346	0
+sample	6426	0
+sample	6506	0
+sample	6586	0
+sample	6666	0
+sample	6746	0
+sample	6826	0
+sample	6906	0
+sample	6986	0
+sample	7066	0
+sample	7146	0
+sample	7226	0
+sample	7306	0
+sample	7386	0
+sample	7466	0
+sample	7546	0
+sample	7626	0
+sample	7706	0
+sample	7786	0
+sample	7866	0
+sample	7946	0
+result contour	1	8000	0.5
+block	0	200	0	0
+block	200	400	0	0
+block	400	600	0	0
+block	600	800	0	0
+block	800	1000	0	0
+block	1000	1200	0	0
+block	1200	1400	0	0
+block	1400	1600	0	0
+block	1600	1800	0	0
+block	1800	2000	0	0
+block	2000	2200	0	0
+block	2200	2400	0	0
+block	2400	2600	0	0
+block	2600	2800	0	0
+block	2800	3000	0	0
+block	3000	3200	0	0
+block	3200	3400	0	0
+block	3400	3600	0	0
+block	3600	3800	0	0
+block	3800	4000	0	0
+block	4000	4200	0	0
+block	4200	4400	0	0
+block	4400	4600	0	0
+block	4600	4800	0	0
+block	4800	5000	0	0
+block	5000	5200	0	0
+block	5200	5400	0	0
+block	5400	5600	0	0
+block	5600	5800	0	0
+block	5800	6000	0	0
+block	6000	6200	0	0
+block	6200	6400	0	0
+block	6400	6600	0	0
+block	6600	6800	0	0
+block	6800	7000	0	0
+block	7000	7200	0	0
+block	7200	7400	0	0
+block	7400	7600	0	0
+block	7600	7800	0	0
+block	7800	8000	0	0
+sample	26	0
+sample	106	0
+sample	186	0
+sample	266	0
+sample	346	0
+sample	426	0
+sample	506	0
+sample	586	0
+sample	666	0
+sample	746	0
+sample	826	0
+sample	906	0
+sample	986	0
+sample	1066	0
+sample	1146	0
+sample	1226	0
+sample	1306	0
+sample	1386	0
+sample	1466	0
+sample	1546	0
+sample	1626	0
+sample	1706	0
+sample	1786	0
+sample	1866	0
+sample	1946	0
+sample	2026	0
+sample	2106	0
+sample	2186	0
+sample	2266	0
+sample	2346	0
+sample	2426	0
+sample	2506	0
+sample	2586	0
+sample	2666	0
+sample	2746	0
+sample	2826	0
+sample	2906	0
+sample	2986	0
+sample	3066	0
+sample	3146	0
+sample	3226	0
+sample	3306	0
+sample	3386	0
+sample	3466	0
+sample	3546	0
+sample	3626	0
+sample	3706	0
+sample	3786	0
+sample	3866	0
+sample	3946	0
+sample	4026	0
+sample	4106	0
+sample	4186	0
+sample	4266	0
+sample	4346	0
+sample	4426	0
+sample	4506	0
+sample	4586	0
+sample	4666	0
+sample	4746	0
+sample	4826	0
+sample	4906	0
+sample	4986	0
+sample	5066	0
+sample	5146	0
+sample	5226	0
+sample	5306	0
+sample	5386	0
+sample	5466	0
+sample	5546	0
+sample	5626	0
+sample	5706	0
+sample	5786	0
+sample	5866	0
+sample	5946	0
+sample	6026	0
+sample	6106	0
+sample	6186	0
+sample	6266	0
+sample	6346	0
+sample	6426	0
+sample	6506	0
+sample	6586	0
+sample	6666	0
+sample	6746	0
+sample	6826	0
+sample	6906	0
+sample	6986	0
+sample	7066	0
+sample	7146	0
+sample	7226	0
+sample	7306	0
+sample	7386	0
+sample	7466	0
+sample	7546	0
+sample	7626	0
+sample	7706	0
+sample	7786	0
+sample	7866	0
+sample	7946	0
+duration	0.5	1	0.5	1
+result contour_unchanged_duration	1	8000	0.5
+block	0	200	0	0
+block	200	400	0	0
+block	400	600	0	0
+block	600	800	0	0
+block	800	1000	0	0
+block	1000	1200	0	0
+block	1200	1400	0	0
+block	1400	1600	0	0
+block	1600	1800	0	0
+block	1800	2000	0	0
+block	2000	2200	0	0
+block	2200	2400	0	0
+block	2400	2600	0	0
+block	2600	2800	0	0
+block	2800	3000	0	0
+block	3000	3200	0	0
+block	3200	3400	0	0
+block	3400	3600	0	0
+block	3600	3800	0	0
+block	3800	4000	0	0
+block	4000	4200	0	0
+block	4200	4400	0	0
+block	4400	4600	0	0
+block	4600	4800	0	0
+block	4800	5000	0	0
+block	5000	5200	0	0
+block	5200	5400	0	0
+block	5400	5600	0	0
+block	5600	5800	0	0
+block	5800	6000	0	0
+block	6000	6200	0	0
+block	6200	6400	0	0
+block	6400	6600	0	0
+block	6600	6800	0	0
+block	6800	7000	0	0
+block	7000	7200	0	0
+block	7200	7400	0	0
+block	7400	7600	0	0
+block	7600	7800	0	0
+block	7800	8000	0	0
+sample	26	0
+sample	106	0
+sample	186	0
+sample	266	0
+sample	346	0
+sample	426	0
+sample	506	0
+sample	586	0
+sample	666	0
+sample	746	0
+sample	826	0
+sample	906	0
+sample	986	0
+sample	1066	0
+sample	1146	0
+sample	1226	0
+sample	1306	0
+sample	1386	0
+sample	1466	0
+sample	1546	0
+sample	1626	0
+sample	1706	0
+sample	1786	0
+sample	1866	0
+sample	1946	0
+sample	2026	0
+sample	2106	0
+sample	2186	0
+sample	2266	0
+sample	2346	0
+sample	2426	0
+sample	2506	0
+sample	2586	0
+sample	2666	0
+sample	2746	0
+sample	2826	0
+sample	2906	0
+sample	2986	0
+sample	3066	0
+sample	3146	0
+sample	3226	0
+sample	3306	0
+sample	3386	0
+sample	3466	0
+sample	3546	0
+sample	3626	0
+sample	3706	0
+sample	3786	0
+sample	3866	0
+sample	3946	0
+sample	4026	0
+sample	4106	0
+sample	4186	0
+sample	4266	0
+sample	4346	0
+sample	4426	0
+sample	4506	0
+sample	4586	0
+sample	4666	0
+sample	4746	0
+sample	4826	0
+sample	4906	0
+sample	4986	0
+sample	5066	0
+sample	5146	0
+sample	5226	0
+sample	5306	0
+sample	5386	0
+sample	5466	0
+sample	5546	0
+sample	5626	0
+sample	5706	0
+sample	5786	0
+sample	5866	0
+sample	5946	0
+sample	6026	0
+sample	6106	0
+sample	6186	0
+sample	6266	0
+sample	6346	0
+sample	6426	0
+sample	6506	0
+sample	6586	0
+sample	6666	0
+sample	6746	0
+sample	6826	0
+sample	6906	0
+sample	6986	0
+sample	7066	0
+sample	7146	0
+sample	7226	0
+sample	7306	0
+sample	7386	0
+sample	7466	0
+sample	7546	0
+sample	7626	0
+sample	7706	0
+sample	7786	0
+sample	7866	0
+sample	7946	0
+duration	0.5	1.7	0.5	1.7
+result stretched	1	13600	0.85
+block	0	340	0	0
+block	340	680	0	0
+block	680	1020	0	0
+block	1020	1360	0	0
+block	1360	1700	0	0
+block	1700	2040	0	0
+block	2040	2380	0	0
+block	2380	2720	0	0
+block	2720	3060	0	0
+block	3060	3400	0	0
+block	3400	3740	0	0
+block	3740	4080	0	0
+block	4080	4420	0	0
+block	4420	4760	0	0
+block	4760	5100	0	0
+block	5100	5440	0	0
+block	5440	5780	0	0
+block	5780	6120	0	0
+block	6120	6460	0	0
+block	6460	6800	0	0
+block	6800	7140	0	0
+block	7140	7480	0	0
+block	7480	7820	0	0
+block	7820	8160	0	0
+block	8160	8500	0	0
+block	8500	8840	0	0
+block	8840	9180	0	0
+block	9180	9520	0	0
+block	9520	9860	0	0
+block	9860	10200	0	0
+block	10200	10540	0	0
+block	10540	10880	0	0
+block	10880	11220	0	0
+block	11220	11560	0	0
+block	11560	11900	0	0
+block	11900	12240	0	0
+block	12240	12580	0	0
+block	12580	12920	0	0
+block	12920	13260	0	0
+block	13260	13600	0	0
+sample	45	0
+sample	181	0
+sample	317	0
+sample	453	0
+sample	589	0
+sample	725	0
+sample	861	0
+sample	997	0
+sample	1133	0
+sample	1269	0
+sample	1405	0
+sample	1541	0
+sample	1677	0
+sample	1813	0
+sample	1949	0
+sample	2085	0
+sample	2221	0
+sample	2357	0
+sample	2493	0
+sample	2629	0
+sample	2765	0
+sample	2901	0
+sample	3037	0
+sample	3173	0
+sample	3309	0
+sample	3445	0
+sample	3581	0
+sample	3717	0
+sample	3853	0
+sample	3989	0
+sample	4125	0
+sample	4261	0
+sample	4397	0
+sample	4533	0
+sample	4669	0
+sample	4805	0
+sample	4941	0
+sample	5077	0
+sample	5213	0
+sample	5349	0
+sample	5485	0
+sample	5621	0
+sample	5757	0
+sample	5893	0
+sample	6029	0
+sample	6165	0
+sample	6301	0
+sample	6437	0
+sample	6573	0
+sample	6709	0
+sample	6845	0
+sample	6981	0
+sample	7117	0
+sample	7253	0
+sample	7389	0
+sample	7525	0
+sample	7661	0
+sample	7797	0
+sample	7933	0
+sample	8069	0
+sample	8205	0
+sample	8341	0
+sample	8477	0
+sample	8613	0
+sample	8749	0
+sample	8885	0
+sample	9021	0
+sample	9157	0
+sample	9293	0
+sample	9429	0
+sample	9565	0
+sample	9701	0
+sample	9837	0
+sample	9973	0
+sample	10109	0
+sample	10245	0
+sample	10381	0
+sample	10517	0
+sample	10653	0
+sample	10789	0
+sample	10925	0
+sample	11061	0
+sample	11197	0
+sample	11333	0
+sample	11469	0
+sample	11605	0
+sample	11741	0
+sample	11877	0
+sample	12013	0
+sample	12149	0
+sample	12285	0
+sample	12421	0
+sample	12557	0
+sample	12693	0
+sample	12829	0
+sample	12965	0
+sample	13101	0
+sample	13237	0
+sample	13373	0
+sample	13509	0
+duration	0.5	0.55	0.5	0.55
+result compressed	1	4400	0.275
+block	0	110	0	0
+block	110	220	0	0
+block	220	330	0	0
+block	330	440	0	0
+block	440	550	0	0
+block	550	660	0	0
+block	660	770	0	0
+block	770	880	0	0
+block	880	990	0	0
+block	990	1100	0	0
+block	1100	1210	0	0
+block	1210	1320	0	0
+block	1320	1430	0	0
+block	1430	1540	0	0
+block	1540	1650	0	0
+block	1650	1760	0	0
+block	1760	1870	0	0
+block	1870	1980	0	0
+block	1980	2090	0	0
+block	2090	2200	0	0
+block	2200	2310	0	0
+block	2310	2420	0	0
+block	2420	2530	0	0
+block	2530	2640	0	0
+block	2640	2750	0	0
+block	2750	2860	0	0
+block	2860	2970	0	0
+block	2970	3080	0	0
+block	3080	3190	0	0
+block	3190	3300	0	0
+block	3300	3410	0	0
+block	3410	3520	0	0
+block	3520	3630	0	0
+block	3630	3740	0	0
+block	3740	3850	0	0
+block	3850	3960	0	0
+block	3960	4070	0	0
+block	4070	4180	0	0
+block	4180	4290	0	0
+block	4290	4400	0	0
+sample	14	0
+sample	58	0
+sample	102	0
+sample	146	0
+sample	190	0
+sample	234	0
+sample	278	0
+sample	322	0
+sample	366	0
+sample	410	0
+sample	454	0
+sample	498	0
+sample	542	0
+sample	586	0
+sample	630	0
+sample	674	0
+sample	718	0
+sample	762	0
+sample	806	0
+sample	850	0
+sample	894	0
+sample	938	0
+sample	982	0
+sample	1026	0
+sample	1070	0
+sample	1114	0
+sample	1158	0
+sample	1202	0
+sample	1246	0
+sample	1290	0
+sample	1334	0
+sample	1378	0
+sample	1422	0
+sample	1466	0
+sample	1510	0
+sample	1554	0
+sample	1598	0
+sample	1642	0
+sample	1686	0
+sample	1730	0
+sample	1774	0
+sample	1818	0
+sample	1862	0
+sample	1906	0
+sample	1950	0
+sample	1994	0
+sample	2038	0
+sample	2082	0
+sample	2126	0
+sample	2170	0
+sample	2214	0
+sample	2258	0
+sample	2302	0
+sample	2346	0
+sample	2390	0
+sample	2434	0
+sample	2478	0
+sample	2522	0
+sample	2566	0
+sample	2610	0
+sample	2654	0
+sample	2698	0
+sample	2742	0
+sample	2786	0
+sample	2830	0
+sample	2874	0
+sample	2918	0
+sample	2962	0
+sample	3006	0
+sample	3050	0
+sample	3094	0
+sample	3138	0
+sample	3182	0
+sample	3226	0
+sample	3270	0
+sample	3314	0
+sample	3358	0
+sample	3402	0
+sample	3446	0
+sample	3490	0
+sample	3534	0
+sample	3578	0
+sample	3622	0
+sample	3666	0
+sample	3710	0
+sample	3754	0
+sample	3798	0
+sample	3842	0
+sample	3886	0
+sample	3930	0
+sample	3974	0
+sample	4018	0
+sample	4062	0
+sample	4106	0
+sample	4150	0
+sample	4194	0
+sample	4238	0
+sample	4282	0
+sample	4326	0
+sample	4370	0
+duration	0.2	0.7	0.6	2.4
+result varying	1	13760	0.8599999999999999
+block	0	344	0	0
+block	344	688	0	0
+block	688	1032	0	0
+block	1032	1376	0	0
+block	1376	1720	0	0
+block	1720	2064	0	0
+block	2064	2408	0	0
+block	2408	2752	0	0
+block	2752	3096	0	0
+block	3096	3440	0	0
+block	3440	3784	0	0
+block	3784	4128	0	0
+block	4128	4472	0	0
+block	4472	4816	0	0
+block	4816	5160	0	0
+block	5160	5504	0	0
+block	5504	5848	0	0
+block	5848	6192	0	0
+block	6192	6536	0	0
+block	6536	6880	0	0
+block	6880	7224	0	0
+block	7224	7568	0	0
+block	7568	7912	0	0
+block	7912	8256	0	0
+block	8256	8600	0	0
+block	8600	8944	0	0
+block	8944	9288	0	0
+block	9288	9632	0	0
+block	9632	9976	0	0
+block	9976	10320	0	0
+block	10320	10664	0	0
+block	10664	11008	0	0
+block	11008	11352	0	0
+block	11352	11696	0	0
+block	11696	12040	0	0
+block	12040	12384	0	0
+block	12384	12728	0	0
+block	12728	13072	0	0
+block	13072	13416	0	0
+block	13416	13760	0	0
+sample	45	0
+sample	182	0
+sample	319	0
+sample	456	0
+sample	593	0
+sample	730	0
+sample	867	0
+sample	1004	0
+sample	1141	0
+sample	1278	0
+sample	1415	0
+sample	1552	0
+sample	1689	0
+sample	1826	0
+sample	1963	0
+sample	2100	0
+sample	2237	0
+sample	2374	0
+sample	2511	0
+sample	2648	0
+sample	2785	0
+sample	2922	0
+sample	3059	0
+sample	3196	0
+sample	3333	0
+sample	3470	0
+sample	3607	0
+sample	3744	0
+sample	3881	0
+sample	4018	0
+sample	4155	0
+sample	4292	0
+sample	4429	0
+sample	4566	0
+sample	4703	0
+sample	4840	0
+sample	4977	0
+sample	5114	0
+sample	5251	0
+sample	5388	0
+sample	5525	0
+sample	5662	0
+sample	5799	0
+sample	5936	0
+sample	6073	0
+sample	6210	0
+sample	6347	0
+sample	6484	0
+sample	6621	0
+sample	6758	0
+sample	6895	0
+sample	7032	0
+sample	7169	0
+sample	7306	0
+sample	7443	0
+sample	7580	0
+sample	7717	0
+sample	7854	0
+sample	7991	0
+sample	8128	0
+sample	8265	0
+sample	8402	0
+sample	8539	0
+sample	8676	0
+sample	8813	0
+sample	8950	0
+sample	9087	0
+sample	9224	0
+sample	9361	0
+sample	9498	0
+sample	9635	0
+sample	9772	0
+sample	9909	0
+sample	10046	0
+sample	10183	0
+sample	10320	0
+sample	10457	0
+sample	10594	0
+sample	10731	0
+sample	10868	0
+sample	11005	0
+sample	11142	0
+sample	11279	0
+sample	11416	0
+sample	11553	0
+sample	11690	0
+sample	11827	0
+sample	11964	0
+sample	12101	0
+sample	12238	0
+sample	12375	0
+sample	12512	0
+sample	12649	0
+sample	12786	0
+sample	12923	0
+sample	13060	0
+sample	13197	0
+sample	13334	0
+sample	13471	0
+sample	13608	0
+sample	13745	0

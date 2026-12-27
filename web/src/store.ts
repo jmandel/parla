@@ -1,0 +1,182 @@
+// One external store, so that canvases can redraw while scrolling without re-rendering the whole tree.
+import { useSyncExternalStore } from "react";
+import type {
+  DefaultSettings, FormantData, IntensityData, Measurements, PitchData, PitchUnit, RecordingInfo, SpectrumData, TierPoint,
+} from "./engine/types";
+import type { Doc } from "./doc/doc";
+import type { History } from "./doc/history";
+import type { Range, View } from "./view/timeline";
+import { wholeView } from "./view/timeline";
+
+export type Mode = "analyze" | "edit" | "batch";
+export type Layer = "spectrogram" | "pitch" | "formants" | "intensity";
+
+export interface Recording {
+  info: RecordingInfo;
+  /** Identifies the audio in storage. */
+  key: string;
+  name: string;
+  /** For the bundled recordings. */
+  origin?: Origin;
+}
+
+/** Where a bundled recording comes from. */
+export interface Origin {
+  sample: string;
+  natural: boolean;
+  source: string;
+  licence: string;
+}
+
+/** An entry of samples/index.json: one recording, or several for Batch. */
+export interface SampleEntry {
+  id: string;
+  title: string;
+  file?: string;
+  textGrid?: string | null;
+  files?: { file: string; textGrid: string }[];
+  /** For Batch: the tier whose labelled intervals are measured. */
+  tier?: string;
+  speaker: "adultMale" | "adultFemale" | "child";
+  pitchFloor?: number;
+  natural: boolean;
+  source: string;
+  licence: string;
+  shows: string;
+}
+
+/** A value computed by the engine for some input; the old value stays while a new one is computed. */
+export interface Result<T> {
+  value: T | null;
+  error: string | null;
+  pending: boolean;
+}
+export const nothing = { value: null, error: null, pending: false };
+
+/** What is selected in the tiers: an interval or point, or one boundary. */
+export interface TierFocus {
+  tier: number;
+  item: number;
+  /** Index into `marks(tier)` when a boundary or point is selected. */
+  mark: number | null;
+}
+
+/** The pitch or duration point that was clicked last. */
+export interface PointFocus {
+  kind: "pitch" | "duration";
+  index: number;
+}
+
+export interface Recent {
+  key: string;
+  name: string;
+  opened: number;
+  duration: number;
+}
+
+export interface Playing {
+  what: "original" | "result";
+  /** Start in the time of the thing that plays. */
+  from: number;
+}
+
+export interface State {
+  defaults: DefaultSettings | null;
+  mode: Mode;
+  recording: Recording | null;
+  history: History<Doc> | null;
+  view: View;
+  /** null: nothing is selected and measurements describe the whole recording. */
+  selection: Range | null;
+  focus: TierFocus | null;
+  editingLabel: boolean;
+  point: PointFocus | null;
+  layers: Record<Layer, boolean>;
+  unit: PitchUnit;
+  spectrumOpen: boolean;
+  /** All rows of the voice report, not only the common ones. */
+  moreVoice: boolean;
+  settingsOpen: boolean;
+  /** The microphone chosen last. */
+  input: string | null;
+  playing: Playing | null;
+  microphone: boolean;
+  /** The name of the recording is being edited. */
+  renaming: boolean;
+  busy: string | null;
+  error: string | null;
+  notice: string | null;
+  recents: Recent[];
+  samples: SampleEntry[];
+  /** The stored recording with which the page crashed; it is offered, not opened. */
+  crashedWith: Recent | null;
+  /** Of the whole open recording, in Hz. */
+  medianPitch: number | null;
+  pitch: Result<PitchData>;
+  formants: Result<FormantData>;
+  intensity: Result<IntensityData>;
+  measurements: Result<Measurements>;
+  spectrum: Result<SpectrumData>;
+  /** Pitch points of the unedited recording, for the Edit mode. */
+  points: Result<TierPoint[]>;
+}
+
+export const initialState: State = {
+  defaults: null,
+  mode: "analyze",
+  recording: null,
+  history: null,
+  view: wholeView(1),
+  selection: null,
+  focus: null,
+  editingLabel: false,
+  point: null,
+  layers: { spectrogram: true, pitch: true, formants: true, intensity: false },
+  unit: "hertz",
+  spectrumOpen: false,
+  moreVoice: false,
+  settingsOpen: false,
+  input: null,
+  playing: null,
+  microphone: false,
+  renaming: false,
+  busy: null,
+  error: null,
+  notice: null,
+  recents: [],
+  samples: [],
+  crashedWith: null,
+  medianPitch: null,
+  pitch: nothing,
+  formants: nothing,
+  intensity: nothing,
+  measurements: nothing,
+  spectrum: nothing,
+  points: nothing,
+};
+
+export class Store<T extends object> {
+  private listeners = new Set<(next: T, previous: T) => void>();
+  constructor(private state: T) {}
+  get = (): T => this.state;
+  set = (change: Partial<T> | ((s: T) => Partial<T>)): void => {
+    const patch = typeof change === "function" ? change(this.state) : change;
+    const previous = this.state;
+    if (Object.entries(patch).every(([k, v]) => Object.is(previous[k as keyof T], v))) return;
+    this.state = { ...previous, ...patch };
+    for (const f of [...this.listeners]) f(this.state, previous);
+  };
+  subscribe = (f: (next: T, previous: T) => void): (() => void) => {
+    this.listeners.add(f);
+    return () => this.listeners.delete(f);
+  };
+}
+
+export const store = new Store<State>(initialState);
+
+/** `select` must return a value that is stable while its input is unchanged. */
+export function useApp<U>(select: (s: State) => U): U {
+  return useSyncExternalStore(store.subscribe, () => select(store.get()));
+}
+
+export const useDoc = (): Doc => useApp((s) => s.history!.present);

@@ -1,0 +1,600 @@
+set	1
+range	0	0.7
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	855.4543614589859	964.081731583549	347.70530147685247	308.4456156015616
+formant	1394.8878200394995	1808.6683988987936	789.1667112643161	727.0851746849121
+formant	4156.653589671237	3453.739560738706	1204.8056033620137	403.7455795181893
+formant	4172.388594299856	4124.242645728738	237.6777297194425	645.4800444579992
+formant	4969.105719351069	4947.915696188562	133.4092459585831	722.4941509085324
+intensity	70.65875829949904	-339.4787293352885	74.49348716848661
+harmonicity	-5.471565544155161
+voice	--undefined--	--undefined--
+range	0.091	0.23099999999999998
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	758.9517595329974	503.17358860046215	329.2455325834283	3.500393894367476
+formant	1176.6981631083902	582.0583843520068	765.0315068373615	940.3404867116999
+formant	4504.373362846011	5437.331893652597	1196.3276265296454	3.010874563261678
+formant	4070.62583744245	4066.790984116077	132.35393325046968	487.40117324010737
+formant	5078.2418353748035	5043.0973796616145	99.86014264529435	573.8755435696746
+intensity	67.4877343625084	-300	73.86711713108406
+harmonicity	-5.075238648038455
+voice	--undefined--	--undefined--
+range	0.182	0.26949999999999996
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1121.8121348863501	1116.133203403716	122.06610336616812	537.1159676496909
+formant	2047.5807843433176	2063.1598093266953	155.86952106960294	590.3379930584802
+formant	3033.141649625289	2980.4917696053762	256.4571761822737	630.4622023760538
+formant	4094.4639815534497	4066.790984116077	200.50698779516873	609.7686424429386
+formant	5050.639202230348	5039.4845534035685	131.4144541939857	618.2643152418547
+intensity	73.00192776493999	57.62975868405469	74.27235134580435
+harmonicity	-5.140533704830803
+voice	--undefined--	--undefined--
+range	0.27299999999999996	0.3366363636363636
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1204.589228884779	1181.9386638899846	95.97159585382236	641.5999995303505
+formant	2273.730035078251	2243.5468738164473	310.54027942351206	918.5239505010468
+formant	3201.9932112079346	3254.842984199834	192.95286929020398	686.5411011053584
+formant	4286.277521952796	4347.1461837817	219.75726976114245	903.3519263644644
+formant	4888.501604316146	4902.681216335362	113.92310185304063	863.0301756803026
+intensity	73.77587157221569	73.131897111595	74.49348716848661
+harmonicity	-5.070065921644241
+voice	--undefined--	--undefined--
+range	0.364	0.414
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1113.4520431362403	1078.9305404643994	131.17513008866902	677.4281183662338
+formant	2026.4091458997088	2089.697170932097	122.47020109518019	615.4808737445694
+formant	2964.175193644978	2967.598799149392	164.59915747231662	618.144896572071
+formant	4206.318852686584	4194.188676364589	131.28305147117524	636.2329922644844
+formant	4947.686700150496	4951.248230023591	48.32223883258282	925.3119292019243
+intensity	73.81695702575996	73.45131936953341	74.32272916240466
+harmonicity	-5.665091172403016
+voice	--undefined--	--undefined--
+range	0.45499999999999996	0.4961764705882353
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1316.3176546948432	1416.5320978355194	236.86957999587267	689.9409079998985
+formant	2110.710915300227	2080.141665142789	293.8131791129599	752.7077869707166
+formant	3190.3242850035886	3143.246359823577	274.4708330620904	538.4897238073534
+formant	4312.864609279344	4321.397026215618	331.24681691621697	804.8879667987369
+formant	4839.14921683915	4852.2638710699175	157.25663169541343	1136.5857984198974
+intensity	74.00486720371715	73.62365324468674	74.42642769139802
+harmonicity	-5.885797647893651
+voice	--undefined--	--undefined--
+range	0.5459999999999999	0.581
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	499.854940953578	499.8441526680876	0.13569139330570126	7.359642030233621
+formant	551.3712896113389	551.1941431107699	2.046325833278251	270.5532831662821
+formant	5437.243046731608	5437.238270030345	0.03979507726036843	1.8996935201566951
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+at	0.05511811023622047
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	500.96960751415537	3.4160483361834957
+formant_at	570.1616565953992	1004.3652300683365
+formant_at	5437.202072636461	2.7045971137083282
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.11023622047244094
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	501.4706874766153	3.2938140312843465
+formant_at	563.0957183156946	1115.8638344508158
+formant_at	5437.346038936808	2.99735747490055
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.1653543307086614
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	503.35793677292327	3.525988782726682
+formant_at	583.1886669785991	863.8634618515586
+formant_at	5437.899542786861	2.0374382087372114
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-171.34543528147486	-164.1398109638958
+harmonicity_at	--undefined--
+at	0.2204724409448819
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1074.9490560239037	829.7238307311653
+formant_at	1926.7988759317295	516.8975018356305
+formant_at	2909.556945886107	363.6540972565526
+formant_at	4084.47965975995	453.59349266688616
+formant_at	5075.114163937262	565.9578518252009
+intensity_at	73.86079546857593	73.86152254228872
+harmonicity_at	-5.251553920305463
+at	0.2755905511811024
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1184.2826029575153	664.3814817085854
+formant_at	2143.0813416136493	973.7705533638377
+formant_at	3059.953277574626	1367.7931819697876
+formant_at	4054.1082963495905	793.7890297453072
+formant_at	4819.628206094981	869.9967803526661
+intensity_at	73.43352015264544	73.43491700131216
+harmonicity_at	-6.385313479691077
+at	0.3307086614173228
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1246.9880739134726	484.0717884303528
+formant_at	2408.1834528022005	721.4326121586399
+formant_at	3295.529115620508	555.8405394769001
+formant_at	4375.921327435814	1699.78629084472
+formant_at	--undefined--	--undefined--
+intensity_at	73.75939339414492	73.77021715908607
+harmonicity_at	-4.944961917089256
+at	0.3858267716535433
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1136.568840414338	859.021363835325
+formant_at	1904.344476813193	648.8629662295634
+formant_at	2886.2748602591596	718.5315300674264
+formant_at	4172.267339539841	451.9742979701924
+formant_at	4958.767792626875	931.8650485046815
+intensity_at	73.60148467530313	73.6021211627083
+harmonicity_at	-5.778956440877861
+at	0.4409448818897638
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	990.2919337801727	370.84999903317885
+formant_at	1994.566901405411	514.3456094816842
+formant_at	3163.6484045485236	491.3142171776097
+formant_at	4053.4712522761015	649.0434447837531
+formant_at	4947.165118428179	692.1407452671158
+intensity_at	73.57068655791898	73.58625781483006
+harmonicity_at	-5.908628111323338
+at	0.49606299212598426
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1109.0406815891274	559.4500027529525
+formant_at	2042.0868669959532	971.8446507032997
+formant_at	2789.5529606492055	547.681051897634
+formant_at	3937.2243881373724	739.5531869676196
+formant_at	4911.501111246024	388.16640503933866
+intensity_at	73.56396001944903	73.30078024337278
+harmonicity_at	-5.96013498117109
+at	0.5511811023622047
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	499.7116203965073	7.684186452321619
+formant_at	549.2157745649196	255.1308936590708
+formant_at	5437.285167802145	1.9276906568286556
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.6062992125984252
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	500.29719995101874	6.377134757911455
+formant_at	558.0478139845062	328.9277580551408
+formant_at	5437.183295965105	1.8208448131587627
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.6614173228346456
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	500.6589150756287	5.945805750810172
+formant_at	561.7762505351005	362.8053135409304
+formant_at	5437.177366990762	1.7953258230099303
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+set	2
+range	0	0.7
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1086.3495235813302	1003.0236598451896	132.16628962469363	341.0712532102139
+formant	1641.00417327533	1881.5949912020878	529.776456882758	578.3371012138739
+formant	3650.2684711235975	3145.906360936757	908.4984014964213	553.9047361749872
+formant	4175.695592061285	4122.702491313816	244.45864590632507	623.6023505978505
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	70.79704806211852	-341.39945768220434	74.35724185973652
+harmonicity	-7.273868408553502
+voice	--undefined--	--undefined--
+range	0.091	0.23099999999999998
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1051.7624876929217	1000.8501602181831	90.3299811240582	15.680798960745333
+formant	1462.116514993182	1081.4075789030105	540.9223124113056	325.4837840623146
+formant	4115.619503384882	4947.552150892788	1034.8037091214226	10.491870961496849
+formant	4007.073086853868	4017.1767543156084	76.75142878038687	610.9602928426268
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	67.50114741058263	-300	73.90238250812654
+harmonicity	-6.874446396996264
+voice	--undefined--	--undefined--
+range	0.182	0.26949999999999996
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1116.9784877706763	1092.4990408989133	122.01052078084072	578.250907858
+formant	2047.7205636273986	2008.7691474998846	122.5696468768307	623.9196056970088
+formant	2989.655935663047	2945.3124194567627	139.35347039882868	612.084638517802
+formant	4066.117175445337	4021.378597047006	122.79448527197069	618.9332964567542
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	72.98359612456235	61.615745119983806	74.16368808260671
+harmonicity	-6.797426154923318
+voice	--undefined--	--undefined--
+range	0.27299999999999996	0.3366363636363636
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1206.2844055385217	1215.7322313794698	48.11874664453784	714.063728220186
+formant	2232.2881822615377	2347.682689882826	284.5015022591197	987.8893707579086
+formant	3259.3422395696543	3250.133576398757	164.6427753908877	791.0391301666514
+formant	4230.846716708437	4347.315501527753	395.3219729791391	743.4869617108773
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	73.78206391873475	73.27057097061852	74.30768916024635
+harmonicity	-6.850654824822893
+voice	--undefined--	--undefined--
+range	0.364	0.414
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1130.747014117826	1095.853292079989	156.44791265319952	644.8545757969705
+formant	2031.8000611106686	2069.2316374524526	102.48605069500411	782.4004324843738
+formant	2953.7549398402184	2989.996257989156	156.08252753138245	687.2507234971808
+formant	4194.8646726361685	4188.137828288244	103.01636323948377	556.2050195767615
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	73.8397466709755	73.5279095551945	74.14106681023209
+harmonicity	-7.881187335776992
+voice	--undefined--	--undefined--
+range	0.45499999999999996	0.4961764705882353
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1307.2072646571341	1342.6285582814912	237.5802758142058	638.8903040525829
+formant	2150.556818863644	2083.8303497890793	224.29447686792173	683.8493971546889
+formant	3185.962983463356	3113.0516858099427	275.29713622160614	605.3103762601734
+formant	4309.396297462782	4343.917940821003	295.7410047480638	789.0293033121352
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	73.9099756684861	73.2905088988118	74.28375348496868
+harmonicity	-7.5011635846758695
+voice	--undefined--	--undefined--
+range	0.5459999999999999	0.581
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1000.1172722514065	1000.5095921311308	2.3589177367010916	7.927370269352116
+formant	1049.9907698477466	1043.0486084899967	24.140384583354116	148.68004795488145
+formant	4947.905532176043	4947.642474770551	0.5307821763643332	3.7656483606458444
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+at	0.05511811023622047
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1000.525664640169	4.097084898301761
+formant_at	1073.8954225853438	295.52152532191167
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.11023622047244094
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	992.472115334556	15.659889859901027
+formant_at	1023.2036409681656	36.50034352362265
+formant_at	4947.554765567473	1.6916185710168736
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.1653543307086614
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1001.7035500537214	3.7721837099842555
+formant_at	1082.2804615141256	329.43496676225215
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	32.23061782445249	27.21131420972602
+harmonicity_at	--undefined--
+at	0.2204724409448819
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1053.8604671384423	738.0421395983354
+formant_at	1935.1262258001193	497.16475007279837
+formant_at	2904.992076471526	350.49384156341563
+formant_at	4078.8049461150704	429.92403973265
+formant_at	--undefined--	--undefined--
+intensity_at	73.88228407835541	73.8307734608064
+harmonicity_at	-7.720753691485857
+at	0.2755905511811024
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1258.88160789908	660.116164930956
+formant_at	2262.0836278073193	1125.4807332042583
+formant_at	3208.5296808146004	831.5119716801428
+formant_at	4459.029210586916	590.73914854024
+formant_at	--undefined--	--undefined--
+intensity_at	73.44432722044392	73.44534758852573
+harmonicity_at	-7.813078461237722
+at	0.3307086614173228
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1261.2720313778116	512.3541036315278
+formant_at	2371.3067775699965	736.0482178303289
+formant_at	3258.2934925116847	491.86252834794243
+formant_at	4516.222878087338	775.5931469251304
+formant_at	--undefined--	--undefined--
+intensity_at	73.85258093095199	73.87737463270344
+harmonicity_at	-6.931471283941013
+at	0.3858267716535433
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1180.1360502804523	870.2833431058614
+formant_at	2049.630939479772	794.9497153833411
+formant_at	2960.4747835500602	976.9370569967571
+formant_at	4235.761507046853	495.3769457125544
+formant_at	--undefined--	--undefined--
+intensity_at	73.61911484682135	73.62540799778112
+harmonicity_at	-7.743199207148368
+at	0.4409448818897638
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	995.2606354833108	428.51871099600106
+formant_at	2022.2639358471167	528.8668485459464
+formant_at	3118.4068899516783	552.576505492191
+formant_at	4040.843174460916	576.8614520280742
+formant_at	--undefined--	--undefined--
+intensity_at	73.66405881469704	73.69171285304488
+harmonicity_at	-7.953518783107059
+at	0.49606299212598426
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1148.5284783421694	520.3536238942361
+formant_at	2187.212620927719	1150.712707220086
+formant_at	2829.9830165410294	661.9509179030472
+formant_at	4055.632169367476	1020.106006648535
+formant_at	--undefined--	--undefined--
+intensity_at	73.05817837278062	72.933219064341
+harmonicity_at	-7.0553040599070185
+at	0.5511811023622047
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1001.5804979367667	4.0466779174074
+formant_at	1076.1123501118898	300.7265364887857
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-314.92782772584604	-300
+harmonicity_at	--undefined--
+at	0.6062992125984252
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1002.1833303288537	5.068723406101666
+formant_at	1065.2080164018057	246.57731238823163
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.6614173228346456
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1002.9864261575468	1.6254908424618575
+formant_at	1192.5285128357584	1021.7430628656825
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	--undefined--	--undefined--
+harmonicity_at	--undefined--
+set	3
+range	0	0.7
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1531.0946220952699	1504.427716641648	512.3568773204116	677.9740420088793
+formant	2754.9022019767285	2669.0562173666476	689.7027157543787	288.6637060995657
+formant	2955.0973860090294	2937.9201906898256	110.48573967506944	539.1605183459528
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	70.534897078047	-340.2602167067709	74.78471212477925
+harmonicity	-4.799950013593968
+voice	--undefined--	--undefined--
+range	0.091	0.23099999999999998
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1605.7789463544502	1535.1082078647391	611.4458275576749	352.7775337353537
+formant	2914.6848428751046	3430.704810780697	699.0503686131167	1.161390336920816
+formant	2917.4800131578036	2902.907545137715	65.58194718613845	470.27976973839407
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	67.48306559764474	-300	74.13550584063212
+harmonicity	-5.628379122062866
+voice	--undefined--	--undefined--
+range	0.182	0.26949999999999996
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1114.7625303782652	1102.650673856529	114.07376842573399	496.97905524228827
+formant	2013.3728076963428	1994.3493347334522	166.84018574922106	581.2033695952218
+formant	2945.2172734517253	2909.2341649374225	85.50366623559049	513.2785124834954
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	73.01021008022141	21.425492261633565	74.42705357564192
+harmonicity	-4.959103119854692
+voice	--undefined--	--undefined--
+range	0.27299999999999996	0.3366363636363636
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1119.5388588438416	1088.66419799165	115.3494319646247	600.941594197851
+formant	2181.0043684686525	2154.6283815141655	344.0821316642198	813.8845823702197
+formant	2997.2007692047114	2995.944154050221	152.59426693943303	595.8573376207446
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	73.77054822853718	72.99337408770509	74.78471212477925
+harmonicity	-4.361936132069584
+voice	--undefined--	--undefined--
+range	0.364	0.414
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1066.0081741534323	1041.4749773674853	142.39372870032156	590.2058693268971
+formant	2087.6225463947035	2039.628449963041	230.21238514913037	542.5264477163093
+formant	2927.2713380308364	2924.5932671009236	92.08410014320714	588.9262285781887
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	73.78851545636694	73.31226806833673	74.37234149401536
+harmonicity	-4.986351608578505
+voice	--undefined--	--undefined--
+range	0.45499999999999996	0.4961764705882353
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	1244.8247291958528	1146.8986591036767	216.85976556119942	581.0965341533005
+formant	2096.565412869909	2046.2776381718338	246.93861151174417	589.79372019567
+formant	2971.3380350379734	2963.9209410417925	104.8457785634179	518.2913247459976
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	74.1156100549701	73.58706675106471	74.76526385252474
+harmonicity	-4.897364692460263
+voice	--undefined--	--undefined--
+range	0.5459999999999999	0.581
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+pitch	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant	2077.4677102658657	2066.5120680402833	125.47004960065071	1561.085850939408
+formant	3435.751968972926	3435.7585728846116	0.13160733209832545	1.752693926203902
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+intensity	-300	-300	-300
+harmonicity	--undefined--
+voice	--undefined--	--undefined--
+at	0.05511811023622047
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1966.1853240622142	1287.8694329514212
+formant_at	3435.833936975765	1.5374959991055082
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.11023622047244094
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1602.3283683982131	300.3572441576664
+formant_at	3435.0239034415167	0.8833248282031029
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.1653543307086614
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	2025.447458102546	1491.6512260362242
+formant_at	3435.6238281947635	1.6912044946143134
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.2204724409448819
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1050.6969467685017	787.4187328947204
+formant_at	1897.1943109206861	395.99017735975934
+formant_at	2899.2674175840148	284.81624639984886
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	73.7341623931913	73.75657793344192
+harmonicity_at	-4.098209405325975
+at	0.2755905511811024
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1088.760203311549	631.6178029251364
+formant_at	2004.314947459995	836.4900984394365
+formant_at	2865.282791638055	657.8791682278394
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	73.43815921775456	73.4417515926994
+harmonicity_at	-4.5592735042790595
+at	0.3307086614173228
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1222.4545894749	510.18508871585425
+formant_at	2323.9831047690413	903.5993549623387
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	73.66804418238321	73.67797051403826
+harmonicity_at	-4.71175420419016
+at	0.3858267716535433
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1098.2807283261936	896.6859510052848
+formant_at	1830.1026187346083	557.4793482295128
+formant_at	2839.240547186433	561.9086185473362
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	73.57612997583915	73.57739682748519
+harmonicity_at	-4.808671898449852
+at	0.4409448818897638
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	987.5980467551667	358.2225094778302
+formant_at	2000.068875654841	544.6671206606981
+formant_at	3180.29861344105	516.3032838506907
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	73.42539669698	73.44910133735631
+harmonicity_at	-5.547549819597664
+at	0.49606299212598426
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1112.7709001952978	550.107589628588
+formant_at	2188.257574334349	815.7875083763877
+formant_at	2808.921922225663	1055.8468700057867
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	74.28046942770713	74.09637113319143
+harmonicity_at	-4.405614349190847
+at	0.5511811023622047
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	2214.019982068773	1909.1787277486242
+formant_at	3435.8780236471453	2.0184669257409036
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.6062992125984252
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	1565.17689869616	212.41529695304553
+formant_at	3430.873033463391	0.8927927047025314
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--
+at	0.6614173228346456
+pitch_at	--undefined--	--undefined--	--undefined--	--undefined--
+formant_at	2267.5216975441867	2030.774726837398
+formant_at	3435.655350695952	2.1215835536433403
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+formant_at	--undefined--	--undefined--
+intensity_at	-300	-300
+harmonicity_at	--undefined--

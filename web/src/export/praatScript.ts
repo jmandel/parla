@@ -1,0 +1,149 @@
+// A script for Praat 7 that repeats the measurements in the panel.
+import type { CppsSettings, FormantSettings, HarmonicitySettings, IntensitySettings, PitchMethod, PitchSettings, Settings, VoiceSettings } from "../engine/types";
+import type { Range } from "../view/timeline";
+
+type Argument = number | string | boolean | null;
+
+/** Praat writes `yes` and `no` for check boxes, and 0 for an automatic time step. */
+const argument = (a: Argument): string => {
+  if (a === null) return "0";
+  if (typeof a === "boolean") return a ? '"yes"' : '"no"';
+  return typeof a === "number" ? String(a) : `"${a.replaceAll('"', '""')}"`;
+};
+const command = (name: string, ...args: Argument[]) => (args.length ? `${name}: ${args.map(argument).join(", ")}` : name);
+
+const PITCH_COMMANDS: Record<PitchMethod, string> = {
+  filteredAc: "To Pitch (filtered autocorrelation)",
+  rawAc: "To Pitch (raw autocorrelation)",
+  filteredCc: "To Pitch (filtered cross-correlation)",
+  rawCc: "To Pitch (raw cross-correlation)",
+};
+
+export function pitchCommand(p: PitchSettings): string {
+  const filtered = p.method === "filteredAc" || p.method === "filteredCc";
+  return command(
+    PITCH_COMMANDS[p.method],
+    p.timeStep, p.floor, p.ceiling, p.maxCandidates, p.veryAccurate,
+    ...(filtered ? [p.attenuationAtTop] : []),
+    p.silenceThreshold, p.voicingThreshold, p.octaveCost, p.octaveJumpCost, p.voicedUnvoicedCost,
+  );
+}
+export const formantCommand = (f: FormantSettings) =>
+  command("To Formant (burg)", f.timeStep, f.maxFormants, f.ceiling, f.windowLength, f.preEmphasisFrom);
+export const intensityCommand = (i: IntensitySettings) => command("To Intensity", i.floor, i.timeStep, i.subtractMean);
+export const harmonicityCommand = (h: HarmonicitySettings) =>
+  command(`To Harmonicity (${h.crossCorrelation ? "cc" : "ac"})`, h.timeStep, h.floor, h.silenceThreshold, h.periodsPerWindow);
+const cepstrogramCommand = (c: CppsSettings) => command("To PowerCepstrogram", c.floor, c.timeStep, c.maxFrequency, c.preEmphasisFrom);
+const cppsCommand = (c: CppsSettings) =>
+  command(
+    "Get CPPS",
+    c.subtractTrendBeforeSmoothing, c.timeAveraging, c.quefrencyAveraging, c.peakFloor, c.peakCeiling, c.tolerance, "parabolic",
+    c.trendFrom, c.trendTo, c.trend === "straight" ? "Straight" : "Exponential decay", c.robustFit ? "Robust slow" : "Least squares",
+  );
+const voiceReportCommand = (v: VoiceSettings, t: string) =>
+  `Voice report: ${t}, ${[v.floor, v.ceiling, v.maxPeriodFactor, v.maxAmplitudeFactor, v.silenceThreshold, v.voicingThreshold].join(", ")}`;
+
+/** The analysis behind the voice report: `standard` is Praat's raw cross-correlation. */
+const voicePitch = (v: VoiceSettings, standard: PitchSettings): PitchSettings => ({
+  ...standard,
+  floor: v.floor,
+  ceiling: v.ceiling,
+  silenceThreshold: v.silenceThreshold,
+  voicingThreshold: v.voicingThreshold,
+});
+
+export function praatScript(file: string, settings: Settings, rawCc: PitchSettings, range: Range | null): string {
+  const cursor = range !== null && range.from === range.to;
+  const lines: string[] = [];
+  const say = (label: string, query: string) => lines.push(`value = ${query}`, `appendInfoLine: "${label}", tab$, value`);
+  const part = (title: string) => lines.push("", `# ${title}`);
+
+  lines.push(
+    "# Praat 7 script with the settings used in praatrs.",
+    "# Put it in the same folder as the recording, or change the file name.",
+    `sound = Read from file: ${argument(file)}`,
+    'writeInfoLine: "Measure", tab$, "Value"',
+  );
+  if (cursor) lines.push(`time = ${range.from}`);
+  else if (range) lines.push(`start = ${range.from}`, `end = ${range.to}`);
+  else lines.push("start = Get start time", "end = Get end time");
+
+  part("Pitch");
+  lines.push("selectObject: sound", `pitch = ${pitchCommand(settings.pitch)}`);
+  if (cursor) say("Pitch (Hz)", 'Get value at time: time, "Hertz", "linear"');
+  else {
+    say("Mean pitch (Hz)", 'Get mean: start, end, "Hertz"');
+    say("Median pitch (Hz)", 'Get quantile: start, end, 0.5, "Hertz"');
+    say("Standard deviation of pitch (Hz)", 'Get standard deviation: start, end, "Hertz"');
+    say("Minimum pitch (Hz)", 'Get minimum: start, end, "Hertz", "parabolic"');
+    say("Maximum pitch (Hz)", 'Get maximum: start, end, "Hertz", "parabolic"');
+  }
+
+  part("Formants");
+  lines.push("selectObject: sound", `formant = ${formantCommand(settings.formant)}`, "for n to 5");
+  const formant = (label: string, query: string) =>
+    lines.push(`    value = ${query}`, `    appendInfoLine: "${label.replace("N", `", n, "`)}", tab$, value`);
+  if (cursor) {
+    formant("FN (Hz)", 'Get value at time: n, time, "hertz", "linear"');
+    formant("Bandwidth of FN (Hz)", 'Get bandwidth at time: n, time, "hertz", "linear"');
+  } else {
+    formant("Mean FN (Hz)", 'Get mean: n, start, end, "hertz"');
+    formant("Median FN (Hz)", 'Get quantile: n, start, end, "hertz", 0.5');
+    formant("Standard deviation of FN (Hz)", 'Get standard deviation: n, start, end, "hertz"');
+    formant("Median bandwidth of FN (Hz)", 'Get quantile of bandwidth: n, start, end, "hertz", 0.5');
+  }
+  lines.push("endfor");
+
+  part("Intensity");
+  lines.push("selectObject: sound", `intensity = ${intensityCommand(settings.intensity)}`);
+  if (cursor) say("Intensity (dB)", 'Get value at time: time, "cubic"');
+  else {
+    say("Mean intensity (dB)", 'Get mean: start, end, "energy"');
+    say("Minimum intensity (dB)", 'Get minimum: start, end, "parabolic"');
+    say("Maximum intensity (dB)", 'Get maximum: start, end, "parabolic"');
+  }
+
+  part("Harmonicity");
+  lines.push("selectObject: sound", `harmonicity = ${harmonicityCommand(settings.harmonicity)}`);
+  if (cursor) say("Harmonics-to-noise ratio (dB)", 'Get value at time: time, "linear"');
+  else say("Mean harmonics-to-noise ratio (dB)", "Get mean: start, end");
+
+  if (!cursor) {
+    part("Smoothed cepstral peak prominence");
+    lines.push(
+      "selectObject: sound",
+      'part = Extract part: start, end, "rectangular", 1, "no"',
+      `cepstrogram = ${cepstrogramCommand(settings.cpps)}`,
+    );
+    if (settings.cpps.robustFit) {
+      lines.push('# With "Robust slow", Praat 7.0.04 itself gives a different value on each run; in a short selection they were 0.9 dB apart.');
+    }
+    say("CPPS (dB)", cppsCommand(settings.cpps));
+
+    part("Spectral moments");
+    lines.push("selectObject: part", 'spectrum = To Spectrum: "yes"');
+    say("Centre of gravity (Hz)", "Get centre of gravity: 2");
+    say("Standard deviation of the spectrum (Hz)", "Get standard deviation: 2");
+    say("Skewness", "Get skewness: 2");
+    say("Kurtosis", "Get kurtosis: 2");
+
+    part("Voice report: jitter, shimmer, harmonics-to-noise ratio, voice breaks");
+    lines.push(
+      "selectObject: sound",
+      `voicePitch = ${pitchCommand(voicePitch(settings.voice, rawCc))}`,
+      "selectObject: sound, voicePitch",
+      "pulses = To PointProcess (cc)",
+      "selectObject: sound, voicePitch, pulses",
+      `report$ = ${voiceReportCommand(settings.voice, "start, end")}`,
+      'appendInfoLine: ""',
+      "appendInfo: report$",
+    );
+  }
+
+  lines.push(
+    "",
+    `removeObject: pitch, formant, intensity, harmonicity${cursor ? "" : ", part, cepstrogram, spectrum, voicePitch, pulses"}`,
+    "",
+  );
+  return lines.join("\n");
+}

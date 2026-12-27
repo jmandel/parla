@@ -1,0 +1,64 @@
+name: CI
+# For the main branch, pages.yml runs these jobs and then publishes the site that they built and tested.
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.100.0 --profile minimal --component clippy,rustfmt && rustup default 1.100.0
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - name: The same without AVX and SSE, as in browsers
+        run: cargo test --locked -p praatrs-core --no-default-features --features compressed
+  wasm:
+    name: Comparison with Praat in WebAssembly
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.100.0 --profile minimal --target wasm32-unknown-unknown && rustup default 1.100.0
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked -p praatrs-core --target wasm32-unknown-unknown --no-fail-fast
+        env:
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: node ${{ github.workspace }}/parity/wasm-test.mjs
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.100.0 --profile minimal --target wasm32-unknown-unknown && rustup default 1.100.0
+      - uses: Swatinem/rust-cache@v2
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install wasm-bindgen
+        run: |
+          version=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' crates/praatrs-wasm/Cargo.toml)
+          curl -sSfL "https://github.com/rustwasm/wasm-bindgen/releases/download/$version/wasm-bindgen-$version-x86_64-unknown-linux-musl.tar.gz" \
+            | tar xz --strip-components=1 -C "$HOME/.cargo/bin" --wildcards '*/wasm-bindgen'
+      - run: web/scripts/build-wasm.sh
+      - run: web/scripts/build-trials-wasm.sh
+      - run: bun install --frozen-lockfile
+        working-directory: web
+      - name: Notices are up to date
+        run: bun scripts/notices.ts && git diff --exit-code public/licences.txt
+        working-directory: web
+      - run: bun run check
+        working-directory: web
+      - run: bun run test
+        working-directory: web
+      - name: Build the site and test it in Chrome
+        run: bun run e2e
+        working-directory: web
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: web/dist

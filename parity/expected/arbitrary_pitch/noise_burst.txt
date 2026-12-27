@@ -1,0 +1,2 @@
+arbitrary	7	36	-1.9	0
+arbitrary	7	37	-1.9	1
