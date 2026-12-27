@@ -1,5 +1,5 @@
 // Runs the wasm engine of the Trials page. Bundled by web/scripts/build-trials-wasm.sh.
-import init, { Bench, Desk } from "./pkg/praatrs_trials_wasm.js";
+import init, { Bench, Desk } from "./pkg/parla_trials_wasm.js";
 import type { OpenFiles, Reply, Request } from "./protocol";
 
 let ready = false;

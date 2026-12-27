@@ -12,7 +12,7 @@ export async function claim(name: string): Promise<boolean> {
   await before?.release();
   return new Promise((resolve) => {
     const request = navigator.locks
-      .request(`praatrs ${name}`, { ifAvailable: true }, (lock) => {
+      .request(`parla ${name}`, { ifAvailable: true }, (lock) => {
         if (!lock) return resolve(false);
         return new Promise<void>((done) => {
           held = { name, release: () => (done(), request) };

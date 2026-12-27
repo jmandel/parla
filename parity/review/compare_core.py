@@ -17,7 +17,7 @@ def one(f):
         s[0]+=d.size; b=d>tol; s[1]+=int(b.sum()); m=float(d.max()) if d.size else 0; s[2]=max(s[2],m)
         if b.any(): i=int(np.argmax(d)); res.append((q,where,f'{int(b.sum())} of {d.size}, worst at {i}',o[i],p[i],m/tol if tol else 'exact'))
     try:
-        dur=json.loads(sh([PRAATRS,'intensity','--floor','2000','--format','json',f]).stdout)[0]['to']; sr=None
+        dur=json.loads(sh([PARLA,'intensity','--floor','2000','--format','json',f]).stdout)[0]['to']; sr=None
         J=[('spectrogram',x) for x in [(.005,5000,.002,20),(.05,3000,.01,10),(.0021,11025,.001,40),(.03,0,.003,5),(.011,60000,.0005 if not big else .01,33.3),(.1,1000,.05,1)]]
         J+=[('ltas',(b,)) for b in (100,1000,13.7,333.3)]
         J+=[('resample',x) for x in [(8000,50),(12345.6,50),(44100,50),(96000,20),(16000,1),(9000,7),(3000,50)]] if not big else []

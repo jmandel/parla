@@ -1,5 +1,5 @@
-import decodersUrl from "./pkg/praatrs_decode_bg.wasm" with { type: "file" };
-import engineUrl from "./pkg/praatrs_wasm_bg.wasm" with { type: "file" };
+import decodersUrl from "./pkg/parla_decode_bg.wasm" with { type: "file" };
+import engineUrl from "./pkg/parla_wasm_bg.wasm" with { type: "file" };
 import workerUrl from "./pkg/worker.bundle.js" with { type: "file" };
 import type { Method, Reply, Request } from "./protocol";
 import { type Axis, SupersededError } from "./types";

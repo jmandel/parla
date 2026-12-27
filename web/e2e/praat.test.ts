@@ -13,7 +13,7 @@ let folder: string;
 beforeAll(async () => {
   site = serve();
   browser = await launch();
-  folder = await mkdtemp(join(TMPDIR, "praatrs-"));
+  folder = await mkdtemp(join(TMPDIR, "parla-"));
 }, 30_000);
 afterAll(async () => {
   await browser?.close();
@@ -172,7 +172,7 @@ const CASES: Case[] = [
 
 for (const { file, range, change, commands } of CASES) {
   test.skipIf(!PRAAT)(`${file}${range ? ` ${range.join("-")} s` : ""}${change ? ", changed settings" : ""}`, async () => {
-    const { page } = await open(browser, site.url);
+    const { page } = await open(browser, site.app);
     await openFiles(page, file);
     await settled(page);
     if (range) {

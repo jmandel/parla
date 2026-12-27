@@ -16,7 +16,8 @@ export function serve(folder = DIST) {
       return (await file.exists()) ? new Response(file) : new Response("Missing", { status: 404 });
     },
   });
-  return { url: `http://localhost:${server.port}/some/where/`, stop: () => server.stop(true) };
+  const url = `http://localhost:${server.port}/some/where/`;
+  return { url, app: `${url}app.html`, stop: () => server.stop(true) };
 }
 
 const CHROMIUM = process.env.CHROMIUM ?? ["/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);

@@ -1,5 +1,5 @@
-praatrs is free software under the GNU General Public License, version 3 or later. Its source code is at
-https://github.com/jmandel/praatrs. This file has the notices of the software by others that the site contains.
+Parla is free software under the GNU General Public License, version 3 or later. Its source code is at
+https://github.com/jmandel/parla. This file has the notices of the software by others that the site contains.
 The sources and licences of the sample recordings are in samples/LICENSES.md.
 
 Ported code
@@ -12,13 +12,13 @@ Licence: GNU General Public License, version 3 or later. Each source file names 
 
 Praat contains code of others that has been translated with it:
 
-Fourier transform (crates/praatrs-core/src/fftpack.rs): FFTPACK by Paul N. Swarztrauber, National Center for Atmospheric
+Fourier transform (crates/parla-core/src/fftpack.rs): FFTPACK by Paul N. Swarztrauber, National Center for Atmospheric
 Research, in the C version by Monty for OggSquish, adapted by David Weenink. Public domain.
 
-Minimisation (crates/praatrs-core/src/interpolate.rs): Brent's method, after the C version by Oleg Keselyov in
+Minimisation (crates/parla-core/src/interpolate.rs): Brent's method, after the C version by Oleg Keselyov in
 Netlib, https://www.netlib.org/c/brent.shar
 
-Eigenvalues (crates/praatrs-core/src/roots.rs): LAPACK, https://www.netlib.org/lapack/
+Eigenvalues (crates/parla-core/src/roots.rs): LAPACK, https://www.netlib.org/lapack/
 
     Copyright (c) 1992-2013 The University of Tennessee and The University
                             of Tennessee Research Foundation.  All rights
@@ -63,7 +63,7 @@ Eigenvalues (crates/praatrs-core/src/roots.rs): LAPACK, https://www.netlib.org/l
     (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Random numbers (crates/praatrs-core/src/manipulation.rs): Mersenne Twister MT19937-64
+Random numbers (crates/parla-core/src/manipulation.rs): Mersenne Twister MT19937-64
 
     A C-program for MT19937-64 (2014/2/23 version).
     Coded by Takuji Nishimura and Makoto Matsumoto.

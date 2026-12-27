@@ -290,7 +290,7 @@ describe("trials", () => {
       await page.keyboard.press("Control+s");
       await page.waitForSelector(".save .primary:not(:disabled)");
       await page.keyboard.press("Enter");
-      await page.waitForFunction((k) => document.querySelector(".save [role=status]")?.textContent?.match(k === 1 ? /Saved 2 files in study\/sp1\/praatrs-[-\d]{10}\.$/ : /praatrs-[-\d]{10}-2\.$/), folder);
+      await page.waitForFunction((k) => document.querySelector(".save [role=status]")?.textContent?.match(k === 1 ? /Saved 2 files in study\/sp1\/parla-[-\d]{10}\.$/ : /parla-[-\d]{10}-2\.$/), folder);
       await page.waitForTimeout(100);
       if (folder === 1) await step(page, "Overview");
     }
@@ -299,7 +299,7 @@ describe("trials", () => {
       const own = await study.getDirectoryHandle("sp1");
       const names: string[] = [];
       for await (const name of (own as unknown as { keys(): AsyncIterable<string> }).keys()) names.push(name);
-      const results = await own.getDirectoryHandle(names.filter((n) => n.startsWith("praatrs")).sort()[0]!);
+      const results = await own.getDirectoryHandle(names.filter((n) => n.startsWith("parla")).sort()[0]!);
       return { names, log: await (await (await results.getFileHandle("decisions.json")).getFile()).text(), data: (await (await own.getFileHandle("data.mat")).getFile()).size };
     });
     expect(written.names).toHaveLength(3);

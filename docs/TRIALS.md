@@ -64,7 +64,7 @@ The page and the engine know only this interface. Behind it:
 
 | Source | Read | Write |
 |---|---|---|
-| A folder on disk, chosen or dropped, in browsers with File System Access (Chrome, Edge) | files are read when needed | into a new subfolder `praatrs-<date>` of the same folder, after the browser's own permission prompt |
+| A folder on disk, chosen or dropped, in browsers with File System Access (Chrome, Edge) | files are read when needed | into a new subfolder `parla-<date>` of the same folder, after the browser's own permission prompt |
 | The same in other browsers (folder input or drop) | yes | as a zip to download |
 | A zip file on disk | yes | as a zip to download |
 | A zip on the web, `#session=<address>` | yes, if its server allows it (CORS) | as a zip to download |

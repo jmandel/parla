@@ -278,17 +278,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
-name = "praatrs-cli"
+name = "parla-cli"
 version = "0.1.0"
 dependencies = [
  "clap",
- "praatrs-core",
+ "parla-core",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "praatrs-core"
+name = "parla-core"
 version = "0.1.0"
 dependencies = [
  "rustfft",
@@ -298,42 +298,42 @@ dependencies = [
 ]
 
 [[package]]
-name = "praatrs-decode"
+name = "parla-decode"
 version = "0.1.0"
 dependencies = [
  "js-sys",
- "praatrs-core",
+ "parla-core",
  "wasm-bindgen",
 ]
 
 [[package]]
-name = "praatrs-trials"
+name = "parla-trials"
 version = "0.1.0"
 dependencies = [
  "flate2",
- "praatrs-core",
+ "parla-core",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "praatrs-trials-wasm"
+name = "parla-trials-wasm"
 version = "0.1.0"
 dependencies = [
  "js-sys",
- "praatrs-core",
- "praatrs-trials",
+ "parla-core",
+ "parla-trials",
  "serde",
  "serde_json",
  "wasm-bindgen",
 ]
 
 [[package]]
-name = "praatrs-wasm"
+name = "parla-wasm"
 version = "0.1.0"
 dependencies = [
  "js-sys",
- "praatrs-core",
+ "parla-core",
  "serde",
  "serde-wasm-bindgen",
  "wasm-bindgen",

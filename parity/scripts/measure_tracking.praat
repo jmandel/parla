@@ -1,6 +1,6 @@
 # Tracked formants, and Praat's queries of them. Lines: a keyword, then tab-separated numbers. "set" gives the number
 # (formant settings as in measure_analyses.praat: set 1, 1 and 2; those of the tracking are repeated in
-# crates/praatrs-core/tests/tracking.rs); then "refused" if Praat does not track, or for each frame "frame" with frequency
+# crates/parla-core/tests/tracking.rs); then "refused" if Praat does not track, or for each frame "frame" with frequency
 # and bandwidth of each track, "range" from, to and "at" time, followed by "formant" for each of F1 to F5.
 form: "Measure tracked formants"
     sentence: "Audio", "../audio"

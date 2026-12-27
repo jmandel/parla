@@ -79,7 +79,7 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
   const part = (title: string) => lines.push("", `# ${title}`);
 
   lines.push(
-    "# Praat 7 script with the settings used in praatrs.",
+    "# Praat 7 script with the settings used in Parla.",
     "# Put it in the same folder as the recording, or change the file name.",
     `sound = Read from file: ${argument(file)}`,
     'writeInfoLine: "Measure", tab$, "Value"',

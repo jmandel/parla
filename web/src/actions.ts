@@ -229,14 +229,14 @@ const PREFERENCES = ["layers", "unit", "spectrumOpen", "average", "moreVoice", "
 
 function preferences(): void {
   try {
-    set(JSON.parse(localStorage.getItem("praatrs") ?? "{}"));
+    set(JSON.parse(localStorage.getItem("parla") ?? "{}"));
   } catch {
     // Unreadable preferences: start with the standard ones.
   }
   store.subscribe((s, before) => {
     if (PREFERENCES.every((k) => s[k] === before[k])) return;
     try {
-      localStorage.setItem("praatrs", JSON.stringify(Object.fromEntries(PREFERENCES.map((k) => [k, s[k]]))));
+      localStorage.setItem("parla", JSON.stringify(Object.fromEntries(PREFERENCES.map((k) => [k, s[k]]))));
     } catch {
       // Storage is unavailable; preferences last for this visit.
     }
@@ -253,15 +253,16 @@ export async function start(): Promise<void> {
   const samples = await import("./samples");
   void samples.loadSamples().then((list) => set({ samples: list }), () => {});
   const linked = samples.linkedSample();
+  const edit = samples.linkedToEdit();
   addEventListener("hashchange", () => {
     const id = samples.linkedSample();
-    if (id && id !== get().recording?.origin?.sample) void samples.openSample(id);
+    if (id && id !== get().recording?.origin?.sample) void samples.openSample(id, samples.linkedToEdit());
   });
   const crashedWith = recents.find((r) => r.key === lastCrash());
   if (crashedWith) {
     clearLink();
     set({ crashedWith });
-  } else if (linked) await samples.openSample(linked);
+  } else if (linked) await samples.openSample(linked, edit);
   else if (recents[0]) await openRecent(recents[0].key);
   await defaults.catch(report);
 }

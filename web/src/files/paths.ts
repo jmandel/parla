@@ -11,13 +11,13 @@ export function safePath(path: string): string {
   return p;
 }
 
-export const RESULTS = /^praatrs-\d{4}-\d{2}-\d{2}(-\d+)?$/;
+export const RESULTS = /^parla-\d{4}-\d{2}-\d{2}(-\d+)?$/;
 
-/** Hidden files, what macOS adds to zips, and results that praatrs wrote earlier. */
+/** Hidden files, what macOS adds to zips, and results that Parla wrote earlier. */
 export const leftOut = (path: string) => path.split("/").some((p, i, all) => p.startsWith(".") || p === "__MACOSX" || (i < all.length - 1 && RESULTS.test(p)));
 
 const two = (n: number) => String(n).padStart(2, "0");
-export const resultsName = (d = new Date()) => `praatrs-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+export const resultsName = (d = new Date()) => `parla-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 
 /** `name`, or `name-2`, `name-3` … if there is one already. File systems may ignore case. */
 export function freeName(name: string, taken: Iterable<string>): string {

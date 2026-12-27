@@ -28,13 +28,13 @@ export interface StoredWork {
 export type Recent = Pick<StoredWork, "key" | "name" | "opened" | "trials" | "left">;
 
 const KEEP = 10;
-const LAST = "praatrs-trials-open";
+const LAST = "parla-trials-open";
 
 let database: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {
   database ??= new Promise((resolve, reject) => {
-    const r = indexedDB.open("praatrs-trials", 1);
+    const r = indexedDB.open("parla-trials", 1);
     r.onupgradeneeded = () => {
       r.result.createObjectStore("folders");
       r.result.createObjectStore("work", { keyPath: "key" });
@@ -58,7 +58,7 @@ async function transact<T>(stores: string[], mode: IDBTransactionMode, run: (t: 
 
 export const loadFolder = (key: string) => transact<Remembered | undefined>(["folders"], "readonly", (t) => t.objectStore("folders").get(key));
 export const saveFolder = (key: string, r: Remembered) => transact(["folders"], "readwrite", (t) => void t.objectStore("folders").put(r, key));
-const LEFT = "praatrs-trials-left";
+const LEFT = "parla-trials-left";
 /** For the moment in which the page closes: this storage writes before the page is gone, the database may not. */
 export function saveLeaving(w: StoredWork): void {
   try {

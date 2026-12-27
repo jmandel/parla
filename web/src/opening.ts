@@ -1,7 +1,7 @@
 // Remembers which recording was being opened when the page crashed, so that the next visit does not open it by
 // itself and crash again. A mark is set before opening and taken away once the recording is shown and measured.
 
-const MARK = "praatrs-opening";
+const MARK = "parla-opening";
 /** This page set the mark, and it may still crash. */
 let mine = false;
 

@@ -1,7 +1,7 @@
 import type { SessionFolder } from "../../files/types";
 import { findSessions, sessionFiles, sessionName } from "./folder";
 import workerUrl from "./pkg/worker.bundle.js" with { type: "file" };
-import wasmUrl from "./pkg/praatrs_trials_wasm_bg.wasm" with { type: "file" };
+import wasmUrl from "./pkg/parla_trials_wasm_bg.wasm" with { type: "file" };
 import type { OpenFiles, Reply, Request } from "./protocol";
 import {
   CancelledError,
@@ -671,7 +671,7 @@ class Client implements TrialsEngine {
       { path: "wave_viewer_params.mat", bytes: await work.desk.call<Uint8Array>("desk", "parameterFile", all, created) },
       { path: "dataVals.mat", bytes: await work.desk.call<Uint8Array>("desk", "dataValuesFile", all, rows, created) },
       { path: "trials.csv", bytes: encode(await work.desk.call<string>("desk", "table", all)) },
-      { path: "decisions.json", bytes: encode(`${JSON.stringify({ software: "praatrs", saved: date, session: info.name, participant: info.participant, settings, log }, null, 1)}\n`) },
+      { path: "decisions.json", bytes: encode(`${JSON.stringify({ software: "Parla", saved: date, session: info.name, participant: info.participant, settings, log }, null, 1)}\n`) },
       { path: "README.txt", bytes: encode(note(info, date)) },
     ];
     options.onProgress?.(1);
@@ -704,7 +704,7 @@ function vowels(trials: TrialInfo[]): VowelInfo[] {
   return [...found.values()];
 }
 
-const note = (info: SessionInfo, date: string) => `Formant analysis of ${info.name}, saved by praatrs on ${date}.
+const note = (info: SessionInfo, date: string) => `Formant analysis of ${info.name}, saved by Parla on ${date}.
 ${info.simulated ? `\nThis session is simulated: ${info.simulated}\n` : ""}
 trials/<n>.mat           tracks, settings and marks of each trial, as wave_viewer and audioGUI write them
 wave_viewer_params.mat   settings of the vowel with most trials; each trial's file has its own

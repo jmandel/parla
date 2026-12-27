@@ -77,11 +77,11 @@ describe("zip", () => {
 
 test("paths", () => {
   expect(safePath("a\\b/c.mat")).toBe("a/b/c.mat");
-  expect(["s/.git/x", "__MACOSX/s/a.mat", "s/praatrs-2026-12-26/trials/1.mat", "praatrs-2026-12-26-2/x"].map(leftOut)).toEqual([true, true, true, true]);
-  expect(["s/data.mat", "praatrs-notes/a.csv", "s/praatrs-2026-12-26"].map(leftOut)).toEqual([false, false, false]);
-  expect(resultsName(new Date(2026, 0, 5))).toBe("praatrs-2026-01-05");
-  expect(freeName("praatrs-2026-01-05", ["x"])).toBe("praatrs-2026-01-05");
-  expect(freeName("praatrs-2026-01-05", ["praatrs-2026-01-05", "praatrs-2026-01-05-2"])).toBe("praatrs-2026-01-05-3");
+  expect(["s/.git/x", "__MACOSX/s/a.mat", "s/parla-2026-12-26/trials/1.mat", "parla-2026-12-26-2/x"].map(leftOut)).toEqual([true, true, true, true]);
+  expect(["s/data.mat", "parla-notes/a.csv", "s/parla-2026-12-26"].map(leftOut)).toEqual([false, false, false]);
+  expect(resultsName(new Date(2026, 0, 5))).toBe("parla-2026-01-05");
+  expect(freeName("parla-2026-01-05", ["x"])).toBe("parla-2026-01-05");
+  expect(freeName("parla-2026-01-05", ["Parla-2026-01-05", "parla-2026-01-05-2"])).toBe("parla-2026-01-05-3");
 });
 
 test("addresses", () => {

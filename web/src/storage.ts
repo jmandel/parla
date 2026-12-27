@@ -20,7 +20,7 @@ let database: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {
   database ??= new Promise((resolve, reject) => {
-    const r = indexedDB.open("praatrs", 1);
+    const r = indexedDB.open("parla", 1);
     r.onupgradeneeded = () => {
       r.result.createObjectStore("audio");
       r.result.createObjectStore("work", { keyPath: "key" });

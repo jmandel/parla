@@ -42,7 +42,7 @@ const exportItem = (page: Page, name: string) =>
 const text = (b: Uint8Array) => new TextDecoder().decode(b);
 
 async function opened(...files: string[]): Promise<Session> {
-  const s = await open(browser, site.url);
+  const s = await open(browser, site.app);
   await openFiles(s.page, ...files);
   await settled(s.page);
   return s;
@@ -123,7 +123,7 @@ describe("analyze", () => {
     await page.evaluate(
       () =>
         new Promise<void>((done) => {
-          const r = indexedDB.open("praatrs", 1);
+          const r = indexedDB.open("parla", 1);
           r.onsuccess = () => {
             const t = r.result.transaction("work", "readwrite");
             const all = t.objectStore("work").getAll();
@@ -346,7 +346,7 @@ describe("dragging points", () => {
         page.evaluate(
           () =>
             new Promise((done) => {
-              const r = indexedDB.open("praatrs", 1);
+              const r = indexedDB.open("parla", 1);
               r.onsuccess = () => {
                 const all = r.result.transaction("work").objectStore("work").getAll();
                 all.onsuccess = () => done(all.result[0].doc.pitchPoints);
@@ -480,7 +480,7 @@ describe("microphone", () => {
   test.each(["track", "worklet"])("shows the last seconds, opens the recording, and keeps it (%s)", async (way) => {
     const own = await microphone(`${AUDIO}/voice_low.wav`);
     try {
-      const { page, problems } = await open(own, site.url, { permissions: ["microphone"] });
+      const { page, problems } = await open(own, site.app, { permissions: ["microphone"] });
       // Browsers without this use an audio worklet.
       if (way === "worklet") await page.evaluate(() => delete (window as any).MediaStreamTrackProcessor);
       await page.getByRole("button", { name: "Record", exact: true }).click();
@@ -516,7 +516,7 @@ describe("microphone", () => {
     await Bun.write(file, wavFile(Float32Array.from({ length: 20 * rate }, (_, i) => 0.5 * Math.sin(w * i)), rate));
     const own = await microphone(file);
     try {
-      const { page } = await open(own, site.url, { permissions: ["microphone"] });
+      const { page } = await open(own, site.app, { permissions: ["microphone"] });
       // A long recording whose measurements are still being computed.
       const speech = new Uint8Array(await Bun.file(`${AUDIO}/sentence_male.wav`).arrayBuffer(), 44);
       const all = new Float32Array(44100 * 60);
@@ -562,7 +562,7 @@ describe("microphone", () => {
   test("says so when the microphone is refused", async () => {
     const own = await launch(["--use-fake-device-for-media-stream", "--deny-permission-prompts"]);
     try {
-      const { page } = await open(own, site.url);
+      const { page } = await open(own, site.app);
       await page.getByRole("button", { name: "Record", exact: true }).click();
       await page.waitForSelector(".message[role=alert]");
       expect(await page.locator(".message").innerText()).toContain("did not allow access to the microphone");
@@ -578,7 +578,7 @@ describe("a recording that crashes the page", () => {
     page.evaluate(
       () =>
         new Promise<void>((done) => {
-          const r = indexedDB.open("praatrs");
+          const r = indexedDB.open("parla");
           r.onsuccess = () => {
             const work = r.result.transaction("work", "readwrite").objectStore("work");
             const all = work.getAll();
@@ -617,13 +617,13 @@ describe("a recording that crashes the page", () => {
     await page.waitForTimeout(700);
     await page.evaluate(async () => {
       const [work] = await new Promise<any[]>((done) => {
-        const r = indexedDB.open("praatrs");
+        const r = indexedDB.open("parla");
         r.onsuccess = () => {
           const all = r.result.transaction("work").objectStore("work").getAll();
           all.onsuccess = () => done(all.result);
         };
       });
-      localStorage.setItem("praatrs-opening", work.key);
+      localStorage.setItem("parla-opening", work.key);
     });
     await page.reload();
     await page.getByRole("button", { name: "Open the last recording again" }).click();
@@ -656,7 +656,7 @@ describe("speaker", () => {
 
 describe("samples", () => {
   test("the example opens with its labels, speaker and source; a link opens a sample", async () => {
-    const { page, problems } = await open(browser, site.url);
+    const { page, problems } = await open(browser, site.app);
     await page.getByRole("button", { name: /^Sentence, woman/ }).click();
     await settled(page);
     expect(await page.locator(".file-name").innerText()).toBe("sentence_woman.wav");
@@ -665,7 +665,7 @@ describe("samples", () => {
     expect(page.url()).toEndWith("#sample=woman");
     expect(await page.getByRole("button", { name: "Undo" }).isDisabled()).toBe(true);
 
-    await page.goto(`${site.url}#sample=creaky`);
+    await page.goto(`${site.app}#sample=creaky`);
     await page.waitForFunction(() => document.querySelector(".file-name")?.textContent === "creaky.wav");
     await settled(page);
     await openSettings(page);
@@ -684,7 +684,7 @@ describe("samples", () => {
   }, 40_000);
 
   test("the set for Batch is measured by vowel", async () => {
-    const { page } = await open(browser, `${site.url}#sample=batch`);
+    const { page } = await open(browser, `${site.app}#sample=batch`);
     await page.waitForFunction(() => document.querySelectorAll("tbody tr.first").length === 8 && !document.querySelector(".waiting"), undefined, { timeout: 25_000 });
     expect(await page.getByLabel("Part").evaluate((s: HTMLSelectElement) => s.selectedOptions[0]!.text)).toBe("Tier vowels");
     expect(await page.locator("tbody tr").count()).toBeGreaterThan(20);
@@ -696,7 +696,7 @@ test("a recording that is open in two tabs says so", async () => {
   const { page } = await opened("voice_low.wav");
   await page.waitForTimeout(600);
   const second = await page.context().newPage();
-  await second.goto(site.url);
+  await second.goto(site.app);
   await second.getByText("also open in another tab").waitFor({ timeout: 5000 });
   expect(await page.getByText("also open in another tab").count()).toBe(0);
   await page.close();
@@ -709,7 +709,7 @@ test("a recording that is open in two tabs says so", async () => {
 }, 30_000);
 
 test("the page cannot send anything to another server", async () => {
-  const { page } = await open(browser, site.url);
+  const { page } = await open(browser, site.app);
   const send = () => fetch("https://example.org/", { method: "POST", body: "x" }).then(() => "sent", () => "refused");
   const refused = page.waitForEvent("console", { predicate: (m) => m.text().includes("Content Security Policy"), timeout: 5000 });
   expect(await page.evaluate(send)).toBe("refused");
@@ -721,7 +721,7 @@ describe("offline", () => {
 
   test("everything works without a connection after the first visit", async () => {
     const own = serve();
-    const { page } = await open(browser, own.url);
+    const { page } = await open(browser, own.app);
     await ready(page);
     own.stop();
     await page.reload();
@@ -729,7 +729,7 @@ describe("offline", () => {
     await page.getByRole("button", { name: /^Sentence, woman/ }).click();
     await settled(page);
     expect(await page.locator(".tier").count()).toBe(2);
-    await page.goto(`${own.url}#sample=man`);
+    await page.goto(`${own.app}#sample=man`);
     await page.waitForFunction(() => document.querySelector(".file-name")?.textContent === "sentence_man.wav");
   }, 40_000);
 
@@ -740,18 +740,18 @@ describe("offline", () => {
     own.stop();
     await page.reload();
     await page.getByRole("button", { name: "Open folder" }).waitFor({ timeout: 5000 });
-    await page.goto(own.url);
+    await page.goto(own.app);
     await page.getByRole("button", { name: "Record" }).waitFor({ timeout: 5000 });
   }, 40_000);
 
   test("a file that is not of the new version is not kept as if it were", async () => {
-    const folder = await mkdtemp(join(process.env.TMPDIR ?? "/tmp", "praatrs-"));
+    const folder = await mkdtemp(join(process.env.TMPDIR ?? "/tmp", "parla-"));
     await cp(DIST, folder, { recursive: true });
     const about = join(folder, "about.html");
     await Bun.write(about, `${await Bun.file(about).text()}<!-- old -->`);
     const own = serve(folder);
     try {
-      const { page } = await open(browser, own.url);
+      const { page } = await open(browser, own.app);
       const state = await page.evaluate(async () => {
         const worker = (await navigator.serviceWorker.register("./service-worker.js")).installing!;
         while (worker.state === "installing") await new Promise((f) => setTimeout(f, 50));
@@ -765,25 +765,25 @@ describe("offline", () => {
   }, 40_000);
 
   test("a new version is used from the next visit, whole", async () => {
-    const folder = await mkdtemp(join(process.env.TMPDIR ?? "/tmp", "praatrs-"));
+    const folder = await mkdtemp(join(process.env.TMPDIR ?? "/tmp", "parla-"));
     await cp(DIST, folder, { recursive: true });
     const own = serve(folder);
     try {
-      const { page } = await open(browser, own.url);
+      const { page } = await open(browser, own.app);
       await ready(page);
-      expect(await page.title()).toBe("praatrs");
-      const index = join(folder, "index.html");
-      await Bun.write(index, (await Bun.file(index).text()).replace("<title>praatrs", "<title>praatrs 2"));
+      expect(await page.title()).toBe("Parla");
+      const index = join(folder, "app.html");
+      await Bun.write(index, (await Bun.file(index).text()).replace("<title>Parla", "<title>Parla 2"));
       await writeServiceWorker(folder);
       await page.reload();
-      expect(await page.title()).toBe("praatrs");
+      expect(await page.title()).toBe("Parla");
       await page.evaluate(async () => {
         const r = (await navigator.serviceWorker.getRegistration())!;
         await r.update();
         while (!r.waiting) await new Promise((f) => setTimeout(f, 50));
       });
       await page.reload();
-      await page.waitForFunction(() => document.title === "praatrs 2", undefined, { timeout: 5000 });
+      await page.waitForFunction(() => document.title === "Parla 2", undefined, { timeout: 5000 });
       await page.getByRole("button", { name: /^Sentence, woman/ }).click();
       await settled(page);
     } finally {
@@ -795,7 +795,7 @@ describe("offline", () => {
 
 describe("batch", () => {
   test("measures files and labelled intervals, and keeps failures with the reason", async () => {
-    const { page } = await open(browser, site.url);
+    const { page } = await open(browser, site.app);
     await page.getByRole("button", { name: "Batch" }).click();
     const bad = `${import.meta.dir}/batch.test.txt`;
     await Bun.write(bad, "not a sound");
@@ -812,7 +812,7 @@ describe("batch", () => {
 describe("small screens", () => {
   const phone = { viewport: { width: 320, height: 690 }, hasTouch: true, isMobile: true, text: 200 };
   test("two fingers zoom around the point between them, one finger selects", async () => {
-    const { page } = await open(browser, site.url, { ...phone, text: undefined });
+    const { page } = await open(browser, site.app, { ...phone, text: undefined });
     await openFiles(page, "sentence_male.wav");
     await settled(page);
     const visible = async () => (await page.locator(".overview").getAttribute("aria-valuetext"))!.match(/[\d.]+/g)!.map(Number);
@@ -837,7 +837,7 @@ describe("small screens", () => {
 
   // Other computers have wider fonts.
   test.each(["", "DejaVu Sans, Verdana"])("nothing is wider than the screen and every bar fits %s", async (font) => {
-    const { page } = await open(browser, site.url, phone);
+    const { page } = await open(browser, site.app, phone);
     await page.evaluate((f) => { document.body.style.fontFamily = f; }, font);
     const wide = () =>
       page.evaluate(() =>

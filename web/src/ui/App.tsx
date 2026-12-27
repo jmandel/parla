@@ -158,7 +158,7 @@ const sampleGroup = (samples: SampleEntry[]): MenuGroup => ({
   heading: "Samples",
   items: samples.map((s) => ({ label: s.title, about: s.shows, onSelect: () => void openSample(s.id) })),
 });
-const pages: MenuGroup = { items: [{ label: "Trials", href: "./trials.html" }, { label: "About praatrs", href: "./about.html" }] };
+const pages: MenuGroup = { items: [{ label: "Trials", href: "./trials.html" }, { label: "Start page", href: "./" }, { label: "About Parla", href: "./about.html" }] };
 
 /** What is known about a bundled recording. */
 function OriginNote({ origin }: { origin: Origin }) {

@@ -1,5 +1,5 @@
 import os,subprocess,random,json,sys,time,resource
-T=os.environ['REVIEW']; P=T+'/target/release/praatrs'
+T=os.environ['REVIEW']; P=T+'/target/release/parla'
 r=random.Random(int(sys.argv[1])); end=time.time()+float(sys.argv[2])
 F=[T+'/audio/'+x+'.wav' for x in ('v8k','tiny','x_heed','stereo_diff','click','v96k_f32')]
 num=['0','-1','1e-300','1e-9','1e-6','1e-4','0.001','0.01','0.5','1','2','3.3','10','50','99.9','1000','22050','1e5','1e6','1e9','1e18','1e300','inf','-inf','nan','1e-320','4294967296','18446744073709551615']

@@ -1,8 +1,8 @@
-"""Compare the praatrs CLI with Praat on audio files with many settings.
+"""Compare the parla CLI with Praat on audio files with many settings.
 usage: compare_cli.py AUDIODIR OUT.json [pattern] [groups]"""
 import subprocess, sys, os, json, glob, random, math, re, collections, concurrent.futures as cf, tempfile, shutil
-T=os.environ['REVIEW']  # folder with target/release/{praatrs,examples/review}, empty work/
-PRAAT=os.environ.get('PRAAT_CMD') or os.environ['PRAAT']; PRAATRS=os.environ.get('PRAATRS',T+'/target/release/praatrs')
+T=os.environ['REVIEW']  # folder with target/release/{parla,examples/review}, empty work/
+PRAAT=os.environ.get('PRAAT_CMD') or os.environ['PRAAT']; PARLA=os.environ.get('PARLA',T+'/target/release/parla')
 nan=float('nan')
 def sh(c,t=600): return subprocess.run(c,capture_output=True,text=True,timeout=t)
 def nums(path):
@@ -92,7 +92,7 @@ def script(f,J,w):
             o+=['removeObject: p, t','endif']
     return '\n'.join(o)+'\n'
 def cli(k,d,f,dur,w,i):
-    P=[PRAATRS]
+    P=[PARLA]
     b=lambda x:'true' if x else 'false'
     if k=='pitch': return [cli_pitch(d)]
     if k=='formants': return [['formants','--max-formants',d[1],'--ceiling',d[2],'--window-length',d[3],'--pre-emphasis-from',d[4]]+(['--time-step',d[0]] if d[0] else [])]
@@ -198,7 +198,7 @@ def one(f,groups):
         for i,(k,d) in enumerate(J):
             outs=[]
             for c in cli(k,d,f,dur,w,i):
-                try: outs.append(sh([PRAATRS]+[str(x) for x in c]+['--jobs','2',f],300))
+                try: outs.append(sh([PARLA]+[str(x) for x in c]+['--jobs','2',f],300))
                 except subprocess.TimeoutExpired: outs.append(subprocess.CompletedProcess(c,99,'','TIMEOUT'))
             for o in outs:
                 if o.returncode not in(0,1) or 'panick' in o.stderr: res.append(('CRASH',k,str(d),o.stderr[-400:],o.returncode,''))

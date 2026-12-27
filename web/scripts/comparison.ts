@@ -7,7 +7,7 @@ import { join } from "node:path";
 const web = join(import.meta.dir, "..");
 const root = join(web, "..");
 
-/** Quantities as the tests in crates/praatrs-core/tests print them, by file. */
+/** Quantities as the tests in crates/parla-core/tests print them, by file. */
 const ROWS: { name: string; unit: string; from: [file: string, quantity: RegExp][] }[] = [
   { name: "Voiced or voiceless", unit: "", from: [["pitch", /^voicing/]] },
   { name: "Pitch", unit: "%", from: [["pitch", /^(frequency, relative|mean$|median$|minimum$|maximum$|\d+% quantile)/]] },
@@ -29,7 +29,7 @@ const FACTOR: Record<string, number> = { "%": 100, "% of full scale": 100, ms: 1
 type Results = Map<string, { count: number; worst: number }>;
 
 async function run(target: string[]): Promise<Results> {
-  const command = ["cargo", "test", "--locked", "-p", "praatrs-core", ...target, "--", "--nocapture"];
+  const command = ["cargo", "test", "--locked", "-p", "parla-core", ...target, "--", "--nocapture"];
   const env = { ...process.env, CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: `node ${join(root, "parity/wasm-test.mjs")}` };
   const process_ = Bun.spawn(["sh", "-c", '"$@" 2>&1', "sh", ...command], { cwd: root, env, stdout: "pipe", timeout: 900_000 });
   const text = await new Response(process_.stdout).text();

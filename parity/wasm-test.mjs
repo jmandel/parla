@@ -1,5 +1,5 @@
 // Runs a Rust test binary compiled to wasm32-unknown-unknown, the target of the web app: see README.md.
-// It gives the tests access to files; the other side is in crates/praatrs-core/tests/common/mod.rs.
+// It gives the tests access to files; the other side is in crates/parla-core/tests/common/mod.rs.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 
 let memory;

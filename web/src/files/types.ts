@@ -13,7 +13,7 @@ export interface NewFile {
 }
 
 export interface Written {
-  /** The new folder, e.g. "praatrs-2026-12-26" or, if that exists, "praatrs-2026-12-26-2". */
+  /** The new folder, e.g. "parla-2026-12-26" or, if that exists, "parla-2026-12-26-2". */
   folder: string;
   /** Files that are complete on disk. */
   written: string[];
@@ -26,7 +26,7 @@ export interface SessionFolder {
   readonly source: "directory" | "files" | "zip";
   /** Address, for a zip from the web. */
   readonly url?: string;
-  /** All files, except hidden ones and the results that praatrs wrote earlier (folders "praatrs-<date>"). */
+  /** All files, except hidden ones and the results that Parla wrote earlier (folders "parla-<date>"). */
   list(): Promise<FolderFile[]>;
   /** The file, or bytes `from` up to `to` of it. The Blob is backed by the disk where possible: it can be posted to a worker without a copy. */
   read(path: string, range?: { from: number; to: number }): Promise<Blob>;

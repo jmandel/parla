@@ -160,7 +160,7 @@ function Log({ entries }: { entries: LogEntry[] }) {
           {entries.toReversed().map((e, i) => (
             <tr key={i}>
               <td className="n">{time(e.time)}</td>
-              <td className="who">{e.by === "person" ? "You" : "praatrs"}</td>
+              <td className="who">{e.by === "person" ? "You" : "Parla"}</td>
               <td>{e.trial !== undefined ? `Trial ${e.trial}: ` : e.vowel ? `${e.vowel}: ` : ""}{e.action}{e.suggestion && <span className="detail wrap"> {e.suggestion}</span>}</td>
             </tr>
           ))}

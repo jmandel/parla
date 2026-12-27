@@ -1,5 +1,5 @@
 """Prints Praat's dwsys/SlopeSelector.cpp (given as the argument) changed so that `getKth_TheilSen` sorts all slopes. Praat 7.0.04
-linked with it gives one reproducible "Get CPPS" with "Robust slow", for comparison with praatrs: compile it with the flags of Praat's
+linked with it gives one reproducible "Get CPPS" with "Robust slow", for comparison with Parla: compile it with the flags of Praat's
 makefile and link it in front of dwsys/libdwsys.a."""
 import sys
 s = open(sys.argv[1]).read()

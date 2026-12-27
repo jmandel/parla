@@ -1,4 +1,5 @@
-// The bundled recordings, described in samples/index.json. A link ending in #sample=<id> opens one.
+// The bundled recordings, described in samples/index.json. A link ending in #sample=<id> opens one; #sample=<id>&edit, for
+// changing its pitch and duration.
 import { report, showSample } from "./actions";
 import { addFiles, changeSettings } from "./batch";
 import { type Doc, withSetting, withSpeaker } from "./doc/doc";
@@ -32,7 +33,7 @@ function suited(d: Doc, { speaker, pitchFloor }: SampleEntry): Doc {
   return doc;
 }
 
-export async function openSample(id: string): Promise<void> {
+export async function openSample(id: string, edit = false): Promise<void> {
   try {
     store.set({ busy: "Opening the sample…", error: null });
     const sample = (await loadSamples()).find((s) => s.id === id);
@@ -51,10 +52,12 @@ export async function openSample(id: string): Promise<void> {
       sample.textGrid ? file(sample.textGrid).then(async (f) => engine.parseTextGrid(await f.arrayBuffer())) : null,
     ]);
     await showSample(sample, audio, (d, duration) => ({ ...suited(d, sample), tiers: grid ? fitTiers(grid, duration).tiers : [] }));
+    if (edit) store.set({ mode: "edit" });
   } catch (e) {
     report(e);
   }
 }
 
 /** The sample named in the address, if any. */
-export const linkedSample = (): string | null => /^#sample=([\w-]+)$/.exec(location.hash)?.[1] ?? null;
+export const linkedSample = (): string | null => /^#sample=([\w-]+)(&edit)?$/.exec(location.hash)?.[1] ?? null;
+export const linkedToEdit = (): boolean => location.hash.endsWith("&edit");

@@ -3,7 +3,7 @@
 // two versions: the new worker takes over when a page starts (see register.ts) or when all pages are closed.
 const FILES = /* the build puts the list here */ {};
 
-const CACHE = "praatrs";
+const CACHE = "parla";
 const LIST = "list-of-files";
 const at = (path) => new URL(path, self.registration.scope).href;
 const hashOf = async (bytes) =>

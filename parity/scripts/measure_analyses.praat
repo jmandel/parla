@@ -1,6 +1,6 @@
-# Everything in praatrs's measurements panel, from Praat's analyses of the whole recording, by Praat's own queries.
+# Everything in Parla's measurements panel, from Praat's analyses of the whole recording, by Praat's own queries.
 # Lines: "set" number; then for each range "range" from to, and for each moment "at" time,
-# followed by the values, one line for each kind. Settings are repeated in crates/praatrs-core/tests/analyses.rs.
+# followed by the values, one line for each kind. Settings are repeated in crates/parla-core/tests/analyses.rs.
 form: "Measure analyses"
     sentence: "Audio", "../audio"
     sentence: "Output", "../expected/analyses"
@@ -152,7 +152,7 @@ procedure at: .t
     .cubic = Get value at time: .t, "cubic"
     .linear = Get value at time: .t, "linear"
     appendFileLine: out$, "intensity_at", tab$, .cubic, tab$, .linear
-    # Praat would interpolate with the -200 dB of silent frames. praatrs treats them as undefined, as in Pitch.
+    # Praat would interpolate with the -200 dB of silent frames. Parla treats them as undefined, as in Pitch.
     selectObject: harmonicity
     .nx = Get number of frames
     .frame = Get frame number from time: .t

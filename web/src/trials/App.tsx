@@ -145,7 +145,7 @@ function Simulated() {
 function Top({ narrow }: { narrow: boolean }) {
   const s = useTrials((x) => x);
   if (!s.session || !s.history) {
-    return <header className="top"><a className="home" href="./">praatrs</a><h1>Trials</h1><span className="space" /></header>;
+    return <header className="top"><a className="home" href="./">Parla</a><h1>Trials</h1><span className="space" /></header>;
   }
   const note = <Simulated />;
   if (narrow) {
@@ -160,7 +160,7 @@ function Top({ narrow }: { narrow: boolean }) {
   }
   return (
     <header className="top">
-      <a className="home" href="./">praatrs</a>
+      <a className="home" href="./">Parla</a>
       <h1>Trials</h1>
       <div className="file">
         <Menu label={s.session.name} className="file-name" groups={sessionMenu(s, false)} />

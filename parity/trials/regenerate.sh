@@ -8,7 +8,7 @@ cd "$work"
 clone() { [ -d "$2" ] || { git clone -q "https://github.com/carrien/$1" "$2"; git -C "$2" checkout -q "$3"; }; }
 clone free-speech free-speech 3235b91
 clone wave_viewer wave_viewer 83e751f
-docker build -q -t praatrs-octave - < "$here/Dockerfile" > /dev/null
+docker build -q -t parla-octave - < "$here/Dockerfile" > /dev/null
 # The rules of check_dataVals are inside a function that opens a window: take out the one that decides.
 mkdir -p rules bin
 awk '/^function errors = get_dataVals_errors/ {on=1} on {print} on && /^end/ {exit}' free-speech/speech/check_dataVals.m > rules/get_dataVals_errors.m
@@ -21,7 +21,7 @@ SH
 chmod +x bin/*
 rm -rf session
 docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -v "$here:/parity:ro" -v "$here/../audio:/audio:ro" \
-  -v /usr/lib:/host:ro -v "$PRAAT:/praat:ro" -e PATH="/work/bin:/usr/bin:/bin" praatrs-octave \
+  -v /usr/lib:/host:ro -v "$PRAAT:/praat:ro" -e PATH="/work/bin:/usr/bin:/bin" parla-octave \
   octave-cli --quiet --no-init-file /parity/octave/make_session.m
 rm -rf "$here/session"
 cp -r session "$here/session"

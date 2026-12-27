@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="What the app does, how its results compare with Praat's, keyboard, privacy, licences." />
-    <title>About praatrs</title>
+    <title>About Parla</title>
     <link rel="icon" href="./public/icon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)" />
@@ -43,11 +43,11 @@
   </head>
   <body>
     <header>
-      <div><img src="./public/icon.svg" alt="" /><h1>About</h1><a href="./">Open the app</a></div>
+      <div><img src="./public/icon.svg" alt="" /><h1>About</h1><a href="./">Start page</a><a href="./app.html">Open the app</a></div>
     </header>
     <main>
       <p>
-        praatrs measures, annotates and modifies recorded speech, in the browser. Its analyses are those of
+        Parla measures, annotates and modifies recorded speech, in the browser. Its analyses are those of
         <a href="https://praat.org">Praat</a> by Paul Boersma and David Weenink, translated from Praat’s source code (version 7.0.04)
         into Rust and compared with that version. The interface is new. This site is not affiliated with Praat.
       </p>
@@ -92,8 +92,10 @@
       <p>
         In the browser, a few frames next to digital silence are left out. What remains there is only rounding errors, and
         Praat’s own answer changes when the recording is made louder or softer.
-        Two of the recordings come with Praat; the others are synthetic. None is of a disordered voice.
-        <a href="https://github.com/jmandel/praatrs/tree/main/parity">The recordings, Praat’s answers and the tests</a> are in the source code.
+        Praat itself was compiled
+        from its source for this. The official download for newer processors rounds differently and gives other formants in some nearly silent frames, 48 dB
+        or more below the loudest, so that averages over long pauses can differ from it slightly. Two of the recordings come with Praat; the others are synthetic. None is of a disordered voice.
+        <a href="https://github.com/jmandel/parla/tree/main/parity">The recordings, Praat’s answers and the tests</a> are in the source code.
       </p>
       <h3>Differences on purpose</h3>
       <ul>
@@ -171,12 +173,12 @@
       <h2 id="licences">Licences and credits</h2>
       <p>
         Paul Boersma and David Weenink (University of Amsterdam) wrote Praat, and the methods are theirs or were implemented by them. In
-        publications, cite Praat for the methods, and name praatrs as the software used.
+        publications, cite Praat for the methods, and name Parla as the software used.
         Both programs are free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License</a>,
         version 3 or later, and come without any warranty.
       </p>
       <ul>
-        <li><a href="https://github.com/jmandel/praatrs">Source code</a></li>
+        <li><a href="https://github.com/jmandel/parla">Source code</a></li>
         <li><a href="./licences.txt">Notices of other software in this site</a></li>
         <li><a href="./samples/LICENSES.md">Sources and licences of the sample recordings</a>: CMU ARCTIC (Carnegie Mellon University) and
           VocalSet (Wilkins, Seetharaman, Wahl and Pardo, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</li>

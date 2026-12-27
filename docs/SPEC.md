@@ -1,6 +1,6 @@
-# praatrs specification
+# Parla specification
 
-praatrs does the core work of Praat (measure, annotate and modify recorded speech) as a Rust library,
+Parla does the core work of Praat (measure, annotate and modify recorded speech) as a Rust library,
 a command-line tool and a web app. The algorithms are Praat's, ported from the 7.0.04 source and
 checked against that version. The interface is new.
 
@@ -30,7 +30,7 @@ synthesis, listening experiments, statistics and neural networks, Optimality The
 1. **One recording, one workspace.** No list of intermediate objects and no "To Pitch…" steps. Opening
    a recording shows it; analyses are layers that are on or off.
 2. **Zooming never changes a number.** Praat's editor analyses only the visible part, so values can
-   depend on the zoom. praatrs analyses the whole recording once and every view and measurement reads
+   depend on the zoom. Parla analyses the whole recording once and every view and measurement reads
    that one result. This equals running Praat's analysis commands on the whole Sound.
 3. **Settings apply immediately** and are shown beside the result they affect.
 4. **Undo and redo everywhere**, standard shortcuts, and work saved automatically in the browser.
@@ -42,19 +42,19 @@ synthesis, listening experiments, statistics and neural networks, Optimality The
 
 ## Architecture
 
-    crates/praatrs-core   analysis; no I/O, no wasm dependencies
-    crates/praatrs-cli    `praatrs` command: analyses to CSV or JSON
-    crates/praatrs-wasm   thin wasm-bindgen layer over praatrs-core
+    crates/parla-core   analysis; no I/O, no wasm dependencies
+    crates/parla-cli    `parla` command: analyses to CSV or JSON
+    crates/parla-wasm   thin wasm-bindgen layer over parla-core
     web/                Bun + React + TypeScript; canvas drawing; static files, no server
     parity/             recordings, Praat scripts and Praat's answers
 
 - Recordings never leave the browser.
 - Analyses run in a Web Worker. The interface never waits on one.
-- Numbers shown in the app come only from praatrs-core. TypeScript formats and draws; it does not analyse.
+- Numbers shown in the app come only from parla-core. TypeScript formats and draws; it does not analyse.
 
 ## Engine contract
 
-Rust signatures are in `crates/praatrs-core/src`; settings and defaults are defined there and nowhere
+Rust signatures are in `crates/parla-core/src`; settings and defaults are defined there and nowhere
 else (the web app asks the engine for them). `web/src/engine/types.ts` mirrors this:
 
 ```ts
@@ -226,7 +226,7 @@ host. Work for the visible part comes first where the result allows it.
 
 ## Release
 
-A public repository, `jmandel/praatrs`, and a GitHub Pages site that is the app itself: opening the address opens the tool. Simple and
+A public repository, `jmandel/parla`, and a GitHub Pages site: a start page with demos, the app, and Trials. Simple and
 powerful: nothing on the first screen that a user does not need, and everything reachable within two steps.
 
 **Microphone.** One press starts recording; one stops it and shows the analysed result.

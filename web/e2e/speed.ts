@@ -85,14 +85,14 @@ async function frames(page: Page, what: string, act: () => Promise<void>): Promi
 }
 
 for (let run = 0; run < RUNS; run++) {
-  const { page } = await open(browser, site.url, {});
+  const { page } = await open(browser, site.app, {});
   await page.waitForTimeout(500);
   await page.reload();
   note("App ready, from cache", await page.waitForSelector(".empty .primary").then(() => page.evaluate(() => performance.getEntriesByName("drawn app")[0]!.startTime)));
   await page.waitForTimeout(500);
   await page.evaluate((b) => ((window as any).recording = Uint8Array.from(atob(b), (c) => c.charCodeAt(0))), Buffer.from(bytes).toString("base64"));
   await page.getByRole("button", { name: "Open", exact: true }).waitFor();
-  await page.evaluate(() => localStorage.setItem("praatrs", JSON.stringify({ layers: { spectrogram: true, pitch: true, formants: true, intensity: true } })));
+  await page.evaluate(() => localStorage.setItem("parla", JSON.stringify({ layers: { spectrogram: true, pitch: true, formants: true, intensity: true } })));
   await page.reload();
   await page.waitForSelector(".empty .primary");
   await page.evaluate((b) => ((window as any).recording = Uint8Array.from(atob(b), (c) => c.charCodeAt(0))), Buffer.from(bytes).toString("base64"));

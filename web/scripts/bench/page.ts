@@ -1,8 +1,8 @@
 // Runs in the browser for ../bench.ts, which passes the options in the address and reads the result.
 import { Client } from "../../src/engine/client";
 import type { Trace } from "../../src/engine/host";
-import init, { Engine as Wasm } from "../../src/engine/pkg/praatrs_wasm.js";
-import wasmUrl from "../../src/engine/pkg/praatrs_wasm_bg.wasm" with { type: "file" };
+import init, { Engine as Wasm } from "../../src/engine/pkg/parla_wasm.js";
+import wasmUrl from "../../src/engine/pkg/parla_wasm_bg.wasm" with { type: "file" };
 import type { Settings } from "../../src/engine/types";
 
 const options = new URLSearchParams(location.search);

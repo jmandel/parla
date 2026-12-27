@@ -18,7 +18,7 @@ const session = [
   { path: "s1/trials/1.mat", bytes: bytes(400, 5) },
   { path: "s1/trials/2.mat", bytes: new Uint8Array(0) },
 ];
-const hidden = [{ path: "s1/.DS_Store", bytes: bytes(9, 1) }, { path: "s1/praatrs-2025-01-01/trials/1.mat", bytes: bytes(9, 1) }];
+const hidden = [{ path: "s1/.DS_Store", bytes: bytes(9, 1) }, { path: "s1/parla-2025-01-01/trials/1.mat", bytes: bytes(9, 1) }];
 const zip = makeZip([...session, ...hidden]);
 
 let browser: Browser;

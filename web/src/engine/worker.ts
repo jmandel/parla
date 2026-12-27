@@ -1,6 +1,6 @@
 // Runs the wasm engine. Bundled by web/scripts/build-wasm.sh.
-import initDecoders, { decode } from "./pkg/praatrs_decode.js";
-import init, { Engine } from "./pkg/praatrs_wasm.js";
+import initDecoders, { decode } from "./pkg/parla_decode.js";
+import init, { Engine } from "./pkg/parla_wasm.js";
 import type { Reply, Request } from "./protocol";
 
 let engine: Engine | undefined;

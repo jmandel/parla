@@ -57,8 +57,8 @@ for (const p of packages.sort((a, b) => (a.name < b.name ? -1 : 1))) {
 
 const heading = (title: string) => `${title}\n${"=".repeat(title.length)}\n`;
 const parts = [
-  `praatrs is free software under the GNU General Public License, version 3 or later. Its source code is at
-https://github.com/jmandel/praatrs. This file has the notices of the software by others that the site contains.
+  `Parla is free software under the GNU General Public License, version 3 or later. Its source code is at
+https://github.com/jmandel/parla. This file has the notices of the software by others that the site contains.
 The sources and licences of the sample recordings are in samples/LICENSES.md.\n`,
   readFileSync(join(import.meta.dir, "notices/ported.txt"), "utf8"),
   heading("Packages"),

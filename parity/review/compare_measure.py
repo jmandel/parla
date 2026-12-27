@@ -1,4 +1,4 @@
-"""praatrs measure --tier over random intervals and points, against Praat's queries. usage: compare_measure.py AUDIODIR OUT.json [pattern]"""
+"""parla measure --tier over random intervals and points, against Praat's queries. usage: compare_measure.py AUDIODIR OUT.json [pattern]"""
 import sys,os,glob,re,json,random,collections,tempfile,shutil,concurrent.futures as cf
 sys.argv,av=[sys.argv[0]],sys.argv
 from compare_cli import *
@@ -43,12 +43,12 @@ def scr(f,w,iv,pt):
 def one(f):
     name=os.path.basename(f)[:-4]; r=random.Random('b'+name); w=tempfile.mkdtemp(dir=T+'/work'); res=[];st={}
     try:
-        j=json.loads(sh([PRAATRS,'intensity','--floor','2000','--format','json',f]).stdout or '[]')
+        j=json.loads(sh([PARLA,'intensity','--floor','2000','--format','json',f]).stdout or '[]')
         if not j: return name,[('NO','','','','','')],{}
         dur=j[0]['to']; n=14
         iv=[0.]+sorted(r.random()*dur for _ in range(n-1))+[dur]; pt=sorted([r.random()*dur for _ in range(20)]+[0.,dur])
         if os.environ.get('ROUND'):  # times on round numbers and on frame centres, where rounding decides what is inside
-            c=[float(l.split(',')[1]) for g in ('pitch','formants','intensity','harmonicity') for l in sh([PRAATRS,g,f]).stdout.splitlines()[1:]]
+            c=[float(l.split(',')[1]) for g in ('pitch','formants','intensity','harmonicity') for l in sh([PARLA,g,f]).stdout.splitlines()[1:]]
             iv=sorted({0.,dur}|{x for x in [round(r.random()*dur,1) for _ in range(6)]+[round(r.random()*dur,2) for _ in range(6)]+[r.choice(c) for _ in range(10)] if 0<x<dur}); pt=sorted({r.choice(c) for _ in range(15)}|{round(r.random()*dur,1) for _ in range(9)})
             pt=[x for x in pt if x<=dur]
         tg(w+'/g.TextGrid',dur,iv,pt); open(w+'/s.praat','w').write(scr(f,w,iv,pt))
@@ -68,7 +68,7 @@ def one(f):
             a+=['--intensity-floor',I[0],'--intensity-subtract-mean',b(I[2])]+(['--intensity-time-step',I[1]] if I[1] else [])
             a+=['--harmonicity-cross-correlation',b(H[0]),'--harmonicity-time-step',H[1],'--harmonicity-floor',H[2],'--harmonicity-silence-threshold',H[3],'--harmonicity-periods-per-window',H[4]]
             for tier,pf,times in (('iv','m',list(zip(iv,iv[1:]))),('pt','p',pt)):
-                o=sh([PRAATRS]+[str(x) for x in a]+['--tier',tier,'--textgrid',w+'/g.TextGrid','--jobs','3',f])
+                o=sh([PARLA]+[str(x) for x in a]+['--tier',tier,'--textgrid',w+'/g.TextGrid','--jobs','3',f])
                 if 'panick' in o.stderr: res.append(('CRASH',k,o.stderr[-300:],'','',''))
                 L=o.stdout.splitlines(); hd=L[0].split(',')
                 P=[[nan if 'undef' in x else float(x) for x in l.split()] for l in open(f'{w}/{pf}{k}').read().splitlines()]

@@ -1,5 +1,5 @@
 // The contract between the app and the analysis engine (docs/SPEC.md).
-// Settings and results mirror the Rust structs in crates/praatrs-core, in camelCase.
+// Settings and results mirror the Rust structs in crates/parla-core, in camelCase.
 // Times are in seconds, frequencies in Hz. A value that is undefined is null, or NaN in a typed array.
 
 /** Evenly spaced samples or frames; sample i lies at x1 + i * dx. */

@@ -568,13 +568,13 @@ def indices(kinds, listed):
 def matlab(variables):
     out = io.BytesIO()
     savemat(out, variables, do_compression=True, oned_as="row")
-    header = b"MATLAB 5.0 MAT-file, written by tools/trials-example of praatrs"
+    header = b"MATLAB 5.0 MAT-file, written by tools/trials-example of Parla"
     return header.ljust(116) + out.getvalue()[116:]
 
 
 README = """\
-A simulated session of an altered-auditory-feedback experiment, for trying out the page Trials of praatrs (or any other tool):
-https://joshuamandel.com/praatrs/trials.html
+A simulated session of an altered-auditory-feedback experiment, for trying out the page Trials of Parla (or any other tool):
+https://joshuamandel.com/parla/trials.html
 
 No person took part. The voice is a speech synthesiser. {trials} trials of about 1.5 s: single words shown on a screen and said aloud,
 while F1 in the headphones is raised by up to {shift:.0f} mel.
@@ -599,7 +599,7 @@ Sources: the Piper voices "ljspeech" (trained from scratch on the LJ Speech Data
 and, for one remark in the background, "norman" (from scratch, on recordings from LibriVox.org), both by Bryce Beattie, both with their
 recordings in the public domain (https://brycebeattie.com/files/tts/). Noises are computed.
 Licence of this session: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
-Made by tools/trials-example/generate.py of praatrs.
+Made by tools/trials-example/generate.py of Parla.
 """
 
 

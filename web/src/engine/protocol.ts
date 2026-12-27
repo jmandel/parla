@@ -1,6 +1,6 @@
 // Messages between host.ts and worker.ts. A host sends one call at a time.
 
-/** Methods of the wasm Engine (crates/praatrs-wasm). */
+/** Methods of the wasm Engine (crates/parla-wasm). */
 export type Method =
   | "defaults"
   | "open"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the small files in parity/formats: the same signals in every encoding that praatrs reads.
+# Creates the small files in parity/formats: the same signals in every encoding that Parla reads.
 # Needs python3, ffmpeg and lame. The results are committed; run it only to add a format.
 set -euo pipefail
 cd "$(dirname "$0")/.."

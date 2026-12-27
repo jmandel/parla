@@ -1,8 +1,8 @@
 {
-  "name": "praatrs",
-  "short_name": "praatrs",
+  "name": "Parla",
+  "short_name": "Parla",
   "description": "Measure, annotate and modify recorded speech",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
