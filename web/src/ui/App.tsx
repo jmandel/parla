@@ -22,6 +22,7 @@ import { SettingsList } from "./Settings";
 import { playLast, useVowels } from "../vowels/state";
 import { Icon } from "./icons";
 import { SourceSelect, VowelBar, VowelPanel, VowelPlane, vowelExports } from "./Vowels";
+import { WordLine } from "./Words";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "analyze", label: "Analyze" },
@@ -426,7 +427,7 @@ function onKey(e: KeyboardEvent): void {
   const s = store.get();
   if (e.ctrlKey || e.metaKey) {
     const key = e.key.toLowerCase();
-    const draft = e.target instanceof HTMLInputElement && (e.target.dataset.draft !== undefined || !e.target.classList.contains("number"));
+    const draft = e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && (e.target.dataset.draft !== undefined || !e.target.classList.contains("number")));
     if (key === "o") openPicker();
     else if (key === "s") {
       if (s.mode === "vowels") return;
@@ -571,6 +572,7 @@ export function App() {
         <main>
           <StageBar room={room} edit={edit} />
           {edit ? <Edit key={recording.info.id} info={recording.info} /> : <Analyze key={recording.info.id} info={recording.info} />}
+          {!edit && <WordLine />}
           {!edit && <AnnotationBar narrow={narrow} />}
         </main>
         <aside className="panel" aria-label="Measurements and settings">

@@ -3,6 +3,9 @@
 // two versions: the new worker takes over when a page starts (see register.ts) or when all pages are closed.
 const FILES = /* the build puts the list here */ {};
 
+/** Not fetched before someone uses what needs them: then the page sends them here (see src/engine/align/index.ts). */
+const onDemand = (path) => path.endsWith(".gz");
+
 const CACHE = "parla";
 const LIST = "list-of-files";
 const at = (path) => new URL(path, self.registration.scope).href;
@@ -13,7 +16,7 @@ const key = (path, hash = FILES[path]) => `${at(path)}?${hash}`;
 async function install() {
   const cache = await caches.open(CACHE);
   await Promise.all(
-    Object.keys(FILES).map(async (path) => {
+    Object.keys(FILES).filter((path) => !onDemand(path)).map(async (path) => {
       if (await cache.match(key(path))) return;
       const response = await fetch(at(path), { cache: "no-cache" });
       if (!response.ok) throw new Error(`${path}: ${response.status}`);
@@ -22,6 +25,13 @@ async function install() {
       await cache.put(key(path), response);
     }),
   );
+}
+
+/** Keeps a file that a page has loaded, if it is of this version. */
+async function keep(url, content) {
+  const path = url.slice(self.registration.scope.length);
+  if (!FILES[path] || (await hashOf(await content.arrayBuffer())) !== FILES[path]) return;
+  await (await caches.open(CACHE)).put(key(path), new Response(content));
 }
 
 /** Drops files that neither this version nor the one before needs; a page of the old version may still be open. */
@@ -45,7 +55,10 @@ async function answer(request) {
 
 self.addEventListener("install", (e) => e.waitUntil(install()));
 self.addEventListener("activate", (e) => e.waitUntil(activate()));
-self.addEventListener("message", (e) => e.data === "take over" && self.skipWaiting());
+self.addEventListener("message", (e) => {
+  if (e.data === "take over") self.skipWaiting();
+  else if (e.data.keep) e.waitUntil(keep(e.data.keep, e.data.content));
+});
 self.addEventListener("fetch", (e) => {
   if (e.request.method === "GET" && e.request.url.startsWith(self.registration.scope)) e.respondWith(answer(e.request));
 });

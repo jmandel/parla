@@ -107,7 +107,7 @@
         <a href="./app.html#sample=woman" aria-label="Open Analyze with a sentence"><picture><source media="(prefers-color-scheme: dark)" srcset="./home/analyze-dark.webp" /><img src="./home/analyze-light.webp" width="800" height="500" alt="Waveform, spectrogram with pitch and formants, words and phones of a sentence, and the measurements of a selected vowel" /></picture></a>
         <div>
           <h3><a href="./app.html#sample=woman">Analyze a sentence</a></h3>
-          <p>A woman says “They were following the shore of a lake”, with words and phones labelled. The labels come with the recording: Parla does not find words by itself. For your own recordings, open a TextGrid or add labels in the app.</p>
+          <p>A woman says “They were following the shore of a lake”, with words and phones labelled. The labels come with the recording: Parla does not find words by itself yet. For your own recordings, type what is said, and it finds where each word and phone is.</p>
           <ol>
             <li>Click a sound in the row <i>phones</i>, such as <i>ao</i> in “shore”. Its pitch, formants and voice quality appear at the right.</li>
             <li>Press Space to hear it.</li>
@@ -123,10 +123,11 @@
           <h3><a href="./app.html">Record your voice</a></h3>
           <p>The spectrogram and pitch are drawn while you speak. The sound stays in your browser.</p>
           <ol>
-            <li>Press Record and allow the microphone.</li>
-            <li>Hold “ah” on one note for three seconds, then press Stop.</li>
-            <li>Look at Voice quality, and compare it with a trained singer’s <a href="./app.html#sample=vowel">steady vowel</a> and
-              <a href="./app.html#sample=creaky">creaky voice</a>.</li>
+            <li>Press Record, allow the microphone, say a sentence, and press Stop.</li>
+            <li>Type what you said and press Enter. Each word and each sound is labelled where you said it.</li>
+            <li>Click a word to hear and measure it. Drag its edge, and the numbers follow.</li>
+            <li>Or hold “ah” on one note for three seconds, and compare Voice quality with a trained singer’s
+              <a href="./app.html#sample=vowel">steady vowel</a> and <a href="./app.html#sample=creaky">creaky voice</a>.</li>
           </ol>
         </div>
       </section>
@@ -246,7 +247,8 @@ parla measure --tier vowels *.wav &gt; vowels.csv</pre>
             <tr><th scope="row">Moving the formants of a recording</th><td>in steps, by filtering a source</td><td>yes</td></tr>
             <tr><th scope="row">Cutting, joining and filtering sound, reducing noise</th><td>yes</td><td>yes</td></tr>
             <tr><th scope="row">Finding pauses</th><td>yes</td><td>yes</td></tr>
-            <tr><th scope="row">Aligning and transcribing words</th><td>yes; transcribing with a model to install</td><td>not yet</td></tr>
+            <tr><th scope="row">Aligning words and phones with a text</th><td>yes</td><td>yes</td></tr>
+            <tr><th scope="row">Transcribing words</th><td>with a model to install</td><td>not yet</td></tr>
             <tr><th scope="row">MFCC, bark and mel spectrograms, cochleagram, spectral tilt</th><td>yes</td><td>yes</td></tr>
             <tr><th scope="row">Opening sound files</th><td>WAV, AIFF, FLAC, MP3, OGG, NIST, NeXT/Sun and others</td><td>WAV, AIFF, FLAC, MP3, OGG, M4A</td></tr>
             <tr><th scope="row">Saving sound files</th><td>WAV, AIFF, FLAC and others, 8 to 32 bits</td><td>WAV, 16 bits</td></tr>

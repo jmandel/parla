@@ -3,6 +3,8 @@
 // Times are in seconds, frequencies in Hz. A value that is undefined is null, or NaN in a typed array.
 
 /** Evenly spaced samples or frames; sample i lies at x1 + i * dx. */
+import type { AlignedText, AlignOptions } from "./align";
+
 export interface Axis {
   xmin: number;
   xmax: number;
@@ -1093,6 +1095,11 @@ export interface Engine {
   simplifyPoints(points: TierPoint[], semitones: number): Promise<TierPoint[]>;
   /** 16-bit WAV; `clipped` is the number of samples that did not fit. */
   encodeWav(id: number, from: number, to: number): Promise<{ bytes: Uint8Array; clipped: number }>;
+  /**
+   * Words and phones of a given text with their times in `from..to`, as Praat's "Align interval" gives them (docs/WORDS.md). The first
+   * time it loads files: `alignDownload` says how many bytes. Of several channels, their mean.
+   */
+  align(id: number, from: number, to: number, text: string, options?: AlignOptions): Promise<AlignedText>;
 
   // ---- Vowels and formants, docs/VOWELS.md ----
 

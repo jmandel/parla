@@ -2,6 +2,7 @@ target/
 node_modules/
 web/dist/
 web/src/engine/pkg/
+web/src/engine/align/pkg/
 web/src/trials/engine/pkg/
 web/scripts/bench/index.html
 isolate-*.log

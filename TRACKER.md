@@ -10,6 +10,7 @@
 
 ## Under way
 - [Words](docs/WORDS.md): aligning words and phones as Praat does, and a small speech recogniser to find the words
+- [Say that again?](docs/AGAIN.md): an experiment that is recorded and analysed on one device, with an app made for it
 
 ## Not tried yet
 - Listening with human ears to moved formants, edited sounds and the voice source; so far they are only measured

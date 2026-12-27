@@ -7,17 +7,20 @@ export const AUDIO = join(import.meta.dir, "../../parity/audio");
 export const DIST = join(import.meta.dir, "../dist");
 
 export function serve(folder = DIST) {
+  /** Files that were asked for, by a page or by its service worker. */
+  const asked: string[] = [];
   const server = Bun.serve({
     port: 0,
     async fetch(request) {
       const { pathname } = new URL(request.url);
       if (!pathname.startsWith("/some/where/")) return new Response("Not here", { status: 404 });
+      asked.push(pathname.slice("/some/where/".length));
       const file = Bun.file(join(folder, pathname.slice("/some/where/".length) || "index.html"));
       return (await file.exists()) ? new Response(file) : new Response("Missing", { status: 404 });
     },
   });
   const url = `http://localhost:${server.port}/some/where/`;
-  return { url, app: `${url}app.html`, stop: () => server.stop(true) };
+  return { url, asked, app: `${url}app.html`, stop: () => server.stop(true) };
 }
 
 const CHROMIUM = process.env.CHROMIUM ?? ["/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);

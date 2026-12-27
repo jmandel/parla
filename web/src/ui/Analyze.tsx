@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  addBoundary, addTier, changeTiers, deleteTier, dismiss, editLabel, editTiers, finishGesture, focusItem, nextItem, removeBoundary, shiftTier,
+  addBoundary, addTier, changeTiers, deleteTier, dismiss, editLabel, editTiers, finishGesture, focusItem, nameTier, nextItem, removeBoundary, shiftTier,
   targetMark,
 } from "../actions";
 import { type Draw, type Layout, Canvas, LayoutContext, layoutFor, plotOf, useLayout } from "../draw/canvas";
@@ -10,13 +10,14 @@ import { type OtherSource, auditoryTiles, drawOther, loadOther, otherError, piec
 import { drawn } from "../draw/marks";
 import { useTheme } from "../draw/theme";
 import type { AnnotationTier, RecordingInfo } from "../engine/types";
-import { allMarks, canMerge, clearTexts, duplicateTier, itemAt, itemCount, itemRange, itemText, marks, mergeTiers, moveMark, renameTier, setText } from "../doc/tiers";
+import { allMarks, canMerge, clearTexts, duplicateTier, itemAt, itemCount, itemRange, itemText, marks, mergeTiers, moveMark, setText } from "../doc/tiers";
 import { candidateAt, drawCandidates, drawCorrected } from "../draw/corrections";
 import { apart, correctPitch, correctionScale } from "../sound/correct";
 import { fixed } from "../format";
 import { marksToZero, openSearch, selectionToZero, tools, useTools } from "../labels/actions";
 import { fromCodes } from "../labels/codes";
 import { openPauses } from "../labels/pauses";
+import { openWords, wordTiers, words } from "../words/words";
 import { store, useApp, useDoc } from "../store";
 import { secondsPerPixel, snap, timeToX } from "../view/timeline";
 import { Button, Menu } from "./controls";
@@ -212,7 +213,7 @@ function TierName({ tier, index, count }: { tier: AnnotationTier; index: number;
         }}
         onBlur={(e) => {
           const name = e.target.value.trim();
-          if (name) editTiers((t) => renameTier(t, index, name));
+          if (name) nameTier(index, name);
           setRenaming(false);
         }}
       />
@@ -281,19 +282,26 @@ function tierDrag(p: Point, index: number, layout: Layout): Drag {
     const before = store.get().focus;
     store.set({ focus: { tier: index, item, mark: nearest }, editingLabel: false });
     const gesture = `boundary ${performance.now()}`;
+    // If one of the two intervals beside it is selected, it stays so, and its measurements follow.
+    const chosen = store.get().selection;
+    const beside = tier.type === "points" || !chosen ? undefined : [nearest, nearest + 1].find((i) => {
+      const r = itemRange(tier, i);
+      return r && r.from === chosen.from && r.to === chosen.to;
+    });
     return {
       move: (q) => {
         const v = store.get().view;
-        const s = store.get().selection;
+        const s = beside === undefined ? store.get().selection : null;
         const targets = [...allMarks(tiers, index), ...(s ? [s.from, s.to] : [])];
         const t = q.shift ? q.time : snap(q.time, targets, SNAP * secondsPerPixel(v, plot));
         editTiers((all) => moveMark(all, index, nearest, t, v.duration, q.shift), gesture);
+        if (beside !== undefined) store.set({ selection: itemRange(store.get().history!.present.tiers[index]!, beside) });
       },
       end: () => finishGesture(),
       cancel: () => {
         editTiers(() => tiers, gesture);
         finishGesture();
-        store.set({ focus: before });
+        store.set({ focus: before, selection: chosen });
       },
     };
   }
@@ -425,6 +433,8 @@ export function AnnotationBar({ narrow }: { narrow: boolean }) {
   const target = useApp(targetMark);
   const { symbols } = useTools();
   const mark = points ? "point" : "boundary";
+  const { open } = useSyncExternalStore(words.subscribe, words.get);
+  const labelled = wordTiers(tiers, useDoc().words);
   return (
     <div className="bar annotation" role="toolbar" aria-label="Annotation">
       <Menu
@@ -434,6 +444,7 @@ export function AnnotationBar({ narrow }: { narrow: boolean }) {
         groups={[
           {
             items: [
+              { label: "Words and phones", onSelect: openWords },
               { label: "Interval tier", onSelect: () => addTier("intervals") },
               { label: "Point tier", onSelect: () => addTier("points") },
               { label: "Pauses", onSelect: openPauses },
@@ -442,6 +453,7 @@ export function AnnotationBar({ narrow }: { narrow: boolean }) {
           },
         ]}
       />
+      {!labelled && !open && (!narrow || !tiers.length) && <Button label="Label words" onClick={openWords} />}
       {tiers.length > 0 && (
         <>
           <Button icon="boundary" label={`Add ${mark}`} bare={narrow} keys="Enter" disabled={!selection} onClick={addBoundary} />

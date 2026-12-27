@@ -5,11 +5,12 @@
 //! times of the synthesiser's words and phones with it. The synthesiser is not here: [`Recording::words_per_minute`]
 //! says how fast it should speak, and [`Recording::align`] takes what it gave.
 //!
-//! Praat tries up to five times if the result makes no sense, and eSpeak never speaks a text twice in exactly the same way.
-//! [`align`] does the same.
+//! Praat tries up to five times if the result makes no sense, and eSpeak never speaks a text twice in exactly the same
+//! way. [`align`] does the same.
 use crate::{
+    parallel::JobReader,
     textgrid::{AnnotationTier, Interval, TextGrid},
-    Error, Result, Sound,
+    Error, Result, Sampled, Sound,
 };
 use dtw::Slope;
 use silences::{SilenceSettings, Trimmed};
@@ -46,9 +47,30 @@ pub const TRIES: usize = 5;
 pub struct Alignment {
     pub words: Vec<Interval>,
     pub phones: Vec<Interval>,
-    /// Where the sound starts and ends according to the loudness, which Praat does not tell: it gives the silence before to the first word and
-    /// the silence after to the last.
+    /// Where the sound starts and ends by its loudness. Praat does not tell: it gives the silence before to the first word
+    /// and the silence after to the last.
     pub sounding: (f64, f64),
+}
+
+impl Alignment {
+    /// Unlike Praat: the silence before the first word and after the last one gets intervals of its own without a label,
+    /// in both tiers.
+    pub fn without_outer_silence(mut self) -> Alignment {
+        let (from, to) = self.sounding;
+        for tier in [&mut self.words, &mut self.phones] {
+            if let Some(first) = tier.first_mut().filter(|i| i.start < from && from < i.end) {
+                let silence = interval(first.start, from, "");
+                first.start = from;
+                tier.insert(0, silence);
+            }
+            if let Some(last) = tier.last_mut().filter(|i| i.start < to && to < i.end) {
+                let silence = interval(to, last.end, "");
+                last.end = to;
+                tier.push(silence);
+            }
+        }
+        self
+    }
 }
 
 /// Why there is no alignment.
@@ -83,7 +105,10 @@ impl Recording {
             ));
         }
         sound.check_finite()?;
-        let sound = part(sound, from, to)?;
+        Self::whole(part(sound, from, to)?)
+    }
+
+    fn whole(sound: Sound) -> Result<Recording> {
         let trimmed = silences::trim(&sound, &RECORDING_SILENCES)?;
         if trimmed.sound.axis.nx == 0 {
             return Err(Error::Analysis("There is no sound here.".into()));
@@ -91,14 +116,37 @@ impl Recording {
         Ok(Recording { sound, trimmed })
     }
 
+    /// From what [`job`] gives.
+    pub fn from_job(job: &[f64]) -> Result<Recording> {
+        let mut job = JobReader(job);
+        let axis = Sampled {
+            xmin: job.number()?,
+            xmax: job.number()?,
+            nx: job.count()?,
+            dx: job.number()?,
+            x1: job.number()?,
+        };
+        let samples = job.numbers(axis.nx)?.to_vec();
+        let valid = axis.nx > 0 && axis.dx > 0.0 && axis.xmax > axis.xmin && axis.x1.is_finite();
+        if !valid || !job.0.is_empty() {
+            return Err(JobReader::malformed());
+        }
+        let sound = Sound {
+            axis,
+            channels: vec![samples],
+        };
+        sound.check_finite()?;
+        Self::whole(sound)
+    }
+
     fn sample_rate(&self) -> f64 {
         // Rounded, as Praat gives it to the synthesiser.
         self.sound.sample_rate().round()
     }
 
-    /// Where it sounds, by loudness.
-    pub fn sounding(&self) -> (f64, f64) {
-        (self.trimmed.from, self.trimmed.to)
+    /// Without the silence before and after.
+    pub fn trimmed(&self) -> &Trimmed {
+        &self.trimmed
     }
 
     /// The speaking rate that the synthesiser should have: the mean of that by words and that by characters. eSpeak
@@ -125,11 +173,6 @@ impl Recording {
     pub fn align_with(&self, reference: &Reference) -> std::result::Result<Alignment, Failure> {
         let tiers = self.warped(reference)?;
         self.tidy(tiers)
-    }
-
-    /// The frames of both sounds that correspond: [`Self::align_with`] up to this point.
-    pub fn warp(&self, reference: &Reference) -> Result<dtw::Warp> {
-        Ok(self.warp_and_tiers(reference)?.0)
     }
 
     fn warp_and_tiers(&self, reference: &Reference) -> Result<(dtw::Warp, [IntervalTier; 4])> {
@@ -226,7 +269,7 @@ impl Recording {
         Ok(Alignment {
             words: words.intervals,
             phones: phones.intervals,
-            sounding: self.sounding(),
+            sounding: (self.trimmed.from, self.trimmed.to),
         })
     }
 }
@@ -247,6 +290,16 @@ pub fn align(
             Err(_) => tries += 1,
         }
     }
+}
+
+/// Everything that [`Recording::from_job`] needs of `from..to`, so that the alignment can go on in a program or worker that
+/// has no recordings (docs/SPEC.md, "Several cores"). Of several channels, the mean, though Praat refuses these.
+pub fn job(sound: &Sound, from: f64, to: f64) -> Result<Vec<f64>> {
+    let part = part(sound, from, to)?;
+    let axis = part.axis;
+    let mut job = vec![axis.xmin, axis.xmax, axis.nx as f64, axis.dx, axis.x1];
+    job.extend((0..axis.nx).map(|i| part.mono(i)));
+    Ok(job)
 }
 
 /// `Sound_extractPart`, with the times of the recording.
@@ -404,4 +457,139 @@ fn replace(intervals: &mut Vec<Interval>, start: f64, end: f64, new: Vec<Interva
         }
     }
     intervals.extend(before.into_iter().chain(new).chain(after));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn grid() -> TextGrid {
+        let tier = |name: &str, times: &[f64], texts: &[&str]| AnnotationTier::Intervals {
+            name: name.into(),
+            intervals: (0..texts.len())
+                .map(|i| interval(times[i], times[i + 1], texts[i]))
+                .collect(),
+        };
+        TextGrid {
+            xmin: 0.0,
+            xmax: 3.0,
+            tiers: vec![
+                tier("s", &[0.0, 1.0, 2.0, 3.0], &["", "a b", "c"]),
+                tier("s/phon", &[0.0, 0.5, 3.0], &["old", "long"]),
+                tier("other", &[0.0, 3.0], &["x"]),
+            ],
+        }
+    }
+
+    fn alignment() -> Alignment {
+        Alignment {
+            words: vec![interval(1.0, 1.5, "a"), interval(1.5, 2.0, "b")],
+            phones: vec![interval(1.0, 2.0, "x")],
+            sounding: (1.25, 1.75),
+        }
+    }
+
+    fn tier(grid: &TextGrid, i: usize) -> (String, String) {
+        match &grid.tiers[i] {
+            AnnotationTier::Intervals { name, intervals } => {
+                let list = intervals.iter().map(|i| format!("{}{}", i.start, i.text));
+                (name.clone(), list.collect::<Vec<_>>().join(" "))
+            }
+            AnnotationTier::Points { name, .. } => (name.clone(), String::new()),
+        }
+    }
+
+    #[test]
+    fn goes_into_the_tiers_where_praat_puts_it() {
+        let mut grid = grid();
+        insert(&mut grid, 0, 1, Some(&alignment())).unwrap();
+        assert_eq!(grid.tiers.len(), 4);
+        assert_eq!(tier(&grid, 1), ("s/word".into(), "0 1a 1.5b 2".into()));
+        // What an interval had before goes, except outside: there the text stays before the start.
+        assert_eq!(
+            tier(&grid, 2),
+            ("s/phon".into(), "0old 0.5long 1x 2".into())
+        );
+        // Without a text there is only an empty interval.
+        insert(&mut grid, 0, 1, None).unwrap();
+        assert_eq!(tier(&grid, 1).1, "0 1 2");
+        assert!(insert(&mut grid, 1, 0, None).is_err()); // has a slash
+        assert!(insert(&mut grid, 0, 3, None).is_err());
+        assert!(insert(&mut grid, 9, 0, None).is_err());
+    }
+
+    #[test]
+    fn the_silence_outside_can_be_separate() {
+        let ours = alignment().without_outer_silence();
+        let texts = |tier: &[Interval]| tier.iter().map(|i| i.text.clone()).collect::<Vec<_>>();
+        assert_eq!(texts(&ours.words), ["", "a", "b", ""]);
+        assert_eq!(texts(&ours.phones), ["", "x", ""]);
+        assert_eq!((ours.words[1].start, ours.words[2].end), (1.25, 1.75));
+        assert_eq!((ours.words[0].start, ours.words[3].end), (1.0, 2.0));
+        let mut all = alignment();
+        all.sounding = (1.0, 2.0);
+        assert_eq!(all.clone().without_outer_silence(), all);
+    }
+
+    #[test]
+    fn unusual_input_gives_a_result_or_an_error() {
+        let event = |kind, position, ms, name: &[u8]| {
+            let mut bytes = [0; 8];
+            bytes[..name.len()].copy_from_slice(name);
+            Event::new(kind, position, ms, bytes).unwrap()
+        };
+        let speeches: Vec<Speech> = [
+            vec![],
+            vec![event(7, 1, 0, b"")],
+            vec![
+                event(7, -5, -5, b"a"),
+                event(1, 900, 900_000, b""),
+                event(5, 0, 1, b""),
+            ],
+            vec![
+                event(2, 1, 0, b""),
+                event(1, 1, 0, b""),
+                event(7, 1, 0, b"a"),
+                event(5, 2, 90, b""),
+            ],
+        ]
+        .into_iter()
+        .flat_map(|events| {
+            [0, 1, 700, 1500, 9000].map(|n| Speech {
+                sample_rate: 22050.0,
+                samples: (0..n).map(|i| (i * 7919 % 20011) as i16).collect(),
+                events: events.clone(),
+            })
+        })
+        .collect();
+        for rate in [900.0, 2000.0, 8000.0, 22050.0, 96000.0] {
+            for n in [0, 1, 500, 700, 5000] {
+                for sound in [vec![0.0; n], (0..n).map(|i| (i as f64).sin()).collect()] {
+                    let sound = Sound::new(rate, vec![sound]);
+                    for (from, to) in [(0.0, 0.0), (0.01, 0.0101), (5.0, 6.0), (f64::NAN, 1.0)] {
+                        let Ok(recording) = Recording::new(&sound, from, to) else {
+                            continue;
+                        };
+                        assert!(recording.words_per_minute(" \n").is_err());
+                        for speech in &speeches {
+                            if let Ok(ours) = recording.align("a", speech) {
+                                assert!(ours.words.iter().all(|i| i.start < i.end));
+                            }
+                        }
+                        let job = job(&sound, from, to).unwrap();
+                        let same = Recording::from_job(&job).unwrap();
+                        assert_eq!(same.trimmed, recording.trimmed);
+                    }
+                }
+            }
+        }
+        for job in [
+            &[][..],
+            &[0.0; 4],
+            &[0.0, 1.0, 3.0, 0.3, 0.1, 1.0],
+            &[f64::NAN; 9],
+        ] {
+            assert!(Recording::from_job(job).is_err());
+        }
+    }
 }

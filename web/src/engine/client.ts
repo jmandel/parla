@@ -1,3 +1,4 @@
+import { TextAligner } from "./align";
 import { slow } from "./edits";
 import { type Edited, Host, type Recipe, type Trace } from "./host";
 import { type Part, Pool } from "./pool";
@@ -304,6 +305,9 @@ export class Client implements Engine {
 
   encodeWav: Engine["encodeWav"] = (id, from, to) => this.#drawing.call("encodeWav", [id, from, to], { id });
 
+  #aligner = new TextAligner((id, from, to) => this.#drawing.call("alignJob", [id, from, to], { id }));
+  align: Engine["align"] = (...args) => this.#aligner.align(...args);
+
   parseTextGrid: Engine["parseTextGrid"] = (bytes) =>
     this.#drawing.call("parseTextGrid", [bytes], { transfer: [bytes] });
 
@@ -600,6 +604,7 @@ export class Client implements Engine {
 
   /** Stops the workers. They start again if the engine is used again. */
   terminate(): void {
+    this.#aligner.stop();
     for (const host of [this.#drawing, this.#analysis, ...this.#pool.hosts]) host.stop();
   }
 

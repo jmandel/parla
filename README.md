@@ -49,7 +49,7 @@ There are also `pitch`, `formants`, `intensity`, `harmonicity`, `voice`, `cpps`,
 `mel`, `cochleagram` and `mfcc`. `parla vowels --tier vowels
 *.wav` prints one row for each vowel with F1 to F4, and with `--summary` means and ellipses; `ceiling` tells how well each formant
 ceiling fits; `vowel` makes a vowel from F1 and F2, and
-`filter` moves the formants of a recording. `parla edit speech.wav "cut 1.2 1.5" "append more.wav" "scale-peak 0.99" -o new.wav` changes the
+`filter` moves the formants of a recording, and `align` finds the words and phones of a text that you give it. `parla edit speech.wav "cut 1.2 1.5" "append more.wav" "scale-peak 0.99" -o new.wav` changes the
 sound step by step, with its TextGrid if there is one, and `split` writes each labelled part as a file. `--channel 2` analyses one channel
 instead of the mean of all. All settings are options (`parla pitch --help`),
 and `--format json` gives JSON.
@@ -59,11 +59,14 @@ and `--format json` gives JSON.
     cargo build --release                 # target/release/parla
     cargo test
 
+This needs a C++ compiler too, for the synthesiser eSpeak NG that `parla align` uses ([third_party/espeak-ng](third_party/espeak-ng/README.md)).
+
 The site needs the target `wasm32-unknown-unknown`, `wasm-bindgen` in the version that `crates/parla-wasm/Cargo.toml` names, and
 [Bun](https://bun.sh):
 
     web/scripts/build-wasm.sh
     web/scripts/build-trials-wasm.sh
+    web/scripts/get-wasi-sdk.sh ~/wasi-sdk && WASI_SDK=~/wasi-sdk web/scripts/build-align.sh    # aligning texts
     cd web && bun install && bun run build    # static files in web/dist; `bun dev` while working on it
 
 | Folder | |

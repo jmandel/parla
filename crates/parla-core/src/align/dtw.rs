@@ -4,7 +4,9 @@
 //! Praat keeps two matrices of 8 bytes and one of 8 bytes for the directions, for every pair of frames. Here only the
 //! last four columns are kept, and 2 bits for the direction. Pairs outside the allowed area are not computed at all.
 use super::mfcc::{Mfcc, COEFFICIENTS};
-use crate::{longdouble::LongSums, tier, tier::TierPoint, Error, Result, Sampled};
+use crate::{
+    longdouble::LongSums, pairwise::two_sum, tier, tier::TierPoint, Error, Result, Sampled,
+};
 use std::ops::Range;
 
 /// How strongly the speaking rate may differ locally: Praat's "slope" 1 to 4.
@@ -31,7 +33,7 @@ impl Slope {
     }
 }
 
-/// A frame of either sound that belong together, counted from 0.
+/// A frame of either sound, counted from 0.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Pair {
     pub x: usize,
@@ -70,6 +72,16 @@ impl Step {
     }
 }
 
+/// Between two frames.
+pub fn distance(y: &Mfcc, x: &Mfcc, pair: Pair) -> Option<f64> {
+    if pair.x >= x.frames.len() || pair.y >= y.frames.len() {
+        return None;
+    }
+    let mut distance = [0.0];
+    Distances::new(y, x).column(pair.x, pair.y..pair.y + 1, &mut distance);
+    Some(distance[0])
+}
+
 /// More would take 1 GB for the directions alone.
 const MOST_PAIRS: f64 = (1u64 << 32) as f64;
 
@@ -80,11 +92,8 @@ pub fn warp(y: &Mfcc, x: &Mfcc, slope: Slope) -> Result<Warp> {
         Some(limit) => limit.floor() as usize + 1,
         None => nx.min(ny) / 10,
     };
-    // Praat would read outside its matrix.
-    if nx.min(ny) < first_reachable.max(2) {
-        return Err(Error::Analysis(
-            "The sound is too short to align it with a text.".into(),
-        ));
+    if nx == 0 || ny == 0 {
+        return Err(Error::Analysis("There is no sound to align.".into()));
     }
     let area = Area::new(&x.axis, &y.axis, allowed_slope(&x.axis, &y.axis, slope));
     let bands: Vec<Range<usize>> = (0..nx).map(|ix| area.reachable(ix)).collect();
@@ -100,8 +109,9 @@ pub fn warp(y: &Mfcc, x: &Mfcc, slope: Slope) -> Result<Warp> {
     let distances = Distances::new(y, x);
     let mut columns: [Column; 4] = std::array::from_fn(|_| Column::new(ny));
 
-    // The first column and row: a path may start in the first few frames of either.
-    let mut corner = vec![0.0; first_reachable.max(1)];
+    // The first column and row: a path may start in the first few frames of either. If there are fewer frames than that,
+    // Praat goes on outside its matrix, which can end it; what it has inside is the same.
+    let mut corner = vec![0.0; first_reachable.clamp(1, ny)];
     distances.column(0, 0..corner.len(), &mut corner);
     let column = &mut columns[0];
     distances.column(0, bands[0].clone(), &mut column.distance[bands[0].clone()]);
@@ -113,8 +123,8 @@ pub fn warp(y: &Mfcc, x: &Mfcc, slope: Slope) -> Result<Warp> {
         _ => step,
     };
     let mut total = corner[0];
-    for iy in 1..first_reachable {
-        total += corner[iy];
+    for (iy, distance) in corner.iter().enumerate().skip(1) {
+        total += distance;
         if bands[0].contains(&iy) {
             column.step[iy] = start(Step::Y);
             if slope != Slope::Free {
@@ -226,34 +236,83 @@ pub fn warp(y: &Mfcc, x: &Mfcc, slope: Slope) -> Result<Warp> {
 struct Distances<'a> {
     y: Vec<Vec<f64>>,
     x: &'a Mfcc,
+    /// See `sum_of_squares`.
+    unit: f64,
 }
+
+/// Distances that are computed side by side.
+const LANES: usize = 4;
 
 impl<'a> Distances<'a> {
     fn new(y: &Mfcc, x: &'a Mfcc) -> Self {
-        let y = (0..COEFFICIENTS)
-            .map(|k| y.frames.iter().map(|frame| frame[k]).collect())
-            .collect();
-        Distances { y, x }
+        let all = y.frames.iter().chain(&x.frames).flatten();
+        let largest = all.fold(0.0, |m: f64, c| m.max(c.abs()));
+        let most = COEFFICIENTS as f64 * 4.0 * largest * largest;
+        Distances {
+            y: (0..COEFFICIENTS)
+                .map(|k| y.frames.iter().map(|frame| frame[k]).collect())
+                .collect(),
+            x,
+            // More than 2^-52 of the largest sum possible; a power of two.
+            unit: f64::from_bits(most.to_bits() & (0x7ff << 52)) / (1u64 << 51) as f64,
+        }
     }
 
-    /// Between frame `ix` and the frames `rows`, with Praat's bits: a sum in 80 bits.
+    /// Between frame `ix` and the frames `rows`, with Praat's bits.
     fn column(&self, ix: usize, rows: Range<usize>, to: &mut [f64]) {
-        const LANES: usize = 4;
         let x = &self.x.frames[ix];
         let y: [&[f64]; COEFFICIENTS] = std::array::from_fn(|k| &self.y[k][rows.clone()]);
         for (block, to) in to[..rows.len()].chunks_mut(LANES).enumerate() {
-            let mut sums = LongSums::<LANES>::new();
             let first = block * LANES;
-            for (x, y) in x.iter().zip(&y) {
-                let y: [f64; LANES] = match y[first..].first_chunk() {
+            let differences = |k: usize| {
+                let y: [f64; LANES] = match y[k][first..].first_chunk() {
                     Some(y) => *y,
-                    None => std::array::from_fn(|l| y.get(first + l).copied().unwrap_or(*x)),
+                    None => std::array::from_fn(|l| y[k].get(first + l).copied().unwrap_or(x[k])),
                 };
-                sums.add(y.map(|y| (y - x) * (y - x)));
-            }
-            let distances = sums.values().map(f64::sqrt);
+                y.map(|y| y - x[k])
+            };
+            let distances = self.sum_of_squares(differences).map(f64::sqrt);
             to.copy_from_slice(&distances[..to.len()]);
         }
+    }
+
+    /// As a sum in 80 bits, rounded to `f64` at the end.
+    ///
+    /// That sum differs from the exact one by at most 2^-60 of it, so nearly always the exact one tells what it is
+    /// rounded to. It is computed in two parts: of every square a multiple of `unit`, which add up exactly, and what is
+    /// left, which is so small that its rounding errors do not matter.
+    #[inline(always)]
+    fn sum_of_squares(&self, differences: impl Fn(usize) -> [f64; LANES]) -> [f64; LANES] {
+        let rounder = 1.5 * (1u64 << 52) as f64 * self.unit;
+        let (mut high, mut low) = ([0.0; LANES], [0.0; LANES]);
+        for k in 0..COEFFICIENTS {
+            let d = differences(k);
+            for l in 0..LANES {
+                let square = d[l] * d[l];
+                let multiple = (square + rounder) - rounder;
+                high[l] += multiple;
+                low[l] += square - multiple;
+            }
+        }
+        let mut sums = [0.0; LANES];
+        let mut certain = true;
+        for l in 0..LANES {
+            let (sum, rest) = two_sum(high[l], low[l]);
+            let power = f64::from_bits(sum.to_bits() & (0x7ff << 52));
+            // Half the last digit; below a power of two, the digits are smaller.
+            let half = power * (0.5 * f64::EPSILON);
+            let error = sum * (1.0 / (1u64 << 60) as f64) + self.unit * (1.0 / (1u64 << 46) as f64);
+            certain &= (half - rest.abs() > error) & (sum != power) | (sum == 0.0);
+            sums[l] = sum;
+        }
+        if certain {
+            return sums;
+        }
+        let mut sums = LongSums::<LANES>::new();
+        for k in 0..COEFFICIENTS {
+            sums.add(differences(k).map(|d| d * d));
+        }
+        sums.values()
     }
 }
 
@@ -644,4 +703,90 @@ fn set(points: &mut Vec<(f64, f64)>, i: usize, point: (f64, f64)) {
         points.resize(i + 1, (0.0, 0.0));
     }
     points[i] = point;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Frames of numbers with few digits or many, among them equal frames and silent ones.
+    fn frames(n: usize, seed: u64) -> Mfcc {
+        let mut state = seed;
+        let mut random = || {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            state >> 33
+        };
+        let frame = |i: usize| {
+            std::array::from_fn(|_| match i % 5 {
+                0 => 0.0,
+                1 => (random() % 5) as f64,
+                2 => random() as f64 * 1e-20,
+                _ => random() as f64 * 1e-7 - 100.0,
+            })
+        };
+        Mfcc {
+            axis: Sampled {
+                xmin: 0.0,
+                xmax: n as f64 * 0.005 + 0.035,
+                nx: n,
+                dx: 0.005,
+                x1: 0.02,
+            },
+            frames: (0..n).map(frame).collect(),
+        }
+    }
+
+    #[test]
+    fn distances_are_those_of_80_bits() {
+        let (x, y) = (frames(300, 1), frames(301, 2));
+        let distances = Distances::new(&y, &x);
+        let mut column = vec![0.0; 301];
+        for (ix, frame) in x.frames.iter().enumerate() {
+            distances.column(ix, 0..301, &mut column);
+            for (iy, ours) in column.iter().enumerate() {
+                let mut sum = LongSums::<1>::new();
+                for (a, b) in y.frames[iy].iter().zip(frame) {
+                    sum.add([(a - b) * (a - b)]);
+                }
+                assert_eq!(*ours, sum.rounded(0).sqrt(), "{ix} {iy}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_reachable_rows_are_those_that_praat_finds() {
+        for (nx, ny) in [(1, 1), (3, 9), (40, 41), (200, 137), (133, 199), (90, 250)] {
+            let (x, y) = (frames(nx, 1).axis, frames(ny, 1).axis);
+            for slope in [Slope::Free, Slope::Third, Slope::Half, Slope::TwoThirds] {
+                let area = Area::new(&x, &y, allowed_slope(&x, &y, slope));
+                let ratio = (y.xmax - y.xmin) / (x.xmax - x.xmin);
+                for ix in 0..nx {
+                    // Step by step, counting from 1.
+                    let outside = |iy: usize| area.is_outside(x.x(ix), y.x(iy - 1));
+                    let diagonal = (ratio * (ix + 1) as f64 * (x.dx / y.dx)).floor() as usize;
+                    let above = (diagonal + 2..=ny).find(|&iy| outside(iy));
+                    let below = (1..diagonal.min(ny)).rev().find(|&iy| outside(iy));
+                    let below = below.filter(|_| ix > 0);
+                    let end = above.map_or(ny, |iy| iy - 1);
+                    let start = below.unwrap_or(0).min(end);
+                    assert_eq!(area.reachable(ix), start..end, "{nx} {ny} {slope:?} {ix}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn short_and_equal_sounds_give_a_path() {
+        for (nx, ny) in [(1, 1), (1, 5), (2, 3), (4, 1), (30, 31), (100, 20)] {
+            for slope in [Slope::Free, Slope::Third, Slope::Half, Slope::TwoThirds] {
+                for (a, b) in [(1, 2), (3, 3)] {
+                    let warp = warp(&frames(ny, a), &frames(nx, b), slope).unwrap();
+                    assert!(!warp.path.is_empty());
+                    assert!(warp.y_at(0.02).is_finite() && warp.x_at(0.02).is_finite());
+                }
+            }
+        }
+    }
 }

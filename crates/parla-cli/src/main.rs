@@ -28,6 +28,7 @@ use std::sync::{
     mpsc,
 };
 
+mod align;
 mod ceiling;
 mod contour;
 mod edit;
@@ -342,6 +343,7 @@ fn cli() -> Command {
         cli = cli.subcommand(command);
     }
     cli.subcommands(make::commands())
+        .subcommand(align::command())
         .subcommands(edit::commands())
 }
 
@@ -350,7 +352,11 @@ fn main() -> ExitCode {
     let Some((name, matches)) = matches.subcommand() else {
         return ExitCode::from(2);
     };
-    if let Some(result) = make::run(name, matches).or_else(|| edit::run(name, matches)) {
+    let result = match name {
+        "align" => Some(align::run(matches)),
+        _ => make::run(name, matches).or_else(|| edit::run(name, matches)),
+    };
+    if let Some(result) = result {
         return match result {
             Ok(()) => ExitCode::SUCCESS,
             Err(message) => {

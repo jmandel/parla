@@ -1,0 +1,164 @@
+// From the microphone to words and phones that can be corrected.
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { join } from "node:path";
+import type { Browser, Page } from "playwright-core";
+import { launch, open, serve, settled } from "./harness";
+
+const SAMPLE = join(import.meta.dir, "../samples/sentence_woman.wav");
+const site = serve();
+let browser: Browser;
+beforeAll(async () => {
+  browser = await launch(["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-audio-capture=${SAMPLE}%noloop`]);
+}, 30_000);
+afterAll(async () => {
+  await browser?.close();
+  site.stop();
+});
+
+const line = (page: Page) => page.getByRole("textbox", { name: "Words" });
+const write = async (page: Page, text: string) => {
+  await line(page).fill(text);
+  await line(page).press("Enter");
+  await page.locator(".word-line").getByRole("button", { name: "Update" }).waitFor();
+};
+type Tier = { name: string; intervals: [from: number, to: number, text: string][] };
+async function tiers(page: Page): Promise<Tier[]> {
+  const waiting = page.waitForEvent("download");
+  await page.keyboard.press("Control+s");
+  const text = await Bun.file((await (await waiting).path())!).text();
+  return text.split(/item \[\d+\]:/).slice(1).map((t) => ({
+    name: t.match(/name = "(.*)"/)![1]!,
+    intervals: [...t.matchAll(/xmin = (\S+)\s+xmax = (\S+)\s+text = "(.*)"/g)].map((m) => [Number(m[1]), Number(m[2]), m[3]!]),
+  }));
+}
+const said = (t: Tier) => t.intervals.map((v) => v[2]).filter(Boolean).join(" ");
+async function sample(): Promise<{ page: Page; problems: string[] }> {
+  const s = await open(browser, `${site.app}#sample=man`);
+  await settled(s.page);
+  await s.page.getByRole("button", { name: "Label words" }).click();
+  return s;
+}
+const SENTENCE = "They were following the shore of a lake.";
+
+test("record, type what was said, correct a word", async () => {
+  const { page, problems } = await open(browser, site.app, { permissions: ["microphone"] });
+  await page.getByRole("button", { name: "Record" }).first().click();
+  await page.waitForTimeout(3000);
+  await page.getByRole("button", { name: "Stop" }).click();
+  await line(page).waitFor();
+  await settled(page);
+  expect(await page.locator(".word-line").innerText()).toContain("Downloads 0.7 MB the first time.");
+  await write(page, "They were following the shore of a leak.");
+  const [words, phones] = (await tiers(page)) as [Tier, Tier];
+  expect([words.name, phones.name]).toEqual(["words", "phones"]);
+  expect(said(words)).toBe("They were following the shore of a leak.");
+  expect(phones.intervals.map((v) => v[2])).toContain("iː");
+  // The silence around the words is not part of them.
+  expect([words.intervals[0]![2], words.intervals.at(-1)![2]]).toEqual(["", ""]);
+
+  await write(page, SENTENCE);
+  const after = (await tiers(page)) as [Tier, Tier];
+  expect(said(after[0])).toBe(SENTENCE);
+  // Only the last word was aligned again.
+  const last = words.intervals.findIndex((v) => v[2] === "leak.");
+  expect(after[0].intervals.slice(0, last)).toEqual(words.intervals.slice(0, last));
+  expect(after[1].intervals.map((v) => v[2])).toContain("eɪ");
+  expect(after[1].intervals.map((v) => v[2])).not.toContain("iː");
+  await page.keyboard.press("Control+z");
+  await page.waitForFunction(() => document.querySelector<HTMLTextAreaElement>(".word-line textarea")!.value.endsWith("leak."));
+  await page.waitForTimeout(700);
+  await page.reload();
+  await settled(page);
+  expect(await line(page).inputValue()).toBe("They were following the shore of a leak.");
+  expect(problems).toEqual([]);
+}, 60_000);
+
+describe("with a sample", () => {
+  test("labels go into tiers of their own, and Undo takes both away", async () => {
+    const { page } = await sample();
+    const before = await tiers(page);
+    await write(page, SENTENCE);
+    const after = await tiers(page);
+    expect(after.map((t) => t.name)).toEqual(["words", "phones", "words 2", "phones 2"]);
+    expect(after.slice(0, 2)).toEqual(before);
+    await page.locator("#tracks").focus();
+    await page.keyboard.press("Control+z");
+    expect(await tiers(page)).toEqual(before);
+  }, 60_000);
+
+  test("a boundary moved by hand stays, and the measurements of the word follow it", async () => {
+    const { page } = await sample();
+    await write(page, SENTENCE);
+    const [, , words] = (await tiers(page)) as Tier[];
+    const row = page.locator("[data-tier='2'] .tier-body canvas").first();
+    const box = (await row.boundingBox())!;
+    const axis = (await page.locator("[data-tier='2'] .tier-head").boundingBox())!;
+    const [left, right] = [Math.max(box.x, axis.x + axis.width), (await page.locator(".overview").boundingBox())!];
+    const duration = words!.intervals.at(-1)![1];
+    // The picture ends where the box in the overview ends.
+    const plot = await page.locator(".overview .window, .overview .visible, .overview [aria-label='Visible part']").first().boundingBox();
+    const x = (t: number) => (plot?.x ?? left) + (t / duration) * (plot?.width ?? right.width);
+    const shore = words!.intervals.find((v) => v[2] === "shore")!;
+    const y = box.y + box.height / 2;
+    await page.mouse.click(x((shore[0] + shore[1]) / 2), y);
+    const end = page.getByLabel("End", { exact: true });
+    expect(Number(await end.inputValue())).toBeCloseTo(shore[1], 3);
+    await page.mouse.move(x(shore[1]), y);
+    await page.mouse.down();
+    await page.mouse.move(x(shore[1] - 0.05), y, { steps: 6 });
+    // Before the mouse is let go.
+    expect(Number(await end.inputValue())).toBeLessThan(shore[1] - 0.03);
+    await page.mouse.up();
+    const moved = Number(await end.inputValue());
+    await write(page, "They are following the shore of a lake.");
+    const result = (await tiers(page))[2]!;
+    expect(result.intervals.find((v) => v[2] === "shore")![1]).toBeCloseTo(moved, 3);
+    expect(said(result)).toBe("They are following the shore of a lake.");
+  }, 60_000);
+
+  test("only the selection", async () => {
+    const { page } = await open(browser, `${site.app}#sample=man`);
+    await settled(page);
+    const [words] = (await tiers(page)) as Tier[];
+    const lake = words!.intervals.find((v) => v[2] === "lake")!;
+    await page.getByLabel("Start", { exact: true }).fill(String(lake[0]));
+    await page.getByLabel("Start", { exact: true }).press("Enter");
+    await page.getByLabel("End", { exact: true }).fill(String(lake[1]));
+    await page.getByLabel("End", { exact: true }).press("Enter");
+    await page.getByRole("button", { name: "Label words" }).click();
+    await write(page, "lake");
+    const own = (await tiers(page))[2]!;
+    expect(said(own)).toBe("lake");
+    const found = own.intervals.find((v) => v[2] === "lake")!;
+    expect(found[0]).toBeGreaterThanOrEqual(lake[0] - 1e-3);
+    expect(found[1]).toBeLessThanOrEqual(lake[1] + 1e-3);
+  }, 60_000);
+
+  test("silence as in Praat, if somebody wants it", async () => {
+    const { page } = await sample();
+    await write(page, SENTENCE);
+    await page.locator(".word-line").getByRole("button", { name: "Settings for words" }).click();
+    await page.getByRole("menuitemcheckbox", { name: /as in Praat/ }).click();
+    await page.waitForFunction(() => !document.querySelector(".word-line [role=status]")?.textContent);
+    const words = (await tiers(page))[2]!;
+    expect(words.intervals[0]![2]).toBe("They");
+    expect(words.intervals.at(-1)![2]).toBe("lake.");
+  }, 60_000);
+
+  test("text that cannot be aligned leaves everything as it is", async () => {
+    const { page } = await sample();
+    await line(page).fill("   ");
+    expect(await page.locator(".word-line").getByRole("button", { name: "Label words" }).isDisabled()).toBe(true);
+    await page.getByRole("button", { name: "Close words" }).click();
+    expect(await line(page).count()).toBe(0);
+  }, 40_000);
+});
+
+test("fits a small screen with large text", async () => {
+  const { page } = await open(browser, `${site.app}#sample=woman`, { viewport: { width: 320, height: 640 }, text: 200 });
+  await settled(page);
+  await page.getByRole("button", { name: "Add tier" }).click();
+  await page.getByRole("menuitem", { name: "Words and phones" }).click();
+  await write(page, SENTENCE);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+}, 60_000);

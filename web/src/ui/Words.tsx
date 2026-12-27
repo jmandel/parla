@@ -1,0 +1,97 @@
+// The words of the recording in one line. Changing them and pressing Enter labels words and phones.
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ALIGN_LANGUAGES } from "../engine/align";
+import type { IntervalTier } from "../engine/types";
+import { fixed } from "../format";
+import { store, useApp, useDoc } from "../store";
+import { textOf, tokens } from "../words/realign";
+import { alignAgain, closeWords, knowDownload, setWords, stopAligning, wordTiers, words } from "../words/words";
+import { Button, Menu } from "./controls";
+import { Icon } from "./icons";
+
+const LANGUAGES = [...ALIGN_LANGUAGES].sort((a, b) => a.name.localeCompare(b.name));
+const mb = (bytes: number) => fixed(bytes / 1e6, 1);
+
+export function WordLine() {
+  const doc = useDoc();
+  const { open, range, busy, download } = useSyncExternalStore(words.subscribe, words.get);
+  const language = useApp((s) => s.wordLanguage);
+  const praatSilence = useApp((s) => s.praatSilence);
+  const at = wordTiers(doc.tiers, doc.words);
+  const labelled = at ? textOf(doc.tiers[at.words] as IntervalTier) : "";
+  const [draft, setDraft] = useState(labelled);
+  const field = useRef<HTMLTextAreaElement>(null);
+  // Undo, or a label changed in the tier, changes the line too.
+  useEffect(() => setDraft(labelled), [labelled]);
+  const shown = open || !!at;
+  useEffect(() => {
+    if (shown) void knowDownload();
+  }, [shown, language]);
+  if (!shown) return null;
+
+  const changed = tokens(draft).join(" ") !== labelled;
+  const apply = () => {
+    if (changed) void setWords(draft);
+    document.getElementById("tracks")?.focus({ preventScroll: true });
+  };
+  // Another language or rule for silence counts for what is there too.
+  const choose = (patch: { wordLanguage?: string; praatSilence?: boolean }) => {
+    store.set(patch);
+    if (at && labelled) void alignAgain();
+  };
+  const note = busy
+    ? busy.step === "download" ? `Downloading, ${mb(busy.loaded)} of ${mb(busy.total)} MB` : "Finding the boundaries"
+    : !at && download ? `Downloads ${mb(download)} MB the first time. The sound stays on this device.` : null;
+  return (
+    <div className="word-line" role="group" aria-label="Words">
+      <div className="bar">
+        <textarea
+          ref={field}
+          rows={1}
+          aria-label="Words"
+          placeholder={range ? "Type what is said in the selection" : "Type what is said"}
+          value={draft}
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="done"
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "Enter") {
+              e.preventDefault();
+              apply();
+            } else if (e.key === "Escape") {
+              setDraft(labelled);
+              document.getElementById("tracks")?.focus({ preventScroll: true });
+            }
+          }}
+        />
+        {busy ? <Button label="Stop" alternative="Label words" onClick={stopAligning} /> : (
+          <Button label={at ? "Update" : "Label words"} alternative="Label words" keys="Enter" primary={changed} disabled={!changed} onClick={apply} />
+        )}
+        <Menu
+          label="Settings for words"
+          icon="more"
+          bare
+          align="right"
+          groups={[
+            { items: [
+              { label: "Align all words again", disabled: !labelled || !!busy, onSelect: () => void alignAgain() },
+              { label: "Silence belongs to the outer words, as in Praat", checked: praatSilence, onSelect: () => choose({ praatSilence: !praatSilence }) },
+            ] },
+          ]}
+        />
+        {!at && (
+          <button type="button" className="button bare" aria-label="Close words" onClick={closeWords}><Icon name="close" /></button>
+        )}
+      </div>
+      <div className="bar about-words">
+        <select aria-label="Language" value={language} onChange={(e) => choose({ wordLanguage: e.target.value })}>
+          {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+        </select>
+        <span className="hint" role="status">{note}</span>
+      </div>
+    </div>
+  );
+}

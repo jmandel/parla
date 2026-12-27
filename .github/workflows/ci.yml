@@ -46,6 +46,15 @@ jobs:
             | tar xz --strip-components=1 -C "$HOME/.cargo/bin" --wildcards '*/wasm-bindgen'
       - run: web/scripts/build-wasm.sh
       - run: web/scripts/build-trials-wasm.sh
+      - name: wasi-sdk, to compile eSpeak NG
+        id: wasi-sdk
+        uses: actions/cache@v5
+        with:
+          path: ~/wasi-sdk
+          key: ${{ hashFiles('web/scripts/get-wasi-sdk.sh') }}
+      - if: steps.wasi-sdk.outputs.cache-hit != 'true'
+        run: web/scripts/get-wasi-sdk.sh ~/wasi-sdk
+      - run: WASI_SDK=~/wasi-sdk web/scripts/build-align.sh
       - run: bun install --frozen-lockfile
         working-directory: web
       - name: Notices are up to date

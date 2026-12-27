@@ -304,7 +304,7 @@ function tick(): Promise<void> {
 }
 
 /** The built app has addresses relative to this script; Bun's development server gives paths on the site. */
-function address(url: string): string {
+export function address(url: string): string {
   const onSite = url.startsWith("/") && "document" in globalThis;
   return new URL(url, onSite ? document.baseURI : import.meta.url).href;
 }

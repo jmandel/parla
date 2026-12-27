@@ -69,6 +69,7 @@ export type Method =
   | "trendLine"
   | "auditorySpectrogram"
   | "mfcc"
+  | "alignJob"
   | "memory"
   | "panic";
 

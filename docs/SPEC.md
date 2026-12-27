@@ -47,6 +47,8 @@ synthesis, listening experiments, statistics and neural networks, Optimality The
     crates/parla-core   analysis; no I/O, no wasm dependencies
     crates/parla-cli    `parla` command: analyses to CSV or JSON
     crates/parla-wasm   thin wasm-bindgen layer over parla-core
+    crates/parla-align  the same for aligning texts: a module of its own, loaded when it is used
+    crates/parla-espeak eSpeak NG (third_party/espeak-ng, C++) for the command line
     web/                Bun + React + TypeScript; canvas drawing; static files, no server
     parity/             recordings, Praat scripts and Praat's answers
 
@@ -114,6 +116,7 @@ compares. Tolerances, for every frame of every recording:
 | Jitter, shimmer, H1−H2, CPPS | 1e-5 relative (CPPS 1e-4 dB) |
 | Resynthesised samples | 1e-6 of full scale |
 | TextGrid | same content after a round trip through Praat |
+| Words and phones aligned with a text ([WORDS.md](WORDS.md)) | same labels, 1e-9 s; MFCC and distances: the same bits |
 
 Standard deviation of pitch is compared with 1e-6 of the pitch, since that is the error it inherits.
 

@@ -10,6 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 parla-core = { workspace = true, features = ["compressed", "simd"] }
+parla-espeak = { path = "../parla-espeak" }
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["preserve_order"] }
 clap = { version = "4", features = ["string"] }

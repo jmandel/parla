@@ -9,7 +9,7 @@ from an idea of what is central, not from such a list. That is how vowels, and t
 Most of this was missing when the list was made and is there now: correcting pitch and pulses by hand, editing and filtering the sound, pauses, channels, tools for
 labels and tiers, phonetic symbols ([HANDWORK.md](HANDWORK.md)). Still missing:
 
-- Aligning and transcribing words: under way, [WORDS.md](WORDS.md)
+- Transcribing words: under way, [WORDS.md](WORDS.md)
 - Long recordings (LongSound), of which only a part is read: here the whole recording is held in memory
 
 ## B. Measurements for speech research

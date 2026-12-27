@@ -121,6 +121,9 @@ export interface State {
   /** All rows of the voice report, not only the common ones. */
   moreVoice: boolean;
   settingsOpen: boolean;
+  /** For labelling words: eSpeak's code of the language, and whether the outer words keep the silence beside them, as in Praat. */
+  wordLanguage: string;
+  praatSilence: boolean;
   /** The microphone chosen last. */
   input: string | null;
   playing: Playing | null;
@@ -193,6 +196,8 @@ export const initialState: State = {
   ceilingsOpen: false,
   moreVoice: false,
   settingsOpen: false,
+  wordLanguage: "gmw/en-US",
+  praatSilence: false,
   input: null,
   playing: null,
   heard: null,

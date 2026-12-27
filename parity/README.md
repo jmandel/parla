@@ -7,8 +7,9 @@
 - `textgrids/`: annotations written by Praat (`scripts/make_textgrids.praat`), the damaged files of Praat's own
   tests (`texio/`), and files written by Parla for Praat to read (`from_parla/`).
 - `scripts/`: Praat scripts that measure them.
+  `measure_align.praat` starts Praat anew for every case in `align_cases.tsv`, since a synthesis depends on those before it.
 - `expected/`: what Praat 7.0.04 printed. Written only by `regenerate.sh`, never by hand.
-- `crates/parla-core/tests/`: the comparisons, with the tolerances in `docs/SPEC.md`.
+- `crates/parla-core/tests/`, `crates/parla-espeak/tests/`: the comparisons, with the tolerances in `docs/SPEC.md`.
 
 Rounding differs with the processor's instructions, and browsers have no AVX. So run the comparisons both ways;
 the second uses the plain Fourier transform that browsers run:

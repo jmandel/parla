@@ -36,7 +36,7 @@ export function moveTier(tiers: Tiers, from: number, to: number): Tiers {
   return insertTier(removeTier(tiers, from), to, tier);
 }
 
-const uniqueName = (tiers: Tiers, name: string): string => {
+export const uniqueName = (tiers: Tiers, name: string): string => {
   for (let n = 1; ; n++) {
     const wanted = n === 1 ? name : `${name} ${n}`;
     if (!tiers.some((t) => t.name === wanted)) return wanted;

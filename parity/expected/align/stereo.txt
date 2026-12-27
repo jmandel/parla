@@ -1,0 +1,2 @@
+case	parity/audio/stereo_offset.wav	0	0.8	English (America)	two
+refused

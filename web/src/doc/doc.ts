@@ -25,6 +25,8 @@ export interface Doc {
   /** Dynamic range of the spectrogram picture, in dB. */
   dynamicRange: number;
   tiers: AnnotationTier[];
+  /** The tiers that follow the line of text, by their names. */
+  words: WordTiers | null;
   /** Width of the bands of the long-term average spectrum, in Hz. */
   ltasBandwidth: number;
   /** Linear prediction for the spectrum, the vocal tract and the voice source. */
@@ -56,6 +58,11 @@ export interface FormantEdit {
   lines: (TierPoint[] | null)[];
 }
 
+export interface WordTiers {
+  words: string;
+  phones: string;
+}
+
 export const DYNAMIC_RANGE = 70;
 
 /** Praat 7 starts with filtered autocorrelation. */
@@ -76,6 +83,7 @@ export function newDoc(defaults: DefaultSettings): Doc {
     ltasOf: "all",
     dynamicRange: DYNAMIC_RANGE,
     tiers: [],
+    words: null,
     ltasBandwidth: defaults.ltasBandwidth,
     lpc: defaults.lpc,
     manipulation: defaults.pitch.rawAc,

@@ -9,6 +9,7 @@ import { shaded, strongest } from "../draw/spectrogram";
 import { type Scale, drawAxis, haloed, yOf } from "../draw/tracks";
 import { useTheme } from "../draw/theme";
 import { clock } from "../format";
+import { openWords } from "../words/words";
 import { store, useApp } from "../store";
 import { Button } from "./controls";
 import { useTrackLayout } from "./tracks";
@@ -148,6 +149,7 @@ export function Microphone() {
     const { samples, sampleRate } = await recorder.finish();
     store.set({ microphone: false });
     await openMicrophone(samples, sampleRate);
+    if (store.get().recording && samples.length) openWords();
   };
   const latest = useRef(finish);
   latest.current = finish;

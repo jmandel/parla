@@ -4,6 +4,7 @@ use js_sys::{
     Array, Float32Array, Float64Array, Object, Reflect, Uint16Array, Uint32Array, Uint8Array,
 };
 use parla_core::{
+    align,
     analyses::{
         self, Analyses, Edits, Kind, MoreQuantity, MoreSettings, PitchDefaults, Request, Settings,
         Task,
@@ -571,6 +572,14 @@ impl Engine {
         ]);
         self.tasks.insert(number, (id, task));
         stage
+    }
+
+    /// For the aligner (crates/parla-align), a module of its own: the part of the recording that it needs.
+    #[wasm_bindgen(js_name = alignJob)]
+    pub fn align_job(&mut self, id: u32, from: f64, to: f64) -> JsResult {
+        let sound = self.analyses(id)?.sound();
+        let job = align::job(sound, from, to).map_err(failure)?;
+        Ok(Float64Array::from(&job[..]).into())
     }
 
     /// For `compute`: some frames of an analysis that was started.

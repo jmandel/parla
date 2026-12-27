@@ -14,11 +14,12 @@ Research, in the C version by Monty for OggSquish, adapted by David Weenink. Pub
 Minimisation (crates/parla-core/src/interpolate.rs): Brent's method, after the C version by Oleg Keselyov in
 Netlib, https://www.netlib.org/c/brent.shar
 
-Exponential, sine and cosine outside Linux (crates/parla-core/src/elementary.rs and elementary/tables.rs): the GNU C
-Library 2.40, https://sourceware.org/glibc/, files e_exp.c, e_exp_data.c, s_sin.c and sincostab.c in
+Exponential, logarithm, sine and cosine outside Linux (crates/parla-core/src/elementary.rs and elementary/tables.rs): the GNU C
+Library 2.40, https://sourceware.org/glibc/, files e_exp.c, e_exp_data.c, e_log.c, e_log_data.c, e_log10.c, s_sin.c and sincostab.c in
 sysdeps/ieee754/dbl-64. Not part of Praat, which calls them.
 Copyright (C) 2001-2024 Free Software Foundation, Inc. Sine and cosine are from the IBM Accurate Mathematical Library,
-written by International Business Machines Corp.; the exponential is from ARM's optimized routines.
+written by International Business Machines Corp.; the exponential and the logarithm are from ARM's
+optimized routines.
 Licence: GNU Lesser General Public License, version 2.1 or later; used here under the GNU General Public License,
 version 3 or later, as section 3 of the former allows. They come without any warranty.
 
@@ -108,3 +109,31 @@ Random numbers (crates/parla-core/src/manipulation.rs): Mersenne Twister MT19937
     NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+Not translated but compiled, for aligning a text with a recording (third_party/espeak-ng):
+
+eSpeak NG, https://github.com/espeak-ng/espeak-ng, in the version that is part of Praat 7.0.04
+Copyright (C) 2005-2015 Jonathan Duddington, 2013-2021 Reece H. Dunn, and contributors named in the files.
+Licence: GNU General Public License, version 3 or later.
+
+C library in that module: wasi-libc, https://github.com/WebAssembly/wasi-libc, used here under the MIT License, most of it from musl:
+
+    Copyright © 2005-2020 Rich Felker, et al.
+
+    Permission is hereby granted, free of charge, to any person obtaining
+    a copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to
+    permit persons to whom the Software is furnished to do so, subject to
+    the following conditions:
+
+    The above copyright notice and this permission notice shall be
+    included in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

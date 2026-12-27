@@ -43,7 +43,6 @@ impl<'a> JobReader<'a> {
         }
     }
 
-    #[allow(dead_code)]
     pub fn numbers(&mut self, n: usize) -> Result<&'a [f64]> {
         let (taken, rest) = self.0.split_at_checked(n).ok_or_else(Self::malformed)?;
         self.0 = rest;

@@ -252,7 +252,7 @@ function autosave(): void {
   addEventListener("pagehide", () => timer !== undefined && save());
 }
 
-const PREFERENCES = ["layers", "unit", "spectrumOpen", "spectrumType", "morePitch", "moreSpectrum", "moreFormants", "moreVoice", "settingsOpen", "input"] as const;
+const PREFERENCES = ["layers", "unit", "spectrumOpen", "spectrumType", "morePitch", "moreSpectrum", "moreFormants", "moreVoice", "settingsOpen", "input", "wordLanguage", "praatSilence"] as const;
 
 function preferences(): void {
   try {
@@ -352,6 +352,15 @@ export function addTier(type: AnnotationTier["type"]): void {
   editTiers((t) => tiers.insertTier(t, at, tiers.newTier(type, tiers.freeName(t), recording.info.duration)));
   set({ focus: { tier: at, item: type === "intervals" ? 0 : -1, mark: null } });
 }
+
+export const nameTier = (i: number, name: string) =>
+  edit((d) => {
+    const next = tiers.renameTier(d.tiers, i, name);
+    if (next === d.tiers) return d;
+    const old = d.tiers[i]!.name;
+    const words = d.words && { words: d.words.words === old ? name : d.words.words, phones: d.words.phones === old ? name : d.words.phones };
+    return { ...d, tiers: next, words };
+  });
 
 export function deleteTier(i: number): void {
   editTiers((t) => tiers.removeTier(t, i));

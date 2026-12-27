@@ -759,6 +759,74 @@ fn voice_source_and_more_formant_columns() {
     }
 }
 
+/// The intervals of all tiers: start and label.
+fn intervals(grid: &str) -> Vec<(f64, String)> {
+    let grid = parla_core::textgrid::parse(grid.as_bytes()).unwrap();
+    let tiers = grid.tiers.into_iter().flat_map(|tier| match tier {
+        parla_core::textgrid::AnnotationTier::Intervals { intervals, .. } => intervals,
+        parla_core::textgrid::AnnotationTier::Points { .. } => Vec::new(),
+    });
+    tiers.map(|i| (i.start, i.text)).collect()
+}
+
+#[test]
+fn align_gives_the_words_and_phones_of_praat() {
+    let file = parity("../web/samples/sentence_woman.wav");
+    let text = "They were following the shore of a lake.";
+    let grid = parla(&["align", &file, "--text", text]);
+    assert!(grid.status.success(), "{}", stderr(&grid));
+    let praat = std::fs::read_to_string(parity("expected/align/shore_woman.txt")).unwrap();
+    let praat: Vec<(f64, String)> = praat
+        .lines()
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|l| l[0] == "word" || l[0] == "phone")
+        .map(|l| (l[1].parse().unwrap(), l[3].to_owned()))
+        .collect();
+    let ours = intervals(stdout(&grid));
+    assert_eq!(ours[0], (0.0, text.to_owned()));
+    assert_eq!(ours[1..], praat);
+
+    // The same from the tier of a file, with the silence apart.
+    let path = std::env::temp_dir().join(format!("parla-align-{}.TextGrid", std::process::id()));
+    let path = path.to_str().unwrap();
+    std::fs::write(path, stdout(&grid)).unwrap();
+    let again = [
+        "align",
+        &file,
+        "--grid",
+        path,
+        "--tier",
+        "text",
+        "--separate-silence",
+    ];
+    let again = intervals(stdout(&parla(&again)));
+    assert_eq!(again.len(), ours.len() + 4);
+    assert_eq!(again[1], (0.0, String::new()));
+    assert_eq!(again[2].1, "They");
+    for (arguments, message) in [
+        (&["align", &file][..], "--text"),
+        (&["align", &file, "--text", " "], "no text"),
+        (
+            &["align", &file, "--text", "a", "--language", "Nonesuch"],
+            "unknown language",
+        ),
+        (
+            &["align", &file, "--text", "а", "--language", "ru"],
+            "ru_dict",
+        ),
+        (
+            &["align", &file, "--grid", path, "--tier", "7"],
+            "no tier 7",
+        ),
+        (&["align", &file, "--grid", path, "--tier", "2"], "slash"),
+    ] {
+        let output = parla(arguments);
+        assert!(!output.status.success());
+        assert!(stderr(&output).contains(message), "{}", stderr(&output));
+    }
+    std::fs::remove_file(path).unwrap();
+}
+
 /// The numbers of one kind that Praat gave for a recording, for the first settings in the file: the standard ones.
 fn praats(area: &str, name: &str, key: &str) -> Vec<f64> {
     let text = std::fs::read_to_string(parity(&format!("expected/{area}/{name}.txt"))).unwrap();

@@ -1,0 +1,39 @@
+name	recording	from	to	language	text
+female	parity/audio/sentence_female.wav	0	0	English (America)	She had your dark suit in greasy wash water all year.
+male	parity/audio/sentence_male.wav	0	0	English (America)	The north wind and the sun were arguing about which of them was stronger.
+shore_woman	web/samples/sentence_woman.wav	0	0	English (America)	They were following the shore of a lake.
+shore_man	web/samples/sentence_man.wav	0	0	English (America)	They were following the shore of a lake.
+shore_british	web/samples/sentence_man.wav	0	0	English (Great Britain)	They were following the shore of a lake.
+land_slt	web/samples/batch/slt_land.wav	0	0	English (America)	Do you know any good land around here.
+hate_slt	web/samples/batch/slt_hate.wav	0	0	English (America)	Don't you see I hate you.
+hands_slt	web/samples/batch/slt_hands.wav	0	0	English (America)	Wash your hands of me.
+old_slt	web/samples/batch/slt_old.wav	0	0	English (America)	How old are you, daddy.
+land_clb	web/samples/batch/clb_land.wav	0	0	English (America)	Do you know any good land around here.
+hate_clb	web/samples/batch/clb_hate.wav	0	0	English (America)	Don't you see I hate you.
+hands_clb	web/samples/batch/clb_hands.wav	0	0	English (America)	Wash your hands of me.
+old_clb	web/samples/batch/clb_old.wav	0	0	English (America)	How old are you, daddy.
+other_words	web/samples/sentence_woman.wav	0	0	English (America)	Nobody could remember when the clock had stopped.
+one_word	web/samples/sentence_woman.wav	1.62	2.12	English (America)	lake
+one_word_for_all	web/samples/sentence_man.wav	0	0	English (America)	Lake
+too_much_text	web/samples/batch/slt_hands.wav	0	0	English (America)	Wash your hands of me, and then go back to the house by the river where they were waiting for you all summer.
+middle	web/samples/sentence_man.wav	0.44	1.5	English (America)	following the shore
+numbers	web/samples/batch/slt_land.wav	0	0	English (America)	Dr. Smith paid $3.50 for 21 kg on 5/12/2024, i.e. 10%.
+punctuation	web/samples/batch/clb_hate.wav	0	0	English (America)	“Don't you -- see?!” (I… hate; you),\n‘yes’: no!
+spanish	web/samples/batch/clb_land.wav	0	0	Spanish (Spain)	¿Conoces alguna buena tierra por aquí, señor?
+vowel	parity/audio/voice_low.wav	0	0	English (America)	ah
+noise	parity/audio/noise_burst.wav	0	0	English (America)	shh
+creaky_48k	parity/audio/voice_creaky.wav	0	0	English (America)	Oh, I see.
+high_22k	parity/audio/voice_high.wav	0.1	1.4	English (America)	yeah yeah
+example	parity/audio/praat_example.wav	0	0	English (America)	hello there
+silence	parity/audio/silence.wav	0	0	English (America)	nothing
+only_dots	web/samples/sentence_man.wav	0	0	English (America)	... !
+stereo	parity/audio/stereo_offset.wav	0	0	English (America)	two
+pauses	pauses	0	0	English (America)	They were following the shore of a lake. Do you know any good land around here? How old are you, daddy.
+pause_boundary_1	web/samples/batch/slt_land.wav	0.1557	1.3174	English (Scotland)	o'clock NATO 3.5% $5 suit? $5, Don't; 1,234? psst, 3.5%? NATO, 1,234. around? were!
+pause_boundary_2	web/samples/sentence_woman.wav	0	0	English (America)	$5 1,234: around!
+pause_boundary_3	web/samples/batch/slt_hands.wav	0	0	English (America)	all here -- you; here had hands and: -- USA strengths? a? here; arguing! hands hands, had… -- which: e-mail and e-mail dark… x-ray USA, sun old all all 3.5%: your: about! year… in which… arguing? $5 1,234! were: I,
+faint_end_1	web/samples/sentence_woman.wav	0.4139	1.7155	English (Received Pronunciation)	dark --
+faint_end_2	web/samples/batch/clb_land.wav	0.4524	2.21	English (America)	e.g. -- x-ray dark dark?
+faint_end_3	parity/audio/sentence_female.wav	0.4353	2.008	English (America)	psst… following.
+faint_end_4	web/samples/batch/clb_old.wav	0	0	English (Received Pronunciation)	are! hate psst She -- are old!
+faint_end_5	parity/audio/sentence_female.wav	0	0	English (Great Britain)	dark,
