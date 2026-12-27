@@ -796,7 +796,7 @@ describe("a recording that crashes the page", () => {
     for (let visit = 0; visit < 2; visit++) {
       await page.reload();
       await page.getByText("The page failed with voice_low.wav.").waitFor();
-      expect(await page.getByRole("button", { name: "Open", exact: true }).isVisible()).toBe(true);
+      expect(await page.getByRole("button", { name: "Open a file", exact: true }).isVisible()).toBe(true);
     }
     await page.getByRole("button", { name: "Remove it" }).click();
     await page.waitForFunction(() => !document.body.innerText.includes("voice_low.wav"));

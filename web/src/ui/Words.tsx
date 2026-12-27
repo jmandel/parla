@@ -1,12 +1,11 @@
 // The words of the recording in one line. Changing them and pressing Enter labels words and phones.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { focusItem } from "../actions";
 import { ALIGN_LANGUAGES } from "../engine/align";
 import type { IntervalTier } from "../engine/types";
 import { fixed } from "../format";
 import { store, useApp, useDoc } from "../store";
 import { intervalAt, isUnsure, textOf, tokens } from "../words/realign";
-import { alignAgain, chooseAutoWords, closeWords, findWords, knowDownload, setWords, stopAligning, wordTiers, words } from "../words/words";
+import { alignAgain, chooseAutoWords, closeWords, findWords, knowDownload, setWords, showWord, stopAligning, wordTiers, words } from "../words/words";
 import { Button, Menu } from "./controls";
 import { Icon } from "./icons";
 
@@ -78,7 +77,7 @@ export function WordLine() {
             // A click on a word also selects it in the recording.
             if (!tier || changed || e.currentTarget.selectionStart !== e.currentTarget.selectionEnd) return;
             const item = intervalAt(tier, draft, e.currentTarget.selectionStart);
-            if (item >= 0) focusItem(at!.words, item);
+            if (item >= 0) showWord(at!.words, item);
           }}
           onKeyDown={(e) => {
             e.stopPropagation();
@@ -97,7 +96,7 @@ export function WordLine() {
           <Button label={at ? "Update" : "Label words"} alternative="Label words" keys="Enter" primary={changed && !asks} disabled={!changed} onClick={apply} />
         )}
         <Menu
-          label="Settings for words"
+          label="More about words"
           icon="more"
           bare
           align="right"
@@ -125,7 +124,7 @@ export function WordLine() {
           <span className="unsure">
             <span className="hint">Not sure of</span>
             {unsure.slice(0, UNSURE).map((u) => (
-              <button key={u.item} type="button" className="link" onClick={() => focusItem(at!.words, u.item)}>{u.text}</button>
+              <button key={u.item} type="button" className="link" onClick={() => showWord(at!.words, u.item)}>{u.text}</button>
             ))}
             {unsure.length > UNSURE && <span className="hint">and {unsure.length - UNSURE} more, with dots below</span>}
           </span>

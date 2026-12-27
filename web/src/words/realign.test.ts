@@ -81,7 +81,7 @@ test("a pause belongs to no word, and long stretches are divided at their longes
   expect(p.map((x) => x.text).join(" ")).toBe(words.map((w) => w.text).join(" "));
   expect([p[0]!.from, p.at(-1)!.to]).toEqual([0, 60]);
   p.slice(1).forEach((x, i) => expect(x.from).toBe(p[i]!.to));
-  p.forEach((x) => expect(x.to - x.from).toBeLessThanOrEqual(12));
+  p.forEach((x) => expect(x.to - x.from).toBeLessThanOrEqual(12.5));
   expect(p.some((x) => x.from > 24.7 && x.from < 25)).toBe(true);
   expect(pieces([], 0, 5)).toEqual([]);
 });
@@ -91,6 +91,18 @@ test("a silence in the sound separates words that were heard without one", () =>
   const fixed = outsideSilences(heard, [{ start: 0, end: 3.4 }, { start: 4.25, end: 4.92 }, { start: 5.9, end: 7 }]);
   expect(fixed.map((w) => [w.start, w.end])).toEqual([[3.9, 4.1], [4.1, 4.25], [4.92, 5.1], [5.1, 5.2]]);
   expect(pieces(fixed, 0, 7).map((p) => p.text)).toEqual(["for me.", "She is"]);
+});
+
+test("a word that was given the silence before it begins with the sound", () => {
+  // From a phone: 13 s of silence, then "Don't ask me".
+  const heard = [{ text: "Don't", start: 0, end: 13.4 }, { text: "ask", start: 13.4, end: 13.7 }, { text: "me", start: 13.7, end: 13.8 }];
+  const silences = [{ start: 0, end: 13.27 }, { start: 15, end: 19 }];
+  expect(outsideSilences(heard, silences)[0]).toMatchObject({ start: 13.27, end: 13.4 });
+  expect(pieces(outsideSilences(heard, silences), 0, 19).map((p) => p.text)).toEqual(["Don't ask me"]);
+  // Wholly inside: to the nearer end, and never before the word in front of it.
+  const inside = outsideSilences([{ text: "a", start: 1, end: 1.2 }, { text: "b", start: 12, end: 12.2 }, { text: "c", start: 13.3, end: 13.5 }], silences);
+  expect(inside.map((w) => w.start)).toEqual([0, 13.27, 13.3]);
+  expect(outsideSilences(heard, [])).toEqual(heard);
 });
 
 test("the word at a place in the text", () => {

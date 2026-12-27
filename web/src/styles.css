@@ -368,6 +368,8 @@ main > .bar.two-rows .editing-choice { flex: 0 0 100%; max-width: none; }
 .narrow .tiers { flex: none; max-height: none; }
 .narrow .bar { flex-wrap: nowrap; }
 .narrow .annotation { flex-wrap: wrap; }
+.narrow .word-line .bar { flex-wrap: wrap; }
+.narrow .word-line textarea { flex: 1 1 11em; }
 .narrow .bar .bare { min-width: 1.8rem; }
 .narrow .bar select { min-height: var(--row); min-width: 0; }
 /* Five columns of figures fit beside each other, whatever the font. */

@@ -157,9 +157,20 @@ export async function openFiles(files: Iterable<File>): Promise<void> {
       await openAudio({ type: "file", bytes: await audio[0].arrayBuffer() }, audio[0].name);
     }
     for (const f of all.filter(isTextGrid)) await openTextGrid(f);
+    if (audio[0]) await wordsOfNewFile();
   } catch (e) {
     report(e);
   }
+}
+
+/** Longer files get their words only when somebody asks, in seconds. */
+const SHORT = 300;
+
+/** A file without labels is treated as what was just recorded here: phones offer their own recorder for opening a file. */
+async function wordsOfNewFile(): Promise<void> {
+  const { recording, history, autoWords } = get();
+  if (autoWords === false || !recording || recording.info.duration > SHORT || history?.present.tiers.length) return;
+  (await import("./words/words")).openWords();
 }
 
 export async function showSample({ id, natural, source, licence }: SampleEntry, file: File, prepare: Prepare): Promise<void> {
@@ -281,6 +292,12 @@ export async function start(): Promise<void> {
   void samples.loadSamples().then((list) => set({ samples: list }), () => {});
   const linked = samples.linkedSample();
   const place = samples.linkedPlace();
+  // "Record yourself" on the start page. Other browsers let a page listen only after a tap on it, so there Record waits to be pressed.
+  const recording = location.hash === "#record";
+  if (recording) {
+    clearLink();
+    set({ microphone: "MediaStreamTrackProcessor" in globalThis });
+  }
   addEventListener("hashchange", () => {
     const id = samples.linkedSample();
     if (id && id !== get().recording?.origin?.sample) void samples.openSample(id, samples.linkedPlace());
@@ -290,7 +307,7 @@ export async function start(): Promise<void> {
     clearLink();
     set({ crashedWith });
   } else if (linked) await samples.openSample(linked, place);
-  else if (recents[0]) await openRecent(recents[0].key);
+  else if (recents[0] && !recording) await openRecent(recents[0].key);
   await defaults.catch(report);
 }
 

@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
-import { launch, open, serve, settled } from "./harness";
+import { launch, open, openFiles, serve, settled } from "./harness";
 
 const SAMPLE = join(import.meta.dir, "../samples/sentence_woman.wav");
 const site = serve();
@@ -191,7 +191,7 @@ describe("with a sample", () => {
   test("silence as in Praat, if somebody wants it", async () => {
     const { page } = await sample();
     await write(page, SENTENCE);
-    await page.locator(".word-line").getByRole("button", { name: "Settings for words" }).click();
+    await page.locator(".word-line").getByRole("button", { name: "More about words" }).click();
     await page.getByRole("menuitemcheckbox", { name: /as in Praat/ }).click();
     await page.waitForFunction(() => !document.querySelector(".word-line [role=status]")?.textContent);
     const words = (await tiers(page))[2]!;
@@ -216,3 +216,59 @@ test("fits a small screen with large text", async () => {
   await write(page, SENTENCE);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 }, 60_000);
+
+describe("from a phone", () => {
+  // Made of the same sentence: Opus in OGG, M4A and WebM, which the engine does not read but the browser does.
+  test.each(["phone.ogg", "phone.m4a", "phone.webm"])("%s opens, and its words are found", async (name) => {
+    const { page, problems } = await open(browser, site.app, { viewport: { width: 390, height: 844 } });
+    await openFiles(page, join(import.meta.dir, "recordings", name));
+    await page.locator(".ask-words").getByRole("button", { name: "Find words" }).click();
+    expect(await heard(page)).toBe(SENTENCE);
+    // It is opened again from what is stored.
+    await page.waitForTimeout(700);
+    await page.reload();
+    await settled(page);
+    expect(await line(page).inputValue()).toBe(SENTENCE);
+    expect(problems).toEqual([]);
+  }, 90_000);
+
+  test("somebody who waits before speaking: the first word does not begin with the silence", async () => {
+    const { page } = await open(browser, site.app, { viewport: { width: 390, height: 844 } });
+    const samples = new Int16Array(await Bun.file(SAMPLE).arrayBuffer(), 44);
+    const rate = new DataView(await Bun.file(SAMPLE).arrayBuffer()).getUint32(24, true);
+    // Faint noise, as a microphone gives it.
+    const waited = Int16Array.from({ length: 9 * rate + samples.length + 2 * rate }, (_, i) => (samples[i - 9 * rate] ?? 0) + Math.round(6 * Math.sin(i * i * 0.37)));
+    const wav = new Uint8Array(44 + waited.byteLength);
+    wav.set(new Uint8Array(await Bun.file(SAMPLE).arrayBuffer()).slice(0, 44));
+    wav.set(new Uint8Array(waited.buffer), 44);
+    new DataView(wav.buffer).setUint32(4, 36 + waited.byteLength, true);
+    new DataView(wav.buffer).setUint32(40, waited.byteLength, true);
+    const path = `${import.meta.dir}/../node_modules/.waited.wav`;
+    await Bun.write(path, wav);
+    await openFiles(page, path);
+    await page.locator(".ask-words").getByRole("button", { name: "Find words" }).click();
+    expect(await heard(page)).toBe(SENTENCE);
+    const [words] = (await tiers(page)) as Tier[];
+    const they = words!.intervals.find((v) => v[2] === "They")!;
+    expect(they[0]).toBeGreaterThan(9.05);
+    expect(they[1]).toBeLessThan(9.5);
+  }, 60_000);
+
+  test("what the browser cannot read either is refused with a way out", async () => {
+    const { page } = await open(browser, site.app);
+    await openFiles(page, join(import.meta.dir, "recordings/phone.3gp"));
+    await page.getByRole("alert").waitFor();
+    expect(await page.getByRole("alert").innerText()).toContain("Record with Record here");
+    expect(await page.getByRole("button", { name: "Record", exact: true }).isVisible()).toBe(true);
+  }, 40_000);
+
+  test("Record yourself on the start page records at once, with Parla's own recorder", async () => {
+    const { page } = await open(browser, site.url, { permissions: ["microphone"], viewport: { width: 390, height: 844 } });
+    await page.getByRole("link", { name: "Record yourself", exact: true }).click();
+    await page.getByRole("timer").waitFor();
+    await page.waitForFunction(() => document.querySelector("[role=timer]")!.textContent === "0:03");
+    await page.getByRole("button", { name: "Stop" }).click();
+    await page.locator(".ask-words").getByRole("button", { name: "Find words" }).click();
+    expect(await heard(page)).toContain("the shore of a lake");
+  }, 90_000);
+});

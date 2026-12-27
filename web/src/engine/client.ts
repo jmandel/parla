@@ -1,3 +1,4 @@
+import { readByBrowser } from "../audio/browser-decoder";
 import { TextAligner } from "./align";
 import { Transcriber } from "./transcribe";
 import { slow } from "./edits";
@@ -336,14 +337,22 @@ export class Client implements Engine {
     return this.#add({ id, axis, samples: new Blob([samples]) }, Promise.resolve(info));
   }
 
-  open: Engine["open"] = (bytes) => {
+  open: Engine["open"] = async (bytes) => {
     const id = this.#nextId++;
     const start = new TextDecoder("latin1").decode(bytes.slice(0, 4));
     const compressed = !["RIFF", "RF64", "FORM", ""].includes(start);
-    const recipe = { id, bytes: new Blob([bytes]), compressed };
+    const whole = new Blob([bytes]);
+    const recipe = { id, bytes: whole, compressed };
     // Analyses are asked for as soon as a recording is open.
     void this.#analysis.preload(recipe);
-    return this.#add(recipe, this.#drawing.call("open", [id, bytes], { transfer: [bytes], compressed }));
+    try {
+      return await this.#add(recipe, this.#drawing.call("open", [id, bytes], { transfer: [bytes], compressed }));
+    } catch (e) {
+      // Phones record in formats that the engine does not know, such as Opus. The browser often does.
+      const read = compressed ? await readByBrowser(await whole.arrayBuffer()) : null;
+      if (!read) throw e;
+      return this.openSamples(read.channels, read.sampleRate);
+    }
   };
 
   openSamples: Engine["openSamples"] = (channels, sampleRate) => {

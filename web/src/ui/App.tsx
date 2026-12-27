@@ -361,8 +361,8 @@ function Empty() {
         </section>
       )}
       <div className="buttons">
-        <Button label="Open" primary onClick={openPicker} />
-        <Button label="Record" onClick={record} />
+        <Button label="Record" primary onClick={record} />
+        <Button label="Open a file" onClick={openPicker} />
       </div>
       <p>WAV, AIFF, FLAC, MP3, OGG or M4A. Recordings stay in this browser.</p>
       {samples.length > 0 && (

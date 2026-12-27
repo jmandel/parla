@@ -47,13 +47,13 @@ pub fn decode(bytes: &[u8]) -> Result<Sound> {
         .map_err(|_| unknown())?;
     let track = reader
         .default_track(TrackType::Audio)
-        .ok_or_else(|| format_error("The file contains no audio."))?;
+        .ok_or_else(|| format_error("No audio that can be read was found in this file. Record with Record here, or convert the file to WAV or FLAC."))?;
     let track_id = track.id;
     let parameters = track
         .codec_params
         .as_ref()
         .and_then(|p| p.audio())
-        .ok_or_else(|| format_error("The file contains no audio."))?;
+        .ok_or_else(|| format_error("No audio that can be read was found in this file. Record with Record here, or convert the file to WAV or FLAC."))?;
     let is_mp3 = reader.format_info().short_name == "mp3";
     let is_mp4 = reader.format_info().short_name == "isomp4";
     let mut decoder = symphonia::default::get_codecs()
@@ -61,7 +61,7 @@ pub fn decode(bytes: &[u8]) -> Result<Sound> {
             parameters,
             &AudioDecoderOptions::default().gapless(!is_mp3),
         )
-        .map_err(|_| format_error("The audio in this file is compressed in a way that is not supported. Convert it to WAV or FLAC first."))?;
+        .map_err(|_| format_error("The audio in this file is compressed in a way that is not supported. Record with Record here, or convert the file to WAV or FLAC."))?;
 
     let mut rate = 0;
     let mut channels: Vec<Vec<f64>> = Vec::new();

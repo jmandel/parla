@@ -88,18 +88,26 @@ export const isUnsure = (unsure: { text: string; time: number }[] | undefined, v
 export const PAUSE = 0.3;
 
 /**
- * The rough times of heard words, corrected by the silences in the sound: a silence between the middles of two words separates them.
+ * The rough times of heard words, corrected by the silences in the sound. Speech-to-text can give a word the whole silence before it:
+ * of each word only its longest part with sound counts. One that lies in a silence altogether goes to the nearer end of that.
  */
 export function outsideSilences(words: HeardWord[], silences: { start: number; end: number }[]): HeardWord[] {
-  const middle = (v: { start: number; end: number }) => (v.start + v.end) / 2;
-  const out = words.map((w) => ({ ...w }));
-  for (const s of silences) {
-    const next = words.findIndex((w) => middle(w) > middle(s));
-    if (next < 1) continue;
-    out[next - 1]!.end = Math.min(out[next - 1]!.end, s.start);
-    out[next]!.start = Math.max(out[next]!.start, s.end);
-  }
-  return out;
+  let last = -Infinity;
+  return words.map((w) => {
+    let parts = [{ start: w.start, end: w.end }];
+    for (const s of silences) parts = parts.flatMap((p) => [{ start: p.start, end: Math.min(p.end, s.start) }, { start: Math.max(p.start, s.end), end: p.end }].filter((q) => q.end > q.start));
+    let best = parts.reduce<{ start: number; end: number } | null>((a, p) => (a && a.end - a.start >= p.end - p.start ? a : p), null);
+    if (!best) {
+      const middle = (w.start + w.end) / 2;
+      const s = silences.find((v) => v.start <= middle && middle <= v.end);
+      const edge = !s ? middle : middle - s.start < s.end - middle ? s.start : s.end;
+      best = { start: edge, end: edge };
+    }
+    // They stay in their order.
+    const start = Math.max(best.start, last);
+    last = start;
+    return { ...w, start, end: Math.max(best.end, start) };
+  });
 }
 
 /**
@@ -112,7 +120,8 @@ export function pieces(words: HeardWord[], from: number, to: number, longest = 1
   const gap = (i: number) => words[i]!.start - words[i - 1]!.end;
   let widest = 0;
   for (let i = 1; i < words.length; i++) if (!widest || gap(i) > gap(widest)) widest = i;
-  if (!widest || (gap(widest) < PAUSE && to - from <= longest)) return [{ from, to, text: words.map((w) => w.text).join(" ") }];
+  const spoken = words.at(-1)!.end - words[0]!.start;
+  if (!widest || (gap(widest) < PAUSE && spoken <= longest)) return [{ from, to, text: words.map((w) => w.text).join(" ") }];
   const middle = Math.min(Math.max((words[widest - 1]!.end + words[widest]!.start) / 2, from), to);
   return [...pieces(words.slice(0, widest), from, middle, longest), ...pieces(words.slice(widest), middle, to, longest)];
 }

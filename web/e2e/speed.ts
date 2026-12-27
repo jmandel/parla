@@ -91,7 +91,7 @@ for (let run = 0; run < RUNS; run++) {
   note("App ready, from cache", await page.waitForSelector(".empty .primary").then(() => page.evaluate(() => performance.getEntriesByName("drawn app")[0]!.startTime)));
   await page.waitForTimeout(500);
   await page.evaluate((b) => ((window as any).recording = Uint8Array.from(atob(b), (c) => c.charCodeAt(0))), Buffer.from(bytes).toString("base64"));
-  await page.getByRole("button", { name: "Open", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Open a file", exact: true }).waitFor();
   await page.evaluate(() => localStorage.setItem("parla", JSON.stringify({ layers: { spectrogram: true, pitch: true, formants: true, intensity: true } })));
   await page.reload();
   await page.waitForSelector(".empty .primary");

@@ -1,5 +1,5 @@
 // Labelling words and phones: the line of text above the tiers, and the tiers that follow it.
-import { edit, finishGesture, report } from "../actions";
+import { edit, finishGesture, focusItem, report } from "../actions";
 import type { WordTiers } from "../doc/doc";
 import { change } from "../doc/history";
 import { insertTier, itemCount, newTier, uniqueName } from "../doc/tiers";
@@ -66,6 +66,18 @@ export function chooseAutoWords(autoWords: boolean): void {
 export function closeWords(): void {
   running?.abort();
   words.set({ open: false, range: null });
+}
+
+/** A word of this share of the picture can be read, also on a phone. */
+const READABLE = 0.18;
+
+/** Selects a word in the recording, and comes closer if it is too narrow there to be read. */
+export function showWord(tier: number, item: number): void {
+  focusItem(tier, item);
+  const { selection, view } = store.get();
+  if (!selection) return;
+  const share = (selection.to - selection.from) / (view.to - view.from);
+  if (share < READABLE) store.set({ view: zoomToRange(view, selection, (1 / READABLE - 1) / 2) });
 }
 
 /** Somebody looked at this label and left it, or changed it: it is sure now. */
