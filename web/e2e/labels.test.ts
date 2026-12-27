@@ -95,6 +95,7 @@ describe("find, replace, count", () => {
     // Ctrl F again keeps what was typed, selected for typing over.
     await page.locator("#tracks").focus();
     await page.keyboard.press("Control+f");
+    await page.waitForFunction(() => document.activeElement?.getAttribute("type") === "search");
     expect(await page.evaluate(() => getSelection()!.toString() || (document.activeElement as HTMLInputElement).value)).toBe("(");
   }, 40_000);
 });
