@@ -25,8 +25,9 @@ const shipped = metadata.packages.filter((p: any) => own.has(p.id) && p.targets.
 const flags = shipped.flatMap((p: any) => ["-p", p.name]);
 const tree = await $`cargo tree --locked ${flags} --target wasm32-unknown-unknown -e normal,no-proc-macro --prefix none -f ${"{p}"}`.cwd(root).text();
 const used = new Set(tree.split("\n").map((line) => line.split(" ").slice(0, 2).join(" ")));
+// Those without a source are in third_party and have their notice in notices/ported.txt.
 for (const p of metadata.packages) {
-  if (own.has(p.id) || !used.has(`${p.name} v${p.version}`)) continue;
+  if (own.has(p.id) || !p.source || !used.has(`${p.name} v${p.version}`)) continue;
   const source = `https://crates.io/crates/${p.name}/${p.version}`;
   packages.push({ name: p.name, version: p.version, licence: p.license, source, folder: join(p.manifest_path, "..") });
 }

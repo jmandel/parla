@@ -179,6 +179,12 @@ main > .bar { padding: 0.25rem 0.5rem; }
 
 .word-line { border-top: 1px solid var(--line); padding: 0.3rem 0.5rem; }
 .word-line textarea { font: inherit; flex: 1; min-width: 0; min-height: var(--row); max-height: 4.6em; padding: 0.3em 0.5em; line-height: 1.35; resize: none; field-sizing: content; overflow-y: auto; }
+.ask-words { padding-bottom: 0.35rem; }
+.ask-words > span { flex: 1; min-width: 0; }
+.narrow .ask-words { flex-wrap: wrap; }
+.narrow .ask-words > span { flex: 1 1 100%; }
+.unsure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7em; min-width: 0; }
+.unsure .link { text-decoration: underline dotted; min-height: 1.6rem; }
 .word-line .about-words { min-height: 1.6rem; flex-wrap: wrap; }
 .about-words select { flex: none; max-width: 100%; border-color: transparent; background: none; color: var(--muted); padding: 0; field-sizing: content; }
 

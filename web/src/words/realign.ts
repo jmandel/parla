@@ -68,19 +68,61 @@ export interface HeardWord {
   text: string;
   start: number;
   end: number;
+  sure?: boolean;
+}
+
+/** The labels that hold a word that was not surely heard. Both are the same words in the same order; one label can hold several. */
+export function unsureLabels(heard: HeardWord[], labels: Interval[]): { text: string; time: number }[] {
+  const flat = heard.flatMap((w) => tokens(w.text).map((text) => ({ text, sure: w.sure !== false })));
+  let at = 0;
+  return labels.filter((v) => v.text.trim()).flatMap((v) => {
+    const mine = flat.slice(at, (at += tokens(v.text).length));
+    return mine.some((w) => !w.sure) ? [{ text: v.text, time: (v.start + v.end) / 2 }] : [];
+  });
+}
+
+export const isUnsure = (unsure: { text: string; time: number }[] | undefined, v: Interval): boolean =>
+  !!unsure?.some((u) => u.text === v.text && u.time > v.start && u.time < v.end);
+
+/** A gap between two words that lasts this long is a pause, in seconds. Shorter ones can be the closure of a stop. */
+export const PAUSE = 0.3;
+
+/**
+ * The rough times of heard words, corrected by the silences in the sound: a silence between the middles of two words separates them.
+ */
+export function outsideSilences(words: HeardWord[], silences: { start: number; end: number }[]): HeardWord[] {
+  const middle = (v: { start: number; end: number }) => (v.start + v.end) / 2;
+  const out = words.map((w) => ({ ...w }));
+  for (const s of silences) {
+    const next = words.findIndex((w) => middle(w) > middle(s));
+    if (next < 1) continue;
+    out[next - 1]!.end = Math.min(out[next - 1]!.end, s.start);
+    out[next]!.start = Math.max(out[next]!.start, s.end);
+  }
+  return out;
 }
 
 /**
- * Heard words in pieces for the aligner, whose time and memory grow with the square of the duration: divided at the longest
- * pauses, until no piece lasts longer than `longest`. Together they cover everything from `from` to `to`.
+ * Heard words in pieces for the aligner: one for each stretch between pauses, so that a pause belongs to no word. Its time and
+ * memory grow with the square of the duration: a stretch without pauses that lasts longer than `longest` is divided at its longest
+ * gap. Together the pieces cover everything from `from` to `to`.
  */
 export function pieces(words: HeardWord[], from: number, to: number, longest = 12): Piece[] {
   if (!words.length) return [];
+  const gap = (i: number) => words[i]!.start - words[i - 1]!.end;
   let widest = 0;
-  for (let i = 1; i < words.length; i++) {
-    if (!widest || words[i]!.start - words[i - 1]!.end > words[widest]!.start - words[widest - 1]!.end) widest = i;
-  }
-  if (to - from <= longest || !widest) return [{ from, to, text: words.map((w) => w.text).join(" ") }];
+  for (let i = 1; i < words.length; i++) if (!widest || gap(i) > gap(widest)) widest = i;
+  if (!widest || (gap(widest) < PAUSE && to - from <= longest)) return [{ from, to, text: words.map((w) => w.text).join(" ") }];
   const middle = Math.min(Math.max((words[widest - 1]!.end + words[widest]!.start) / 2, from), to);
   return [...pieces(words.slice(0, widest), from, middle, longest), ...pieces(words.slice(widest), middle, to, longest)];
+}
+
+/** The interval that holds the word at a place in the line of text; -1 between two words. */
+export function intervalAt(tier: IntervalTier, text: string, place: number): number {
+  const before = text.slice(0, place);
+  const inside = /\S$/.test(before) || /^\S/.test(text.slice(place));
+  if (!inside) return -1;
+  const wanted = tokens(before).length - (/\S$/.test(before) ? 1 : 0);
+  let count = 0;
+  return tier.intervals.findIndex((v) => (count += tokens(v.text).length) > wanted);
 }

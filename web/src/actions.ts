@@ -252,7 +252,7 @@ function autosave(): void {
   addEventListener("pagehide", () => timer !== undefined && save());
 }
 
-const PREFERENCES = ["layers", "unit", "spectrumOpen", "spectrumType", "morePitch", "moreSpectrum", "moreFormants", "moreVoice", "settingsOpen", "input", "wordLanguage", "praatSilence"] as const;
+const PREFERENCES = ["layers", "unit", "spectrumOpen", "spectrumType", "morePitch", "moreSpectrum", "moreFormants", "moreVoice", "settingsOpen", "input", "wordLanguage", "praatSilence", "autoWords"] as const;
 
 function preferences(): void {
   try {

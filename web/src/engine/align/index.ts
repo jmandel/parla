@@ -1,6 +1,6 @@
 // Aligning a text, for the interface. The files are loaded at the first use, with progress, and kept for use without a
 // connection (src/offline/service-worker.js). Everything is computed in one worker, which can be stopped.
-import { address } from "../host";
+import { type DownloadProgress, Downloads } from "../downloads";
 import { type IntervalTier, SupersededError, type TextGrid } from "../types";
 import type { Work } from "./aligner";
 import { FILES, LANGUAGES } from "./pkg/files";
@@ -20,7 +20,7 @@ export interface AlignOptions {
 
 /** Bytes to load, only the first time; then the computation, which takes about a hundredth of the duration of a
  * sentence and a thirtieth of that of a minute. */
-export type AlignProgress = { step: "download"; loaded: number; total: number } | { step: "align" };
+export type AlignProgress = DownloadProgress | { step: "align" };
 
 export interface AlignedText {
   /** From `from` to `to` without gaps, in the time of the recording. */
@@ -46,16 +46,11 @@ const STANDARD_LANGUAGE = "gmw/en-US";
 
 const PROGRAM = ["align.worker.js", "parla_align.wasm", "espeak.wasm"];
 const needed = (dictionaries: string[]) => [...PROGRAM, "common.data", ...dictionaries.map((d) => `${d}.data`)];
-const bytesOf = (names: string[]) => names.reduce((sum, name) => sum + file(name).bytes, 0);
 
 const UNAVAILABLE = "The files for aligning a text could not be loaded. Check the connection and try again.";
 const CRASHED = "The alignment stopped, because the recording is too long for the memory of this page or because of an error in the program. You can go on working.";
 
-function file(name: string): { url: string; bytes: number } {
-  const known = FILES[name];
-  if (!known) throw new Error(`The language data "${name.replace(".data", "")}" are not available here.`);
-  return known;
-}
+const downloads = new Downloads(FILES, UNAVAILABLE);
 
 function dictionaryOf(code: string): string {
   const language = LANGUAGES.find((l) => l.code === code);
@@ -65,67 +60,7 @@ function dictionaryOf(code: string): string {
 
 /** Bytes that aligning in this language still has to load; 0 if everything is there, also from an earlier visit. */
 export async function alignDownload(language = STANDARD_LANGUAGE): Promise<number> {
-  const missing = needed([dictionaryOf(language)]).filter((name) => !contents.has(name));
-  const kept = await Promise.all(missing.map((name) => isKept(file(name).url)));
-  return bytesOf(missing.filter((_, i) => !kept[i]));
-}
-
-async function isKept(url: string): Promise<boolean> {
-  try {
-    return (await caches.match(address(url), { ignoreSearch: true })) !== undefined;
-  } catch {
-    return false; // no service worker or private window
-  }
-}
-
-/** Files that were loaded and unpacked. */
-const contents = new Map<string, Promise<Uint8Array<ArrayBuffer>>>();
-
-/** All of these. Those that were complete stay if it is stopped. */
-async function load(names: string[], { signal, progress }: AlignOptions): Promise<Uint8Array<ArrayBuffer>[]> {
-  const missing = names.filter((name) => !contents.has(name));
-  const total = bytesOf(missing);
-  let loaded = 0;
-  if (missing.length) progress?.({ step: "download", loaded, total });
-  for (const name of missing) {
-    const { url } = file(name);
-    const content = fetchCounting(address(url), signal, (bytes) => {
-      loaded += bytes;
-      progress?.({ step: "download", loaded: Math.min(loaded, total), total });
-    });
-    contents.set(name, content);
-    content.catch(() => contents.delete(name));
-  }
-  try {
-    return await Promise.all(names.map((name) => contents.get(name)!));
-  } catch (e) {
-    if (signal?.aborted) throw new SupersededError();
-    throw new Error(UNAVAILABLE, { cause: e });
-  }
-}
-
-async function fetchCounting(url: string, signal: AbortSignal | undefined, count: (bytes: number) => void): Promise<Uint8Array<ArrayBuffer>> {
-  const response = await fetch(url, { signal });
-  if (!response.ok || !response.body) throw new Error(`${url}: ${response.status}`);
-  const parts: Uint8Array<ArrayBuffer>[] = [];
-  const reader = response.body.getReader();
-  for (let next = await reader.read(); !next.done; next = await reader.read()) {
-    parts.push(next.value);
-    count(next.value.length);
-  }
-  const packed = new Blob(parts);
-  void keep(url, packed);
-  const [first, second] = new Uint8Array(await packed.slice(0, 2).arrayBuffer());
-  // Some servers have the browser unpack such files itself.
-  if (first !== 0x1f || second !== 0x8b) return new Uint8Array(await packed.arrayBuffer());
-  const plain = packed.stream().pipeThrough(new DecompressionStream("gzip"));
-  return new Uint8Array(await new Response(plain).arrayBuffer());
-}
-
-/** For the next time, also without a connection. */
-async function keep(url: string, content: Blob): Promise<void> {
-  const worker = (await navigator.serviceWorker?.ready)?.active;
-  worker?.postMessage({ keep: url, content });
+  return downloads.missing(needed([dictionaryOf(language)]));
 }
 
 export class TextAligner {
@@ -161,8 +96,8 @@ export class TextAligner {
     const job = await this.job(id, from, to);
     for (;;) {
       const names = needed(dictionaries);
-      const loaded = await load(names, options);
-      await this.#start(names, loaded);
+      await downloads.load(names, options);
+      await this.#start(names);
       if (signal?.aborted) throw new SupersededError();
       progress?.({ step: "align" });
       const reply = await this.#work({ job, text, language, separateSilence, into }, signal);
@@ -182,20 +117,21 @@ export class TextAligner {
   }
 
   /** Starts the worker unless it runs, and gives it the data that it does not have. */
-  async #start(names: string[], loaded: Uint8Array<ArrayBuffer>[]): Promise<void> {
-    const content = (name: string) => loaded[names.indexOf(name)]!;
+  async #start(names: string[]): Promise<void> {
     this.#modules ??= Promise.all([
-      WebAssembly.compile(content("parla_align.wasm")),
-      WebAssembly.compile(content("espeak.wasm")),
-      URL.createObjectURL(new Blob([content("align.worker.js")], { type: "text/javascript" })),
+      downloads.content("parla_align.wasm").then((m) => WebAssembly.compile(m)),
+      downloads.content("espeak.wasm").then((m) => WebAssembly.compile(m)),
+      downloads.content("align.worker.js").then((p) => URL.createObjectURL(new Blob([p], { type: "text/javascript" }))),
     ]);
     const [aligner, synthesiser, program] = await this.#modules;
+    const missing = names.filter((n) => n.endsWith(".data") && !this.#sent.has(n));
+    const unsent = await Promise.all(missing.map(async (name) => ({ name, data: await downloads.content(name) })));
     if (!this.#worker) {
       this.#worker = new Worker(program, { type: "module" });
       this.#post({ aligner, synthesiser });
     }
-    for (const name of names.filter((n) => n.endsWith(".data") && !this.#sent.has(n))) {
-      this.#post({ name, data: content(name) });
+    for (const { name, data } of unsent) {
+      this.#post({ name, data });
       this.#sent.add(name);
     }
   }

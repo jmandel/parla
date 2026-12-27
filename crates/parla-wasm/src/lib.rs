@@ -21,6 +21,7 @@ use parla_core::{
     pauses::{SilenceSettings, SpeechActivitySettings},
     pitch::{Pitch, PitchChange, PitchEdits, PitchFrame, PitchSettings},
     pulses::{PulseChange, PulseEdits},
+    resample::resample,
     spectrogram::{self, SpectrogramSettings},
     spectrum::{self, Ltas},
     textgrid,
@@ -580,6 +581,23 @@ impl Engine {
         let sound = self.analyses(id)?.sound();
         let job = align::job(sound, from, to).map_err(failure)?;
         Ok(Float64Array::from(&job[..]).into())
+    }
+
+    /// For the recogniser (crates/parla-transcribe), a module of its own: the part of the recording at 16 kHz, one channel.
+    #[wasm_bindgen(js_name = transcribeJob)]
+    pub fn transcribe_job(&mut self, id: u32, from: f64, to: f64) -> JsResult {
+        let sound = self.analyses(id)?.sound();
+        let part = sound
+            .part(from, to)
+            .ok_or_else(|| JsError::new("There is no sound here."))?;
+        let mixed = (0..part.axis.nx).map(|i| part.mono(i)).collect();
+        let sound = Sound {
+            axis: part.axis,
+            channels: vec![mixed],
+        };
+        let sound = resample(&sound, 16000.0, 50).map_err(failure)?;
+        let samples: Vec<f32> = sound.channels[0].iter().map(|&s| s as f32).collect();
+        Ok(Float32Array::from(&samples[..]).into())
     }
 
     /// For `compute`: some frames of an analysis that was started.

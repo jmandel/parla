@@ -1,4 +1,5 @@
 import { TextAligner } from "./align";
+import { Transcriber } from "./transcribe";
 import { slow } from "./edits";
 import { type Edited, Host, type Recipe, type Trace } from "./host";
 import { type Part, Pool } from "./pool";
@@ -308,6 +309,9 @@ export class Client implements Engine {
   #aligner = new TextAligner((id, from, to) => this.#drawing.call("alignJob", [id, from, to], { id }));
   align: Engine["align"] = (...args) => this.#aligner.align(...args);
 
+  #transcriber = new Transcriber((id, from, to) => this.#drawing.call("transcribeJob", [id, from, to], { id }));
+  transcribe: Engine["transcribe"] = (...args) => this.#transcriber.transcribe(...args);
+
   parseTextGrid: Engine["parseTextGrid"] = (bytes) =>
     this.#drawing.call("parseTextGrid", [bytes], { transfer: [bytes] });
 
@@ -605,6 +609,7 @@ export class Client implements Engine {
   /** Stops the workers. They start again if the engine is used again. */
   terminate(): void {
     this.#aligner.stop();
+    this.#transcriber.stop();
     for (const host of [this.#drawing, this.#analysis, ...this.#pool.hosts]) host.stop();
   }
 

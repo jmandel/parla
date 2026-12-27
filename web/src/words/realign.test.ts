@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { IntervalTier } from "../engine/types";
-import { changedPiece, pieces, splice, textOf } from "./realign";
+import { changedPiece, intervalAt, isUnsure, outsideSilences, pieces, splice, textOf, unsureLabels } from "./realign";
 
 const tier = (...items: [number, number, string][]): IntervalTier => ({ type: "intervals", name: "words", intervals: items.map(([start, end, text]) => ({ start, end, text })) });
 const lake = tier([0, 1, ""], [1, 2, "They"], [2, 3, "were"], [3, 4, "of a"], [4, 5, ""], [5, 6, "lake."], [6, 7, ""]);
@@ -62,12 +62,39 @@ describe("putting it in", () => {
   });
 });
 
-test("long recordings are divided at the longest pauses", () => {
-  const words = Array.from({ length: 60 }, (_, i) => ({ text: `w${i}`, start: i + (i >= 25 ? 0.5 : 0), end: i + 0.8 + (i >= 25 ? 0.5 : 0) }));
-  const p = pieces(words, 0, 61);
+test("a label is unsure if one of its words is, until its text is changed", () => {
+  const heard = ["They", "were", "of", "a", "lake."].map((text, i) => ({ text, start: i, end: i + 1, sure: i !== 3 && i !== 1 }));
+  const unsure = unsureLabels(heard, lake.intervals);
+  expect(unsure).toEqual([{ text: "were", time: 2.5 }, { text: "of a", time: 3.5 }]);
+  expect(lake.intervals.filter((v) => isUnsure(unsure, v)).map((v) => v.text)).toEqual(["were", "of a"]);
+  expect(isUnsure(unsure, { start: 2.1, end: 3, text: "were" })).toBe(true);
+  expect(isUnsure(unsure, { start: 2, end: 3, text: "where" })).toBe(false);
+  expect(isUnsure(undefined, lake.intervals[1]!)).toBe(false);
+});
+
+test("a pause belongs to no word, and long stretches are divided at their longest gap", () => {
+  const word = (text: string, start: number, end: number) => ({ text, start, end });
+  const three = pieces([word("a", 1, 1.5), word("b", 1.6, 2), word("c", 3, 3.4), word("d", 4, 4.2)], 0, 5);
+  expect(three).toEqual([{ from: 0, to: 2.5, text: "a b" }, { from: 2.5, to: 3.7, text: "c" }, { from: 3.7, to: 5, text: "d" }]);
+  const words = Array.from({ length: 60 }, (_, i) => word(`w${i}`, i, i + (i === 24 ? 0.75 : 0.8)));
+  const p = pieces(words, 0, 60);
   expect(p.map((x) => x.text).join(" ")).toBe(words.map((w) => w.text).join(" "));
-  expect([p[0]!.from, p.at(-1)!.to]).toEqual([0, 61]);
+  expect([p[0]!.from, p.at(-1)!.to]).toEqual([0, 60]);
   p.slice(1).forEach((x, i) => expect(x.from).toBe(p[i]!.to));
-  expect(p.some((x) => x.from > 24.8 && x.from < 25.5)).toBe(true);
+  p.forEach((x) => expect(x.to - x.from).toBeLessThanOrEqual(12));
+  expect(p.some((x) => x.from > 24.7 && x.from < 25)).toBe(true);
   expect(pieces([], 0, 5)).toEqual([]);
+});
+
+test("a silence in the sound separates words that were heard without one", () => {
+  const heard = [{ text: "for", start: 3.9, end: 4.1 }, { text: "me.", start: 4.1, end: 4.5 }, { text: "She", start: 4.5, end: 5.1 }, { text: "is", start: 5.1, end: 5.2 }];
+  const fixed = outsideSilences(heard, [{ start: 0, end: 3.4 }, { start: 4.25, end: 4.92 }, { start: 5.9, end: 7 }]);
+  expect(fixed.map((w) => [w.start, w.end])).toEqual([[3.9, 4.1], [4.1, 4.25], [4.92, 5.1], [5.1, 5.2]]);
+  expect(pieces(fixed, 0, 7).map((p) => p.text)).toEqual(["for me.", "She is"]);
+});
+
+test("the word at a place in the text", () => {
+  const text = textOf(lake); // They were of a lake.
+  const at = (place: number) => lake.intervals[intervalAt(lake, text, place)]?.text;
+  expect([0, 2, 4, 5, 9, 10, 13, 14, 15, 20].map(at)).toEqual(["They", "They", "They", "were", "were", "of a", "of a", "of a", "lake.", "lake."]);
 });

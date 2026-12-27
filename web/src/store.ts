@@ -124,6 +124,8 @@ export interface State {
   /** For labelling words: eSpeak's code of the language, and whether the outer words keep the silence beside them, as in Praat. */
   wordLanguage: string;
   praatSilence: boolean;
+  /** Whether to find the words of new recordings without being asked; null = nobody has said yet. */
+  autoWords: boolean | null;
   /** The microphone chosen last. */
   input: string | null;
   playing: Playing | null;
@@ -198,6 +200,7 @@ export const initialState: State = {
   settingsOpen: false,
   wordLanguage: "gmw/en-US",
   praatSilence: false,
+  autoWords: null,
   input: null,
   playing: null,
   heard: null,

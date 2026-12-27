@@ -39,14 +39,67 @@ async function sample(): Promise<{ page: Page; problems: string[] }> {
   return s;
 }
 const SENTENCE = "They were following the shore of a lake.";
+const record = async (page: Page) => {
+  await page.getByRole("button", { name: "Record", exact: true }).click();
+  await page.waitForTimeout(3000);
+  await page.getByRole("button", { name: "Stop" }).click();
+};
+/** The words of another recording than the one named `before`. */
+const heard = async (page: Page, before = "") => {
+  await page.waitForFunction((old) => {
+    const name = document.querySelector<HTMLElement>(".file-name")?.innerText;
+    return !!name && name !== old && !!document.querySelector("[data-tier='1']") && !!document.querySelector<HTMLTextAreaElement>(".word-line textarea")?.value;
+  }, before, { timeout: 40_000 });
+  return line(page).inputValue();
+};
+
+test("record, and the words are found, labelled and shown", async () => {
+  const { page, problems } = await open(browser, site.app, { permissions: ["microphone"] });
+  await record(page);
+  const ask = page.locator(".ask-words");
+  await ask.waitFor();
+  expect(await ask.innerText()).toMatch(/Downloads \d\d MB, once\. The sound stays on this device\./);
+  expect(site.asked.some((f) => f.startsWith("en.weights"))).toBe(false);
+  await ask.getByRole("button", { name: "Find words" }).click();
+  expect(await heard(page)).toBe(SENTENCE);
+  const [words, phones] = (await tiers(page)) as [Tier, Tier];
+  expect(said(words)).toBe(SENTENCE);
+  expect(phones.intervals.length).toBeGreaterThan(15);
+  // The picture shows the speech, not the silence after it, which stays in the recording.
+  const seen = page.getByRole("scrollbar", { name: "Visible part" });
+  expect(Number(await seen.getAttribute("aria-valuenow"))).toBeGreaterThan(0);
+  expect(words.intervals.at(-1)![1]).toBeGreaterThan(2.5);
+
+  // A click on a word of the line selects it in the recording.
+  const box = (await line(page).boundingBox())!;
+  await page.mouse.click(box.x + 20, box.y + box.height / 2);
+  const they = words.intervals.find((v) => v[2] === "They")!;
+  expect(Number(await page.getByLabel("Start", { exact: true }).inputValue())).toBeCloseTo(they[0], 3);
+
+  // From now on nobody has to ask for it.
+  const before = await page.locator(".file-name").first().innerText();
+  await record(page);
+  expect(await heard(page, before)).toBe(SENTENCE);
+  expect(problems).toEqual([]);
+}, 90_000);
+
+test("somebody who says no is not asked again, and can still have the words", async () => {
+  const { page } = await open(browser, `${site.app}#sample=man`);
+  await settled(page);
+  await page.getByRole("button", { name: "Label words" }).click();
+  await page.locator(".ask-words").getByRole("button", { name: "No" }).click();
+  expect(await page.locator(".ask-words").count()).toBe(0);
+  await page.locator(".word-line").getByRole("button", { name: "Find words" }).click();
+  await page.locator("[data-tier='3']").waitFor({ timeout: 40_000 });
+  expect((await line(page).inputValue()).toLowerCase()).toContain("following the shore");
+}, 60_000);
 
 test("record, type what was said, correct a word", async () => {
   const { page, problems } = await open(browser, site.app, { permissions: ["microphone"] });
-  await page.getByRole("button", { name: "Record" }).first().click();
-  await page.waitForTimeout(3000);
-  await page.getByRole("button", { name: "Stop" }).click();
+  await record(page);
   await line(page).waitFor();
   await settled(page);
+  await page.locator(".ask-words").getByRole("button", { name: "No" }).click();
   expect(await page.locator(".word-line").innerText()).toContain("Downloads 0.7 MB the first time.");
   await write(page, "They were following the shore of a leak.");
   const [words, phones] = (await tiers(page)) as [Tier, Tier];
@@ -90,6 +143,7 @@ describe("with a sample", () => {
     const { page } = await sample();
     await write(page, SENTENCE);
     const [, , words] = (await tiers(page)) as Tier[];
+    await page.getByRole("button", { name: "Show all" }).click();
     const row = page.locator("[data-tier='2'] .tier-body canvas").first();
     const box = (await row.boundingBox())!;
     const axis = (await page.locator("[data-tier='2'] .tier-head").boundingBox())!;

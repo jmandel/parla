@@ -343,6 +343,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "parla-transcribe"
+version = "0.1.0"
+dependencies = [
+ "js-sys",
+ "serde",
+ "serde-wasm-bindgen",
+ "serde_json",
+ "tinyasr",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "parla-trials"
 version = "0.1.0"
 dependencies = [
@@ -661,6 +673,10 @@ dependencies = [
  "quote",
  "unicode-ident",
 ]
+
+[[package]]
+name = "tinyasr"
+version = "0.1.0"
 
 [[package]]
 name = "tokio"

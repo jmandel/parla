@@ -6,10 +6,10 @@
 - The app: Analyze, Edit pitch & duration, Batch, recording, samples, offline use
 - [Vowels and formants](docs/VOWELS.md): vowel charts, changing the formants of a recording, automatic ceiling, all of Praat's formant methods
 - [Working by hand](docs/HANDWORK.md): correcting pitch and pulses, pauses and label tools, editing and filtering sound, more measurements
+- [Words](docs/WORDS.md): speech-to-text for English, words and phones aligned as Praat does, corrected in one line of text
 - [Trials](docs/TRIALS.md): formants of whole experimental sessions, with a simulated participant as example
 
 ## Under way
-- [Words](docs/WORDS.md): aligning words and phones as Praat does, and a small speech recogniser to find the words
 - [Say that again?](docs/AGAIN.md): an experiment that is recorded and analysed on one device, with an app made for it
 
 ## Not tried yet

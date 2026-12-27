@@ -43,8 +43,29 @@ const demos: Record<string, (page: Page) => Promise<unknown>> = {
     await settled(page);
   },
   "record app.html": async (page) => {
-    await page.getByRole("button", { name: /^Record/ }).first().click();
-    await page.waitForTimeout(3200);
+    await page.getByRole("button", { name: "Record", exact: true }).click();
+    await page.waitForTimeout(2800);
+    await page.getByRole("button", { name: "Stop" }).click();
+    await page.getByRole("button", { name: "Find words" }).click();
+    await page.locator("[data-tier='1']").waitFor();
+    const words = (await page.locator(".tier-body").first().boundingBox())!;
+    await page.mouse.click(words.x + words.width * 0.65, words.y + words.height / 2);
+    await settled(page);
+  },
+  "pitch app.html#sample=man&pitch": async (page) => {
+    await settled(page);
+    const words = (await page.locator(".tier-body").first().boundingBox())!;
+    await page.mouse.click(words.x + words.width * 0.35, words.y + words.height / 2);
+    await page.getByRole("button", { name: "Octave down" }).click();
+    await settled(page);
+  },
+  "sound app.html#sample=woman&sound": async (page) => {
+    await page.locator(".tier-body").first().waitFor();
+    await page.waitForTimeout(1500);
+    const words = (await page.locator(".tier-body").first().boundingBox())!;
+    await page.mouse.click(words.x + words.width * 0.4, words.y + words.height / 2);
+    await page.getByRole("button", { name: "Cut", exact: true }).click();
+    await page.waitForTimeout(1200);
   },
   "prediction app.html#sample=woman&prediction": async (page) => {
     await page.waitForSelector('.measurements:not([aria-busy="true"]) .values');

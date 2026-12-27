@@ -1,25 +1,30 @@
 // Labelling words and phones: the line of text above the tiers, and the tiers that follow it.
-import { finishGesture, report } from "../actions";
+import { edit, finishGesture, report } from "../actions";
 import type { WordTiers } from "../doc/doc";
 import { change } from "../doc/history";
 import { insertTier, itemCount, newTier, uniqueName } from "../doc/tiers";
 import { engine } from "../engine-instance";
 import { alignDownload, type AlignProgress } from "../engine/align";
+import { TRANSCRIBE_LANGUAGES, type TranscribeProgress, transcribeDownload } from "../engine/transcribe";
 import { type AnnotationTier, type Interval, type IntervalTier, SupersededError } from "../engine/types";
 import { Store, store } from "../store";
-import type { Range } from "../view/timeline";
-import { changedPiece, type Piece, pieces, splice, tokens } from "./realign";
+import { type Range, zoomToRange } from "../view/timeline";
+import { changedPiece, isUnsure, type HeardWord, outsideSilences, PAUSE, type Piece, pieces, splice, tokens, unsureLabels } from "./realign";
 
 export interface WordTools {
   /** The line is shown, though there are no words yet. */
   open: boolean;
   /** What the words belong to, until there are tiers: a selection; null = everything. */
   range: Range | null;
-  busy: AlignProgress | null;
+  busy: AlignProgress | TranscribeProgress | null;
   /** Bytes that the next use loads; null = not known yet. */
   download: number | null;
+  /** The same for finding words; also null for a language in which they cannot be found. */
+  findDownload: number | null;
+  /** The recording was searched, and there were none. */
+  none: boolean;
 }
-export const words = new Store<WordTools>({ open: false, range: null, busy: null, download: null });
+export const words = new Store<WordTools>({ open: false, range: null, busy: null, download: null, findDownload: null, none: false });
 
 /** The two tiers, or null if somebody deleted or changed the kind of one. */
 export function wordTiers(tiers: AnnotationTier[], names: WordTiers | null): { words: number; phones: number } | null {
@@ -31,19 +36,45 @@ export function wordTiers(tiers: AnnotationTier[], names: WordTiers | null): { w
 
 const present = () => store.get().history!.present;
 
+/** The language for speech-to-text, or null if it has none: "gmw/en-US" is a kind of "en". */
+const heardLanguage = (code: string): string | null => {
+  const plain = code.split("/").at(-1)!.split("-")[0];
+  return TRANSCRIBE_LANGUAGES.find((l) => l.code === plain)?.code ?? null;
+};
+
 export async function knowDownload(): Promise<void> {
-  words.set({ download: await alignDownload(store.get().wordLanguage).catch(() => null) });
+  const { wordLanguage } = store.get();
+  const heard = heardLanguage(wordLanguage);
+  const [download, findDownload] = await Promise.all([alignDownload(wordLanguage).catch(() => null), heard ? transcribeDownload(heard).catch(() => null) : null]);
+  if (store.get().wordLanguage === wordLanguage) words.set({ download, findDownload });
 }
 
 export function openWords(): void {
   const { selection } = store.get();
-  words.set({ open: true, range: selection && selection.to > selection.from ? selection : null });
-  void knowDownload();
+  words.set({ open: true, range: selection && selection.to > selection.from ? selection : null, none: false });
+  void knowDownload().then(() => {
+    if (store.get().autoWords && words.get().findDownload !== null) void findWords();
+  });
+}
+
+/** The answer to the question whether words are to be found without asking. */
+export function chooseAutoWords(autoWords: boolean): void {
+  store.set({ autoWords });
+  if (autoWords) void findWords();
 }
 
 export function closeWords(): void {
   running?.abort();
   words.set({ open: false, range: null });
+}
+
+/** Somebody looked at this label and left it, or changed it: it is sure now. */
+export function settle(tier: AnnotationTier, item: number): void {
+  const { words: names } = present();
+  if (tier.type !== "intervals" || tier.name !== names?.words) return;
+  const { start, end } = tier.intervals[item]!;
+  const unsure = names.unsure?.filter((u) => u.time < start || u.time > end);
+  if (unsure && unsure.length < names.unsure!.length) edit((d) => ({ ...d, words: { ...names, unsure } }));
 }
 
 let running: AbortController | null = null;
@@ -70,8 +101,45 @@ async function aligned(id: number, stretches: Piece[], signal: AbortSignal): Pro
   return all;
 }
 
-/** Puts words and phones where the text was changed; makes the tiers if there are none. `heard`: with rough times, instead of a text. */
-async function put(stretches: (tier: IntervalTier) => Piece[]): Promise<void> {
+/** Where there is nothing to hear for as long as a pause. */
+async function silences(id: number): Promise<Interval[]> {
+  const settings = { ...store.get().defaults!.silences, shortestSilence: PAUSE };
+  const { intervals } = await engine.silences(id, settings);
+  return intervals.filter((v) => v.text === settings.silentLabel);
+}
+
+/** Listens for the words, in the selection for which the line was opened or in everything, and labels them. */
+export async function findWords(): Promise<void> {
+  const { recording, wordLanguage } = store.get();
+  const language = heardLanguage(wordLanguage);
+  if (!recording || !language) return;
+  running?.abort();
+  const mine = (running = new AbortController());
+  const { from, to } = words.get().range ?? { from: 0, to: recording.info.duration };
+  words.set({ busy: { step: "transcribe", done: 0 }, none: false });
+  try {
+    const found = await engine.transcribe(recording.analysed.id, from, to, {
+      language,
+      signal: mine.signal,
+      progress: (busy) => running === mine && words.set({ busy }),
+    });
+    if (mine.signal.aborted || store.get().recording?.info !== recording.info) return;
+    words.set({ findDownload: 0, none: !found.words.length });
+    if (!found.words.length) return;
+    const timed = outsideSilences(found.words, await silences(recording.analysed.id));
+    if (!mine.signal.aborted) await put(() => pieces(timed, from, to), found.words);
+  } catch (e) {
+    if (!(e instanceof SupersededError)) report(e);
+  } finally {
+    if (running === mine) {
+      running = null;
+      words.set({ busy: null });
+    }
+  }
+}
+
+/** Puts words and phones where the text was changed; makes the tiers if there are none. */
+async function put(stretches: (tier: IntervalTier) => Piece[], heard: HeardWord[] = []): Promise<void> {
   const { recording } = store.get();
   if (!recording) return;
   running?.abort();
@@ -102,10 +170,17 @@ async function put(stretches: (tier: IntervalTier) => Piece[]): Promise<void> {
         tiers = insertTier(tiers, first, { ...into(empty, "words"), name: names.words });
         tiers = insertTier(tiers, first + 1, { ...into(empty, "phones"), name: names.phones });
       }
+      const labels = (tiers.find((t) => t.name === names!.words) as IntervalTier).intervals;
+      const kept = doc.words?.unsure?.filter((u) => labels.some((v) => isUnsure([u], v))) ?? [];
+      names = { ...names!, unsure: heard.length ? unsureLabels(heard, found.flatMap((f) => f.words)) : kept };
       finishGesture();
       store.set((s) => {
         const focus = at && s.focus && s.focus.item < itemCount(tiers[s.focus.tier] ?? empty) ? { ...s.focus, mark: null } : { tier: first, item: -1, mark: null };
-        return { history: change(s.history!, { ...s.history!.present, tiers, words: names }, null), focus, editingLabel: false };
+        // The first words fill the picture, without the silence around them, unless somebody has chosen what to see.
+        const spoken = labels.filter((v) => v.text);
+        const whole = s.view.from === 0 && s.view.to === s.view.duration;
+        const view = !at && whole && spoken.length ? zoomToRange(s.view, { from: spoken[0]!.start, to: spoken.at(-1)!.end }, 0.03) : s.view;
+        return { history: change(s.history!, { ...s.history!.present, tiers, words: names }, null), focus, view, editingLabel: false };
       });
       words.set({ range: null, download: 0 });
       return;

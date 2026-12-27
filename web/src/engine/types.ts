@@ -4,6 +4,7 @@
 
 /** Evenly spaced samples or frames; sample i lies at x1 + i * dx. */
 import type { AlignedText, AlignOptions } from "./align";
+import type { TranscribeOptions, Transcript } from "./transcribe";
 
 export interface Axis {
   xmin: number;
@@ -1100,6 +1101,11 @@ export interface Engine {
    * time it loads files: `alignDownload` says how many bytes. Of several channels, their mean.
    */
   align(id: number, from: number, to: number, text: string, options?: AlignOptions): Promise<AlignedText>;
+  /**
+   * The words that a recogniser hears in `from..to` (docs/speech-models.md). The first time it loads files: `transcribeDownload` says
+   * how many bytes. Of several channels, their mean. No words if there is no speech.
+   */
+  transcribe(id: number, from: number, to: number, options?: TranscribeOptions): Promise<Transcript>;
 
   // ---- Vowels and formants, docs/VOWELS.md ----
 

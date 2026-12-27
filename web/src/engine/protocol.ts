@@ -70,6 +70,7 @@ export type Method =
   | "auditorySpectrogram"
   | "mfcc"
   | "alignJob"
+  | "transcribeJob"
   | "memory"
   | "panic";
 

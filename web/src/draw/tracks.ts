@@ -1,5 +1,5 @@
 // Lines, dots, labels and axes drawn over or beside the signals.
-import type { AnnotationTier, Axis, FormantData, IntensityData, PitchData, TierPoint } from "../engine/types";
+import type { AnnotationTier, Axis, FormantData, IntensityData, Interval, PitchData, TierPoint } from "../engine/types";
 import { type Plot, type View, niceStep, span, ticks, timeToX } from "../view/timeline";
 import type { Context2D, Layout, Size } from "./canvas";
 import type { Theme } from "./theme";
@@ -334,6 +334,8 @@ export function drawTier(
   layout: Layout,
   size: Size,
   theme: Theme,
+  /** These labels are not certain: dots under them. */
+  unsure?: (v: Interval) => boolean,
 ): void {
   const plot = { left: layout.left, width: size.width - layout.left - layout.right };
   const h = size.height;
@@ -370,7 +372,17 @@ export function drawTier(
       if (i > 0) mark(v.start, focus?.mark === i - 1, 0);
       if (v.text && b - a > 6) {
         g.fillStyle = theme.ink;
-        g.fillText(fitted(g, v.text, b - a - 6), (a + b) / 2, h / 2);
+        const text = fitted(g, v.text, b - a - 6);
+        g.fillText(text, (a + b) / 2, h / 2);
+        if (unsure?.(v)) {
+          const half = Math.max(g.measureText(text).width / 2, 4);
+          const r = Math.max(1, layout.font * 0.085);
+          for (let x = -half + r; x <= half - r + 0.01; x += r * 3.2) {
+            g.beginPath();
+            g.arc((a + b) / 2 + x, h / 2 + layout.font * 0.78, r, 0, 2 * Math.PI);
+            g.fill();
+          }
+        }
       }
     });
   });

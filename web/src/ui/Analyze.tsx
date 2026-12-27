@@ -17,7 +17,8 @@ import { fixed } from "../format";
 import { marksToZero, openSearch, selectionToZero, tools, useTools } from "../labels/actions";
 import { fromCodes } from "../labels/codes";
 import { openPauses } from "../labels/pauses";
-import { openWords, wordTiers, words } from "../words/words";
+import { isUnsure } from "../words/realign";
+import { openWords, settle, wordTiers, words } from "../words/words";
 import { store, useApp, useDoc } from "../store";
 import { secondsPerPixel, snap, timeToX } from "../view/timeline";
 import { Button, Menu } from "./controls";
@@ -142,7 +143,9 @@ function LabelEditor({ tier, index, layout }: { tier: AnnotationTier; index: num
   const width = Math.min(Math.max(b - a, least), plot.width);
   const left = Math.min(Math.max((a + b - width) / 2, plot.left), plot.left + plot.width - width);
   const commit = () => {
-    if (!cancelled.current) editTiers((t) => setText(t, index, focus.item, fromCodes(input.current!.value)));
+    if (cancelled.current) return;
+    editTiers((t) => setText(t, index, focus.item, fromCodes(input.current!.value)));
+    settle(tier, focus.item);
   };
   const close = () => {
     store.set({ editingLabel: false });
@@ -253,9 +256,11 @@ function TierRow({ tier, index, count }: { tier: AnnotationTier; index: number; 
   const focus = useApp((s) => s.focus);
   const editing = useApp((s) => s.editingLabel);
   const mine = focus?.tier === index ? focus : null;
+  const labelled = useDoc().words;
+  const unsure = labelled?.words === tier.name && labelled.unsure?.length ? labelled.unsure : undefined;
   const draw = useCallback<Draw>(
-    (g, size) => drawTier(g, tier, mine, view, layout, size, theme),
-    [tier, mine, view, layout, theme],
+    (g, size) => drawTier(g, tier, mine, view, layout, size, theme, unsure && ((v) => isUnsure(unsure, v))),
+    [tier, mine, view, layout, theme, unsure],
   );
   return (
     <div className={`tier${layout.left ? "" : " stacked"}${mine ? " current" : ""}`} data-tier={index}>

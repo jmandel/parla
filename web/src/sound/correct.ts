@@ -18,13 +18,17 @@ function highest(pitch: PitchData | null): number {
   for (const v of pitch?.hz ?? []) if (v > most) most = v;
   return most;
 }
+const roomFor = (pitch: PitchData | null): number => Math.min(get().history!.present.settings.pitch.ceiling, Math.ceil((2.2 * highest(pitch)) / 50) * 50);
 export function toggleCorrecting(what: NonNullable<State["correcting"]>): void {
   const s = get();
-  const ceiling = s.history!.present.settings.pitch.ceiling;
-  top = Math.min(ceiling, Math.ceil((2.2 * highest(s.pitch.value)) / 50) * 50) || ceiling;
+  top = roomFor(s.pitch.value);
   set({ correcting: s.correcting === what ? null : what });
 }
-export const correctionScale = (pitch: PitchData | null) => ({ lo: 0, hi: Math.max(top, highest(pitch) * 1.05, 50) });
+export const correctionScale = (pitch: PitchData | null) => {
+  // A link opens a recording like this before it is analysed.
+  top ||= roomFor(pitch);
+  return { lo: 0, hi: Math.max(top, highest(pitch) * 1.05, 50) };
+};
 
 /** From this distance in pixels between frames or pulses on, each can be told from the next and be chosen. */
 export const APART = 2.5;

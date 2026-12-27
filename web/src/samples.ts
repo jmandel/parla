@@ -58,6 +58,8 @@ const PLACES = {
   edit: { mode: "edit", editing: "pitch" },
   formants: { mode: "edit", editing: "formants" },
   prediction: { mode: "analyze", spectrumOpen: true, spectrumType: "prediction" },
+  pitch: { mode: "analyze", correcting: "pitch" },
+  sound: { mode: "edit", editing: "sound" },
   vowels: { mode: "vowels" },
 } as const;
 type Place = keyof typeof PLACES;
@@ -88,7 +90,7 @@ export async function openSample(id: string, place?: Place): Promise<void> {
   }
 }
 
-const LINK = /^#sample=([\w-]+)(?:&(edit|formants|prediction|vowels))?$/;
+const LINK = /^#sample=([\w-]+)(?:&(edit|formants|prediction|vowels|pitch|sound))?$/;
 /** The sample named in the address, if any, and the place to open it in. */
 export const linkedSample = (): string | null => LINK.exec(location.hash)?.[1] ?? null;
 export const linkedPlace = (): Place | undefined => LINK.exec(location.hash)?.[2] as Place | undefined;

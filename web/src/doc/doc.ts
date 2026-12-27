@@ -61,6 +61,8 @@ export interface FormantEdit {
 export interface WordTiers {
   words: string;
   phones: string;
+  /** Labels that the speech-to-text was not sure of, each with a time inside it. Another text there, and it no longer counts. */
+  unsure?: { text: string; time: number }[];
 }
 
 export const DYNAMIC_RANGE = 70;
