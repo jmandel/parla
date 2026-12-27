@@ -32,7 +32,7 @@ impl Edges {
 
 /// Air around the sound (s).
 const AIR: f64 = 0.12;
-/// Frames on each side of the nucleus in which an edge is looked for, and the nearest.
+/// Frames on each side of the nucleus in which an edge is looked for, or more if the sound goes on for longer; and the nearest.
 const REACH: usize = 250;
 const NEAREST: usize = 5;
 /// Stretches of frames beside a candidate, outside and inside the vowel, whose means are the features.
@@ -42,6 +42,8 @@ const LEVELS: usize = 5;
 const AROUND: usize = 25;
 /// Levels lower than this (dB re the vowel's peak) all count the same.
 const LOWEST: f64 = -25.0;
+/// Level, in units of 10 dB re the peak, at which the sound around the nucleus has ended.
+const FADED: f64 = -2.0;
 const FEATURES: usize = PARTS.len() * LEVELS + 2;
 
 /// Fitted by fit/edges.py on vowels whose edges were marked by hand. For each of `PARTS`: levels in four bands (relative
@@ -82,11 +84,16 @@ pub fn find(c: &Contour, duration: f64) -> Edges {
     // A vowel stands out from the background. Without one, everything found would be noise.
     if let Some(top) = nucleus(c).filter(|top| c.level[*top] > background + 10.0) {
         let levels = Levels::new(c, top);
-        edges.onset = levels.edge(top, true, &ONSET);
-        edges.offset = levels.edge(top, false, &OFFSET);
+        edges.onset = levels.outermost(c, top, true);
+        edges.offset = levels.outermost(c, top, false);
     }
     edges
 }
+
+/// A held vowel swells and fades. If voicing goes on beyond an edge for this many frames, and hardly softer, it was not the end.
+/// The closure of a /d/ is shorter.
+const GOES_ON: usize = 75;
+const HARDLY_SOFTER: f32 = 10.0;
 
 /// Another voiced sound as loud as a word, away from the vowel: how long after its beginning it starts (s; negative = before).
 pub fn second_voice(c: &Contour, onset: f64, offset: f64) -> Option<f64> {
@@ -178,15 +185,49 @@ impl Levels {
         Levels { sums, level }
     }
 
+    /// The edge nearest to the nucleus beyond which the vowel does not go on.
+    fn outermost(&self, c: &Contour, top: usize, before: bool) -> Option<Edge> {
+        let weights = if before { &ONSET } else { &OFFSET };
+        let mut edge = self.edge(top, before, weights)?;
+        let level = c.level[top];
+        let vowel = |i: &usize| c.voicing[*i] > 0.0 && c.level[*i] > level - HARDLY_SOFTER;
+        // Each step goes on by at least `GOES_ON`, so there are few.
+        for _ in 0..c.frames() / GOES_ON {
+            let at = ((edge.time / STEP).round() as usize).min(c.frames() - 1);
+            let more = if before {
+                (0..at).rev().take_while(vowel).count()
+            } else {
+                (at..c.frames()).take_while(vowel).count()
+            };
+            if more < GOES_ON {
+                break;
+            }
+            let inside = more - NEAREST;
+            let from = if before { at - inside } else { at + inside };
+            match self.edge(from, before, weights) {
+                Some(next) if (next.time < edge.time) == before && next.time != edge.time => {
+                    edge = next
+                }
+                _ => break,
+            }
+        }
+        Some(edge)
+    }
+
     fn edge(&self, top: usize, before: bool, weights: &[f64; FEATURES]) -> Option<Edge> {
         let n = self.level.len();
-        let (from, to) = if before {
-            (
-                top.saturating_sub(REACH).max(1),
-                top.saturating_sub(NEAREST),
-            )
+        // A held vowel can last for seconds.
+        let faded = |i: &usize| self.level[*i] < FADED;
+        let end = if before {
+            (0..top).rev().find(faded).unwrap_or(0)
         } else {
-            (top + NEAREST, n.min(top + REACH))
+            (top..n).find(faded).unwrap_or(n)
+        };
+        let reach = REACH.max(end.abs_diff(top) + AROUND);
+        let (from, to) = if before {
+            (top.saturating_sub(reach), top.saturating_sub(NEAREST))
+        } else {
+            (top + NEAREST, n.min(top + reach))
         };
         if from + 2 >= to {
             return None;

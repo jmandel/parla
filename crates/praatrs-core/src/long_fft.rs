@@ -95,13 +95,20 @@ impl Filtered {
         }
     }
 
-    /// The samples in this range, which must exist.
-    pub fn samples(&self, range: Range<usize>) -> impl Iterator<Item = f64> + '_ {
+    /// Adds the samples in this range, which must exist, to `to`.
+    pub fn copy(&self, range: Range<usize>, to: &mut Vec<f64>) {
+        let first = to.len();
+        to.resize(first + range.len(), 0.0);
+        let to = &mut to[first..];
         let count = self.parts.len();
-        (range.start + self.lead..range.end + self.lead).map(move |place| {
+        for (i, place) in (range.start + self.lead..).take(count).enumerate() {
             let (start, values) = &self.parts[place % count];
-            values[place / count - start]
-        })
+            // The range may end before it reaches this part.
+            let values = values.get(place / count - start..).unwrap_or_default();
+            for (to, value) in to.iter_mut().skip(i).step_by(count).zip(values) {
+                *to = *value;
+            }
+        }
     }
 }
 
@@ -478,9 +485,13 @@ mod tests {
                     *x = change(place + i, *x);
                 }
             });
-            let filtered: Vec<f64> = filtered.unwrap().samples(0..length).collect();
+            let filtered = filtered.unwrap();
+            let mut samples = Vec::new();
+            for start in (0..length).step_by(777) {
+                filtered.copy(start..length.min(start + 777), &mut samples);
+            }
             assert!(
-                filtered == expected[lead..lead + length],
+                samples == expected[lead..lead + length],
                 "filter of 2^{bits}"
             );
         }

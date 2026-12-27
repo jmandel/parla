@@ -8,11 +8,15 @@
 
 ## Not tried yet
 - Real microphones other than the browser's test device; Safari; screen readers
-- Trials with recordings of a real participant; the folder picker of Chrome, except by hand
+- Trials with a complete word session of a real participant that analysts have processed. Public recordings of held vowels and public files with
+  analysts' values have been tried: see `crates/praatrs-trials/fit/README.md`
+- The folder picker of Chrome, except by hand
 
 ## Known differences and limits
 - "Differences on purpose" on the About page, and "Agreement with Praat" in docs/SPEC.md
-- CPPS with the fit "Robust slow" is compared with single frames of Praat, for the reason given in `parity/scripts/measure_cepstrum.praat`
+- CPPS with the fit "Robust slow" is compared with single frames of Praat, for the reason given in `parity/scripts/cepstrum_settings.praat`
+- Trials: with a strong hum in the recording, formants can sit on the hum. Such trials are listed for checking, but the recommended LPC order
+  does not take the hum into account
 
 ## Ideas
 - Automatic choice of the formant ceiling (Praat's formant path)

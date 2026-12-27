@@ -8,6 +8,8 @@ export interface Doc {
   /** Dynamic range of the spectrogram picture, in dB. */
   dynamicRange: number;
   tiers: AnnotationTier[];
+  /** Width of the bands of the long-term average spectrum, in Hz. */
+  ltasBandwidth: number;
   /** The pitch analysis for editing; Praat's Manipulation uses raw autocorrelation from 75 to 600 Hz. */
   manipulation: PitchSettings;
   /** null until pitch is first edited. */
@@ -26,10 +28,22 @@ export function newDoc(defaults: DefaultSettings): Doc {
     speakerChosen: false,
     dynamicRange: DYNAMIC_RANGE,
     tiers: [],
+    ltasBandwidth: defaults.ltasBandwidth,
     manipulation: defaults.pitch.rawAc,
     pitchPoints: null,
     durationPoints: [],
   };
+}
+
+/** Saved work, with standard values for settings that did not exist yet when it was saved. */
+export function complete(saved: Doc, fresh: Doc): Doc {
+  const settings = Object.fromEntries(
+    Object.entries(fresh.settings).map(([k, v]) => [k, { ...v, ...saved.settings[k as keyof Settings] }]),
+  ) as unknown as Settings;
+  // The fit method was first a check box, which chose between two of the four.
+  const { robustFit, ...cpps } = settings.cpps as Settings["cpps"] & { robustFit?: boolean };
+  if (robustFit !== undefined) settings.cpps = { ...cpps, fit: robustFit ? "robustSlow" : "leastSquares" };
+  return { ...fresh, ...saved, settings };
 }
 
 export type Speaker = "male" | "female" | "child";

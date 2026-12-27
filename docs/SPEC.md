@@ -74,6 +74,7 @@ interface Engine {
   formants(id, settings): Promise<{axis: Axis; perFrame: number; hz: Float64Array; bandwidth: Float64Array; intensity: Float64Array}>; // NaN = absent; one intensity per frame
   intensity(id, settings): Promise<{axis: Axis; db: Float64Array}>;
   spectrum(id, from, to): Promise<{axis: Axis; db: Float64Array; moments: SpectralMoments | null}>;
+  ltas(id, bandwidth, from, to): Promise<{axis: Axis; db: Float64Array}>;
   measure(id, settings: Settings, from, to): Promise<Measurements>;   // everything in the panel; from == to: values at the cursor
   resynthesise(id, settings, pitch: TierPoint[], duration: TierPoint[]): Promise<RecordingInfo>;
   pitchPoints(id, settings, stylise: number | null): Promise<TierPoint[]>;

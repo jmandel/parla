@@ -22,6 +22,8 @@ pub struct Trial {
     pub amplitude: Vec<f64>,
     pub contour: Contour,
     pub edges: Edges,
+    /// Of the room without speech.
+    room: Option<Envelope>,
     analyses: Vec<Analysis>,
     /// Orders that are considered for the voice.
     compared: RangeInclusive<usize>,
@@ -119,6 +121,10 @@ pub struct Evidence {
     pub voicing: f64,
     /// Another voice or an earlier attempt: see `edges::second_voice`.
     pub second_voice: Option<f64>,
+    /// Level at F1 and F2 over that of the room (dB); large if the recording has no quiet part to compare with.
+    pub over_room: [f64; 2],
+    /// Share of the middle half's frames in which F1 or F2 is more than 15 % from the value.
+    pub stray: f64,
     /// Samples at the limits of the recording, in runs of three or more.
     pub clipped: usize,
     /// Seconds between the vowel's suggested edges and the ends of the recording.
@@ -163,9 +169,11 @@ impl Trial {
     pub fn new(number: usize, samples: Vec<f64>, rate: f64, stimulus: Option<f64>) -> Trial {
         let contour = Contour::new(&samples, rate);
         let edges = edges::find(&contour, samples.len() as f64 / rate);
+        let quiet = contour.quiet_times(40);
         Trial {
             number,
             amplitude: wave_viewer::amplitude(&samples, rate),
+            room: (!quiet.is_empty()).then(|| Envelope::at_times(&samples, rate, &quiet, None)),
             contour,
             edges,
             samples,
@@ -320,6 +328,13 @@ impl Trial {
             stimulus,
         });
         let middle = free_speech::middle_half(frames.len());
+        let strays = |i: &usize| {
+            let far = |v: f64, value: Option<f64>| {
+                quality::ratio(Some(v), value).is_some_and(|r| r > 0.15)
+            };
+            far(v1[*i], result.f1) || far(v2[*i], result.f2)
+        };
+        let stray = middle.clone().filter(strays).count() as f64 / middle.len().max(1) as f64;
         let blank = v1[middle.clone()].iter().filter(|f| f.is_nan()).count();
         result.f0 = self.median_f0(onset, offset);
         let at_suggested_edges = suggested.map_or([None; 2], |(a, b)| {
@@ -359,6 +374,8 @@ impl Trial {
             edge_effect,
             level: self.level(onset, offset),
             voicing: self.voicing(onset, offset),
+            over_room: self.over_room([result.f1, result.f2], onset, offset),
+            stray,
             second_voice: edges::second_voice(&self.contour, onset, offset),
             clipped: self.clipped(onset, offset),
             room: self
@@ -435,6 +452,21 @@ impl Trial {
             }
         }
         largest
+    }
+
+    fn over_room(&self, values: [Option<f64>; 2], onset: f64, offset: f64) -> [f64; 2] {
+        let Some(room) = &self.room else {
+            return [99.0; 2];
+        };
+        let quarter = (offset - onset) / 4.0;
+        let vowel = Envelope::new(
+            &self.samples,
+            self.rate,
+            onset + quarter,
+            offset - quarter,
+            None,
+        );
+        values.map(|f| f.map_or(99.0, |f| vowel.at(f) - room.at(f)))
     }
 
     fn voicing(&self, onset: f64, offset: f64) -> f64 {

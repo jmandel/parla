@@ -4,7 +4,7 @@ import { type Measurements, SupersededError } from "./engine/types";
 import { opened } from "./opening";
 import { type Result, type State, nothing, store } from "./store";
 
-type Kind = "pitch" | "formants" | "intensity" | "measurements" | "spectrum" | "points";
+type Kind = "pitch" | "formants" | "intensity" | "measurements" | "spectrum" | "ltas" | "points";
 
 interface Request {
   /** The result depends on these and nothing else. The first is the recording. */
@@ -31,7 +31,7 @@ const wanted: Record<Kind, (s: State) => Request | null> = {
     const id = s.recording?.info.id;
     const settings = s.history?.present.settings.formant;
     if (id === undefined || !settings || !s.layers.formants) return null;
-    return { on: [id, settings], run: () => engine.formants(id, settings) };
+    return { on: [id, settings], run: async () => ({ ...(await engine.formants(id, settings)), tracked: settings.tracking !== null }) };
   },
   measurements: (s) => {
     if (!s.recording || !s.history || s.mode !== "analyze") return null;
@@ -41,10 +41,17 @@ const wanted: Record<Kind, (s: State) => Request | null> = {
     return { on: [id, settings, from, to], run: (early) => engine.measure(id, settings, from, to, "panel", early) };
   },
   spectrum: (s) => {
-    if (!s.recording || !s.spectrumOpen || s.mode !== "analyze") return null;
+    if (!s.recording || !s.spectrumOpen || s.average || s.mode !== "analyze") return null;
     const { id, duration } = s.recording.info;
     const { from, to } = s.selection ?? { from: 0, to: duration };
     return from === to ? null : { on: [id, from, to], run: () => engine.spectrum(id, from, to) };
+  },
+  ltas: (s) => {
+    const bandwidth = s.history?.present.ltasBandwidth;
+    if (!s.recording || !bandwidth || !s.spectrumOpen || !s.average || s.mode !== "analyze") return null;
+    const { id, duration } = s.recording.info;
+    const { from, to } = s.selection ?? { from: 0, to: duration };
+    return from === to ? null : { on: [id, bandwidth, from, to], run: () => engine.ltas(id, bandwidth, from, to) };
   },
   points: (s) => {
     const id = s.recording?.info.id;
@@ -56,7 +63,7 @@ const wanted: Record<Kind, (s: State) => Request | null> = {
 
 /** While a selection is dragged, it is measured when it rests this long, not at every step. */
 const REST_MS = 80;
-const FOLLOWS_SELECTION = new Set<Kind>(["measurements", "spectrum"]);
+const FOLLOWS_SELECTION = new Set<Kind>(["measurements", "spectrum", "ltas"]);
 let selected = 0;
 let resting: ReturnType<typeof setTimeout> | undefined;
 

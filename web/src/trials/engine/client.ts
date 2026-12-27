@@ -388,7 +388,14 @@ class Client implements TrialsEngine {
     this.close();
     const paths = (await folder.list()).map((f) => f.path);
     const sessions = findSessions(paths);
-    if (sessions.length === 0) throw new Error("No session was found here: neither expt.mat with data.mat or temp_trials/, nor recordings.");
+    if (sessions.length === 0) {
+      const processed = paths.some((p) => /(^|\/)(expt|dataVals[^/]*)\.mat$/.test(p));
+      throw new Error(
+        processed
+          ? "There are no recordings here, only expt.mat or dataVals.mat. The recordings are in data.mat (or temp_trials/) of the same session."
+          : "No session was found here: neither expt.mat with data.mat or temp_trials/, nor recordings.",
+      );
+    }
     const dir = options.session ?? sessions[0]!;
     if (options.session === undefined && sessions.length > 1) throw new SeveralSessionsError(sessions);
     if (!sessions.includes(dir)) throw new Error("This session is no longer in the folder.");

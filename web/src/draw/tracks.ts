@@ -156,6 +156,25 @@ function faintest(d: FormantData): number {
   return max / FORMANT_RANGE;
 }
 
+const separate = new WeakMap<FormantData, Float64Array[]>();
+/** Each track by itself, without the frames that are too faint to draw. */
+function tracksOf(d: FormantData): Float64Array[] {
+  let tracks = separate.get(d);
+  if (!tracks) {
+    const least = faintest(d);
+    tracks = Array.from({ length: d.perFrame }, (_, n) =>
+      Float64Array.from({ length: d.axis.nx }, (_, i) => (d.intensity[i]! < least ? NaN : d.hz[i * d.perFrame + n]!)),
+    );
+    separate.set(d, tracks);
+  }
+  return tracks;
+}
+
+/** Tracked formants: thin lines, half as wide as the pitch and lighter. */
+export function drawFormantTracks(g: Context2D, d: FormantData, top: number, view: View, plot: Plot, height: number, theme: Theme): void {
+  for (const track of tracksOf(d)) line(g, d.axis, track, { lo: 0, hi: top }, view, plot, height, theme.formant, theme, 1.25);
+}
+
 export function drawFormants(g: Context2D, d: FormantData, top: number, view: View, plot: Plot, height: number, theme: Theme): void {
   const [from, to] = framesIn(d.axis, view);
   const apart = (d.axis.dx / span(view)) * plot.width;

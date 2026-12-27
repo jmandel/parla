@@ -43,6 +43,26 @@ export interface FormantSettings {
   ceiling: number;
   windowLength: number;
   preEmphasisFrom: number;
+  /** null = as found: the formants of each frame are numbered from low to high. */
+  tracking: FormantTracking | null;
+}
+
+/**
+ * Praat's "Track": in every frame, chooses the formants that together stay close to the reference frequencies, are
+ * narrow, and change little from frame to frame. What is drawn and measured is then the result of this. Praat refuses
+ * recordings in which a frame has fewer formants than there are tracks, for instance because of digital silence.
+ */
+export interface FormantTracking {
+  /** 1 to 5. */
+  tracks: number;
+  /** Hz; always five, of which the first `tracks` are used. */
+  references: number[];
+  /** Per kHz from the reference. */
+  frequencyCost: number;
+  /** Times bandwidth / frequency. */
+  bandwidthCost: number;
+  /** Per octave from the previous frame. */
+  transitionCost: number;
 }
 
 export interface IntensitySettings {
@@ -60,14 +80,22 @@ export interface HarmonicitySettings {
   periodsPerWindow: number;
 }
 
+export type WindowShape = "square" | "hamming" | "bartlett" | "welch" | "hanning" | "gaussian";
+
 export interface SpectrogramSettings {
+  /** The effective length: the Gaussian window itself is twice as long, the others are not. */
   windowLength: number;
   maxFrequency: number;
   timeStep: number;
   frequencyStep: number;
+  windowShape: WindowShape;
 }
 
 export type TrendLine = "straight" | "exponentialDecay";
+
+/** Praat: "Robust", "Least squares", "Robust slow" (its standard) and "Robust (Siegel)". */
+export type TrendFit = "robust" | "leastSquares" | "robustSlow" | "robustSiegel";
+export type PeakInterpolation = "none" | "parabolic" | "cubic" | "sinc70" | "sinc700";
 
 export interface CppsSettings {
   floor: number;
@@ -83,7 +111,8 @@ export interface CppsSettings {
   trendFrom: number;
   trendTo: number;
   trend: TrendLine;
-  robustFit: boolean;
+  fit: TrendFit;
+  interpolation: PeakInterpolation;
 }
 
 /** Voice quality has its own pitch analysis: raw cross-correlation with this floor and ceiling and these thresholds. */
@@ -108,6 +137,10 @@ interface OtherSettings {
 /** Praat's standard settings; pitch has one set for each method. */
 export interface DefaultSettings extends OtherSettings {
   pitch: Record<PitchMethod, PitchSettings>;
+  /** For when tracking is turned on; `formant.tracking` itself is null. */
+  tracking: FormantTracking;
+  /** Bandwidth for `ltas`, Hz. */
+  ltasBandwidth: number;
 }
 
 /** The settings in use: one pitch method. */
@@ -167,6 +200,14 @@ export interface SpectrumData {
   /** dB/Hz re 20 µPa. */
   db: Float64Array;
   moments: SpectralMoments | null;
+}
+
+/** Long-term average spectrum. */
+export interface LtasData {
+  /** Frequency; the values are for bands around these centres. */
+  axis: Axis;
+  /** dB/Hz re 20 µPa. */
+  db: Float64Array;
 }
 
 /** At a cursor only `mean` is given: the interpolated value at that time. */
@@ -318,6 +359,8 @@ export interface Engine {
   formants(id: number, settings: FormantSettings, view?: string): Promise<FormantData>;
   intensity(id: number, settings: IntensitySettings, view?: string): Promise<IntensityData>;
   spectrum(id: number, from: number, to: number, view?: string): Promise<SpectrumData>;
+  /** Of a range, as Praat's "To Ltas" after "Extract part"; `bandwidth` in Hz. */
+  ltas(id: number, bandwidth: number, from: number, to: number, view?: string): Promise<LtasData>;
   /**
    * Everything in the measurements panel. from == to: values at the cursor.
    *

@@ -63,7 +63,8 @@ test("draws pitch with NaN where there is no voice", async () => {
 
 test("tiles of the spectrogram join to the whole", async () => {
   const { id, duration } = await engine.open(await file("audio/sentence_female.wav"));
-  for (const s of [standard.spectrogram, { ...standard.spectrogram, windowLength: 0.03, timeStep: 0.0071, maxFrequency: 3000 }]) {
+  const narrow = { ...standard.spectrogram, windowLength: 0.03, timeStep: 0.0071, maxFrequency: 3000 };
+  for (const s of [standard.spectrogram, narrow, { ...narrow, windowShape: "hanning" as const }]) {
     const whole = await engine.spectrogram(id, s, 0, duration);
     expect(whole.db.length).toBe(whole.time.nx * whole.frequency.nx);
     const edges = [0, 0.0001, 0.3, 0.3 + 1e-6, whole.time.x1 + 100 * whole.time.dx, 1.1, duration].sort((a, b) => a - b);
@@ -100,6 +101,81 @@ test("draws formants and intensity", async () => {
   expect(f.intensity.length).toBe(f.axis.nx);
   const i = await engine.intensity(id, settings.intensity);
   expect(i.db.length).toBe(i.axis.nx);
+});
+
+test("tracked formants are what is drawn and what is measured", async () => {
+  const { id, duration } = await engine.open(await file("audio/voice_low.wav"));
+  expect(standard.formant.tracking).toBe(null);
+  const tracking = { ...standard.tracking, tracks: 2 };
+  const tracked = { ...settings, formant: { ...settings.formant, tracking } };
+  const drawn = await engine.formants(id, tracked.formant);
+  expect(drawn.perFrame).toBe(2);
+  expect([...drawn.hz].every(Number.isFinite)).toBe(true);
+  const { formants } = await engine.measure(id, tracked, 0, duration);
+  expect(formants[1]!.frequency).toBeGreaterThan(formants[0]!.frequency!);
+  expect(formants[2]!.frequency).toBe(null);
+  // Other references do not need the analysis again; more tracks than there are formants are refused with the reason.
+  const higher = { ...tracking, references: [1500, 2500, 3500, 4500, 5500], frequencyCost: 10 };
+  expect((await engine.formants(id, { ...settings.formant, tracking: higher })).hz[0]).toBeGreaterThan(1000);
+  const many = { ...settings, formant: { ...settings.formant, tracking: { ...tracking, tracks: 5 } } };
+  expect(await reason(engine.formants(id, many.formant))).toMatch(/5 formants cannot be tracked/);
+  expect((await engine.measure(id, many, 0, duration)).problems.formants).toMatch(/5 formants cannot be tracked/);
+});
+
+test("long-term average spectrum of a range", async () => {
+  const { id } = await engine.open(await file("audio/voice_low.wav"));
+  const { axis, db } = await engine.ltas(id, standard.ltasBandwidth, 0.2, 0.7);
+  expect(axis).toMatchObject({ xmin: 0, xmax: 22050, nx: 221, dx: 100, x1: 50 });
+  expect(db.length).toBe(221);
+  expect([...db].every(Number.isFinite)).toBe(true);
+  expect(await reason(engine.ltas(id, 0.1, 0.2, 0.7))).toMatch(/bandwidth should be greater/);
+  expect(await reason(engine.ltas(id, 100, 5, 6))).toBe("There are no samples in this range.");
+});
+
+/** Lines of parity/expected: a keyword and numbers. */
+const praat = async (area: string, name: string) =>
+  new TextDecoder()
+    .decode(await file(`expected/${area}/${name}.txt`))
+    .trimEnd()
+    .split("\n")
+    .map((line) => line.split("\t"))
+    .map(([key, ...values]) => ({ key, values: values.map(Number) }));
+
+test("tracked formants and long-term average spectra are those of Praat", async () => {
+  let compared = 0;
+  const close = (ours: number | null, praat: number, tolerance: number) => {
+    compared++;
+    if (ours === null || !(Math.abs(ours - praat) <= tolerance)) throw new Error(`${ours}, but Praat has ${praat}`);
+  };
+  // Without digital silence, where Praat's result depends on rounding errors (docs/SPEC.md).
+  for (const name of ["voice_low", "voice_creaky", "sentence_female", "stereo_offset"]) {
+    const { id } = await engine.open(await file(`audio/${name}.wav`));
+    for (const { values } of await praat("ltas_range", name)) {
+      const [bandwidth, from, to, xmax, x1, ...levels] = values;
+      const { axis, db } = await engine.ltas(id, bandwidth!, from!, to!);
+      expect(axis).toMatchObject({ xmin: 0, xmax: xmax!, nx: levels.length, dx: bandwidth!, x1: x1! });
+      levels.forEach((level, i) => close(db[i]!, level, 1e-6));
+    }
+
+    const lines = await praat("tracking", name);
+    const first = lines.slice(1, lines.findIndex((line) => line.key === "set" && line.values[0] === 2));
+    const formant = { ...settings.formant, tracking: standard.tracking };
+    const { hz, bandwidth, perFrame, axis } = await engine.formants(id, formant);
+    const frames = first.filter((line) => line.key === "frame");
+    expect([axis.nx, perFrame]).toEqual([frames.length, 3]);
+    frames.flatMap((line) => line.values).forEach((praat, i) => {
+      close((i % 2 ? bandwidth : hz)[i >> 1]!, praat, (i % 2 ? 1e-5 : 1e-6) * praat);
+    });
+    const range = first.findIndex((line) => line.key === "range");
+    const [from, to] = first[range]!.values;
+    const measured = await engine.measure(id, { ...settings, formant }, from!, to!);
+    for (let n = 0; n < 3; n++) {
+      const [mean, median] = first[range + 1 + n]!.values;
+      close(measured.formants[n]!.frequency, mean!, 1e-6 * mean!);
+      close(measured.formants[n]!.median, median!, 1e-6 * median!);
+    }
+  }
+  expect(compared).toBeGreaterThan(9000);
 });
 
 test("measures a range, a cursor and an impossible recording", async () => {

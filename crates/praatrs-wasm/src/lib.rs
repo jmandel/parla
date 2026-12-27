@@ -5,7 +5,7 @@ use peaks::Peaks;
 use praatrs_core::{
     analyses::{self, Analyses, Kind, PitchDefaults, Request, Settings, Task},
     audio,
-    formant::FormantSettings,
+    formant::{FormantSettings, Tracking},
     intensity::IntensitySettings,
     manipulation,
     pitch::PitchSettings,
@@ -87,7 +87,19 @@ impl Engine {
     }
 
     pub fn defaults(&self) -> JsResult {
-        to_js(&Settings::<PitchDefaults>::default())
+        #[derive(Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct Defaults {
+            #[serde(flatten)]
+            settings: Settings<PitchDefaults>,
+            tracking: Tracking,
+            ltas_bandwidth: f64,
+        }
+        to_js(&Defaults {
+            settings: Default::default(),
+            tracking: Default::default(),
+            ltas_bandwidth: spectrum::LTAS_BANDWIDTH,
+        })
     }
 
     fn add(&mut self, id: u32, sound: Sound) -> JsResult {
@@ -389,6 +401,15 @@ impl Engine {
                 doubles((0..spectrum.axis.nx).map(|i| Some(spectrum.db(i)))),
             ),
             ("moments", to_js(&spectrum.moments(2.0))?),
+        ])
+    }
+
+    pub fn ltas(&mut self, id: u32, bandwidth: f64, from: f64, to: f64) -> JsResult {
+        let part = self.part(id, from, to)?;
+        let ltas = spectrum::ltas(&part, bandwidth).map_err(failure)?;
+        object([
+            ("axis", to_js(&ltas.axis)?),
+            ("db", doubles(ltas.db.into_iter().map(Some))),
         ])
     }
 

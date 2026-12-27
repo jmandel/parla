@@ -2,9 +2,10 @@
 //! `PowerCepstrum.cpp`, `SoundFrames.cpp`, `SlopeSelector.cpp` (David Weenink, Paul Boersma).
 use crate::{
     fftpack::Fftpack,
+    interpolate::{improve_maximum_fast, PeakInterpolation},
     parallel::{map_ranges, JobReader},
     resample::{resample, PRECISION},
-    theil::{least_squares, MedianSlope, Scale},
+    theil::{least_squares, Median, MedianSlope, Scale},
     track::{Accumulator, Track},
     Error, Result, Sampled, Sound,
 };
@@ -31,6 +32,21 @@ pub enum TrendLine {
     ExponentialDecay,
 }
 
+/// How the trend line is fitted, with Praat's names. In the robust methods, the slope is a median of
+/// slopes between points, and the intercept the median of what remains.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum TrendFit {
+    /// Only pairs of points that are half the range apart: Theil's incomplete method. Praat used this
+    /// name for it up to 6.4.38 and does again; in between, it meant `RobustSiegel`.
+    Robust,
+    LeastSquares,
+    /// All pairs of points: Theil's complete method, Praat's standard.
+    RobustSlow,
+    /// "Robust (Siegel)": the median over the points of their median slopes.
+    RobustSiegel,
+}
+
 /// Praat's forms "Sound: To PowerCepstrogram" and "PowerCepstrogram: Get CPPS", with their defaults.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -54,9 +70,8 @@ pub struct CppsSettings {
     pub trend_from: f64,
     pub trend_to: f64,
     pub trend: TrendLine,
-    /// Theil's median of the slopes between all pairs of points ("Robust slow" in Praat), rather
-    /// than least squares.
-    pub robust_fit: bool,
+    pub fit: TrendFit,
+    pub interpolation: PeakInterpolation,
 }
 
 impl Default for CppsSettings {
@@ -75,7 +90,8 @@ impl Default for CppsSettings {
             trend_from: 0.001,
             trend_to: 0.0,
             trend: TrendLine::Straight,
-            robust_fit: true,
+            fit: TrendFit::RobustSlow,
+            interpolation: PeakInterpolation::Parabolic,
         }
     }
 }
@@ -156,7 +172,23 @@ pub fn compute(job: &[f64]) -> Result<Vec<f64>> {
             0 => TrendLine::Straight,
             _ => TrendLine::ExponentialDecay,
         },
-        robust_fit: job.count()? == 1,
+        fit: *[
+            TrendFit::Robust,
+            TrendFit::LeastSquares,
+            TrendFit::RobustSlow,
+            TrendFit::RobustSiegel,
+        ]
+        .get(job.count()?)
+        .ok_or_else(JobReader::malformed)?,
+        interpolation: *[
+            PeakInterpolation::None,
+            PeakInterpolation::Parabolic,
+            PeakInterpolation::Cubic,
+            PeakInterpolation::Sinc70,
+            PeakInterpolation::Sinc700,
+        ]
+        .get(job.count()?)
+        .ok_or_else(JobReader::malformed)?,
     };
     let domain = (job.number()?, job.number()?);
     let axis = Sampled {
@@ -325,7 +357,8 @@ impl Plan {
             s.trend_from,
             s.trend_to,
             f64::from(u8::from(s.trend == TrendLine::ExponentialDecay)),
-            f64::from(u8::from(s.robust_fit)),
+            f64::from(s.fit as u8),
+            f64::from(s.interpolation as u8),
             self.time.xmin,
             self.time.xmax,
             axis.xmin,
@@ -439,7 +472,7 @@ impl Plan {
             decibels(&smooth, &mut db);
             trend.fit(&db);
             let range = (1.0 / s.peak_ceiling, 1.0 / s.peak_floor);
-            let (peak, at) = highest_peak(&self.quefrency, &db, range.0, range.1);
+            let (peak, at) = highest_peak(&self.quefrency, &db, range, s.interpolation);
             let prominence = peak - trend.at(at);
             result.extend([trend.slope, trend.intercept, peak, at, prominence]);
         }
@@ -744,7 +777,7 @@ impl Smoother {
 /// A line fitted to part of a cepstrum in dB.
 struct Trend {
     kind: TrendLine,
-    robust: bool,
+    fit: TrendFit,
     first: usize,
     /// Quefrency or its logarithm, for all quefrencies.
     all: Vec<f64>,
@@ -788,7 +821,7 @@ impl Trend {
         }
         Ok(Trend {
             kind: s.trend,
-            robust: s.robust_fit,
+            fit: s.fit,
             first: range.start,
             all,
             step: quefrency.dx,
@@ -800,10 +833,12 @@ impl Trend {
 
     fn fit(&mut self, db: &[f64]) {
         let y = &db[self.first..self.first + self.median.x.len()];
-        (self.slope, self.intercept) = if self.robust {
-            self.median.fit(y)
-        } else {
-            least_squares(&self.median.x, y)
+        let mut median = |which| self.median.fit(y, which);
+        (self.slope, self.intercept) = match self.fit {
+            TrendFit::Robust => median(Median::HalfRange),
+            TrendFit::LeastSquares => least_squares(&self.median.x, y),
+            TrendFit::RobustSlow => median(Median::AllPairs),
+            TrendFit::RobustSiegel => median(Median::OfMedians),
         };
     }
 
@@ -847,9 +882,24 @@ impl Trend {
 /// Height and quefrency of the highest peak between two quefrencies:
 /// `structPowerCepstrumWorkspace :: getPeakAndPosition`.
 #[doc(hidden)]
-pub fn highest_peak(axis: &Sampled, db: &[f64], from: f64, to: f64) -> (f64, f64) {
-    let (peak, at) = first_highest(axis, db, from, to, false);
-    let (_, at_reverse) = first_highest(axis, db, from, to, true);
+pub fn highest_peak(
+    axis: &Sampled,
+    db: &[f64],
+    range: (f64, f64),
+    interpolation: PeakInterpolation,
+) -> (f64, f64) {
+    // Both searches meet mostly the same peaks.
+    let mut known: Vec<(usize, (f64, f64))> = Vec::new();
+    let mut improve = |i: usize| {
+        if let Some((_, peak)) = known.iter().find(|(k, _)| *k == i) {
+            return *peak;
+        }
+        let peak = improve_maximum_fast(db, i, interpolation).unwrap_or((i as f64, db[i]));
+        known.push((i, peak));
+        peak
+    };
+    let (peak, at) = first_highest(axis, db, range, &mut improve, interpolation, false);
+    let (_, at_reverse) = first_highest(axis, db, range, &mut improve, interpolation, true);
     // If two nearby points are equally high, take the middle.
     let index = (axis.index(at) + 1.0) as isize - 1;
     let reverse = (axis.index(at_reverse) + 1.0) as isize - 1;
@@ -861,9 +911,16 @@ pub fn highest_peak(axis: &Sampled, db: &[f64], from: f64, to: f64) -> (f64, f64
     (peak, at)
 }
 
-/// The first of the highest peaks, coming from either side, with parabolic interpolation:
+/// The first of the highest peaks, coming from either side; `improve` gives the position and height of a peak:
 /// `Vector_getMaximumAndX_twoSideApproach`.
-fn first_highest(axis: &Sampled, db: &[f64], from: f64, to: f64, reverse: bool) -> (f64, f64) {
+fn first_highest(
+    axis: &Sampled,
+    db: &[f64],
+    (from, to): (f64, f64),
+    improve: &mut impl FnMut(usize) -> (f64, f64),
+    interpolation: PeakInterpolation,
+    reverse: bool,
+) -> (f64, f64) {
     let range = axis.window(from, to);
     if range.is_empty() {
         // Too narrow to contain a sample: take the higher end.
@@ -872,7 +929,7 @@ fn first_highest(axis: &Sampled, db: &[f64], from: f64, to: f64, reverse: bool) 
                 axis,
                 value: |i| Some(db[i]),
             }
-            .value_at(q, true)
+            .value_at(q, interpolation != PeakInterpolation::None)
         };
         let (l, r) = (
             value(from).unwrap_or(f64::NAN),
@@ -904,11 +961,9 @@ fn first_highest(axis: &Sampled, db: &[f64], from: f64, to: f64, reverse: bool) 
             }
         };
         if excess(m, before) > 1e-12 && excess(m, after) > -1e-12 {
-            let slope = 0.5 * (r - l);
-            let curvature = (m - l) + (m - r);
-            let height = m + 0.5 * slope * slope / curvature;
+            let (at, height) = improve(i);
             if height > highest {
-                (highest, position) = (height, i as f64 + slope / curvature);
+                (highest, position) = (height, at);
             }
         }
     };

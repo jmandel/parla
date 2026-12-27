@@ -3,6 +3,7 @@
 //!
 //! See `fft.rs` for when to use it.
 use crate::fft::C64;
+use crate::pair::Pair;
 use std::f64::consts::{FRAC_1_SQRT_2, PI, SQRT_2};
 
 /// Unnormalised transforms of a fixed length between samples and `[re 0, re 1, im 1, re 2, ..., re n/2]`.
@@ -140,36 +141,50 @@ pub(crate) fn backward2(w: [f64; 2], [x, mirror]: [[f64; 2]; 2]) -> [[f64; 2]; 2
     [[x[0] + mirror[0], x[1] - mirror[1]], b]
 }
 
+/// `(a + ib) * (cos - i sin)`, as `turn_back`.
+#[inline(always)]
+fn turn_pair_back([cos, sin]: [f64; 2], ab: [f64; 2]) -> Pair {
+    let ab = Pair::from(ab);
+    ab * cos + (ab.swapped() * sin).conj()
+}
+
+/// `(a + ib) * (cos + i sin)`, as `turn`.
+#[inline(always)]
+fn turn_pair([cos, sin]: [f64; 2], ab: Pair) -> [f64; 2] {
+    (ab * cos + (ab.swapped() * Pair::new(-sin, sin))).into()
+}
+
 /// Joins bin `k` of four transforms of `len` values into bins `k`, `len - k`, `len + k` and `2 len - k` of one of
-/// `4 len`.
+/// `4 len`. Zeros may have another sign than in the original.
 #[inline(always)]
 pub(crate) fn forward4([w1, w2, w3]: [[f64; 2]; 3], [a, b, c, d]: [[f64; 2]; 4]) -> [[f64; 2]; 4] {
-    let [cr2, ci2] = turn_back(w1, b);
-    let [cr3, ci3] = turn_back(w2, c);
-    let [cr4, ci4] = turn_back(w3, d);
-    let (r1, r4) = (cr2 + cr4, cr4 - cr2);
-    let (i1, i4) = (ci2 + ci4, ci2 - ci4);
-    let (i2, i3) = (a[1] + ci3, a[1] - ci3);
-    let (r2, r3) = (a[0] + cr3, a[0] - cr3);
+    let a = Pair::from(a);
+    let (b, c, d) = (
+        turn_pair_back(w1, b),
+        turn_pair_back(w2, c),
+        turn_pair_back(w3, d),
+    );
+    let (sum, other_sum) = (b + d, a + c);
+    let (difference, turned) = (a - c, (b - d).swapped().conj());
     [
-        [r1 + r2, i1 + i2],
-        [r3 - i4, r4 - i3],
-        [i4 + r3, r4 + i3],
-        [r2 - r1, i1 - i2],
+        (sum + other_sum).into(),
+        (difference - turned).conj().into(),
+        (difference + turned).into(),
+        (other_sum - sum).conj().into(),
     ]
 }
 
 #[inline(always)]
 pub(crate) fn backward4([w1, w2, w3]: [[f64; 2]; 3], [x, y, z, u]: [[f64; 2]; 4]) -> [[f64; 2]; 4] {
-    let (i1, i2) = (x[1] + u[1], x[1] - u[1]);
-    let (i3, r4) = (z[1] - y[1], z[1] + y[1]);
-    let (r1, r2) = (x[0] - u[0], x[0] + u[0]);
-    let (i4, r3) = (z[0] - y[0], z[0] + y[0]);
+    let (x, y) = (Pair::from(x), Pair::from(y).conj());
+    let (z, u) = (Pair::from(z), Pair::from(u).conj());
+    let (sum, difference) = (x + u, x - u);
+    let (other_sum, turned) = (z + y, (z - y).swapped().conj());
     [
-        [r2 + r3, i2 + i3],
-        turn(w1, [r1 - r4, i1 + i4]),
-        turn(w2, [r2 - r3, i2 - i3]),
-        turn(w3, [r1 + r4, i1 - i4]),
+        (sum + other_sum).into(),
+        turn_pair(w1, difference - turned),
+        turn_pair(w2, sum - other_sum),
+        turn_pair(w3, difference + turned),
     ]
 }
 

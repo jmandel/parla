@@ -217,11 +217,21 @@ impl Session {
             .filter(|d| *d > 0.0);
 
         let words = per_trial(&expt, "listWords", "allWords", "words");
-        let vowels = per_trial(&expt, "listVowels", "allVowels", "vowels");
+        let mut vowels = per_trial(&expt, "listVowels", "allVowels", "vowels");
+        // Experiments whose items are not single vowels say so; then every word is a group of its own.
+        let ignored = expt.get("bIgnoreVowels").and_then(Value::as_number) == Some(1.0);
+        if ignored || vowels.iter().all(|v| v == "null") {
+            vowels.clear();
+        }
         let conditions = per_trial(&expt, "listConds", "allConds", "conds");
         let shifts = per_trial(&expt, "listShiftNames", "allShiftNames", "shiftNames");
         let numbers = |name: &str| expt.get(name).and_then(Value::as_numbers).unwrap_or(&[]);
-        let (sizes, angles) = (numbers("shiftMags"), numbers("shiftAngles"));
+        let (mut sizes, angles) = (numbers("shiftMags"), numbers("shiftAngles"));
+        // Shifts that depend on the vowel's place in the vowel plane are not in these lists, which are then all 0.
+        let by_place = numbers("shiftScaleFact").iter().any(|s| *s != 0.0);
+        if by_place && sizes.iter().all(|s| *s == 0.0) {
+            sizes = &[];
+        }
         let stated = expt
             .get("ntrials")
             .and_then(Value::as_number)
@@ -278,10 +288,12 @@ impl Session {
     ) -> Result<()> {
         let limits = Limits::default();
         let mut found = false;
+        // In some experiments what Audapter returned is a field of its own, as in data.dataOut.signalIn.
         let wanted = |path: &[&str]| match path {
             ["data"] => Wanted::OneByOne,
-            ["data", "signalIn" | "params" | "fs" | "sr"] => Wanted::Keep,
-            ["data", "params", "sr" | "fs"] => Wanted::Keep,
+            ["data", "signalIn" | "word"] | ["data", _, "signalIn"] => Wanted::Keep,
+            ["data", _] | ["data", _, "params"] => Wanted::IfStruct,
+            [.., "sr" | "fs" | "sRate"] => Wanted::Keep,
             _ => Wanted::Skip,
         };
         let mut last_rate = 0.0;
@@ -300,14 +312,26 @@ impl Session {
                 return Err(format_error("data.mat has an impossible number of trials."));
             }
             let number = number.unwrap_or(index + 1);
-            let rate = [&["params", "fs"][..], &["params", "sr"], &["fs"], &["sr"]]
+            let word = value.get("word").and_then(Value::as_text);
+            let returned = audapter_output(&mut value);
+            let number_at = |v: &Value, name: &str| {
+                let rate = v.at(&["params", name]).and_then(Value::as_number);
+                rate.filter(|r| (1000.0..=400_000.0).contains(r))
+            };
+            let rate = ["fs", "sr", "sRate"]
                 .iter()
-                .find_map(|path| value.at(path)?.as_number())
-                .filter(|r| (1000.0..=400_000.0).contains(r));
+                .find_map(|name| number_at(&returned, name).or_else(|| number_at(&value, name)));
             // Trials without a recording often lack its rate too.
             let rate = rate.unwrap_or(last_rate);
             last_rate = rate;
-            let samples = take_signal(&mut value);
+            let mut returned = returned;
+            let samples = take_signal(&mut returned);
+            if let Some(word) = word {
+                let trial = self.trial_mut(number)?;
+                if trial.word.is_empty() {
+                    trial.word = word;
+                }
+            }
             self.add_recording(number, count, samples, rate, each)
         })?;
         if found {
@@ -505,6 +529,12 @@ impl Session {
         let count = |f: &dyn Fn(&&Trial) -> bool| self.trials.iter().filter(f).count();
         let without = count(&|t| t.problem.is_some());
         let unnamed = count(&|t| t.word.is_empty());
+        let sentences = count(&|t| t.word.split_whitespace().count() > 2);
+        if sentences > 0 {
+            self.warnings.push(format!(
+                "{sentences} trials are phrases or sentences. This page measures one vowel in each trial, the loudest; set the marks yourself if you mean another."
+            ));
+        }
         if without > 0 {
             self.warnings.push(match without {
                 1 => "1 trial has no usable recording.".to_string(),
@@ -575,6 +605,20 @@ impl Session {
         }
         settings
     }
+}
+
+/// The struct with `signalIn`: the element of data itself, or a field of it.
+fn audapter_output(element: &mut Value) -> Value {
+    let Value::Struct(s) = element else {
+        return Value::Skipped;
+    };
+    if !s.names.iter().any(|n| n == "signalIn") {
+        let inner = s.values.iter_mut().find(|v| v.get("signalIn").is_some());
+        if let Some(inner) = inner {
+            return std::mem::replace(inner, Value::Skipped);
+        }
+    }
+    std::mem::replace(element, Value::Skipped)
 }
 
 /// `signalIn` of one element of data, as full scale 1. Recordings may be stored as 16-bit integers.

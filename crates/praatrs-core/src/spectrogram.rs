@@ -11,7 +11,7 @@ use std::{f64::consts::PI, ops::Range};
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SpectrogramSettings {
-    /// Effective length, s; the Gaussian window itself is twice as long.
+    /// Effective length, s; the Gaussian window itself is twice as long, the others are not.
     pub window_length: f64,
     /// Hz; at most (and if 0, exactly) the Nyquist frequency.
     pub max_frequency: f64,
@@ -19,6 +19,52 @@ pub struct SpectrogramSettings {
     /// and the frequency step is a whole number of FFT bins.
     pub time_step: f64,
     pub frequency_step: f64,
+    #[serde(default)]
+    pub window_shape: WindowShape,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WindowShape {
+    Square,
+    Hamming,
+    Bartlett,
+    Welch,
+    Hanning,
+    #[default]
+    Gaussian,
+}
+
+impl WindowShape {
+    pub const ALL: [WindowShape; 6] = [
+        WindowShape::Square,
+        WindowShape::Hamming,
+        WindowShape::Bartlett,
+        WindowShape::Welch,
+        WindowShape::Hanning,
+        WindowShape::Gaussian,
+    ];
+
+    /// `n` values of a window that lasts `width` samples, before rounding. As in Praat, only the Gaussian one is
+    /// centred on the frame; the others start half a sample early and lack up to three samples at the end.
+    fn values(self, n: usize, width: f64) -> Vec<f64> {
+        let (middle, edge) = (0.5 * (n + 1) as f64, (-12f64).exp());
+        let value = |i: f64| {
+            let phase = i / width; // 0 .. 1
+            match self {
+                WindowShape::Square => 1.0,
+                WindowShape::Hamming => 0.54 - 0.46 * (2.0 * PI * phase).cos(),
+                WindowShape::Bartlett => 1.0 - (2.0 * phase - 1.0).abs(),
+                WindowShape::Welch => 1.0 - (2.0 * phase - 1.0) * (2.0 * phase - 1.0),
+                WindowShape::Hanning => 0.5 * (1.0 - (2.0 * PI * phase).cos()),
+                WindowShape::Gaussian => {
+                    let phase = (i - middle) / width; // -0.5 .. 0.5
+                    ((-48.0 * phase * phase).exp() - edge) / (1.0 - edge)
+                }
+            }
+        };
+        (1..=n).map(|i| value(i as f64)).collect()
+    }
 }
 
 impl Default for SpectrogramSettings {
@@ -28,6 +74,7 @@ impl Default for SpectrogramSettings {
             max_frequency: 5000.0,
             time_step: 0.002,
             frequency_step: 20.0,
+            window_shape: WindowShape::Gaussian,
         }
     }
 }
@@ -43,7 +90,6 @@ pub struct Spectrogram {
 /// 2 GB of results. Praat has no limit.
 const MAX_CELLS: usize = 1 << 28;
 
-/// Gaussian window, as in Praat's editor.
 pub fn analyse(sound: &Sound, settings: &SpectrogramSettings) -> Result<Spectrogram> {
     let plan = Plan::new(sound, settings)?;
     plan.frames(sound, 0..plan.time.nx)
@@ -65,6 +111,9 @@ pub fn compute(job: &[f64]) -> Result<Vec<f64>> {
         fft_size: job.count()?,
         bins_per_band: job.count()?,
         bands: job.count()?,
+        shape: *WindowShape::ALL
+            .get(job.count()?)
+            .ok_or_else(JobReader::malformed)?,
     };
     let (first_sample, channels) = (job.count()?, job.count()?);
     let samples = job.0;
@@ -107,6 +156,7 @@ pub struct Plan {
     /// Axes of the whole recording.
     pub time: Sampled,
     pub frequency: Sampled,
+    shape: WindowShape,
     half_window: usize,
     /// Length of the window in samples, before rounding.
     window_samples: f64,
@@ -122,6 +172,7 @@ impl Plan {
             max_frequency,
             time_step,
             frequency_step,
+            window_shape: shape,
         } = *settings;
         if !(window_length > 0.0 && window_length.is_finite()) {
             return Err(Error::Setting(
@@ -136,7 +187,10 @@ impl Plan {
         let axis = &sound.axis;
         let (dx, nyquist) = (axis.dx, 0.5 / axis.dx);
         let duration = axis.duration();
-        let window_duration = 2.0 * window_length;
+        let window_duration = match shape {
+            WindowShape::Gaussian => 2.0 * window_length,
+            _ => window_length,
+        };
         let half_window = ((window_duration / dx).floor() / 2.0).floor() - 1.0;
         if half_window < 1.0 {
             return Err(Error::Setting(
@@ -195,6 +249,7 @@ impl Plan {
                 dx: band,
                 x1: 0.5 * (band - bin),
             },
+            shape,
             half_window,
             window_samples: window_duration / dx,
             fft_size,
@@ -232,6 +287,7 @@ impl Plan {
             fft_size: self.fft_size,
             bins_per_band: self.bins_per_band,
             bands: self.frequency.nx,
+            shape: self.shape,
         }
     }
 
@@ -259,6 +315,7 @@ impl Plan {
             some.fft_size as f64,
             some.bins_per_band as f64,
             some.bands as f64,
+            some.shape as usize as f64,
             samples.start as f64,
             sound.channels.len() as f64,
         ];
@@ -313,6 +370,7 @@ struct Frames {
     fft_size: usize,
     bins_per_band: usize,
     bands: usize,
+    shape: WindowShape,
 }
 
 impl Frames {
@@ -326,7 +384,7 @@ impl Frames {
 
     /// `channels` hold the samples of the recording from number `offset` on.
     fn power(&self, channels: &[&[f64]], offset: usize) -> Vec<f64> {
-        let window = gaussian_window(2 * self.half_window, self.window_samples);
+        let window = self.shape.values(2 * self.half_window, self.window_samples);
         let energy: Accumulator = window.iter().map(|w| w * w).collect();
         let scale = 1.0 / energy.value() / self.bins_per_band as f64;
         let mut fft = Fftpack::new(self.fft_size);
@@ -368,16 +426,6 @@ impl Frames {
     }
 }
 
-fn gaussian_window(n: usize, width: f64) -> Vec<f64> {
-    let (middle, edge) = (0.5 * (n + 1) as f64, (-12f64).exp());
-    (1..=n)
-        .map(|i| {
-            let phase = (i as f64 - middle) / width;
-            ((-48.0 * phase * phase).exp() - edge) / (1.0 - edge)
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -390,14 +438,13 @@ mod tests {
 
     #[test]
     fn tiles_join_exactly() {
-        for settings in [
-            SpectrogramSettings::default(),
-            SpectrogramSettings {
-                window_length: 0.03,
-                time_step: 0.00317,
-                ..Default::default()
-            },
-        ] {
+        let shapes = WindowShape::ALL.map(|window_shape| SpectrogramSettings {
+            window_length: 0.03,
+            time_step: 0.00317,
+            window_shape,
+            ..Default::default()
+        });
+        for settings in [SpectrogramSettings::default()].into_iter().chain(shapes) {
             for channels in [1, 2] {
                 let sound = noise(channels, 6000);
                 let whole = analyse(&sound, &settings).unwrap();
@@ -460,6 +507,7 @@ mod tests {
                 for step in [f64::NAN, -1.0, 0.0, 1e-300, 0.01, 1e300] {
                     for max_frequency in [f64::NAN, -1.0, 1e-300, 10.0, 5000.0, 1e300] {
                         let settings = SpectrogramSettings {
+                            window_shape: WindowShape::Gaussian,
                             window_length,
                             max_frequency,
                             time_step: step,

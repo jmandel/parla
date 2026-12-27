@@ -24,6 +24,40 @@ pub struct FormantSettings {
     /// Effective length; the Gaussian window itself is twice as long.
     pub window_length: f64,
     pub pre_emphasis_from: f64,
+    /// `None` = the formants of each frame are numbered from low to high.
+    #[serde(default)]
+    pub tracking: Option<Tracking>,
+}
+
+/// Praat's "Track": the formants that together stay closest to the reference frequencies, are narrow, and change
+/// little from frame to frame.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Tracking {
+    /// 1 to 5.
+    pub tracks: usize,
+    /// Hz; the first `tracks` are used.
+    pub references: [f64; MAX_TRACKS],
+    /// Per kHz from the reference.
+    pub frequency_cost: f64,
+    /// Times bandwidth / frequency.
+    pub bandwidth_cost: f64,
+    /// Per octave from the previous frame.
+    pub transition_cost: f64,
+}
+
+pub const MAX_TRACKS: usize = 5;
+
+impl Default for Tracking {
+    fn default() -> Self {
+        Tracking {
+            tracks: 3,
+            references: [550.0, 1650.0, 2750.0, 3850.0, 4950.0],
+            frequency_cost: 1.0,
+            bandwidth_cost: 1.0,
+            transition_cost: 1.0,
+        }
+    }
 }
 
 impl Default for FormantSettings {
@@ -34,6 +68,7 @@ impl Default for FormantSettings {
             ceiling: 5500.0,
             window_length: 0.025,
             pre_emphasis_from: 50.0,
+            tracking: None,
         }
     }
 }
@@ -77,7 +112,7 @@ const FRAMES_PER_PIECE: usize = 128;
 pub fn analyse(sound: &Sound, settings: &FormantSettings) -> Result<Formant> {
     let plan = Plan::new(sound, settings)?;
     let frames = plan.all_frames(|_| true)?.pop();
-    Ok(Formant {
+    plan.tracked(Formant {
         axis: plan.axis,
         frames: frames.unwrap_or_default(),
     })
@@ -130,7 +165,7 @@ pub fn compute(job: &[f64]) -> Result<Vec<f64>> {
 
 /// The analysis with several numbers of poles, for about the price of the root finding: element `k` equals `analyse`
 /// with `max_formants` = `poles[k] / 2`, whatever `settings.max_formants` is. Frames at times that are not `wanted`
-/// are left empty, with intensity 0. An order that `analyse` refuses gives the same error.
+/// are left empty, with intensity 0. An order that `analyse` refuses gives the same error. Without tracking.
 pub fn analyse_orders(
     sound: &Sound,
     settings: &FormantSettings,
@@ -168,6 +203,7 @@ pub struct Plan {
     frames: Frames,
     /// Resampled, pre-emphasised, and averaged over the channels.
     samples: Vec<f64>,
+    tracking: Option<Tracking>,
 }
 
 impl Plan {
@@ -261,6 +297,7 @@ impl Plan {
                 poles: poles.to_vec(),
             },
             samples: sound.channels.swap_remove(0),
+            tracking: settings.tracking,
         })
     }
 
@@ -322,10 +359,17 @@ impl Plan {
                 })
                 .collect(),
         };
-        Ok(Formant {
+        self.tracked(Formant {
             axis: self.axis,
             frames: values.map(frame).collect(),
         })
+    }
+
+    fn tracked(&self, formant: Formant) -> Result<Formant> {
+        match &self.tracking {
+            Some(tracking) => formant.track(tracking),
+            None => Ok(formant),
+        }
     }
 
     /// For each number of poles, all frames.
@@ -651,26 +695,38 @@ impl Formant {
         self.frequencies(n).quantile(from, to, q)
     }
 
-    /// `Formant_tracker`: the `tracks` formants per frame that together stay closest to the reference
-    /// frequencies (cost per kHz), are narrow, and change little from frame to frame (cost per octave).
-    pub fn track(
-        &self,
-        tracks: usize,
-        reference_hz: &[f64],
-        frequency_cost: f64,
-        bandwidth_cost: f64,
-        transition_cost: f64,
-    ) -> Result<Formant> {
-        if !(1..=5).contains(&tracks) || reference_hz.len() < tracks {
+    /// `Formant_tracker`. Refuses what Praat refuses, and numbers of combinations that would take minutes.
+    pub fn track(&self, tracking: &Tracking) -> Result<Formant> {
+        let Tracking {
+            tracks,
+            references,
+            frequency_cost,
+            bandwidth_cost,
+            transition_cost,
+        } = *tracking;
+        if !(1..=MAX_TRACKS).contains(&tracks) {
+            return Err(Error::Setting(format!(
+                "The number of tracks should be from 1 to {MAX_TRACKS}."
+            )));
+        }
+        let costs = [frequency_cost, bandwidth_cost, transition_cost];
+        if !references.iter().chain(&costs).all(|x| x.is_finite()) {
             return Err(Error::Setting(
-                "There should be 1 to 5 tracks, with a reference frequency for each.".into(),
+                "The reference frequencies and the costs of tracking should be numbers.".into(),
             ));
         }
         let counts = self.frames.iter().map(|f| f.formants.len());
         let (fewest, most) = (counts.clone().min().unwrap_or(0), counts.max().unwrap_or(0));
         if tracks > fewest {
             return Err(Error::Analysis(format!(
-                "Cannot follow {tracks} formants: some moments have only {fewest}."
+                "{tracks} formants cannot be tracked: every frame should have at least that many, but some have only {fewest}."
+            )));
+        }
+        // All pairs of choices are compared in every frame.
+        let choices = (0..tracks).fold(1.0, |n, k| n * (most - k) as f64 / (k + 1) as f64);
+        if choices * choices * self.frames.len() as f64 > 1e10 {
+            return Err(Error::Setting(format!(
+                "Tracking {tracks} of up to {most} formants would take too long: choose fewer tracks or fewer formants."
             )));
         }
         let choices = combinations(most, tracks);
@@ -678,7 +734,7 @@ impl Formant {
         let local_cost = |frame: &FormantFrame, choice: &[usize]| -> f64 {
             choice
                 .iter()
-                .zip(reference_hz)
+                .zip(&references)
                 .map(|(&c, reference)| {
                     frame.formants.get(c).map_or(absent, |f| {
                         frequency_cost / 1000.0 * (f.frequency - reference).abs()
@@ -817,7 +873,7 @@ mod tests {
                                 assert_eq!(formant.frames.len(), formant.axis.nx);
                                 formant.mean(1, 0.0, 0.0);
                                 formant.quantile(0, 0.0, 0.0, 0.5);
-                                let _ = formant.track(3, &[500.0; 3], 1.0, 1.0, 1.0);
+                                let _ = formant.track(&Tracking::default());
                             }
                         }
                     }

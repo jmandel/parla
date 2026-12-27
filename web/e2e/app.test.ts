@@ -115,6 +115,97 @@ describe("analyze", () => {
     await page.locator(".settings summary", { hasText: "Formants" }).click();
     expect(await page.getByLabel("Formant ceiling").inputValue()).toBe("8000");
   }, 30_000);
+
+  test("work saved when the fit method of CPPS was a check box opens with the same method", async () => {
+    const { page } = await opened("voice_low.wav");
+    const cpps = await value(page, "CPPS");
+    await page.waitForTimeout(700);
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const r = indexedDB.open("praatrs", 1);
+          r.onsuccess = () => {
+            const t = r.result.transaction("work", "readwrite");
+            const all = t.objectStore("work").getAll();
+            all.onsuccess = () => {
+              const [work] = all.result;
+              const { fit, interpolation, ...rest } = work.doc.settings.cpps;
+              work.doc.settings.cpps = { ...rest, robustFit: false };
+              t.objectStore("work").put(work);
+            };
+            t.oncomplete = () => done();
+          };
+        }),
+    );
+    await page.reload();
+    await settled(page);
+    await openSettings(page);
+    await page.locator(".settings summary", { hasText: "CPPS" }).click();
+    const fit = page.getByLabel("Fit method");
+    expect(await fit.inputValue()).toBe("leastSquares");
+    expect(await page.getByLabel("Peak interpolation").inputValue()).toBe("parabolic");
+    expect(await value(page, "CPPS")).not.toBe(cpps);
+    await fit.selectOption({ label: "Robust slow" });
+    await settled(page);
+    expect(await value(page, "CPPS")).toBe(cpps);
+  }, 30_000);
+});
+
+describe("tracking, window shapes and the long-term average", () => {
+  test("tracked formants are lines, and only they are measured; silence is refused with the reason", async () => {
+    const { page, problems } = await opened("sentence_female.wav");
+    const before = await page.locator(".values.columns tbody").innerText();
+    await openSettings(page);
+    await page.locator(".settings summary", { hasText: "Formants" }).click();
+    expect(await page.getByLabel("Reference F1").count()).toBe(0);
+    await page.getByLabel("Tracks").selectOption("3");
+    await page.waitForFunction(() => /F4\s*–/.test(document.querySelector<HTMLElement>(".values.columns tbody")!.innerText));
+    await settled(page);
+    expect(await page.getByLabel("Reference F3").inputValue()).toBe("2750");
+    expect(await page.getByLabel("Reference F4").count()).toBe(0);
+    expect(text((await exportItem(page, "Formant tracks")).bytes).split("\r\n")[0]).toContain("time_s,f1_hz,b1_hz,f2_hz,b2_hz,f3_hz,b3_hz");
+    await page.getByRole("button", { name: "Undo" }).click();
+    await page.waitForFunction((b) => document.querySelector<HTMLElement>(".values.columns tbody")!.innerText === b, before);
+    expect(problems).toEqual([]);
+
+    const quiet = await opened("silence.wav");
+    await openSettings(quiet.page);
+    await quiet.page.locator(".settings summary", { hasText: "Formants" }).click();
+    await quiet.page.getByLabel("Tracks").selectOption("3");
+    await quiet.page.locator(".track-error").waitFor();
+    expect(await quiet.page.locator(".track-error").innerText()).toContain("tracked");
+  }, 40_000);
+
+  test("each window shape gives another picture", async () => {
+    const { page, problems } = await opened("voice_low.wav");
+    for (const layer of ["Pitch", "Formants"]) await page.getByLabel(layer, { exact: true }).uncheck();
+    await openSettings(page);
+    await page.locator(".settings summary", { hasText: "Spectrogram" }).click();
+    const shapes = await page.getByLabel("Window shape").locator("option").allInnerTexts();
+    expect(shapes).toEqual(["Gaussian", "Square", "Hamming", "Bartlett", "Welch", "Hanning"]);
+    const pictures = new Set<string>();
+    for (const shape of shapes) {
+      await page.getByLabel("Window shape").selectOption({ label: shape });
+      await page.waitForTimeout(700);
+      pictures.add(await page.locator(".spectrogram-track canvas").first().evaluate((c: HTMLCanvasElement) => c.toDataURL()));
+    }
+    expect(pictures.size).toBe(6);
+    expect(problems).toEqual([]);
+  }, 40_000);
+
+  test("the long-term average has bands of the chosen width", async () => {
+    const { page } = await opened("voice_low.wav");
+    await page.locator(".measurements summary", { hasText: "Spectrum" }).click();
+    const bands = async () => text((await exportItem(page, "Long-term average")).bytes).trim().split("\r\n").length - 1;
+    await page.getByLabel("Type", { exact: true }).selectOption({ label: "Long-term average" });
+    await page.getByRole("img", { name: /^Long-term average/ }).waitFor();
+    expect(await bands()).toBe(221);
+    await page.getByLabel("Bandwidth", { exact: true }).fill("441");
+    await page.getByLabel("Bandwidth", { exact: true }).press("Enter");
+    await page.waitForTimeout(500);
+    expect(await bands()).toBe(50);
+    expect(await page.getByRole("rowheader", { name: "Skewness" }).count()).toBe(0);
+  }, 40_000);
 });
 
 describe("annotation", () => {
@@ -634,6 +725,7 @@ describe("offline", () => {
     await ready(page);
     own.stop();
     await page.reload();
+    expect(await page.locator('link[rel="icon"]').getAttribute("href")).toStartWith("data:image/svg+xml");
     await page.getByRole("button", { name: /^Sentence, woman/ }).click();
     await settled(page);
     expect(await page.locator(".tier").count()).toBe(2);
@@ -763,6 +855,17 @@ describe("small screens", () => {
     const heights = await page.locator('[role="menuitemcheckbox"] .text').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().height));
     expect(new Set(heights).size).toBe(1);
     await page.keyboard.press("Escape");
+    // With the most fields that Settings and Spectrum can show.
+    await openSettings(page);
+    await page.locator(".settings summary", { hasText: "Formants" }).tap();
+    await page.getByLabel("Tracks").selectOption("5");
+    await page.locator(".settings summary", { hasText: "Spectrogram" }).tap();
+    await page.locator(".measurements summary", { hasText: "Spectrum" }).tap();
+    await page.getByLabel("Type", { exact: true }).selectOption("average");
+    await page.waitForTimeout(500);
+    expect(await wide()).toEqual([]);
+    await page.getByLabel("Tracks").selectOption("0");
+    await page.locator(".content").evaluate((e) => e.scrollTo(0, 0));
     await page.locator("#tracks").tap();
     await page.getByRole("button", { name: "Add tier" }).tap();
     await page.getByRole("menuitem", { name: "Interval tier" }).tap();

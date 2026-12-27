@@ -1,5 +1,7 @@
 //! Glottal pulses: `PointProcess.cpp`, `Pitch_to_PointProcess.cpp` (Paul Boersma).
 use crate::{
+    correlation::Correlation,
+    pair::Pair,
     pitch::{Pitch, PitchUnit},
     Sound,
 };
@@ -221,6 +223,7 @@ pub fn from_sound_and_pitch(sound: &Sound, pitch: &Pitch) -> Pulses {
     }
     let f0_at = |t| pitch.value_at_time(t, PitchUnit::Hertz, true);
     let global_peak = absolute_extremum(sound);
+    let mut transforms = Transforms::default();
     let mut added_right = f64::NEG_INFINITY;
     let mut t = pitch.axis.xmin;
     while let Some((left, right)) = voiced_interval_after(pitch, t) {
@@ -234,7 +237,14 @@ pub fn from_sound_and_pitch(sound: &Sound, pitch: &Pitch) -> Pulses {
 
         let mut time = start;
         while let Some(f0) = f0_at(time) {
-            let best = best_correlation(sound, time, 1.0 / f0, time - 1.25 / f0, time - 0.8 / f0);
+            let best = best_correlation(
+                sound,
+                &mut transforms,
+                time,
+                1.0 / f0,
+                time - 1.25 / f0,
+                time - 0.8 / f0,
+            );
             time = best.time.unwrap_or(time - 1.0 / f0);
             // Do not fill a short stretch twice that was originally voiceless.
             let is_new = time - added_right > 0.8 / f0;
@@ -254,7 +264,14 @@ pub fn from_sound_and_pitch(sound: &Sound, pitch: &Pitch) -> Pulses {
 
         let mut time = start;
         while let Some(f0) = f0_at(time) {
-            let best = best_correlation(sound, time, 1.0 / f0, time + 0.8 / f0, time + 1.25 / f0);
+            let best = best_correlation(
+                sound,
+                &mut transforms,
+                time,
+                1.0 / f0,
+                time + 0.8 / f0,
+                time + 1.25 / f0,
+            );
             time = best.time.unwrap_or(time + 1.0 / f0);
             if time > right {
                 if best.correlation > 0.7 && best.peak > 0.023333 * global_peak {
@@ -361,7 +378,14 @@ struct Match {
 
 /// `Sound_findMaximumCorrelation`: when, between `from` and `to`, does the signal most resemble
 /// itself in a window around `t`?
-fn best_correlation(sound: &Sound, t: f64, window: f64, from: f64, to: f64) -> Match {
+fn best_correlation(
+    sound: &Sound,
+    transforms: &mut Transforms,
+    t: f64,
+    window: f64,
+    from: f64,
+    to: f64,
+) -> Match {
     let axis = &sound.axis;
     let half = 0.5 * window;
     let begin = axis.nearest_index(t - half);
@@ -372,7 +396,7 @@ fn best_correlation(sound: &Sound, t: f64, window: f64, from: f64, to: f64) -> M
     // The highest local maximum. Quick estimates tell where it is, unless there are two that they
     // cannot tell apart; that happens in a constant signal, where it must be the first.
     let exact = |other| correlate(sound, begin, end, other).0;
-    let estimate = Estimator::new(sound, begin, end, first_lag, last_lag);
+    let estimate = Estimator::new(sound, transforms, begin, end, first_lag, last_lag);
     let candidate = highest_maximum(first_lag..=last_lag, |other| estimate.at(other), UNCERTAIN);
     let top = match candidate {
         Highest::At(lag) => Some(lag),
@@ -383,13 +407,14 @@ fn best_correlation(sound: &Sound, t: f64, window: f64, from: f64, to: f64) -> M
         },
     };
     let mut position = top.map_or(0.0, |lag| lag as f64);
-    // As in Praat, the peak is that of the stretch one sample after the best one.
-    let peak = top.map_or(0.0, |lag| correlate(sound, begin, end, lag + 1).1);
     let value = |lag| if lag < first_lag { 0.0 } else { exact(lag) };
-    let best = top.map_or((f64::NAN, -1.0, f64::NAN), |lag| {
-        (value(lag - 1), value(lag), value(lag + 1))
+    let best = top.map_or((f64::NAN, -1.0, f64::NAN, 0.0), |lag| {
+        // As in Praat, the peak is that of the stretch one sample after the best one.
+        let (right, peak) = correlate(sound, begin, end, lag + 1);
+        let right = if lag + 1 < first_lag { 0.0 } else { right };
+        (value(lag - 1), value(lag), right, peak)
     });
-    let (left, mut correlation, right) = best;
+    let (left, mut correlation, right, peak) = best;
     if correlation <= -1.0 {
         return Match {
             time: None,
@@ -463,19 +488,69 @@ fn highest_maximum(
     }
 }
 
+/// Correlation transforms by length, kept for the next pulse, and room for what they correlate.
+#[derive(Default)]
+struct Transforms {
+    kept: Vec<(usize, Correlation)>,
+    segments: Vec<[Vec<f64>; 2]>,
+}
+
+impl Transforms {
+    /// Sums of products of samples `begin..=end` with the stretches that start at `first..=last`, or `None` if it is
+    /// quicker to add them up one by one.
+    fn products(
+        &mut self,
+        sound: &Sound,
+        begin: isize,
+        end: isize,
+        first: isize,
+        last: isize,
+    ) -> Option<Vec<f64>> {
+        let window = usize::try_from(end - begin + 1).ok()?;
+        let lags = usize::try_from(last - first + 1).ok()?;
+        let n = (window + lags).max(8).next_power_of_two();
+        if window * lags < 30 * n {
+            return None;
+        }
+        let place = self.kept.iter().position(|(length, _)| *length == n);
+        let place = place.unwrap_or_else(|| {
+            self.kept.push((n, Correlation::new(n)));
+            self.kept.len() - 1
+        });
+        let count = sound.channels.len();
+        self.segments.resize_with(count, Default::default);
+        for (channel, [own, others]) in sound.channels.iter().zip(&mut self.segments) {
+            // Zeros outside the sound leave those pairs of samples out.
+            let sample = |i: isize| usize::try_from(i).ok().and_then(|i| channel.get(i));
+            let copy = |to: &mut Vec<f64>, from: isize, length: usize| {
+                to.clear();
+                to.extend(
+                    (from..)
+                        .take(length)
+                        .map(|i| sample(i).copied().unwrap_or(0.0)),
+                );
+            };
+            copy(own, begin, window);
+            copy(others, first, window + lags - 1);
+        }
+        let pairs = self.segments.iter().map(|[a, b]| (&a[..], &b[..]));
+        let products = self.kept[place].1.cross(pairs);
+        Some(products[..lags].iter().map(|x| x / n as f64).collect())
+    }
+}
+
 /// Correlations of samples `begin..=end` with equally long stretches of the same sound, as
 /// `correlate` but quickly, from running sums of squares.
 struct Estimator<'a> {
-    channels: Vec<Pair<'a>>,
+    sound: &'a Sound,
+    /// For each channel: of the samples `begin..=end`, and of the others.
+    energies: Vec<[RunningEnergy; 2]>,
+    /// Of all the others, in all channels.
+    total: f64,
     begin: isize,
     end: isize,
-    nx: isize,
-}
-
-struct Pair<'a> {
-    samples: &'a [f64],
-    own: RunningEnergy,
-    others: RunningEnergy,
+    first: isize,
+    products: Option<Vec<f64>>,
 }
 
 struct RunningEnergy {
@@ -489,7 +564,8 @@ impl RunningEnergy {
         let start = start.clamp(0, samples.len() as isize) as usize;
         let end = end.clamp(start as isize, samples.len() as isize) as usize;
         let mut sum = 0.0;
-        let mut sums = vec![0.0];
+        let mut sums = Vec::with_capacity(end - start + 1);
+        sums.push(0.0);
         sums.extend(samples[start..end].iter().map(|x| {
             sum += x * x;
             sum
@@ -503,25 +579,42 @@ impl RunningEnergy {
 }
 
 impl<'a> Estimator<'a> {
-    fn new(sound: &'a Sound, begin: isize, end: isize, first: isize, last: isize) -> Self {
-        let channels = sound.channels.iter().map(|samples| Pair {
-            samples,
-            own: RunningEnergy::new(samples, begin, end + 1),
-            others: RunningEnergy::new(samples, first, last + end - begin + 1),
-        });
+    fn new(
+        sound: &'a Sound,
+        transforms: &mut Transforms,
+        begin: isize,
+        end: isize,
+        first: isize,
+        last: isize,
+    ) -> Self {
+        let energies: Vec<[RunningEnergy; 2]> = sound
+            .channels
+            .iter()
+            .map(|samples| {
+                [
+                    RunningEnergy::new(samples, begin, end + 1),
+                    RunningEnergy::new(samples, first, last + end - begin + 1),
+                ]
+            })
+            .collect();
+        let all = |[_, others]: &[RunningEnergy; 2]| others.sums.last().copied();
         Estimator {
-            channels: channels.collect(),
+            sound,
+            total: energies.iter().filter_map(all).sum(),
+            energies,
             begin,
             end,
-            nx: sound.axis.nx as isize,
+            first,
+            products: transforms.products(sound, begin, end, first, last),
         }
     }
 
     /// The parts of both stretches for which there are samples in both.
     fn stretches(&self, other: isize) -> Option<(Range<usize>, Range<usize>)> {
+        let nx = self.sound.axis.nx as isize;
         let shift = other - self.begin;
         let lo = self.begin.max(-shift).max(0);
-        let hi = (self.end + 1).min(self.nx).min(self.nx - shift);
+        let hi = (self.end + 1).min(nx).min(nx - shift);
         (lo < hi).then(|| {
             (
                 lo as usize..hi as usize,
@@ -535,20 +628,28 @@ impl<'a> Estimator<'a> {
         let Some((own, others)) = self.stretches(other) else {
             return 0.0;
         };
-        let (mut norm1, mut norm2, mut product) = (0.0, 0.0, 0.0);
-        for channel in &self.channels {
-            norm1 += channel.own.of(&own);
-            norm2 += channel.others.of(&others);
-            product += dot(
-                &channel.samples[own.clone()],
-                &channel.samples[others.clone()],
-            );
+        let (mut norm1, mut norm2) = (0.0, 0.0);
+        for [first, second] in &self.energies {
+            norm1 += first.of(&own);
+            norm2 += second.of(&others);
+        }
+        // Beside much louder samples, rounding errors from those would be too large for a soft stretch.
+        if norm2 < 1e-5 * self.total {
+            return correlate(self.sound, self.begin, self.end, other).0;
         }
         if norm1 == 0.0 || norm2 == 0.0 {
-            0.0
-        } else {
-            product / f64::sqrt(norm1 * norm2)
+            return 0.0;
         }
+        let product = match &self.products {
+            Some(products) => products[(other - self.first) as usize],
+            None => {
+                let channels = self.sound.channels.iter();
+                channels
+                    .map(|c| dot(&c[own.clone()], &c[others.clone()]))
+                    .sum()
+            }
+        };
+        product / f64::sqrt(norm1 * norm2)
     }
 }
 
@@ -596,17 +697,19 @@ fn correlate(sound: &Sound, begin: isize, end: isize, other: isize) -> (f64, f64
     }
 }
 
-/// Four parallel sums, so that the compiler can vectorise.
+/// Eight parallel sums, two in each `Pair`.
 fn dot(a: &[f64], b: &[f64]) -> f64 {
-    let mut sums = [0.0; 4];
-    let ((a4, a_rest), (b4, b_rest)) = (a.as_chunks::<4>(), b.as_chunks::<4>());
-    for (x, y) in a4.iter().zip(b4) {
-        for k in 0..4 {
-            sums[k] += x[k] * y[k];
+    let mut sums = [Pair::default(); 4];
+    let ((a8, a_rest), (b8, b_rest)) = (a.as_chunks::<8>(), b.as_chunks::<8>());
+    for (x, y) in a8.iter().zip(b8) {
+        for (k, sum) in sums.iter_mut().enumerate() {
+            let two = |x: &[f64; 8]| Pair::new(x[2 * k], x[2 * k + 1]);
+            *sum = *sum + two(x) * two(y);
         }
     }
+    let sum = (sums[0] + sums[1]) + (sums[2] + sums[3]);
     let rest: f64 = a_rest.iter().zip(b_rest).map(|(x, y)| x * y).sum();
-    sums.iter().sum::<f64>() + rest
+    sum.first() + sum.second() + rest
 }
 
 #[cfg(test)]
@@ -615,7 +718,7 @@ mod tests {
 
     #[test]
     fn estimates_find_the_same_lag_as_exact_correlations() {
-        let signals: [fn(usize) -> f64; 5] = [
+        let signals: [fn(usize) -> f64; 6] = [
             |i| (i as f64 * 0.05).sin() + 0.3 * (i as f64 * 0.151).sin(),
             |i| ((i * i % 7919) as f64 * 0.37).sin(),
             |_| 0.01,
@@ -627,13 +730,24 @@ mod tests {
                 }
             },
             |i| [1.0, -1.0, 0.5, 0.0][i % 4],
+            // A loud sound after a soft one.
+            |i| (i as f64 * 0.05).sin() * if i < 1000 { 1e-6 } else { 1.0 },
         ];
-        for signal in signals {
+        let mut transforms = Transforms::default();
+        for (signal, length) in signals.into_iter().flat_map(|s| [(s, 160), (s, 500)]) {
             let sound = Sound::new(8000.0, vec![(0..3000).map(signal).collect()]);
             for begin in (-50..3050).step_by(37) {
-                let (end, lags) = (begin + 160, begin - 250..=begin - 120);
+                let shortest = length * 3 / 4;
+                let (end, lags) = (begin + length, begin - 5 * length / 4..=begin - shortest);
                 let exact = |lag| correlate(&sound, begin, end, lag).0;
-                let estimate = Estimator::new(&sound, begin, end, *lags.start(), *lags.end());
+                let estimate = Estimator::new(
+                    &sound,
+                    &mut transforms,
+                    begin,
+                    end,
+                    *lags.start(),
+                    *lags.end(),
+                );
                 for lag in lags.clone() {
                     assert!((estimate.at(lag) - exact(lag)).abs() < 0.01 * UNCERTAIN);
                 }

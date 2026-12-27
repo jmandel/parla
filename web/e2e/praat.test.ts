@@ -95,6 +95,8 @@ interface Case {
   file: string;
   range?: [string, string];
   change?: (page: Page) => Promise<void>;
+  /** Must be in the script. */
+  commands?: string[];
 }
 const setting = async (page: Page, group: string, label: string, value: string) => {
   await openSettings(page);
@@ -108,31 +110,67 @@ const setting = async (page: Page, group: string, label: string, value: string) 
     await input.press("Enter");
   }
 };
+/** The long-term average spectrum, whose bandwidth is in the panel. */
+async function average(page: Page, bandwidth?: string): Promise<void> {
+  await page.locator(".measurements summary", { hasText: "Spectrum" }).click();
+  await page.getByLabel("Type", { exact: true }).selectOption({ label: "Long-term average" });
+  if (!bandwidth) return;
+  await page.getByLabel("Bandwidth", { exact: true }).fill(bandwidth);
+  await page.getByLabel("Bandwidth", { exact: true }).press("Enter");
+}
+
 const CASES: Case[] = [
   { file: "sentence_male.wav" },
   { file: "sentence_male.wav", range: ["0.9", "2.4"] },
   { file: "sentence_female.wav" },
-  { file: "voice_low.wav", range: ["0.2", "0.8"], change: (page) => setting(page, "CPPS", "Robust fit", "off") },
+  {
+    file: "sentence_female.wav",
+    range: ["0.5", "1.5"],
+    commands: ["Track: 3, 550, 1650, 2750, 3850, 4950, 1, 1, 1", "To Ltas: 100", '"Hanning (sine-squared)"'],
+    change: async (page) => {
+      await setting(page, "CPPS", "Fit method", "Least squares");
+      await setting(page, "Formants", "Tracks", "3");
+      await setting(page, "Spectrogram", "Window shape", "Hanning");
+      await average(page);
+    },
+  },
+  { file: "voice_low.wav", range: ["0.2", "0.8"], change: (page) => setting(page, "CPPS", "Fit method", "Robust") },
+  {
+    file: "sentence_female.wav",
+    range: ["0.5", "2.1"],
+    change: async (page) => {
+      await setting(page, "CPPS", "Fit method", "Robust (Siegel)");
+      await setting(page, "CPPS", "Peak interpolation", "None");
+    },
+  },
   {
     file: "voice_high.wav",
     range: ["0.3", "1.3"],
+    commands: ["Track: 2, 700, 1900, 2750, 3850, 4950, 0.5, 1, 3", "To Ltas: 250"],
     change: async (page) => {
       await setting(page, "Pitch", "Method", "Raw cross-correlation");
       await setting(page, "Pitch", "Pitch floor", "100");
       await setting(page, "Pitch", "Octave cost", "0.02");
       await page.getByLabel("Speaker").selectOption({ label: "Child" });
       await setting(page, "Formants", "Window length", "0.03");
+      await setting(page, "Formants", "Tracks", "2");
+      await setting(page, "Formants", "Reference F1", "700");
+      await setting(page, "Formants", "Reference F2", "1900");
+      await setting(page, "Formants", "Frequency cost per kHz", "0.5");
+      await setting(page, "Formants", "Transition cost per octave", "3");
+      await average(page, "250");
       await setting(page, "Intensity", "Pitch floor", "150");
       await setting(page, "Harmonicity", "Method", "Autocorrelation");
       await setting(page, "Harmonicity", "Periods per window", "4.5");
       await setting(page, "CPPS", "Trend line", "Exponential decay");
-      await setting(page, "CPPS", "Robust fit", "off");
+      await setting(page, "CPPS", "Fit method", "Least squares");
+      await setting(page, "CPPS", "Peak interpolation", "Sinc70");
       await setting(page, "Voice quality", "Pitch floor", "90");
     },
   },
 ];
 
-for (const { file, range, change } of CASES) {
+for (const { file, range, change, commands } of CASES) {
   test.skipIf(!PRAAT)(`${file}${range ? ` ${range.join("-")} s` : ""}${change ? ", changed settings" : ""}`, async () => {
     const { page } = await open(browser, site.url);
     await openFiles(page, file);
@@ -149,6 +187,9 @@ for (const { file, range, change } of CASES) {
     const ours = Object.fromEntries(head!.map((h, i) => [h, row![i]!]));
     await Bun.write(join(folder, "script.praat"), await exported(page, "Praat script"));
     await copyFile(join(AUDIO, file), join(folder, file));
+    const script = await Bun.file(join(folder, "script.praat")).text();
+    // What the case switches on has to be in the script, or nothing of it is compared.
+    for (const command of commands ?? []) expect(script).toContain(command);
     const run = Bun.spawnSync([PRAAT!, "--no-pref-files", "--no-plugins", "--run", join(folder, "script.praat")], { timeout: 60_000 });
     expect(run.stderr.toString()).toBe("");
     const lines = run.stdout.toString().split("\n");
@@ -166,10 +207,11 @@ for (const { file, range, change } of CASES) {
         continue;
       }
       let [difference, tolerance] = [Math.abs(Number(ours[id]) - Number(praat)), 1e-6];
-      if (id === "cpps_db") {
-        // Praat's own robust fit is not repeatable (see parity/scripts/measure_cepstrum.praat).
-        tolerance = change ? 1e-4 : 0.6;
-        if (!change) compared--;
+      const unsteady = id === "cpps_db" && !change;
+      if (unsteady) {
+        // With its standard fit, "Robust slow", Praat does not repeat its value (see parity/scripts/cepstrum_settings.praat).
+        tolerance = 0.6;
+        compared--;
       } else if (id === "harmonicity_without_silence_db") tolerance = 1e-5;
       else if (id.endsWith("_hz")) {
         // Relative; standard deviations relative to the mean, whose error they inherit.
@@ -177,7 +219,7 @@ for (const { file, range, change } of CASES) {
         difference /= Number(ours[mean]);
         if (id.startsWith("b")) tolerance = 1e-5;
       }
-      if (id !== "cpps_db" && difference > worst.difference) worst = { id, difference, ours: ours[id]!, praat };
+      if (!unsteady && difference > worst.difference) worst = { id, difference, ours: ours[id]!, praat };
       expect([id, difference <= tolerance || difference]).toEqual([id, true]);
     }
     for (const [id, [name, factor, tolerance]] of Object.entries(REPORT)) {
@@ -187,6 +229,23 @@ for (const { file, range, change } of CASES) {
         const difference = Math.abs(Number(ours[id]) * factor - parseFloat(praat));
         expect([id, difference <= tolerance || difference]).toEqual([id, true]);
       }
+    }
+    if (await page.getByLabel("Bandwidth", { exact: true }).count()) {
+      const praat = lines.flatMap((l) => {
+        const [, frequency, level] = /^Long-term average at ([\d.]+) Hz \(dB\/Hz\)\t(\S+)$/.exec(l) ?? [];
+        return level ? [[Number(frequency), Number(level)]] : [];
+      });
+      const own = (await exported(page, "Long-term average")).trim().split("\r\n").slice(1).map((l) => l.split(",").map(Number));
+      expect(own.length).toBe(praat.length);
+      expect(own.length).toBeGreaterThan(20);
+      const loudest = Math.max(...praat.map(([, level]) => level!));
+      let most = 0;
+      own.forEach(([frequency, level], i) => {
+        expect(frequency).toBeCloseTo(praat[i]![0]!, 6);
+        if (praat[i]![1]! > loudest - 100) most = Math.max(most, Math.abs(level! - praat[i]![1]!));
+      });
+      expect(most).toBeLessThan(1e-6);
+      console.log(`${file}: long-term average, largest difference ${most.toExponential(1)} dB in ${own.length} bands`);
     }
     console.log(`${file}${range ? ` ${range.join("-")} s` : ""}: largest difference ${worst.difference.toExponential(1)} (${worst.id}: ${worst.ours}, Praat ${worst.praat}) of ${compared} full-precision values${left ? `; formants left out: ${left} frames are arbitrary in Praat` : ""}`);
   }, 40_000);

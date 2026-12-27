@@ -7,8 +7,10 @@ mod common;
 use common::{expected, read_wav, recordings, Arbitrary, Check, Line};
 use praatrs_core::{
     cepstrum::{
-        compute, cpps, highest_peak, peaks, power_cepstrogram, CppsSettings, Plan, TrendLine,
+        compute, cpps, highest_peak, peaks, power_cepstrogram, CppsSettings, Plan, TrendFit,
+        TrendLine,
     },
+    interpolate::PeakInterpolation,
     Sampled,
 };
 
@@ -96,7 +98,19 @@ fn with_prominence_settings(settings: CppsSettings, v: &[f64]) -> CppsSettings {
         } else {
             TrendLine::ExponentialDecay
         },
-        robust_fit: v[8] == 1.0,
+        fit: [
+            TrendFit::Robust,
+            TrendFit::LeastSquares,
+            TrendFit::RobustSlow,
+            TrendFit::RobustSiegel,
+        ][v[8] as usize],
+        interpolation: [
+            PeakInterpolation::None,
+            PeakInterpolation::Parabolic,
+            PeakInterpolation::Cubic,
+            PeakInterpolation::Sinc70,
+            PeakInterpolation::Sinc700,
+        ][v[9] as usize],
         ..settings
     }
 }
@@ -108,10 +122,10 @@ fn cpps_agrees() {
         if lines[1].key == "too_short" {
             assert!(cpps(&sound, &settings).is_err());
         }
-        for line in lines.iter().filter(|l| l.key == "cpps") {
+        for line in lines.iter().filter(|l| l.key == "cpps" || l.key == "mean") {
             let settings = with_prominence_settings(settings, &line.values);
             let ours = cpps(&sound, &settings).unwrap();
-            mean.absolute(ours, line.values[9], || format!("{name} {settings:?}"));
+            mean.absolute(ours, line.values[10], || format!("{name} {settings:?}"));
         }
     }
     Check::finish_all([mean]);
@@ -147,8 +161,8 @@ fn frames_agree() {
             let place = || {
                 let s = &settings;
                 format!(
-                    "{name}, averaging {} s and {} s, {:?}, robust {}, frame {}",
-                    s.time_averaging, s.quefrency_averaging, s.trend, s.robust_fit, v[0]
+                    "{name}, averaging {} s and {} s, {:?}, {:?}, frame {}",
+                    s.time_averaging, s.quefrency_averaging, s.trend, s.fit, v[0]
                 )
             };
             let (axis, frames) = frames.as_ref().unwrap();
@@ -194,7 +208,12 @@ fn ties_between_peaks_agree() {
             .iter()
             .map(|x| 10.0 * (10.0_f64.powf(x / 10.0) + 1e-30).log10())
             .collect();
-        let ours = highest_peak(&axis, &db, 1.0 / 5.0, 1.0 / 0.5);
+        let ours = highest_peak(
+            &axis,
+            &db,
+            (1.0 / 5.0, 1.0 / 0.5),
+            PeakInterpolation::Parabolic,
+        );
         height.absolute(ours.0, praat[0], || format!("{db:?}"));
         quefrency.absolute(ours.1, praat[1], || format!("{db:?}"));
     }
@@ -217,9 +236,18 @@ fn jobs_agree_with_the_whole() {
         trend: TrendLine::ExponentialDecay,
         ..standard
     };
+    let siegel = CppsSettings {
+        fit: TrendFit::RobustSiegel,
+        interpolation: PeakInterpolation::Sinc70,
+        ..standard
+    };
+    let robust = CppsSettings {
+        fit: TrendFit::Robust,
+        ..other
+    };
     for name in ["sentence_female", "noise_burst", "stereo_offset", "silence"] {
         let sound = read_wav(name);
-        for settings in [standard, unsmoothed, other] {
+        for settings in [standard, unsmoothed, other, siegel, robust] {
             let whole = format!("{:?}", peaks(&sound, &settings).unwrap());
             let plan = Plan::new(&sound, &settings).unwrap();
             let n = plan.time.nx;
@@ -258,7 +286,7 @@ fn malformed_jobs_are_refused() {
     for length in 0..job.len() {
         assert!(compute(&job[..length]).is_err(), "{length}");
     }
-    for i in 0..24 {
+    for i in 0..25 {
         for value in [f64::NAN, f64::INFINITY, -1.0, 0.0, 0.5, 1e-300, 1e9, 1e300] {
             let mut job = job.clone();
             job[i] = value;

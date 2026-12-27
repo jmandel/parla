@@ -4,7 +4,7 @@ import { combined } from "../draw/canvas";
 import { engine } from "../engine-instance";
 import { COLUMN_GROUPS, measurementsCsv } from "../export/columns";
 import { praatScript } from "../export/praatScript";
-import { formantCsv, intensityCsv, pitchCsv } from "../export/tracks";
+import { formantCsv, intensityCsv, pitchCsv, spectrumCsv } from "../export/tracks";
 import { type State, store } from "../store";
 import type { Range } from "../view/timeline";
 import type { MenuGroup } from "./controls";
@@ -81,10 +81,12 @@ export function exportGroups(s: State): MenuGroup[] {
         ...track("Pitch track (CSV)", !!s.pitch.value, () => s.pitch.value && pitchCsv(s.pitch.value, r), "pitch"),
         ...track("Formant tracks (CSV)", !!s.formants.value, () => s.formants.value && formantCsv(s.formants.value, r), "formants"),
         ...track("Intensity track (CSV)", !!s.intensity.value, () => s.intensity.value && intensityCsv(s.intensity.value, r), "intensity"),
+        ...track("Spectrum (CSV)", !!s.spectrum.value, () => s.spectrum.value && spectrumCsv(s.spectrum.value), "spectrum"),
+        ...track("Long-term average spectrum (CSV)", !!s.ltas.value, () => s.ltas.value && spectrumCsv(s.ltas.value), "ltas"),
         { label: "Sound (WAV)", onSelect: () => attempt(() => saveWav(s.recording!.info.id, r ?? { from: 0, to: s.recording!.info.duration }, `${base(s)}.wav`)) },
         {
           label: "Praat script",
-          onSelect: () => attempt(() => save(praatScript(name, s.history!.present.settings, s.defaults!.pitch.rawCc, s.selection), "text/plain;charset=utf-8", `${stem(name)}.praat`)),
+          onSelect: () => attempt(() => save(praatScript(name, s.history!.present.settings, s.defaults!.pitch.rawCc, s.selection, s.spectrumOpen && s.average ? s.history!.present.ltasBandwidth : null), "text/plain;charset=utf-8", `${stem(name)}.praat`)),
         },
       ],
     },

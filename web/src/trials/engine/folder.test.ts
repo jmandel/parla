@@ -43,3 +43,11 @@ test("zips can be read by unzip", async () => {
   });
   expect((await new Response(process.stdout).text()).trim()).toBe("[('trials/1.mat', 5000), ('ä.txt', 5), ('empty', 0)]");
 });
+
+test("takes one file per trial, whatever else is in its name", () => {
+  const paths = ["1/rand1/trial-1-pert.mat", "1/rand1/trial-10-noper.mat", "1/rand1/trial-1-pert.wav", "1/rand2/trial-1-pert.mat"];
+  expect(findSessions(paths)).toEqual(["1/rand1", "1/rand2"]);
+  const files = sessionFiles(paths, "1/rand1");
+  expect(files.source).toBe("temp_trials");
+  expect([...files.recordings]).toEqual([[1, "1/rand1/trial-1-pert.mat"], [10, "1/rand1/trial-10-noper.mat"]]);
+});

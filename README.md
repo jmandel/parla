@@ -42,7 +42,7 @@ a few of the columns (vowels shorter than 0.1 s have no CPPS, which it says on s
     ae,1.042,1.192,160.79576077502855,717.6869451219254,2043.821816257567
     iy,1.232,1.452,151.88311439597413,353.087025168213,2736.0110624932386
 
-There are also `pitch`, `formants`, `intensity`, `harmonicity`, `voice`, `cpps` and `spectrum`. All settings are options (`praatrs pitch --help`),
+There are also `pitch`, `formants`, `intensity`, `harmonicity`, `voice`, `cpps`, `spectrum` and `ltas`. All settings are options (`praatrs pitch --help`),
 and `--format json` gives JSON.
 
 ## Building

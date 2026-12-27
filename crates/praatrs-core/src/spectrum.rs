@@ -149,6 +149,9 @@ pub struct Ltas {
     pub db: Vec<f64>,
 }
 
+/// Praat's standard bandwidth for `ltas`, Hz.
+pub const LTAS_BANDWIDTH: f64 = 100.0;
+
 /// Mean power density in bands of `bandwidth` Hz: `Sound_to_Ltas`.
 pub fn ltas(sound: &Sound, bandwidth: f64) -> Result<Ltas> {
     let spectrum = from_sound(sound, true)?;

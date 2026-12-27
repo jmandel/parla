@@ -252,11 +252,30 @@ impl Analysis {
     }
 }
 
-/// Highest absolute value after subtracting the mean.
-fn highest_peak<I: Iterator<Item = f64>>(len: usize, samples: impl Fn() -> I) -> f64 {
-    let sum: Accumulator = samples().collect();
+fn highest_peak(filtered: &Filtered) -> f64 {
+    let mut some = Vec::new();
+    highest_peak_of(filtered.len(), |look| {
+        for start in (0..filtered.len()).step_by(4096) {
+            some.clear();
+            filtered.copy(start..filtered.len().min(start + 4096), &mut some);
+            look(&some);
+        }
+    })
+}
+
+/// Highest absolute value after subtracting the mean, for `len` samples that `show` shows in order, a stretch at a time.
+fn highest_peak_of(len: usize, mut show: impl FnMut(&mut dyn FnMut(&[f64]))) -> f64 {
+    let mut sum = Accumulator::default();
+    show(&mut |samples| sum.extend(samples.iter().copied()));
     let mean = sum.value() / len as f64;
-    samples().map(|x| (x - mean).abs()).fold(0.0, f64::max)
+    let (mut lowest, mut highest) = (f64::INFINITY, f64::NEG_INFINITY);
+    show(&mut |samples| {
+        for &x in samples {
+            lowest = if x < lowest { x } else { lowest };
+            highest = if x > highest { x } else { highest };
+        }
+    });
+    (highest - mean).abs().max((lowest - mean).abs())
 }
 
 pub(crate) struct AnalysisPlan {
@@ -287,12 +306,9 @@ impl AnalysisPlan {
             None => None,
         };
         search.global_peak = match &filtered {
-            Some(channels) => {
-                let peak = |c: &Filtered| highest_peak(c.len(), || c.samples(0..c.len()));
-                channels.iter().map(peak).fold(0.0, f64::max)
-            }
+            Some(channels) => channels.iter().map(highest_peak).fold(0.0, f64::max),
             None => {
-                let peak = |c: &Vec<f64>| highest_peak(c.len(), || c.iter().copied());
+                let peak = |c: &Vec<f64>| highest_peak_of(c.len(), |look| look(c));
                 sound.channels.iter().map(peak).fold(0.0, f64::max)
             }
         };
@@ -324,7 +340,9 @@ impl AnalysisPlan {
         job.extend([samples.start as f64, sound.channels.len() as f64]);
         match &self.filtered {
             Some(channels) => {
-                job.extend(channels.iter().flat_map(|c| c.samples(samples.clone())));
+                for channel in channels {
+                    channel.copy(samples.clone(), &mut job);
+                }
             }
             None => {
                 for channel in &sound.channels {

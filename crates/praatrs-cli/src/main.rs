@@ -6,7 +6,7 @@ use praatrs_core::{
     audio, parallel, spectrum,
     textgrid::{self, AnnotationTier},
     voice::VoiceReport,
-    Sampled,
+    Sampled, Sound,
 };
 use serde_json::{json, Value};
 use settings::{Group, CPPS, FORMANT, HARMONICITY, INTENSITY, PITCH, VOICE};
@@ -36,7 +36,8 @@ const COMMANDS: &[Definition] = &[
         "formants",
         &[FORMANT],
         "Formant frequencies and bandwidths of every frame (Burg)",
-        "Columns: time (s), then frequency and bandwidth (Hz) of each formant, empty = absent.",
+        "Columns: time (s), then frequency and bandwidth (Hz) of each formant, empty = absent.\n\
+         With --tracks, of each track. A recording in which a frame has fewer formants cannot be tracked.",
     ),
     (
         "intensity",
@@ -68,6 +69,12 @@ const COMMANDS: &[Definition] = &[
         &[],
         "Spectrum of the whole file or a range, in dB/Hz",
         "Columns: frequency (Hz), level (dB/Hz re 20 µPa). With --moments, one row for each file or labelled interval instead.",
+    ),
+    (
+        "ltas",
+        &[],
+        "Long-term average spectrum of the whole file or a range, in dB/Hz",
+        "Columns: frequency (Hz, the centre of each band), level (dB/Hz re 20 µPa).",
     ),
     (
         "measure",
@@ -155,6 +162,16 @@ fn cli() -> Command {
                     .long("moments")
                     .action(ArgAction::SetTrue)
                     .help("Centre of gravity, standard deviation, skewness and kurtosis"),
+            );
+        }
+        if name == "ltas" {
+            command = command.arg(
+                Arg::new("bandwidth")
+                    .long("bandwidth")
+                    .value_name("HZ")
+                    .value_parser(clap::value_parser!(f64))
+                    .default_value(spectrum::LTAS_BANDWIDTH.to_string())
+                    .help("Width of the bands"),
             );
         }
         cli = cli.subcommand(command);
@@ -470,8 +487,12 @@ impl Job<'_> {
             }
             "formants" => {
                 let formants = analyses.formants(&s.formant)?;
+                let most = match &s.formant.tracking {
+                    Some(tracking) => tracking.tracks,
+                    None => s.formant.max_formants.ceil() as usize,
+                };
                 frames(&formants.axis, range, |i| {
-                    (1..=s.formant.max_formants.ceil() as usize)
+                    (1..=most)
                         .flat_map(|n| {
                             let point = formants.frames[i].formants.get(n - 1);
                             [
@@ -503,6 +524,14 @@ impl Job<'_> {
                 (vec![vec![number("cpps", cpps)]], json!({ "cpps": cpps }))
             }
             "spectrum" => self.spectrum(analyses, from, to)?,
+            "ltas" => {
+                let bandwidth = self.matches.get_one("bandwidth").copied();
+                let ltas = spectrum::ltas(
+                    &part(analyses, from, to)?,
+                    bandwidth.unwrap_or(spectrum::LTAS_BANDWIDTH),
+                )?;
+                levels(&ltas.axis, |i| Some(ltas.db[i]))
+            }
             _ => {
                 let m = analyses.measure(s, from, to);
                 let p = &m.problems;
@@ -530,10 +559,7 @@ impl Job<'_> {
         from: f64,
         to: f64,
     ) -> praatrs_core::Result<(Vec<Row>, Value)> {
-        let part = analyses.sound().part(from, to).ok_or_else(|| {
-            praatrs_core::Error::Analysis("There are no samples in this range.".into())
-        })?;
-        let spectrum = spectrum::from_sound(&part, true)?;
+        let spectrum = spectrum::from_sound(&part(analyses, from, to)?, true)?;
         let moments = spectrum.moments(2.0);
         if self.matches.get_flag("moments") {
             let row = vec![
@@ -544,21 +570,27 @@ impl Job<'_> {
             ];
             return Ok((vec![row], json!({ "moments": moments })));
         }
-        let bins = 0..spectrum.axis.nx;
         let level = |i| Some(spectrum.db(i)).filter(|x: &f64| x.is_finite());
-        let rows = bins.clone().map(|i| {
-            vec![
-                number("frequency", spectrum.axis.x(i)),
-                number("level", level(i)),
-            ]
-        });
-        let value = json!({
-            "frequency": bins.clone().map(|i| spectrum.axis.x(i)).collect::<Vec<_>>(),
-            "level": bins.map(level).collect::<Vec<_>>(),
-            "moments": moments,
-        });
-        Ok((rows.collect(), value))
+        let (rows, mut value) = levels(&spectrum.axis, level);
+        value["moments"] = json!(moments);
+        Ok((rows, value))
     }
+}
+
+fn part(analyses: &Analyses, from: f64, to: f64) -> praatrs_core::Result<Sound> {
+    let part = analyses.sound().part(from, to);
+    part.ok_or_else(|| praatrs_core::Error::Analysis("There are no samples in this range.".into()))
+}
+
+/// The level at each frequency.
+fn levels(axis: &Sampled, level: impl Fn(usize) -> Option<f64>) -> (Vec<Row>, Value) {
+    let rows =
+        (0..axis.nx).map(|i| vec![number("frequency", axis.x(i)), number("level", level(i))]);
+    let value = json!({
+        "frequency": (0..axis.nx).map(|i| axis.x(i)).collect::<Vec<_>>(),
+        "level": (0..axis.nx).map(&level).collect::<Vec<_>>(),
+    });
+    (rows.collect(), value)
 }
 
 fn read(path: &Path) -> Result<Vec<u8>, String> {

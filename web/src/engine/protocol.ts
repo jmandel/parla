@@ -21,6 +21,7 @@ export type Method =
   | "formants"
   | "intensity"
   | "spectrum"
+  | "ltas"
   | "measureQuickly"
   | "resynthesise"
   | "pitchPoints"

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { useCallback, useMemo } from "react";
-import { selectAndShow } from "../actions";
+import { edit, finishGesture, selectAndShow } from "../actions";
 import { type Draw, Canvas } from "../draw/canvas";
 import { setFont } from "../draw/tracks";
 import { useTheme } from "../draw/theme";
-import type { MeasuredQuantity, PitchUnit, SpectrumData } from "../engine/types";
+import type { LtasData, MeasuredQuantity, PitchUnit } from "../engine/types";
 import { UNITS, count, fixed, percent } from "../format";
-import { type Result, store, useApp } from "../store";
+import { store, useApp, useDoc } from "../store";
 import { ticks } from "../view/timeline";
 import { Field, NumberInput } from "./controls";
 
@@ -47,7 +47,7 @@ function Group({ label, extra, problem, children }: { label: string; extra?: Rea
   );
 }
 
-function Spectrum({ data }: { data: SpectrumData }) {
+function Spectrum({ data, label }: { data: LtasData; label: string }) {
   const theme = useTheme();
   const shape = useMemo(() => {
     let max = -Infinity;
@@ -97,15 +97,20 @@ function Spectrum({ data }: { data: SpectrumData }) {
     [data, shape, theme],
   );
   return (
-    <div role="img" aria-label="Spectrum of the selection, 0 to the highest frequency, 80 dB range">
+    <div role="img" aria-label={`${label}, 0 to the highest frequency, 80 dB range`}>
       <Canvas draw={draw} className="spectrum" />
     </div>
   );
 }
 
-function SpectrumGroup({ result, cursor }: { result: Result<SpectrumData>; cursor: boolean }) {
+function SpectrumGroup({ cursor }: { cursor: boolean }) {
   const open = useApp((s) => s.spectrumOpen);
-  const m = result.value?.moments;
+  const average = useApp((s) => s.average);
+  const spectrum = useApp((s) => s.spectrum);
+  const ltas = useApp((s) => s.ltas);
+  const { ltasBandwidth } = useDoc();
+  const m = spectrum.value?.moments;
+  const { value, error } = average ? ltas : spectrum;
   return (
     <details
       className="group"
@@ -113,20 +118,34 @@ function SpectrumGroup({ result, cursor }: { result: Result<SpectrumData>; curso
       onToggle={(e) => store.set({ spectrumOpen: e.currentTarget.open })}
     >
       <summary>Spectrum</summary>
+      <Field label="Type">
+        {(id) => (
+          <select id={id} value={average ? "average" : "spectrum"} onChange={(e) => store.set({ average: e.target.value === "average" })}>
+            <option value="spectrum">Spectrum</option>
+            <option value="average">Long-term average</option>
+          </select>
+        )}
+      </Field>
+      {average && (
+        <Field label="Bandwidth" unit="Hz">
+          {(id) => (
+            <NumberInput id={id} value={ltasBandwidth} positive onDone={finishGesture}
+              onChange={(v) => edit((d) => ({ ...d, ltasBandwidth: v! }), "ltasBandwidth")} />
+          )}
+        </Field>
+      )}
       {cursor && <p className="problem">Select a part to see its spectrum.</p>}
-      {result.error && <p className="problem">{result.error}</p>}
-      {result.value && !cursor && (
-        <>
-          <Spectrum data={result.value} />
-          <table className="values">
-            <tbody>
-              <Row label="Centre of gravity" value={fixed(m?.centreOfGravity, 0)} unit="Hz" />
-              <Row label="Standard deviation" value={fixed(m?.standardDeviation, 0)} unit="Hz" />
-              <Row label="Skewness" value={fixed(m?.skewness, 3)} />
-              <Row label="Kurtosis" value={fixed(m?.kurtosis, 3)} />
-            </tbody>
-          </table>
-        </>
+      {error && <p className="problem">{error}</p>}
+      {value && !cursor && <Spectrum data={value} label={average ? "Long-term average spectrum" : "Spectrum"} />}
+      {!average && spectrum.value && !cursor && (
+        <table className="values">
+          <tbody>
+            <Row label="Centre of gravity" value={fixed(m?.centreOfGravity, 0)} unit="Hz" />
+            <Row label="Standard deviation" value={fixed(m?.standardDeviation, 0)} unit="Hz" />
+            <Row label="Skewness" value={fixed(m?.skewness, 3)} />
+            <Row label="Kurtosis" value={fixed(m?.kurtosis, 3)} />
+          </tbody>
+        </table>
       )}
     </details>
   );
@@ -168,7 +187,6 @@ export function TimeRange() {
 
 export function MeasurementPanel() {
   const { value: m, error, pending } = useApp((s) => s.measurements);
-  const spectrum = useApp((s) => s.spectrum);
   const unit = useApp((s) => s.unit);
   const { short, digits } = UNITS.find((u) => u.id === unit)!;
   const cursor = useApp((s) => s.selection !== null && s.selection.from === s.selection.to);
@@ -304,7 +322,7 @@ export function MeasurementPanel() {
           </Group>
         </>
       )}
-      <SpectrumGroup result={spectrum} cursor={cursor} />
+      <SpectrumGroup cursor={cursor} />
     </div>
   );
 }

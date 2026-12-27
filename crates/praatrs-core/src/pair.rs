@@ -22,6 +22,10 @@ mod imp {
         pub fn swapped(self) -> Self {
             Pair(i64x2_shuffle::<1, 0>(self.0, self.0))
         }
+        /// With the second number negated: the conjugate, if the two are the parts of a complex number.
+        pub fn conj(self) -> Self {
+            Pair(v128_xor(self.0, f64x2(0.0, -0.0)))
+        }
         pub(super) fn add(self, b: Self) -> Self {
             Pair(f64x2_add(self.0, b.0))
         }
@@ -61,6 +65,10 @@ mod imp {
         pub fn swapped(self) -> Self {
             Pair([self.0[1], self.0[0]])
         }
+        /// With the second number negated: the conjugate, if the two are the parts of a complex number.
+        pub fn conj(self) -> Self {
+            Pair([self.0[0], -self.0[1]])
+        }
         pub(super) fn add(self, b: Self) -> Self {
             Pair([self.0[0] + b.0[0], self.0[1] + b.0[1]])
         }
@@ -87,6 +95,18 @@ pub(crate) use imp::Pair;
 impl Pair {
     pub fn both(a: f64) -> Self {
         Pair::new(a, a)
+    }
+}
+
+impl From<[f64; 2]> for Pair {
+    fn from([a, b]: [f64; 2]) -> Self {
+        Pair::new(a, b)
+    }
+}
+
+impl From<Pair> for [f64; 2] {
+    fn from(pair: Pair) -> Self {
+        [pair.first(), pair.second()]
     }
 }
 

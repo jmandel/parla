@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { AnnotationTier, IntervalTier } from "../engine/types";
+import { type Doc, complete, isStandard } from "./doc";
 import { change, endGesture, redo, startHistory, undo } from "./history";
 import {
   addMark, allMarks, fitTiers, freeName, itemAt, marks, moveMark, moveTier, newTier, removeMark, setText,
@@ -8,6 +9,23 @@ import {
   DURATION_LIMITS, PITCH_LIMITS, addPoint, movePoint, multiply, scaleRange, semitones, setRange,
   toOriginalTime, toResultTime, valueAt,
 } from "./points";
+
+describe("saved work", () => {
+  const cpps = { floor: 60, fit: "robustSlow", interpolation: "parabolic" };
+  const fresh = { settings: { cpps }, tiers: [], dynamicRange: 70 } as unknown as Doc;
+  const restored = (saved: object) => complete({ settings: { cpps: saved }, tiers: [] } as unknown as Doc, fresh);
+  test("the former check box for a robust fit becomes a fit method", () => {
+    const old = (robustFit: boolean) => restored({ floor: 75, robustFit }).settings.cpps as object;
+    expect(old(true)).toEqual({ ...cpps, floor: 75 });
+    expect(old(false)).toEqual({ ...cpps, floor: 75, fit: "leastSquares" });
+    // Not shown as changed.
+    expect(isStandard(restored({ floor: 60, robustFit: true }).settings.cpps, cpps)).toBe(true);
+  });
+  test("a saved method stays, and what was not saved is standard", () => {
+    expect(restored({ fit: "robustSiegel" }).settings.cpps as object).toEqual({ ...cpps, fit: "robustSiegel" });
+    expect(restored({}).dynamicRange).toBe(70);
+  });
+});
 
 describe("history", () => {
   test("undo and redo step through changes; a new change drops the redo steps", () => {

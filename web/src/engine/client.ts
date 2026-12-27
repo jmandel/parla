@@ -325,6 +325,9 @@ export class Client implements Engine {
   /** Of a long range this takes a while, hence not with the drawing. */
   spectrum: Engine["spectrum"] = (id, from, to, view) => this.#short(this.#analysis, "spectrum", id, [from, to], view);
 
+  ltas: Engine["ltas"] = (id, bandwidth, from, to, view) =>
+    this.#short(this.#analysis, "ltas", id, [bandwidth, from, to], view);
+
   resynthesise: Engine["resynthesise"] = (id, settings, pitch, duration, view = "main") =>
     this.#replacing(`resynthesise ${id} ${view}`, async (signal) => {
       await this.#analyse("manipulation", id, settings, signal);

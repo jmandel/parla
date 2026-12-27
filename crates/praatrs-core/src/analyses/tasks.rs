@@ -1,6 +1,6 @@
 //! Analyses in steps, for a program that divides them over workers itself: the web app.
 //! See docs/SPEC.md, "Several cores".
-use super::{for_manipulation, part, Analyses, Cache};
+use super::{for_manipulation, part, untracked, Analyses, Cache};
 use crate::{
     cepstrum::{self, CppsSettings},
     formant::{self, FormantSettings},
@@ -121,12 +121,14 @@ impl Analyses {
             Request::Pitch(s) if !self.pitch.knows(s) => {
                 Step::Pitch(*s, pitch::Plan::new(sound, s)?)
             }
-            Request::Formants(s) if !self.formants.knows(s) => {
-                match formant::Plan::sample_rate(sound, s)? {
+            // Their tracking follows when they are asked for.
+            Request::Formants(s) if !self.formants.knows(&untracked(s)) => {
+                let s = untracked(s);
+                match formant::Plan::sample_rate(sound, &s)? {
                     Some(rate) if resample_elsewhere && resample::is_job(sound, rate) => {
-                        Step::Resample(Resampled::Formants(*s), Rc::clone(sound), rate)
+                        Step::Resample(Resampled::Formants(s), Rc::clone(sound), rate)
                     }
-                    _ => Step::Formants(*s, formant::Plan::new(sound, s)?),
+                    _ => Step::Formants(s, formant::Plan::new(sound, &s)?),
                 }
             }
             Request::Cpps(s, from, to) if !self.cpps.knows(&(*s, *from, *to)) => {

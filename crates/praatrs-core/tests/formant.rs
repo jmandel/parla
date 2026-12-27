@@ -2,7 +2,7 @@
 mod common;
 use common::{expected, read_wav, recordings, Arbitrary, Check};
 use praatrs_core::formant::{
-    analyse, analyse_orders, compute, FormantFrame, FormantSettings, Plan,
+    analyse, analyse_orders, compute, FormantFrame, FormantSettings, Plan, Tracking,
 };
 
 #[test]
@@ -32,6 +32,7 @@ fn agrees_with_praat() {
                 ceiling: v[2],
                 window_length: v[3],
                 pre_emphasis_from: v[4],
+                tracking: None,
             };
             let ours = analyse(&sound, &settings).unwrap();
             assert_eq!(ours.axis.nx, part[0].index(5), "{}", place());
@@ -92,9 +93,13 @@ fn agrees_with_praat() {
                         bandwidth_at_time.optional(ours.bandwidth_at_time(n, time), v[3], place);
                     }
                     "track" => {
-                        let reference = [550.0, 1650.0, 2750.0, 3850.0, 4950.0];
                         let n = line.index(0);
-                        let tracked = ours.track(n, &reference, 1.0, 1.0, 1.0).unwrap();
+                        let tracked = ours
+                            .track(&Tracking {
+                                tracks: n,
+                                ..Default::default()
+                            })
+                            .unwrap();
                         let ours = tracked.frames.iter().flat_map(|f| &f.formants);
                         assert_eq!(ours.clone().count(), v.len() - 1);
                         for (i, (ours, &praat)) in ours.zip(&v[1..]).enumerate() {

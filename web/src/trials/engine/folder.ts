@@ -14,6 +14,8 @@ export interface SessionFiles {
   tables: string[];
 }
 
+/** One file per trial, as some labs save what Audapter returns, e.g. trial-12-pert.mat. */
+const TRIAL = /^trial[-_ ]?(\d{1,6})(?!\d).*\.mat$/i;
 const SOUND = /\.(wav|wave|aiff?|flac|mp3|ogg|m4a)$/i;
 const split = (path: string) => {
   const at = path.lastIndexOf("/");
@@ -50,7 +52,7 @@ export function findSessions(paths: readonly string[]): string[] {
   }
   for (const [dir, names] of folders) {
     const within = found.some((f) => dir === f || dir.startsWith(f ? `${f}/` : ""));
-    if (!within && names.some((n) => SOUND.test(n))) found.push(dir);
+    if (!within && names.some((n) => SOUND.test(n) || TRIAL.test(n))) found.push(dir);
   }
   return found.sort((a, b) => Number(isPretest(a)) - Number(isPretest(b)) || natural(a, b));
 }
@@ -81,6 +83,14 @@ export function sessionFiles(paths: readonly string[], dir: string): SessionFile
   if (files.data) return files;
   files.recordings = numbered("temp_trials");
   if (files.recordings.size > 0) return { ...files, source: "temp_trials" };
+
+  const single = names.filter((n) => TRIAL.test(n)).sort(natural);
+  if (single.length > 0) {
+    const own = single.map((n) => Number(TRIAL.exec(n)![1]));
+    const unique = own.every((n) => n > 0) && new Set(own).size === own.length;
+    single.forEach((n, i) => files.recordings.set(unique ? own[i]! : i + 1, inside(dir, n)));
+    return { ...files, source: "temp_trials" };
+  }
 
   files.source = "wav";
   const sounds = names.filter((n) => SOUND.test(n)).sort(natural);

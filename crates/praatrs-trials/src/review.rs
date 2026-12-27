@@ -51,6 +51,8 @@ pub struct Expected {
     /// Median estimated probability that the values of these repetitions are right. Where it is low, as at a wrong LPC order,
     /// their agreement proves nothing.
     pub believable: f64,
+    /// Whether most of them have a second voiced sound, as when a held vowel is broken off and taken up again.
+    pub second_voice: bool,
     pub voice: Option<Voice>,
 }
 
@@ -210,6 +212,11 @@ impl Desk {
             .map(|m| order::believable(&m.evidence.quality, m.used.nlpc, voice))
             .collect();
         expected.believable = median(&mut believable).unwrap_or(0.0);
+        let second = near
+            .iter()
+            .filter(|m| m.evidence.second_voice.is_some())
+            .count();
+        expected.second_voice = 2 * second > near.len();
         if let Some((m, s)) = usual(&|m| Some(m.evidence.voicing), 0.04) {
             (expected.voicing, expected.spread_voicing) = (Some(m), s);
         }
@@ -559,7 +566,17 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
             "Another voiced sound {:.1} s {side} the vowel: a second attempt, or another voice",
             after.abs()
         );
-        add(DoubtKind::Noise, 0.3, reason);
+        add(
+            DoubtKind::Noise,
+            if expected.second_voice { 0.05 } else { 0.3 },
+            reason,
+        );
+    }
+    for (n, own, over) in [(1, f1, e.over_room[0]), (2, f2, e.over_room[1])] {
+        if over < FAINT {
+            let reason = format!("F{n} lies at {} Hz, where the vowel hardly stands out from the room: a hum or tone in the recording?", hertz(own));
+            add(DoubtKind::Noise, 0.5, reason);
+        }
     }
 
     // What can be seen in the track. It matters if it is where the value comes from.
@@ -572,7 +589,13 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
                 "near an edge, not where the value comes from"
             };
             let reason = format!("F{} jumps by {} Hz {place}", n + 1, hertz(*step));
-            add(DoubtKind::Jump, if inside { 0.25 } else { 0.03 }, reason);
+            // One break in a long vowel does not move a median.
+            let harm = if inside {
+                (2.0 * e.stray).clamp(0.05, 0.6)
+            } else {
+                0.03
+            };
+            add(DoubtKind::Jump, harm, reason);
         }
     }
     match m.check {
@@ -580,11 +603,16 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
             let reason = format!("The vowel lasts only {} ms", (1000.0 * duration).round());
             add(DoubtKind::Short, 0.4, reason);
         }
-        Some(CheckError::Long) => add(
-            DoubtKind::Long,
-            0.2,
-            format!("The vowel lasts {duration:.1} s"),
-        ),
+        Some(CheckError::Long) => {
+            // Some experiments are about held vowels.
+            let usual = expected.duration.is_some_and(|d| d > 1.0);
+            let confidence = if usual { 0.03 } else { 0.2 };
+            add(
+                DoubtKind::Long,
+                confidence,
+                format!("The vowel lasts {duration:.1} s"),
+            );
+        }
         Some(CheckError::Range) => {
             let inside = !(200.0..=1100.0).contains(&f1);
             add(
@@ -610,6 +638,10 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
     }
     doubts
 }
+
+/// Where the recording is less than this louder during the vowel than without it (dB), at least a quarter of the energy is the
+/// room's, and a formant found there cannot be believed.
+const FAINT: f64 = 6.0;
 
 /// Robust standard deviations from the nearby repetitions of the word that are remarkable.
 const UNLIKE: f64 = 4.0;

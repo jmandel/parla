@@ -49,12 +49,12 @@ procedure analyse: .floor, .step, .maximum, .emphasis
     endif
 endproc
 
-procedure case: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$
+procedure case: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$, .interpolation$
     analysis += 1
     if not stable
         for .k from 0 to size (loudness#)
             cepstrogram = cepstrograms [.k]
-            @prominence: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$
+            @prominence: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$, .interpolation$
             selectObject: prominence.table
             .times# = Get all numbers in column: "time(s)"
             .label$ = Get column label: 2

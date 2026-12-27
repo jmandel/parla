@@ -96,6 +96,28 @@ impl Contour {
         c
     }
 
+    /// Moments at which there is nothing but the room, at most `most`; none if the recording has less than 0.1 s of it.
+    pub fn quiet_times(&self, most: usize) -> Vec<f64> {
+        let mut sorted = self.level.clone();
+        sorted.sort_by(f32::total_cmp);
+        let (Some(low), Some(high)) = (sorted.get(sorted.len() / 20), sorted.last()) else {
+            return Vec::new();
+        };
+        // A hum counts as voiced, so only the level tells.
+        let quiet: Vec<usize> = (0..self.frames())
+            .filter(|i| self.level[*i] < low + 3.0)
+            .collect();
+        if (quiet.len() as f64) * STEP < 0.1 || high - low < 10.0 {
+            return Vec::new();
+        }
+        let step = quiet.len().div_ceil(most.max(1));
+        quiet
+            .into_iter()
+            .step_by(step)
+            .map(|i| self.time(i))
+            .collect()
+    }
+
     pub fn frames(&self) -> usize {
         self.level.len()
     }
@@ -179,15 +201,20 @@ pub struct Envelope {
 
 impl Envelope {
     pub fn new(samples: &[f64], rate: f64, from: f64, to: f64, f0: Option<f64>) -> Envelope {
+        let count = (((to - from) / 0.008) as usize).clamp(1, 200);
+        let at = |i: usize| from + (to - from) * (i as f64 + 0.5) / count as f64;
+        Envelope::at_times(samples, rate, &(0..count).map(at).collect::<Vec<_>>(), f0)
+    }
+
+    /// The mean around these moments.
+    pub fn at_times(samples: &[f64], rate: f64, times: &[f64], f0: Option<f64>) -> Envelope {
         let spectra = Spectra::new(samples, rate, 0.032);
         let mut sum = vec![0.0; spectra.bins()];
-        let count = (((to - from) / 0.008) as usize).clamp(1, 200);
-        for i in 0..count {
-            let t = from + (to - from) * (i as f64 + 0.5) / count as f64;
-            let power = spectra.power_at(t);
+        for t in times {
+            let power = spectra.power_at(*t);
             sum.iter_mut()
                 .zip(&power)
-                .for_each(|(s, p)| *s += p / count as f64);
+                .for_each(|(s, p)| *s += p / times.len() as f64);
         }
         // Wide enough to cover the distance between harmonics.
         let reach =

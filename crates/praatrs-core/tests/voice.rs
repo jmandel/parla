@@ -5,7 +5,7 @@ mod praat;
 
 use common::{expected, read_wav, recordings, Check};
 use praatrs_core::{
-    cepstrum::{cpps, CppsSettings},
+    cepstrum::{cpps, CppsSettings, TrendFit},
     manipulation,
     pitch::{self, Pitch, PitchMethod, PitchSettings},
     pulses::{self, Pulses},
@@ -247,14 +247,19 @@ fn speed() {
     let start = std::time::Instant::now();
     manipulation::resynthesise(&sound, &pulses, &tier, &duration).unwrap();
     println!("resynthesis {:.0?}", start.elapsed());
-    for robust_fit in [false, true] {
+    for fit in [
+        TrendFit::Robust,
+        TrendFit::LeastSquares,
+        TrendFit::RobustSlow,
+        TrendFit::RobustSiegel,
+    ] {
         let settings = CppsSettings {
-            robust_fit,
+            fit,
             ..CppsSettings::default()
         };
         let start = std::time::Instant::now();
         cpps(&sound, &settings).unwrap();
-        println!("CPPS, robust {robust_fit}: {:.1?}", start.elapsed());
+        println!("CPPS, {fit:?}: {:.1?}", start.elapsed());
     }
 }
 

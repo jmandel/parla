@@ -16,17 +16,22 @@ endproc
 # The kinds of averaging and trend line for a cepstrogram. The including script says what to do with each, in "case".
 procedure cases: .set$
     #  subtract, seconds, quefrency, pitch range, trend range, trend, fit
-    @case: "yes", 0.02, 0.0005, 60, 330, 0.001, 0, "Straight", "Robust slow"
-    @case: "yes", 0.02, 0.0005, 60, 330, 0.001, 0.03, "Straight", "Least squares"
+    @case: "yes", 0.02, 0.0005, 60, 330, 0.001, 0, "Straight", "Robust slow", "parabolic"
+    @case: "yes", 0.02, 0.0005, 60, 330, 0.001, 0.03, "Straight", "Least squares", "parabolic"
+    @case: "yes", 0.02, 0.0005, 60, 330, 0.001, 0, "Straight", "Robust", "parabolic"
+    @case: "yes", 0.02, 0.0005, 60, 330, 0.001, 0, "Exponential decay", "Robust (Siegel)", "parabolic"
     if .set$ = "standard"
-        @case: "no", 0.02, 0.0005, 60, 330, 0.001, 0.03, "Exponential decay", "Robust slow"
-        @case: "no", 0.013, 0.001, 75, 600, 0.003, 0.025, "Exponential decay", "Least squares"
+        @case: "no", 0.02, 0.0005, 60, 330, 0.001, 0.03, "Exponential decay", "Robust slow", "parabolic"
+        @case: "no", 0.013, 0.001, 75, 600, 0.003, 0.025, "Exponential decay", "Least squares", "parabolic"
     else
         # Without smoothing, many points are exactly on the trend line.
-        @case: "yes", 0, 0, 60, 330, 0.001, 0, "Straight", "Robust slow"
-        @case: "yes", 0.05, 0, 100, 400, 0.002, 0.02, "Exponential decay", "Robust slow"
+        @case: "yes", 0, 0, 60, 330, 0.001, 0, "Straight", "Robust slow", "parabolic"
+        @case: "yes", 0.05, 0, 100, 400, 0.002, 0.02, "Exponential decay", "Robust slow", "parabolic"
     endif
 endproc
+
+fits$# = { "Robust", "Least squares", "Robust slow", "Robust (Siegel)" }
+interpolations$# = { "none", "parabolic", "cubic", "sinc70", "sinc700" }
 
 # The peak in every frame of `cepstrogram`: leaves .table, and the mean of its last column in .cpps.
 #
@@ -34,17 +39,18 @@ endproc
 # "To Table (CPP values)" sometimes fail to find that median: after 20 tries, `getKth_TheilSen` in
 # dwsys/SlopeSelector.cpp returns without having set the slope, which then has whatever value was in
 # memory, typically around 3e-310. That happens in some percent of the frames, not the same ones each
-# time, so that "Get CPPS" itself varies by up to 0.6 dB from run to run. The slopes are therefore asked
-# for one frame at a time, until Praat gives the same, possible answer twice.
-procedure prominence: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$
+# time, so that "Get CPPS" itself varies by up to 1.4 dB from run to run. The slopes are therefore asked
+# for one frame at a time, until Praat gives the same, possible answer twice. With the three other fit methods, "Get CPPS"
+# gives the same value every time, and that value is used.
+procedure prominence: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$, .interpolation$
     selectObject: cepstrogram
-    if .fit$ = "Least squares"
-        .cpps = Get CPPS: .subtract$, .seconds, .quefrency, .low, .high, 0.05, "parabolic", .from, .to, .trend$, .fit$
+    if .fit$ <> "Robust slow"
+        .cpps = Get CPPS: .subtract$, .seconds, .quefrency, .low, .high, 0.05, .interpolation$, .from, .to, .trend$, .fit$
     endif
     selectObject: cepstrogram
     if .subtract$ = "no"
         .flat = Copy: "flat"
-    elsif .fit$ = "Least squares"
+    elsif .fit$ <> "Robust slow"
         .flat = Subtract trend: .from, .to, .trend$, .fit$
     else
         @robustTrends: cepstrogram, .from, .to, .trend$
@@ -59,10 +65,22 @@ procedure prominence: .subtract$, .seconds, .quefrency, .low, .high, .from, .to,
     endif
     selectObject: .flat
     .smooth = Smooth: .seconds, .quefrency
-    .table = To Table (CPP values): .low, .high, 0.05, "parabolic", .from, .to, .trend$, .fit$
+    if .fit$ = "Robust slow"
+        @robustTrends: .smooth, .from, .to, .trend$
+    endif
+    @peaks: .smooth, .low, .high, .from, .to, .trend$, .fit$, .interpolation$
+    .table = peaks.table
+    if .fit$ = "Robust slow"
+        .cpps = peaks.cpps
+    endif
+endproc
+
+# The peaks in a smoothed cepstrogram; if they are for "Robust slow", with the trend lines that robustTrends found.
+procedure peaks: .smooth, .low, .high, .from, .to, .trend$, .fit$, .interpolation$
+    selectObject: .smooth
+    .table = To Table (CPP values): .low, .high, 0.05, .interpolation$, .from, .to, .trend$, .fit$
     if .fit$ = "Robust slow"
         # The heights and places of the peaks do not depend on the trend line.
-        @robustTrends: .smooth, .from, .to, .trend$
         selectObject: .table
         .rows = Get number of rows
         .cpps = 0

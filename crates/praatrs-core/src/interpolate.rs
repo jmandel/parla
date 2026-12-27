@@ -3,11 +3,15 @@
 //!
 //! Positions are real-valued 0-based sample indices.
 use crate::pair::Pair;
+use serde::{Deserialize, Serialize};
 use std::f64::consts::PI;
 
 /// How to refine a peak: Praat's `NUM_PEAK_INTERPOLATE_*`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum PeakInterpolation {
+    /// The highest sample.
+    None,
     Parabolic,
     Cubic,
     Sinc70,
@@ -93,6 +97,7 @@ pub fn improve_maximum(y: &[f64], i: usize, method: PeakInterpolation) -> Option
         return Some((i as f64, mid));
     }
     let depth = match method {
+        PeakInterpolation::None => return Some((i as f64, mid)),
         PeakInterpolation::Parabolic => {
             let dy = 0.5 * (y[i + 1] - y[i - 1]);
             // Not 2 mid - left - right, whose rounding errors can make it negative.

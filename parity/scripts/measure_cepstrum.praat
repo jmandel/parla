@@ -28,6 +28,7 @@ procedure measure: .set$, .floor, .step, .maximum, .emphasis
         cepstrogram = noprogress To PowerCepstrogram: .floor, .step, .maximum, .emphasis
         @cepstrogram
         @cases: .set$
+        @repeatable
         removeObject: cepstrogram
     endif
 endproc
@@ -53,10 +54,9 @@ procedure cepstrogram
     removeObject: .m
 endproc
 
-procedure case: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$
-    @prominence: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$
-    appendFileLine: txt$, "cpps", tab$, if .subtract$ = "yes" then 1 else 0 fi, tab$, .seconds, tab$, .quefrency, tab$, .low, tab$, .high, tab$, .from, tab$, .to,
-    ... tab$, if .trend$ = "Straight" then 1 else 0 fi, tab$, if .fit$ = "Robust slow" then 1 else 0 fi, tab$, prominence.cpps
+procedure case: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$, .interpolation$
+    @prominence: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$, .interpolation$
+    @result: "cpps", .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$, .interpolation$, prominence.cpps
     selectObject: prominence.table
     .rows = Get number of rows
     .row = 1
@@ -70,5 +70,35 @@ procedure case: .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .tren
         appendFile: txt$, newline$
         .row = .row + 10
     endwhile
-    removeObject: prominence.flat, prominence.smooth, prominence.table
+    removeObject: prominence.table
+    if .fit$ = "Robust slow" and .subtract$ = "yes" and .seconds > 0
+        for .i to size (interpolations$#)
+            @peaks: prominence.smooth, .low, .high, .from, .to, .trend$, .fit$, interpolations$# [.i]
+            @result: "mean", .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$, interpolations$# [.i], peaks.cpps
+            removeObject: peaks.table
+        endfor
+    endif
+    removeObject: prominence.flat, prominence.smooth
+endproc
+
+# "Get CPPS" at otherwise standard settings, for each kind of line and of peak and each fit that gives the same value every time.
+procedure repeatable
+    for .fit to size (fits$#)
+        if fits$# [.fit] <> "Robust slow"
+            for .i to size (interpolations$#)
+                for .trend to 2
+                    .trend$ = if .trend = 1 then "Straight" else "Exponential decay" fi
+                    selectObject: cepstrogram
+                    .cpps = Get CPPS: "yes", 0.02, 0.0005, 60, 330, 0.05, interpolations$# [.i], 0.001, 0, .trend$, fits$# [.fit]
+                    @result: "mean", "yes", 0.02, 0.0005, 60, 330, 0.001, 0, .trend$, fits$# [.fit], interpolations$# [.i], .cpps
+                endfor
+            endfor
+        endif
+    endfor
+endproc
+
+# The fit method and the interpolation are written as their places in the lists, from 0.
+procedure result: .key$, .subtract$, .seconds, .quefrency, .low, .high, .from, .to, .trend$, .fit$, .interpolation$, .cpps
+    appendFileLine: txt$, .key$, tab$, if .subtract$ = "yes" then 1 else 0 fi, tab$, .seconds, tab$, .quefrency, tab$, .low, tab$, .high, tab$, .from, tab$, .to,
+    ... tab$, if .trend$ = "Straight" then 1 else 0 fi, tab$, index (fits$#, .fit$) - 1, tab$, index (interpolations$#, .interpolation$) - 1, tab$, .cpps
 endproc

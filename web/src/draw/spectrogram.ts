@@ -24,7 +24,7 @@ const stepFor = (secondsPerPixel: number, settings: SpectrogramSettings) =>
 const coarseStep = ({ info, settings }: SpectrogramSource) => stepFor(info.duration / 1000, settings);
 
 function tile({ info, settings }: SpectrogramSource, step: number, i: number): Tile<SpectrogramData> {
-  const key = [info.id, settings.windowLength, settings.maxFrequency, settings.frequencyStep, step, i].join("/");
+  const key = [info.id, settings.windowShape, settings.windowLength, settings.maxFrequency, settings.frequencyStep, step, i].join("/");
   return {
     key,
     load: () =>

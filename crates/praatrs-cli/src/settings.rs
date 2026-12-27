@@ -1,7 +1,10 @@
 //! One flag for every setting, made from the settings themselves, so that names and standard
 //! values cannot differ from the engine's.
 use clap::{Arg, ArgMatches};
-use praatrs_core::analyses::{PitchDefaults, Settings};
+use praatrs_core::{
+    analyses::{PitchDefaults, Settings},
+    formant::Tracking,
+};
 use serde_json::Value;
 
 /// Names of groups of settings; they start the flags of a command that has several groups.
@@ -21,10 +24,19 @@ fn explain(group: &str, name: &str) -> &'static str {
         ("voice", "ceiling") => "Hz; the highest pitch",
         ("intensity", "floor") => "Hz; the lowest pitch, which determines the window",
         ("formant", "ceiling") => "Hz; about 5000 for men, 5500 for women, 8000 for young children",
+        ("formant", "tracks") => {
+            "number of formants to follow, 1 to 5, as Praat's \"Track\"; the others are left out"
+        }
+        ("formant", "references") => "Hz; expected frequency of each track, separated by commas",
+        ("formant", "frequencyCost") => "of the distance from the reference, per kHz",
+        ("formant", "bandwidthCost") => "of bandwidth / frequency",
+        ("formant", "transitionCost") => "of a change from one frame to the next, per octave",
         ("cpps", "timeAveraging") => "s",
         ("cpps", "quefrencyAveraging") => "s",
         ("cpps", "trendFrom" | "trendTo") => "s; quefrency range of the trend line",
         ("cpps", "trend") => "straight or exponential-decay",
+        ("cpps", "fit") => "robust, least-squares, robust-slow or robust-siegel; Praat's names",
+        ("cpps", "interpolation") => "of the peak: none, parabolic, cubic, sinc70 or sinc700",
         ("cpps", "peakFloor" | "peakCeiling") => "Hz; where to look for the peak",
         (_, "floor") => "Hz; the lowest pitch",
         (_, "timeStep") => "s",
@@ -67,6 +79,7 @@ fn show(value: &Value) -> String {
         Value::String(s) => kebab(s),
         // 50, not 50.0.
         Value::Number(n) => n.as_f64().unwrap_or_default().to_string(),
+        Value::Array(values) => values.iter().map(show).collect::<Vec<_>>().join(","),
         other => other.to_string(),
     }
 }
@@ -84,12 +97,23 @@ fn flags(groups: &[Group]) -> Vec<(String, Group, String, String)> {
         let Some(fields) = standard[group].as_object() else {
             continue;
         };
+        // Tracking is off, or a group of settings of its own.
+        let tracking = json(&Tracking::default());
+        let tracking = tracking.as_object().filter(|_| group == FORMANT);
+        let fields = fields
+            .iter()
+            .filter(|(name, _)| *name != "tracking")
+            .chain(tracking.into_iter().flatten());
         for (name, value) in fields {
             let flag = match groups {
                 [_] => kebab(name),
                 _ => format!("{group}-{}", kebab(name)),
             };
-            let mut help = format!("[standard: {}", show(value));
+            let standard = match name.as_str() {
+                "tracks" => "none".into(),
+                _ => show(value),
+            };
+            let mut help = format!("[standard: {standard}");
             if group == PITCH && name != "method" && &raw[name] != value {
                 help += &format!("; raw methods: {}", show(&raw[name]));
             }
@@ -111,11 +135,11 @@ pub fn arguments(groups: &[Group]) -> Vec<Arg> {
             Arg::new(flag.clone())
                 .long(flag)
                 .value_name(match name.as_str() {
-                    "method" | "trend" => "NAME",
+                    "references" => "F1,F2,...",
+                    "method" | "trend" | "fit" | "interpolation" => "NAME",
                     "veryAccurate"
                     | "subtractMean"
                     | "crossCorrelation"
-                    | "robustFit"
                     | "subtractTrendBeforeSmoothing" => "true|false",
                     _ => "NUMBER",
                 })
@@ -129,18 +153,35 @@ pub fn arguments(groups: &[Group]) -> Vec<Arg> {
 /// The standard settings with the flags applied.
 pub fn read(groups: &[Group], matches: &ArgMatches) -> Result<Settings, String> {
     let mut settings = json(&<Settings>::default());
+    let mut tracking = json(&Tracking::default());
     let mut given: Vec<_> = flags(groups)
         .into_iter()
         .filter_map(|f| Some((matches.get_one::<String>(&f.0)?.clone(), f)))
         .collect();
     // The method comes first, because it determines the other standard values for pitch.
-    given.sort_by_key(|(_, (_, _, name, _))| name != "method");
+    // The number of tracks turns the tracking on.
+    given.sort_by_key(|(_, (_, _, name, _))| name != "method" && name != "tracks");
     for (text, (flag, group, name, _)) in given {
-        let before = settings[group][&name].clone();
+        let of_tracking = group == FORMANT && !tracking[&name].is_null();
+        let place = if of_tracking {
+            &mut tracking
+        } else {
+            &mut settings[group]
+        };
+        let before = place[&name].clone();
         let value = match (&before, text.as_str()) {
             (Value::String(_), text) => Value::String(camel(text)),
             (Value::Null, "auto") => Value::Null,
             (Value::Bool(_), text) => text.parse().map(Value::Bool).unwrap_or_default(),
+            // Those that are not given keep their standard value.
+            (Value::Array(standard), text) => {
+                let given: Vec<Option<f64>> = text.split(',').map(|x| x.parse().ok()).collect();
+                let known = given.iter().map(json);
+                let all: Vec<Value> = known
+                    .chain(standard.iter().skip(given.len()).cloned())
+                    .collect();
+                Value::Array(all)
+            }
             (Value::Number(n), text) if n.is_u64() => text.parse::<u64>().ok().into(),
             (_, text) => text.parse::<f64>().ok().into(),
         };
@@ -160,7 +201,16 @@ pub fn read(groups: &[Group], matches: &ArgMatches) -> Result<Settings, String> 
             };
             continue;
         }
-        settings[group][&name] = value;
+        if of_tracking {
+            tracking[&name] = value;
+            if name != "tracks" && settings[FORMANT]["tracking"].is_null() {
+                let tracks = flag.replace(&kebab(&name), "tracks");
+                return Err(format!("--{flag} needs --{tracks}"));
+            }
+            settings[FORMANT]["tracking"] = tracking.clone();
+        } else {
+            settings[group][&name] = value;
+        }
         if serde_json::from_value::<Settings>(settings.clone()).is_err() {
             return Err(wrong());
         }

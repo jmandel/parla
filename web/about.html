@@ -78,12 +78,12 @@
           <tr><th scope="row">Formant bandwidth</th><td>45,459</td><td>0.0010 %</td><td>&lt; 0.000001 %</td></tr>
           <tr><th scope="row">Intensity</th><td>33,786</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Harmonicity (HNR)</th><td>9,789</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
-          <tr><th scope="row">Spectrogram</th><td>38,555</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Spectrogram</th><td>51,865</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Spectrum</th><td>9,645</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
-          <tr><th scope="row">Long-term average spectrum</th><td>7,576</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Long-term average spectrum</th><td>13,988</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Times of glottal pulses</th><td>9,824</td><td>&lt; 0.000001 ms</td><td>&lt; 0.000001 ms</td></tr>
           <tr><th scope="row">Jitter, shimmer, H1−H2</th><td>5,005</td><td>0.000002 %</td><td>&lt; 0.000001 %</td></tr>
-          <tr><th scope="row">CPPS</th><td>4,240</td><td>0.00002 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">CPPS</th><td>7,150</td><td>0.00008 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Samples after changing pitch and duration</th><td>52,956</td><td>&lt; 0.000001 % of full scale</td><td>none</td></tr>
           <!-- end -->
           </tbody>
@@ -104,7 +104,9 @@
           per second, and this analysis gives a mean pitch of 126 Hz with a floor of 75 Hz and of 68 Hz with a floor of 40 Hz.</li>
         <li><b>CPPS with the fit method “Robust slow”</b>, the standard one, has one value. Praat 7.0.04 gives a different one each time,
           and on seven recordings it was always higher than here, by 0.2 to 0.65 dB. So do not expect the same number. The comparison above uses the
-          values that Praat repeats for single frames. The other two fit methods of Praat do not vary.</li>
+          values that Praat repeats for single frames. Praat’s three other fit methods, “Robust”, “Least squares” and “Robust (Siegel)”, always give
+          the same value, and so does this page: choose one under Settings, CPPS, to compare. “Robust” is the method that
+          had this name up to Praat 6.4.38. From 6.4.39, says Praat’s source code, the name stood for a time for what is now “Robust (Siegel)”.</li>
         <li><b>Undefined values</b> are shown as “–”.</li>
         <li><b>MP3, OGG and M4A</b> are read by other software than in Praat. Samples from MP3 differ by up to a millionth of full scale.</li>
       </ul>

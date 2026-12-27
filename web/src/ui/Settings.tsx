@@ -1,7 +1,8 @@
 // The settings of each analysis, with the names Praat uses. Defaults come from the engine.
 import { useId } from "react";
 import { edit, finishGesture } from "../actions";
-import type { PitchMethod, Settings } from "../engine/types";
+import type { FormantTracking, PitchMethod, Settings } from "../engine/types";
+import { FITS } from "../export/praatScript";
 import {
   type Doc, DYNAMIC_RANGE, SPEAKERS, type SettingsGroup, type Speaker, asksForMale, ceilingOf, isStandard, speakerFor, standardFor, withSetting, withSpeaker,
 } from "../doc/doc";
@@ -98,10 +99,22 @@ function fields(group: SettingsGroup, settings: Settings): FieldSpec[] {
         { key: "trendFrom", label: "Trend line from", unit: s, min: 0 },
         { key: "trendTo", label: "Trend line to (0 = end)", unit: s, min: 0 },
         { key: "trend", label: "Trend line", choices: [["straight", "Straight"], ["exponentialDecay", "Exponential decay"]] },
-        { key: "robustFit", label: "Robust fit", check: true },
+        { key: "fit", label: "Fit method", choices: Object.entries(FITS) },
+        {
+          key: "interpolation",
+          label: "Peak interpolation",
+          choices: [["none", "None"], ["parabolic", "Parabolic"], ["cubic", "Cubic"], ["sinc70", "Sinc70"], ["sinc700", "Sinc700"]],
+        },
       ];
     case "spectrogram":
       return [
+        {
+          key: "windowShape",
+          label: "Window shape",
+          choices: [
+            ["gaussian", "Gaussian"], ["square", "Square"], ["hamming", "Hamming"], ["bartlett", "Bartlett"], ["welch", "Welch"], ["hanning", "Hanning"],
+          ],
+        },
         { key: "windowLength", label: "Window length", unit: s, positive: true },
         { key: "maxFrequency", label: "Maximum frequency", unit: Hz, positive: true },
         { key: "frequencyStep", label: "Frequency step", unit: Hz, positive: true },
@@ -127,6 +140,42 @@ const GROUPS: { group: SettingsGroup; label: string }[] = [
 ];
 
 type Change = (f: (d: Doc) => Doc, gesture?: string) => void;
+
+/** Praat's "Track": its numbers appear once there are tracks. */
+function Tracking({ doc, standard, change, finish }: { doc: Doc; standard: FormantTracking; change: Change; finish: () => void }) {
+  const { tracking } = doc.settings.formant;
+  const set = (patch: Partial<FormantTracking> | null, gesture?: string) =>
+    change((d) => withSetting(d, "formant", { tracking: patch && { ...(d.settings.formant.tracking ?? standard), ...patch } }), gesture);
+  const number = (label: string, unit: string, value: number, key: string, patch: (v: number) => Partial<FormantTracking>) => (
+    <Field key={key} label={label} unit={unit}>
+      {(id) => <NumberInput id={id} value={value} min={0} onDone={finish} onChange={(v) => set(patch(v!), `tracking.${key}`)} />}
+    </Field>
+  );
+  return (
+    <>
+      <Field label="Tracks">
+        {(id) => (
+          <select id={id} value={tracking?.tracks ?? 0} onChange={(e) => set(Number(e.target.value) ? { tracks: Number(e.target.value) } : null)}>
+            <option value={0}>None</option>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        )}
+      </Field>
+      {tracking && (
+        <>
+          {tracking.references.slice(0, tracking.tracks).map((hz, i) =>
+            number(`Reference F${i + 1}`, Hz, hz, `reference${i}`, (v) => ({ references: tracking.references.map((r, k) => (k === i ? v : r)) })),
+          )}
+          {number("Frequency cost per kHz", "", tracking.frequencyCost, "frequencyCost", (frequencyCost) => ({ frequencyCost }))}
+          {number("Bandwidth cost", "", tracking.bandwidthCost, "bandwidthCost", (bandwidthCost) => ({ bandwidthCost }))}
+          {number("Transition cost per octave", "", tracking.transitionCost, "transitionCost", (transitionCost) => ({ transitionCost }))}
+        </>
+      )}
+    </>
+  );
+}
 
 function Group({ group, label, doc, change, finish }: { group: SettingsGroup; label: string; doc: Doc; change: Change; finish: () => void }) {
   const defaults = useApp((x) => x.defaults);
@@ -190,6 +239,7 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
           }}
         </Field>
       ))}
+      {group === "formant" && <Tracking doc={doc} standard={defaults.tracking} change={change} finish={finish} />}
       {group === "spectrogram" && (
         <Field label="Dynamic range" unit="dB">
           {(id) => (

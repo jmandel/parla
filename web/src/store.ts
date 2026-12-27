@@ -1,7 +1,7 @@
 // One external store, so that canvases can redraw while scrolling without re-rendering the whole tree.
 import { useSyncExternalStore } from "react";
 import type {
-  DefaultSettings, FormantData, IntensityData, Measurements, PitchData, PitchUnit, RecordingInfo, SpectrumData, TierPoint,
+  DefaultSettings, FormantData, IntensityData, LtasData, Measurements, PitchData, PitchUnit, RecordingInfo, SpectrumData, TierPoint,
 } from "./engine/types";
 import type { Doc } from "./doc/doc";
 import type { History } from "./doc/history";
@@ -94,6 +94,8 @@ export interface State {
   layers: Record<Layer, boolean>;
   unit: PitchUnit;
   spectrumOpen: boolean;
+  /** The Spectrum section shows the long-term average. */
+  average: boolean;
   /** All rows of the voice report, not only the common ones. */
   moreVoice: boolean;
   settingsOpen: boolean;
@@ -113,10 +115,11 @@ export interface State {
   /** Of the whole open recording, in Hz. */
   medianPitch: number | null;
   pitch: Result<PitchData>;
-  formants: Result<FormantData>;
+  formants: Result<FormantData & { tracked: boolean }>;
   intensity: Result<IntensityData>;
   measurements: Result<Measurements>;
   spectrum: Result<SpectrumData>;
+  ltas: Result<LtasData>;
   /** Pitch points of the unedited recording, for the Edit mode. */
   points: Result<TierPoint[]>;
 }
@@ -134,6 +137,7 @@ export const initialState: State = {
   layers: { spectrogram: true, pitch: true, formants: true, intensity: false },
   unit: "hertz",
   spectrumOpen: false,
+  average: false,
   moreVoice: false,
   settingsOpen: false,
   input: null,
@@ -152,6 +156,7 @@ export const initialState: State = {
   intensity: nothing,
   measurements: nothing,
   spectrum: nothing,
+  ltas: nothing,
   points: nothing,
 };
 

@@ -196,11 +196,10 @@ fn reason(best: &Candidate, second: &Candidate, alike: bool, trials: usize) -> S
 /// The standard threshold, unless it would cut into the vowels of a quiet voice.
 fn threshold(quiet: &mut [f64]) -> f64 {
     quiet.sort_by(f64::total_cmp);
-    // Nine in ten trials should keep their quietest tenth.
-    let low = quiet
-        .get(quiet.len() / 10)
-        .copied()
-        .unwrap_or(STANDARD_THRESHOLD);
+    // Nine in ten trials should keep their quietest tenth. But pauses in many of them are not a reason to go down to the noise.
+    let at = |share: f64| quiet.get((quiet.len() as f64 * share) as usize).copied();
+    let low = at(0.1).zip(at(0.5));
+    let low = low.map_or(STANDARD_THRESHOLD, |(low, middle)| low.max(middle / 10.0));
     if low >= STANDARD_THRESHOLD || low <= 0.0 {
         return STANDARD_THRESHOLD;
     }

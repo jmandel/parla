@@ -9,6 +9,8 @@ pub enum Wanted {
     Keep,
     /// Read past it.
     Skip,
+    /// Keep it if it is a struct (its fields are asked about in turn), else read past it.
+    IfStruct,
     /// For a struct array at the top level: hand over its elements one by one instead of collecting them.
     OneByOne,
 }
@@ -370,7 +372,11 @@ impl<'a, R: Read> Stream<'a, R> {
             Value::Skipped
         } else {
             let head = self.matrix_header(end)?;
-            self.contents(end, head, path, wanted)?
+            if wanted(path) == Wanted::IfStruct && head.class != STRUCT {
+                Value::Skipped
+            } else {
+                self.contents(end, head, path, wanted)?
+            }
         };
         self.finish(end)?;
         Ok(value)

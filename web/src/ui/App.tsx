@@ -33,11 +33,13 @@ const record = () => {
 
 /** How a layer looks in the picture. */
 function Sample({ layer }: { layer: Layer }) {
+  const tracked = useApp((s) => s.formants.value?.tracked);
   return (
     <svg className={`sample ${layer}`} viewBox="0 0 24 12" aria-hidden="true">
       {layer === "spectrogram" && <path d="M1 2h22M1 6h22M1 10h22" />}
       {layer === "pitch" && <path d="M1 9C7 9 9 3 14 3s6 3 9 3" />}
-      {layer === "formants" && [3, 8, 13, 18].map((x) => <circle key={x} cx={x + 1.5} cy={x % 2 ? 5 : 7} r="1.9" />)}
+      {layer === "formants" && tracked && <path d="M1 4c7 0 9 5 22 4" />}
+      {layer === "formants" && !tracked && [3, 8, 13, 18].map((x) => <circle key={x} cx={x + 1.5} cy={x % 2 ? 5 : 7} r="1.9" />)}
       {layer === "intensity" && <path d="M1 8C6 8 8 4 13 4s6 2 10 2" />}
     </svg>
   );

@@ -9,6 +9,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use std::f64::consts::{PI, TAU};
+use std::ops::Range;
 
 /// For the pitch analysis (raw cross-correlation) and for the periods and amplitudes found with it.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -336,17 +337,36 @@ pub fn h1_minus_h2(
     to: f64,
     limits: &PeriodLimits,
 ) -> Tier {
-    let points = pulses.times[pulses.window(from, to)]
+    let periods: Vec<(f64, f64)> = pulses.times[pulses.window(from, to)]
         .windows(2)
-        .filter(|t| limits.accept_all() || limits.contains(t[1] - t[0]))
-        .filter_map(|t| {
-            let h1 = harmonic_strength(sound, t[0], t[1], 1.0)?;
-            let h2 = harmonic_strength(sound, t[0], t[1], 2.0)?;
-            let value = 10.0 * (h1 / h2).log10();
-            value.is_finite().then_some(TierPoint {
-                time: 0.5 * (t[0] + t[1]),
-                value,
-            })
+        .map(|t| (t[0], t[1]))
+        .filter(|(start, end)| limits.accept_all() || limits.contains(end - start))
+        .collect();
+    // Periods of the same number of samples have the same sines and cosines, so take those together.
+    let mut by_length: Vec<(usize, usize)> = periods
+        .iter()
+        .map(|&(start, end)| sound.axis.window(start, end).len())
+        .enumerate()
+        .map(|(i, length)| (length, i))
+        .filter(|&(length, _)| length >= 3)
+        .collect();
+    by_length.sort_unstable();
+    let mut levels = vec![f64::NAN; periods.len()];
+    for same in by_length.chunk_by(|a, b| a.0 == b.0) {
+        let waves = [1.0, 2.0].map(|harmonic| wave(harmonic, same[0].0));
+        for &(_, i) in same {
+            let samples = sound.axis.window(periods[i].0, periods[i].1);
+            let [h1, h2] = [0, 1].map(|j| strength(sound, &samples, &waves[j]));
+            levels[i] = 10.0 * (h1 / h2).log10();
+        }
+    }
+    let points = periods
+        .iter()
+        .zip(levels)
+        .filter(|(_, value)| value.is_finite())
+        .map(|((start, end), value)| TierPoint {
+            time: 0.5 * (start + end),
+            value,
         })
         .collect();
     Tier {
@@ -356,19 +376,21 @@ pub fn h1_minus_h2(
     }
 }
 
-fn harmonic_strength(sound: &Sound, from: f64, to: f64, harmonic: f64) -> Option<f64> {
-    let samples = sound.axis.window(from, to);
-    let n = samples.len();
-    if n < 3 {
-        return None;
-    }
+/// Cosine and sine of `harmonic` periods in `n` samples.
+fn wave(harmonic: f64, n: usize) -> Vec<[f64; 2]> {
+    let angle = |k: usize| harmonic * TAU * (k as f64 + 0.5) / n as f64;
+    let pair = |(sin, cos)| [cos, sin];
+    (0..n).map(|k| pair(angle(k).sin_cos())).collect()
+}
+
+/// Energy of the samples at the frequency of `wave`, not normalised.
+fn strength(sound: &Sound, samples: &Range<usize>, wave: &[[f64; 2]]) -> f64 {
     let (mut re, mut im) = (0.0, 0.0);
     for channel in &sound.channels {
-        for (k, x) in channel[samples.clone()].iter().enumerate() {
-            let (sin, cos) = (harmonic * TAU * (k as f64 + 0.5) / n as f64).sin_cos();
+        for (x, [cos, sin]) in channel[samples.clone()].iter().zip(wave) {
             re += x * cos;
             im += x * sin;
         }
     }
-    Some(re * re + im * im)
+    re * re + im * im
 }

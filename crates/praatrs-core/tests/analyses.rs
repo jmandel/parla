@@ -33,6 +33,7 @@ fn settings(set: usize) -> Settings {
                 ceiling: 5000.0,
                 window_length: 0.03,
                 pre_emphasis_from: 60.0,
+                tracking: None,
             },
             intensity: IntensitySettings {
                 floor: 75.0,
@@ -64,6 +65,7 @@ fn settings(set: usize) -> Settings {
                 ceiling: 3500.0,
                 window_length: 0.02,
                 pre_emphasis_from: 100.0,
+                tracking: None,
             },
             intensity: IntensitySettings {
                 floor: 150.0,

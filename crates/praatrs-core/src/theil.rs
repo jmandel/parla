@@ -1,8 +1,13 @@
-//! Straight lines through points: least squares, and Theil's median of slopes. The task is that of
-//! `SlopeSelector.cpp` (David Weenink); the method is another.
+//! Straight lines through points: least squares, and three kinds of median of slopes. `NUMfitLine_theil`
+//! in `NUM2.cpp` and `SlopeSelector.cpp` (David Weenink); for the larger medians, the task is the same and the
+//! method is another.
 
 /// Slope and intercept.
 pub(crate) fn least_squares(x: &[f64], y: &[f64]) -> (f64, f64) {
+    // As in silence. Rounding errors would tilt the line, and with it decide where a flat cepstrum has its peak.
+    if y.iter().all(|&other| other == y[0]) {
+        return (0.0, y[0]);
+    }
     let n = x.len() as f64;
     let (x_sum, y_sum) = (x.iter().sum::<f64>(), y.iter().sum::<f64>());
     let mean = x_sum / n;
@@ -13,6 +18,18 @@ pub(crate) fn least_squares(x: &[f64], y: &[f64]) -> (f64, f64) {
     }
     slope /= variance;
     (slope, (y_sum - x_sum * slope) / n)
+}
+
+/// Which slopes the slope of the line is the median of. The intercept is always the median of what
+/// remains of the ordinates.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Median {
+    /// Of pairs of points that are half the range apart: Theil's incomplete method.
+    HalfRange,
+    /// Of all pairs: Theil's complete method.
+    AllPairs,
+    /// Of the medians for each point of its slopes to all others: Siegel's method.
+    OfMedians,
 }
 
 /// Theil's line: the median of the slopes between all pairs of points, and the median intercept.
@@ -39,6 +56,8 @@ pub(crate) struct MedianSlope {
     seen: Vec<Seen>,
     slopes: Vec<f64>,
     candidates: Vec<f64>,
+    /// For the points in their own order, how many of their slopes are below the one last ranked.
+    ranks: Vec<u32>,
     previous: Option<Previous>,
 }
 
@@ -122,12 +141,21 @@ impl MedianSlope {
             seen: Vec::new(),
             slopes: Vec::new(),
             candidates: Vec::new(),
+            ranks: Vec::new(),
             previous: None,
         }
     }
 
-    pub fn fit(&mut self, y: &[f64]) -> (f64, f64) {
-        let slope = self.slope(y);
+    /// Slope and intercept.
+    pub fn fit(&mut self, y: &[f64], method: Median) -> (f64, f64) {
+        let slope = match method {
+            Median::HalfRange => {
+                self.half_range_slopes(y);
+                median(&mut self.slopes)
+            }
+            Median::AllPairs => self.slope(y),
+            Median::OfMedians => self.median_of_medians(y),
+        };
         self.slopes.clear();
         self.slopes
             .extend(self.x.iter().zip(y).map(|(x, y)| y - slope * x));
@@ -168,15 +196,7 @@ impl MedianSlope {
             }
         }
 
-        if let Some(previous) = self.previous {
-            let (quick, spread) = self.quick_slope(y, &summary, previous.slope, previous.spread);
-            // Both estimates change by about as much from one frame to the next.
-            let start = Previous {
-                slope: previous.slope + (quick - previous.quick),
-                quick,
-                spread,
-                ..previous
-            };
+        if let Some(start) = self.predict(y, &summary) {
             if let Some(slope) = self.search(y, &summary, start, low, high) {
                 return slope;
             }
@@ -192,6 +212,160 @@ impl MedianSlope {
                 .extend((0..j).map(|i| (y[j] - y[i]) / (x[j] - x[i])));
         }
         middle(&mut self.slopes, low, high)
+    }
+
+    /// Where to look first, going by the previous fit.
+    fn predict(&self, y: &[f64], summary: &Summary) -> Option<Previous> {
+        let previous = self.previous?;
+        let (quick, spread) = self.quick_slope(y, summary, previous.slope, previous.spread);
+        Some(Previous {
+            // Both estimates change by about as much from one frame to the next.
+            slope: previous.slope + (quick - previous.quick),
+            quick,
+            spread,
+            ..previous
+        })
+    }
+
+    /// Siegel's repeated median. Most points have a median that is clearly below or above the result,
+    /// which their ranks at two slopes show; only the medians of the others are computed.
+    fn median_of_medians(&mut self, y: &[f64]) -> f64 {
+        let n = y.len();
+        let summary = Summary::new(y);
+        if summary.equal > n / 4 && self.is_flat(y) {
+            return 0.0;
+        }
+        for first_try in [true, false] {
+            let start = if first_try {
+                self.predict(y, &summary)
+            } else {
+                // The medians are spread about as widely as the slopes across half the range.
+                let rough = self.rough_estimate(y, &summary);
+                let density = rough.density * 8.0 / n as f64;
+                Some(Previous { density, ..rough })
+            };
+            let slope = start.and_then(|start| self.search_medians(y, &summary, start));
+            if let Some(slope) = slope {
+                return slope;
+            }
+        }
+        let all = (f64::NEG_INFINITY, f64::INFINITY);
+        let mut medians: Vec<f64> = (0..n - 1).map(|i| self.median_for(y, i, all)).collect();
+        median(&mut medians)
+    }
+
+    /// Whether Siegel's slope is 0 because many ordinates are equal.
+    fn is_flat(&self, y: &[f64]) -> bool {
+        let n = y.len();
+        let others = n - 1;
+        let (low, high) = (others.div_ceil(2), others / 2 + 1);
+        let (mut negative, mut zero, mut unclear) = (0, 0, 0);
+        for i in 0..n - 1 {
+            let count = |f: fn(&f64, &f64) -> bool, part: &[f64]| {
+                part.iter().filter(|other| f(other, &y[i])).count()
+            };
+            let (before, after) = (&y[..i], &y[i + 1..]);
+            let falling = count(f64::gt, before) + count(f64::lt, after);
+            let not_rising = count(f64::ge, before) + count(f64::le, after);
+            if falling >= high {
+                negative += 1;
+            } else if falling < low && not_rising >= high {
+                zero += 1;
+            } else if not_rising >= low {
+                unclear += 1;
+            }
+        }
+        let medians = n - 1;
+        negative + unclear < medians.div_ceil(2) && medians / 2 < negative + zero
+    }
+
+    /// The median slope from point `i` to all others; quicker if it is in the given range.
+    fn median_for(&mut self, y: &[f64], i: usize, range: (f64, f64)) -> f64 {
+        let (x0, y0) = (self.x[i], y[i]);
+        let slopes = |part: std::ops::Range<usize>| {
+            let points = self.x[part.clone()].iter().zip(&y[part]);
+            points.map(move |(x, y)| (y0 - y) / (x0 - x))
+        };
+        self.slopes.clear();
+        self.slopes.extend(slopes(0..i));
+        self.slopes.extend(slopes(i + 1..y.len()));
+        let n = self.slopes.len();
+        self.middle_around(range, n.div_ceil(2), n / 2 + 1)
+    }
+
+    /// As `search`, for the median of medians. Here the density is that of medians.
+    fn search_medians(&mut self, y: &[f64], summary: &Summary, start: Previous) -> Option<f64> {
+        let (n, x) = (y.len(), &self.x);
+        let farthest = x[0].abs().max(x[n - 1].abs());
+        let closest = (x[1] - x[0]).min(x[n - 1] - x[n - 2]);
+        // For each point, the ranks of the slopes that its median is made of.
+        let others = n - 1;
+        let (low, high) = ((others.div_ceil(2)) as u32, (others / 2 + 1) as u32);
+        // Praat leaves out the median of the last point: its array has one place too few.
+        let medians = n - 1;
+        let (first, last) = (medians.div_ceil(2), medians / 2 + 1);
+
+        let step = 1.0 / (start.density * n as f64);
+        if !(start.density > 0.0 && step.is_finite()) {
+            return None;
+        }
+        // The larger the scale, the coarser; this one is for all slopes that may be tried.
+        let reach = n as f64 * step;
+        let scale = Scale::new(summary.largest + (start.slope.abs() + 4.0 * reach) * farthest);
+        let margin = 4.0 * scale.resolution / closest;
+        if step < 4.0 * margin {
+            return None;
+        }
+        let mut rank_at = |s: f64| {
+            let bulk = (summary.mean - s * self.mean_x, start.spread);
+            self.rank(y, s, &scale, bulk);
+            let ranks = self.ranks[..medians].to_vec();
+            let below = ranks.iter().filter(|&&rank| rank >= high).count();
+            (s, ranks, below)
+        };
+        // Rank one slope; from how many medians are below it follows about where the result is.
+        let mut one = rank_at(start.slope);
+        let mut boldness = 1.0;
+        for _ in 0..12 {
+            let up = first > one.2;
+            let missing = if up { last - one.2 } else { one.2 + 1 - first };
+            let more = boldness * (missing as f64 + 2.0 * (missing as f64).sqrt() + 2.0);
+            let two = rank_at(one.0 + if up { more * step } else { -more * step });
+            if (two.0 - start.slope).abs() > 3.0 * reach {
+                return None;
+            }
+            let (from, to) = if up { (&one, &two) } else { (&two, &one) };
+            let inside: Vec<usize> = (0..medians)
+                .filter(|&i| from.1[i] < high && to.1[i] >= low)
+                .collect();
+            let below = from.2;
+            if below >= first || last > below + inside.len() {
+                one = two;
+                boldness *= 1.5;
+                continue;
+            }
+            let (from, to) = (from.0, to.0);
+            let median_for = |&i| self.median_for(y, i, (from, to));
+            let mut values: Vec<f64> = inside.iter().map(median_for).collect();
+            values.sort_unstable_by(f64::total_cmp);
+            let (lower, upper) = (values[first - below - 1], values[last - below - 1]);
+            if lower - from > margin && to - upper > margin {
+                let slope = lower + 0.5 * (upper - lower);
+                let density = if values.len() > 10 {
+                    values.len() as f64 / n as f64 / (to - from)
+                } else {
+                    start.density
+                };
+                self.previous = Some(Previous {
+                    slope,
+                    density,
+                    ..start
+                });
+                return Some(slope);
+            }
+            return None;
+        }
+        None
     }
 
     /// Least squares, with the influence of points far from a line of slope `near` limited; also
@@ -212,12 +386,17 @@ impl MedianSlope {
         (near + slope * n / f64::from(inside.max(1)), distance / n)
     }
 
-    /// Starts from the median slope of pairs that are half the range apart.
-    fn rough_estimate(&mut self, y: &[f64], summary: &Summary) -> Previous {
-        let (x, half) = (&self.x, y.len() / 2);
+    /// Slopes of the pairs that are half the range apart. An odd point in the middle has none.
+    fn half_range_slopes(&mut self, y: &[f64]) {
+        let (x, half) = (&self.x, y.len().div_ceil(2));
         self.slopes.clear();
         self.slopes
             .extend((half..x.len()).map(|j| (y[j] - y[j - half]) / (x[j] - x[j - half])));
+    }
+
+    /// Starts from the median slope of pairs that are half the range apart.
+    fn rough_estimate(&mut self, y: &[f64], summary: &Summary) -> Previous {
+        self.half_range_slopes(y);
         self.slopes.sort_unstable_by(f64::total_cmp);
         let last = self.slopes.len() - 1;
         let quantile = |q: usize| self.slopes[(q * self.slopes.len() / 4).min(last)];
@@ -328,8 +507,10 @@ impl MedianSlope {
         // A pair is reversed if the second point comes first.
         self.seen.clear();
         self.seen.resize(y.len().div_ceil(512), Seen::default());
+        self.ranks.clear();
+        self.ranks.resize(y.len(), 0);
         let mut reversals = 0;
-        for &key in &self.ranked {
+        for (passed, &key) in self.ranked.iter().enumerate() {
             let i = Scale::index(key);
             // At standard settings there is only one group.
             let (group, word) = (i / 512, i / 64 % 8);
@@ -338,8 +519,11 @@ impl MedianSlope {
                 earlier.after[1] += 0x0001_0001_0001_0001;
             }
             let seen = &mut self.seen[group];
-            reversals += (seen.points[word] >> (i % 64)).count_ones() as usize;
-            reversals += (seen.after[word / 4] >> (16 * (word % 4))) as usize & 0xffff;
+            // Points after this one that have been passed, and those before it that have not.
+            let after = (seen.points[word] >> (i % 64)).count_ones() as usize
+                + ((seen.after[word / 4] >> (16 * (word % 4))) as usize & 0xffff);
+            reversals += after;
+            self.ranks[i] = (2 * after + i - passed) as u32;
             seen.points[word] |= 1 << (i % 64);
             seen.after[0] += EARLIER[word][0];
             seen.after[1] += EARLIER[word][1];
@@ -456,6 +640,11 @@ impl Scale {
     }
 }
 
+fn median(values: &mut [f64]) -> f64 {
+    let n = values.len();
+    middle(values, n.div_ceil(2), n / 2 + 1)
+}
+
 /// Mean of the values with the given ranks, which start at 1; `high` is `low` or the next.
 fn middle(values: &mut [f64], low: usize, high: usize) -> f64 {
     let (_, &mut lower, above) = values.select_nth_unstable_by(low - 1, f64::total_cmp);
@@ -481,6 +670,18 @@ mod tests {
         low + 0.5 * (high - low)
     }
 
+    /// As in Praat, without the median of the last point.
+    fn siegel(x: &[f64], y: &[f64]) -> f64 {
+        let slopes = |i: usize| {
+            let others = (0..x.len()).filter(move |&j| j != i);
+            others.map(move |j| (y[i] - y[j]) / (x[i] - x[j]))
+        };
+        let mut medians: Vec<f64> = (0..x.len() - 1)
+            .map(|i| median(&mut slopes(i).collect::<Vec<_>>()))
+            .collect();
+        median(&mut medians)
+    }
+
     /// Reproducible noise between 0 and 1.
     fn noise(seed: u64) -> impl FnMut() -> f64 {
         let mut state = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
@@ -502,7 +703,8 @@ mod tests {
                 .map(|i| i as f64 * 1e-4)
                 .map(|q| if logarithmic { q.ln() } else { q })
                 .collect();
-            let mut median = MedianSlope::new(x.clone());
+            let mut lines = MedianSlope::new(x.clone());
+            let mut repeated = MedianSlope::new(x.clone());
             let tilt = 1000.0 * (random() - 0.5);
             let outliers = random();
             let levels = 1.0 + 20.0 * random();
@@ -518,11 +720,18 @@ mod tests {
                         _ => tilt * x - 300.0,
                     })
                     .collect();
-                let (got, want) = (median.slope(&y), all_pairs(&x, &y));
+                let (got, want) = (lines.slope(&y), all_pairs(&x, &y));
                 assert!(
                     got == want,
                     "seed {seed}, kind {kind}, {n} points: {got}, not {want}"
                 );
+                if n > 2 {
+                    let (got, want) = (repeated.median_of_medians(&y), siegel(&x, &y));
+                    assert!(
+                        got == want,
+                        "Siegel, seed {seed}, kind {kind}, {n} points: {got}, not {want}"
+                    );
+                }
             }
         }
     }
@@ -533,8 +742,10 @@ mod tests {
         for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             let mut y = x.clone();
             y[7] = bad;
-            MedianSlope::new(x.clone()).fit(&y);
-            MedianSlope::new(x.clone()).fit(&[bad; 50]);
+            for method in [Median::HalfRange, Median::AllPairs, Median::OfMedians] {
+                MedianSlope::new(x.clone()).fit(&y, method);
+                MedianSlope::new(x.clone()).fit(&[bad; 50], method);
+            }
         }
     }
 }

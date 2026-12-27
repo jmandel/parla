@@ -1,5 +1,5 @@
 // A script for Praat 7 that repeats the measurements in the panel.
-import type { CppsSettings, FormantSettings, HarmonicitySettings, IntensitySettings, PitchMethod, PitchSettings, Settings, VoiceSettings } from "../engine/types";
+import type { CppsSettings, FormantSettings, FormantTracking, HarmonicitySettings, IntensitySettings, PitchMethod, PitchSettings, Settings, SpectrogramSettings, TrendFit, VoiceSettings, WindowShape } from "../engine/types";
 import type { Range } from "../view/timeline";
 
 type Argument = number | string | boolean | null;
@@ -33,12 +33,31 @@ export const formantCommand = (f: FormantSettings) =>
 export const intensityCommand = (i: IntensitySettings) => command("To Intensity", i.floor, i.timeStep, i.subtractMean);
 export const harmonicityCommand = (h: HarmonicitySettings) =>
   command(`To Harmonicity (${h.crossCorrelation ? "cc" : "ac"})`, h.timeStep, h.floor, h.silenceThreshold, h.periodsPerWindow);
+const trackCommand = (t: FormantTracking) =>
+  command("Track", t.tracks, ...t.references, t.frequencyCost, t.bandwidthCost, t.transitionCost);
+const SHAPES: Record<WindowShape, string> = {
+  square: "square (rectangular)",
+  hamming: "Hamming (raised sine-squared)",
+  bartlett: "Bartlett (triangular)",
+  welch: "Welch (parabolic)",
+  hanning: "Hanning (sine-squared)",
+  gaussian: "Gaussian",
+};
+export const spectrogramCommand = (s: SpectrogramSettings) =>
+  command("To Spectrogram", s.windowLength, s.maxFrequency, s.timeStep, s.frequencyStep, SHAPES[s.windowShape]);
 const cepstrogramCommand = (c: CppsSettings) => command("To PowerCepstrogram", c.floor, c.timeStep, c.maxFrequency, c.preEmphasisFrom);
+/** Praat's names. */
+export const FITS: Record<TrendFit, string> = {
+  robust: "Robust",
+  leastSquares: "Least squares",
+  robustSlow: "Robust slow",
+  robustSiegel: "Robust (Siegel)",
+};
 const cppsCommand = (c: CppsSettings) =>
   command(
     "Get CPPS",
-    c.subtractTrendBeforeSmoothing, c.timeAveraging, c.quefrencyAveraging, c.peakFloor, c.peakCeiling, c.tolerance, "parabolic",
-    c.trendFrom, c.trendTo, c.trend === "straight" ? "Straight" : "Exponential decay", c.robustFit ? "Robust slow" : "Least squares",
+    c.subtractTrendBeforeSmoothing, c.timeAveraging, c.quefrencyAveraging, c.peakFloor, c.peakCeiling, c.tolerance, c.interpolation,
+    c.trendFrom, c.trendTo, c.trend === "straight" ? "Straight" : "Exponential decay", FITS[c.fit],
   );
 const voiceReportCommand = (v: VoiceSettings, t: string) =>
   `Voice report: ${t}, ${[v.floor, v.ceiling, v.maxPeriodFactor, v.maxAmplitudeFactor, v.silenceThreshold, v.voicingThreshold].join(", ")}`;
@@ -52,7 +71,8 @@ const voicePitch = (v: VoiceSettings, standard: PitchSettings): PitchSettings =>
   voicingThreshold: v.voicingThreshold,
 });
 
-export function praatScript(file: string, settings: Settings, rawCc: PitchSettings, range: Range | null): string {
+/** `ltas`: bandwidth of the long-term average spectrum, null to leave it out. */
+export function praatScript(file: string, settings: Settings, rawCc: PitchSettings, range: Range | null, ltas: number | null = null): string {
   const cursor = range !== null && range.from === range.to;
   const lines: string[] = [];
   const say = (label: string, query: string) => lines.push(`value = ${query}`, `appendInfoLine: "${label}", tab$, value`);
@@ -80,7 +100,10 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
   }
 
   part("Formants");
-  lines.push("selectObject: sound", `formant = ${formantCommand(settings.formant)}`, "for n to 5");
+  const { tracking } = settings.formant;
+  lines.push("selectObject: sound", `formant = ${formantCommand(settings.formant)}`);
+  if (tracking) lines.push("untracked = formant", `formant = ${trackCommand(tracking)}`);
+  lines.push("for n to 5");
   const formant = (label: string, query: string) =>
     lines.push(`    value = ${query}`, `    appendInfoLine: "${label.replace("N", `", n, "`)}", tab$, value`);
   if (cursor) {
@@ -115,8 +138,9 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
       'part = Extract part: start, end, "rectangular", 1, "no"',
       `cepstrogram = ${cepstrogramCommand(settings.cpps)}`,
     );
-    if (settings.cpps.robustFit) {
+    if (settings.cpps.fit === "robustSlow") {
       lines.push('# With "Robust slow", Praat 7.0.04 itself gives a different value on each run; in a short selection they were 0.9 dB apart.');
+      lines.push("# With each of its other three fit methods, it repeats its value.");
     }
     say("CPPS (dB)", cppsCommand(settings.cpps));
 
@@ -126,6 +150,20 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
     say("Standard deviation of the spectrum (Hz)", "Get standard deviation: 2");
     say("Skewness", "Get skewness: 2");
     say("Kurtosis", "Get kurtosis: 2");
+
+    if (ltas !== null) {
+      part("Long-term average spectrum");
+      lines.push(
+        "selectObject: part",
+        `ltas = ${command("To Ltas", ltas)}`,
+        "bands = Get number of bins",
+        "for band to bands",
+        "    frequency = Get frequency from bin number: band",
+        "    value = Get value in bin: band",
+        '    appendInfoLine: "Long-term average at ", frequency, " Hz (dB/Hz)", tab$, value',
+        "endfor",
+      );
+    }
 
     part("Voice report: jitter, shimmer, harmonics-to-noise ratio, voice breaks");
     lines.push(
@@ -142,7 +180,13 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
 
   lines.push(
     "",
-    `removeObject: pitch, formant, intensity, harmonicity${cursor ? "" : ", part, cepstrogram, spectrum, voicePitch, pulses"}`,
+    `removeObject: pitch, formant, intensity, harmonicity${tracking ? ", untracked" : ""}${cursor ? "" : `, part, cepstrogram, spectrum, ${ltas === null ? "" : "ltas, "}voicePitch, pulses`}`,
+    "",
+  );
+  lines.push(
+    "# Spectrogram, to view or paint",
+    "selectObject: sound",
+    `spectrogram = ${spectrogramCommand(settings.spectrogram)}`,
     "",
   );
   return lines.join("\n");

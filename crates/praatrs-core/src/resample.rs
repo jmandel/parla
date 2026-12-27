@@ -62,7 +62,7 @@ pub fn resample(sound: &Sound, sample_rate: f64, precision: usize) -> Result<Sou
             let samples = start.min(filtered.len())..end.min(filtered.len());
             let offset = samples.start as f64;
             y.clear();
-            y.extend(filtered.samples(samples));
+            filtered.copy(samples, &mut y);
             between(&y, outputs, offset, &mut values);
         }
         Ok(values)

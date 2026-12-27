@@ -113,6 +113,13 @@ fn for_manipulation(settings: &PitchSettings) -> PitchSettings {
     }
 }
 
+fn untracked(settings: &FormantSettings) -> FormantSettings {
+    FormantSettings {
+        tracking: None,
+        ..*settings
+    }
+}
+
 pub struct Analyses {
     sound: Rc<Sound>,
     pitch: Cache<PitchSettings, Pitch>,
@@ -151,9 +158,16 @@ impl Analyses {
             .get(settings, || pitch::analyse(&self.sound, settings))
     }
 
+    /// Tracking is quick, so with other settings for it, the analysis itself is not made again.
     pub fn formants(&mut self, settings: &FormantSettings) -> Result<Rc<Formant>> {
-        self.formants
-            .get(settings, || formant::analyse(&self.sound, settings))
+        let untracked = untracked(settings);
+        let formants = self
+            .formants
+            .get(&untracked, || formant::analyse(&self.sound, &untracked))?;
+        match &settings.tracking {
+            Some(tracking) => self.formants.get(settings, || formants.track(tracking)),
+            None => Ok(formants),
+        }
     }
 
     pub fn intensity(&mut self, settings: &IntensitySettings) -> Result<Rc<Intensity>> {

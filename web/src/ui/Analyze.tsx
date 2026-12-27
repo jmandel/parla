@@ -5,7 +5,7 @@ import {
 } from "../actions";
 import { type Draw, type Layout, Canvas, LayoutContext, layoutFor, plotOf, useLayout } from "../draw/canvas";
 import { type SpectrogramSource, drawSpectrogram, loadSpectrogram, spectrogramError, spectrogramTiles } from "../draw/spectrogram";
-import { type AxisLabels, drawAxis, drawFormants, drawIntensity, drawPitch, drawTier, intensityScale, scaleAround } from "../draw/tracks";
+import { type AxisLabels, drawAxis, drawFormantTracks, drawFormants, drawIntensity, drawPitch, drawTier, intensityScale, scaleAround } from "../draw/tracks";
 import { drawn } from "../draw/marks";
 import { useTheme } from "../draw/theme";
 import type { AnnotationTier, RecordingInfo } from "../engine/types";
@@ -46,7 +46,7 @@ function Spectrogram({ info, times }: { info: RecordingInfo; times: number[] }) 
       const plot = plotOf(layout);
       if (layers.spectrogram && drawSpectrogram(g, source, dynamicRange, view, plot, size.height, theme)) drawn("spectrogram", info.id);
       if (layers.intensity && intensity.value && dbScale) drawIntensity(g, intensity.value, dbScale, view, plot, size.height, theme);
-      if (layers.formants && formants.value) drawFormants(g, formants.value, top, view, plot, size.height, theme);
+      if (layers.formants && formants.value) (formants.value.tracked ? drawFormantTracks : drawFormants)(g, formants.value, top, view, plot, size.height, theme);
       if (layers.pitch && pitch.value && pitchScale) drawPitch(g, pitch.value, pitchScale, view, plot, size.height, theme);
       if (pitch.value) drawn("pitch", info.id);
       if (formants.value) drawn("formants", info.id);

@@ -1,0 +1,265 @@
+set	1
+frame	181.79940124619	4.55091193655	225.56340297494	4.17427515135	2949.75646224612	534.66949923865
+frame	181.80551004992	4.64174542383	225.56128720223	4.25919695779	2921.50620668513	575.70354578757
+frame	181.80484070465	4.63476361577	225.56122641822	4.25264285984	2922.35523342638	574.99360557079
+frame	181.79953261783	4.55265565964	225.56338216547	4.17590717029	2949.34036153930	535.29678506935
+range	0	0.07
+formant	181.8023211546456	181.80218666123704	0.0033075161021813198	4.593709637709697
+formant	225.56232469021518	225.56233468384892	0.001233360522846066	4.214275015065793
+formant	2935.739565974229	2935.8477974828356	15.949753347140348	555.1451953200685
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.0105	0.0315
+formant	181.80127546111015	181.79940124618614	--undefined--	4.550911936545881
+formant	225.56275384411737	225.56340297493853	--undefined--	4.174275151349301
+formant	2941.0891268941423	2949.7564622461186	--undefined--	534.6694992386475
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.021	0.0315
+formant	181.80127546111015	181.79940124618614	--undefined--	4.550911936545881
+formant	225.56275384411737	225.56340297493853	--undefined--	4.174275151349301
+formant	2941.0891268941423	2949.7564622461186	--undefined--	534.6694992386475
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.0315	0.0385
+formant	181.80515702871068	181.8051753772848	0.00047400937624041107	4.638254519803068
+formant	225.56126367517018	225.5612568102274	4.4063619689064496e-05	4.255919908813494
+formant	2922.019491208084	2921.9307200557514	0.6133382742429937	575.3485756791808
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.042	0.04725
+formant	181.79998886052724	181.79953261782669	--undefined--	4.552655659644468
+formant	225.56319687385908	225.56338216546737	--undefined--	4.175907170290859
+formant	2947.020925527685	2949.3403615392954	--undefined--	535.2967850693482
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.052500000000000005	0.05670000000000001
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+at	0.008045977011494254
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.01609195402298851
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.024137931034482762
+formant	181.79940124618614	4.550911936545881
+formant	225.56340297493853	4.174275151349301
+formant	2949.7564622461186	534.6694992386475
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.03218390804597702
+formant	181.80547696733962	4.641400345961761
+formant	225.5612841979635	4.258873019611944
+formant	2921.548170075786	575.6684567883525
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.04022988505747127
+formant	181.80305303862616	4.607111166181565
+formant	225.56195243424986	4.2267996908314025
+formant	2931.4433282965892	561.6244464823725
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.048275862068965524
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.05632183908045978
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.06436781609195404
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+set	2
+frame	225.56340297494	4.17427515135	2949.75646224612	534.66949923865
+frame	225.56128720223	4.25919695779	2921.50620668513	575.70354578757
+frame	225.56122641822	4.25264285984	2922.35523342638	574.99360557079
+frame	225.56338216547	4.17590717029	2949.34036153930	535.29678506935
+range	0	0.07
+formant	225.56232469021518	225.56233468384892	0.001233360522846066	4.214275015065793
+formant	2935.739565974229	2935.8477974828356	15.949753347140348	555.1451953200685
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.0105	0.0315
+formant	225.56275384411737	225.56340297493853	--undefined--	4.174275151349301
+formant	2941.0891268941423	2949.7564622461186	--undefined--	534.6694992386475
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.021	0.0315
+formant	225.56275384411737	225.56340297493853	--undefined--	4.174275151349301
+formant	2941.0891268941423	2949.7564622461186	--undefined--	534.6694992386475
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.0315	0.0385
+formant	225.56126367517018	225.5612568102274	4.4063619689064496e-05	4.255919908813494
+formant	2922.019491208084	2921.9307200557514	0.6133382742429937	575.3485756791808
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.042	0.04725
+formant	225.56319687385908	225.56338216546737	--undefined--	4.175907170290859
+formant	2947.020925527685	2949.3403615392954	--undefined--	535.2967850693482
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.052500000000000005	0.05670000000000001
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+at	0.008045977011494254
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.01609195402298851
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.024137931034482762
+formant	225.56340297493853	4.174275151349301
+formant	2949.7564622461186	534.6694992386475
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.03218390804597702
+formant	225.5612841979635	4.258873019611944
+formant	2921.548170075786	575.6684567883525
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.04022988505747127
+formant	225.56195243424986	4.2267996908314025
+formant	2931.4433282965892	561.6244464823725
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.048275862068965524
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.05632183908045978
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.06436781609195404
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+set	3
+frame	184.44641647671	4.69910278237	220.84242093830	4.40972776725
+frame	184.44696993105	4.70381761303	220.84244367034	4.41427508323
+range	0	0.07
+formant	184.44669320388073	184.44669320388073	0.0003913513131783928	4.701460197701362
+formant	220.84243230432168	220.84243230432168	1.607398303669293e-05	4.412001425241698
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.0105	0.0315
+formant	184.44642605573068	184.44641647671335	--undefined--	4.6991027823703
+formant	220.84242133173854	220.84242093829928	--undefined--	4.409727767252694
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.021	0.0315
+formant	184.44642605573068	184.44641647671335	--undefined--	4.6991027823703
+formant	220.84242133173854	220.84242093829928	--undefined--	4.409727767252694
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.0315	0.0385
+formant	184.44669320388073	--undefined--	--undefined--	--undefined--
+formant	220.84243230432168	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.042	0.04725
+formant	184.4469699310481	--undefined--	--undefined--	--undefined--
+formant	220.8424436703441	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+range	0.052500000000000005	0.05670000000000001
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+formant	--undefined--	--undefined--	--undefined--	--undefined--
+at	0.008045977011494254
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.01609195402298851
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.024137931034482762
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.03218390804597702
+formant	184.44653734605083	4.700132458032143
+formant	220.84242590276884	4.410720859247892
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.04022988505747127
+formant	184.4469699310481	4.703817613032423
+formant	220.8424436703441	4.414275083230702
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.048275862068965524
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.05632183908045978
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+at	0.06436781609195404
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--
+formant	--undefined--	--undefined--

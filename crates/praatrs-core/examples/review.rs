@@ -46,6 +46,7 @@ fn main() {
                     "spectrogram" => spectrogram::analyse(
                         &s,
                         &spectrogram::SpectrogramSettings {
+                            window_shape: Default::default(),
                             window_length: n(3),
                             max_frequency: n(4),
                             time_step: n(5),

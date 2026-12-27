@@ -18,12 +18,16 @@ for (const o of result.outputs) console.log(`${o.path.slice(root.length + 1)}  $
 const policy = (connect: string) =>
   `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; ` +
   `manifest-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'`;
+// The tab icon is written into the pages. Browsers load it past the service worker, so as a file it would be missing offline.
+const icon = `data:image/svg+xml;base64,${Buffer.from(await Bun.file(`${root}/public/icon.svg`).bytes()).toString("base64")}`;
 for (const f of pages) {
   const path = `${root}/dist/${f}`;
   const connect = f === "trials.html" ? "'self' https: http://localhost:* http://127.0.0.1:*" : "'self'";
   const html = (await Bun.file(path).text()).replace(/<meta charset="utf-8"\s*\/?>/, (m) => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${policy(connect)}" />`);
   if (!html.includes("Content-Security-Policy")) throw new Error(`${f} has no place for its policy.`);
-  await Bun.write(path, html);
+  const complete = html.replace(/(<link rel="icon" href=")[^"]+/, `$1${icon}`);
+  if (!complete.includes(icon)) throw new Error(`${f} has no icon.`);
+  await Bun.write(path, complete);
 }
 // Files whose names must stay as they are.
 await cp(`${root}/public`, `${root}/dist`, { recursive: true });

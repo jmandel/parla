@@ -36,8 +36,9 @@ const own = {
       for (const table of files.tables) attempt("A table", () => session.readTable(text(table), JSON.stringify(numbers)));
       for (const [trial, grid] of files.grids) attempt(`The TextGrid of trial ${trial}`, () => session.readTextGrid(trial, bytes(grid)));
       for (const [trial, name, file] of files.recordings) {
-        if (name.endsWith(".mat")) attempt(name, () => session.readRecordings(trial, reader(file), each));
-        else attempt(name, () => session.readSound(trial, files.recordings.length, bytes(file), each));
+        // By number only: names can give the condition away.
+        if (name.endsWith(".mat")) attempt(`Trial ${trial}`, () => session.readRecordings(trial, reader(file), each));
+        else attempt(`Trial ${trial}`, () => session.readSound(trial, files.recordings.length, bytes(file), each));
         done += file.size;
         reply({ read: done / total });
       }

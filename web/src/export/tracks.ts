@@ -1,5 +1,5 @@
 // One row per analysis frame, with the exact frame times.
-import type { Axis, FormantData, IntensityData, PitchData } from "../engine/types";
+import type { Axis, FormantData, IntensityData, LtasData, PitchData } from "../engine/types";
 import type { Range } from "../view/timeline";
 import { csv } from "./columns";
 
@@ -14,6 +14,10 @@ function rows(axis: Axis, range: Range | null, row: (i: number) => (number | nul
 
 export const pitchCsv = (d: PitchData, r: Range | null) =>
   csv([["time_s", "pitch_hz", "strength"], ...rows(d.axis, r, (i) => [d.hz[i]!, d.strength[i]!])]);
+
+/** Spectra: one row for each component or band. */
+export const spectrumCsv = ({ axis, db }: LtasData) =>
+  csv([["frequency_hz", "level_db_per_hz"], ...Array.from(db, (v, i) => [axis.x1 + i * axis.dx, v])]);
 
 export const intensityCsv = (d: IntensityData, r: Range | null) =>
   csv([["time_s", "intensity_db"], ...rows(d.axis, r, (i) => [d.db[i]!])]);

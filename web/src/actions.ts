@@ -2,7 +2,7 @@
 import { engine, messageOf } from "./engine-instance";
 import type { AnnotationTier, RecordingInfo, TierPoint } from "./engine/types";
 import { claim } from "./claim";
-import { type Doc, newDoc } from "./doc/doc";
+import { type Doc, complete, newDoc } from "./doc/doc";
 import { change, endGesture, redo as redoHistory, startHistory, undo as undoHistory } from "./doc/history";
 import { toResultTime } from "./doc/points";
 import * as tiers from "./doc/tiers";
@@ -51,14 +51,6 @@ export const redo = () => step(redoHistory);
 // ---- Opening and saving
 
 const isTextGrid = (f: File) => /\.textgrid$/i.test(f.name);
-
-/** Older saved work may lack settings that were added later. */
-function complete(saved: Doc, fresh: Doc): Doc {
-  const settings = Object.fromEntries(
-    Object.entries(fresh.settings).map(([k, v]) => [k, { ...v, ...saved.settings[k as keyof Doc["settings"]] }]),
-  ) as unknown as Doc["settings"];
-  return { ...fresh, ...saved, settings };
-}
 
 /** Makes the first document of a recording that is not stored yet. */
 type Prepare = (d: Doc, duration: number) => Doc;
@@ -233,7 +225,7 @@ function autosave(): void {
   addEventListener("pagehide", () => timer !== undefined && save());
 }
 
-const PREFERENCES = ["layers", "unit", "spectrumOpen", "moreVoice", "settingsOpen", "input"] as const;
+const PREFERENCES = ["layers", "unit", "spectrumOpen", "average", "moreVoice", "settingsOpen", "input"] as const;
 
 function preferences(): void {
   try {
