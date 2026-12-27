@@ -5,7 +5,7 @@ import type { IntervalTier } from "../engine/types";
 import { fixed } from "../format";
 import { store, useApp, useDoc } from "../store";
 import { intervalAt, isUnsure, textOf, tokens } from "../words/realign";
-import { alignAgain, chooseAutoWords, closeWords, findWords, knowDownload, setWords, showWord, stopAligning, wordTiers, words } from "../words/words";
+import { alignAgain, closeWords, findWords, knowDownload, setWords, showWord, stopAligning, wordTiers, words } from "../words/words";
 import { Button, Menu } from "./controls";
 import { Icon } from "./icons";
 
@@ -45,23 +45,12 @@ export function WordLine() {
   const tier = at ? (doc.tiers[at.words] as IntervalTier) : null;
   const unsure = tier?.intervals.flatMap((v, item) => (isUnsure(doc.words!.unsure, v) ? [{ item, text: v.text }] : [])) ?? [];
   const canFind = findDownload !== null;
-  const asks = canFind && autoWords === null && !labelled && !busy;
   const note = busy
     ? busy.step === "download" ? `Downloading, ${mb(busy.loaded)} of ${mb(busy.total)} MB` : busy.step === "transcribe" ? `Finding the words${busy.done > 0 && busy.done < 1 ? `, ${fixed(100 * busy.done, 0)} %` : ""}` : "Finding the boundaries"
     : none ? "No words were found. Type what is said."
-    : !at && download && !asks ? `Downloads ${mb(download)} MB the first time. The sound stays on this device.` : null;
+    : !at && download ? `Downloads ${mb(download)} MB the first time. The sound stays on this device.` : null;
   return (
     <div className="word-line" role="group" aria-label="Words">
-      {asks && (
-        <div className="bar ask-words">
-          <span>
-            Find the words in recordings automatically?{" "}
-            <span className="hint">{findDownload ? `Downloads ${fixed((findDownload + (download ?? 0)) / 1e6, 0)} MB, once. ` : ""}The sound stays on this device.</span>
-          </span>
-          <Button label="Find words" primary onClick={() => chooseAutoWords(true)} />
-          <Button label="No" onClick={() => chooseAutoWords(false)} />
-        </div>
-      )}
       <div className="bar">
         <textarea
           ref={field}
@@ -91,9 +80,9 @@ export function WordLine() {
             }
           }}
         />
-        {!busy && canFind && !asks && !labelled && !changed && <Button label="Find words" onClick={() => void findWords()} />}
+        {!busy && canFind && !labelled && !changed && <Button label="Find words" onClick={() => void findWords()} />}
         {busy ? <Button label="Stop" alternative="Label words" onClick={stopAligning} /> : (
-          <Button label={at ? "Update" : "Label words"} alternative="Label words" keys="Enter" primary={changed && !asks} disabled={!changed} onClick={apply} />
+          <Button label={at ? "Update" : "Label words"} alternative="Label words" keys="Enter" primary={changed} disabled={!changed} onClick={apply} />
         )}
         <Menu
           label="More about words"
@@ -104,7 +93,7 @@ export function WordLine() {
             { items: [
               ...(canFind ? [
                 { label: "Find the words again", disabled: !!busy, onSelect: () => void findWords() },
-                { label: "Find words in new recordings", checked: !!autoWords, onSelect: () => store.set({ autoWords: !autoWords }) },
+                { label: "Find words in new recordings", checked: autoWords, onSelect: () => store.set({ autoWords: !autoWords }) },
               ] : []),
               { label: "Align all words again", disabled: !labelled || !!busy, onSelect: () => void alignAgain() },
               { label: "Silence belongs to the outer words, as in Praat", checked: praatSilence, onSelect: () => choose({ praatSilence: !praatSilence }) },

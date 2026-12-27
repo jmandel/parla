@@ -16,10 +16,12 @@ export async function startOffline(outdated: () => void = () => {}): Promise<voi
   if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
   try {
     const watch = (worker: ServiceWorker | null) => {
+      // The first worker has no page of an older version to tell.
+      const update = !!navigator.serviceWorker.controller;
       const settled = async () => {
-        if (worker?.state !== "installed") return;
-        worker.postMessage("take over");
-        if (navigator.serviceWorker.controller && !(await current(worker))) outdated();
+        if (worker?.state === "installed") worker.postMessage("take over");
+        // Not before it has taken over: a reload in the middle of that can leave the page hanging.
+        if (worker?.state === "activated" && update && !(await current(worker))) outdated();
       };
       worker?.addEventListener("statechange", () => void settled());
       void settled();

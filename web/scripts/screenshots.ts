@@ -46,7 +46,6 @@ const demos: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole("button", { name: "Record", exact: true }).click();
     await page.waitForTimeout(2800);
     await page.getByRole("button", { name: "Stop" }).click();
-    await page.getByRole("button", { name: "Find words" }).click();
     await page.locator("[data-tier='1']").waitFor();
     const words = (await page.locator(".tier-body").first().boundingBox())!;
     await page.mouse.click(words.x + words.width * 0.65, words.y + words.height / 2);

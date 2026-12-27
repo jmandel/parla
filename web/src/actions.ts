@@ -169,7 +169,7 @@ const SHORT = 300;
 /** A file without labels is treated as what was just recorded here: phones offer their own recorder for opening a file. */
 async function wordsOfNewFile(): Promise<void> {
   const { recording, history, autoWords } = get();
-  if (autoWords === false || !recording || recording.info.duration > SHORT || history?.present.tiers.length) return;
+  if (!autoWords || !recording || recording.info.duration > SHORT || history?.present.tiers.length) return;
   (await import("./words/words")).openWords();
 }
 
@@ -267,7 +267,9 @@ const PREFERENCES = ["layers", "unit", "spectrumOpen", "spectrumType", "morePitc
 
 function preferences(): void {
   try {
-    set(JSON.parse(localStorage.getItem("parla") ?? "{}"));
+    const kept = JSON.parse(localStorage.getItem("parla") ?? "{}");
+    // It was a question first, and null meant that nobody had answered.
+    set({ ...kept, autoWords: kept.autoWords !== false });
   } catch {
     // Unreadable preferences: start with the standard ones.
   }

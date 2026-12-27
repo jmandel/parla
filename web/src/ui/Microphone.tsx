@@ -9,7 +9,7 @@ import { shaded, strongest } from "../draw/spectrogram";
 import { type Scale, drawAxis, haloed, yOf } from "../draw/tracks";
 import { useTheme } from "../draw/theme";
 import { clock } from "../format";
-import { openWords } from "../words/words";
+import { openWords, prepareWords } from "../words/words";
 import { store, useApp } from "../store";
 import { Button } from "./controls";
 import { useTrackLayout } from "./tracks";
@@ -115,6 +115,7 @@ export function Microphone() {
         for (const b of early) view.add(b);
         setRecorder(r);
         setLive(view);
+        prepareWords();
       },
       (e) => {
         if (closed) return;

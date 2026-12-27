@@ -54,13 +54,9 @@ const heard = async (page: Page, before = "") => {
 };
 
 test("record, and the words are found, labelled and shown", async () => {
-  const { page, problems } = await open(browser, site.app, { permissions: ["microphone"] });
+  const { page, problems } = await open(browser, site.app, { permissions: ["microphone"], findWords: true });
   await record(page);
-  const ask = page.locator(".ask-words");
-  await ask.waitFor();
-  expect(await ask.innerText()).toMatch(/Downloads \d\d MB, once\. The sound stays on this device\./);
-  expect(site.asked.some((f) => f.startsWith("en.weights"))).toBe(false);
-  await ask.getByRole("button", { name: "Find words" }).click();
+  // Nobody touches anything after Stop, also not the first time.
   expect(await heard(page)).toBe(SENTENCE);
   const [words, phones] = (await tiers(page)) as [Tier, Tier];
   expect(said(words)).toBe(SENTENCE);
@@ -80,15 +76,17 @@ test("record, and the words are found, labelled and shown", async () => {
   const before = await page.locator(".file-name").first().innerText();
   await record(page);
   expect(await heard(page, before)).toBe(SENTENCE);
+  // They came with the recording: there is nothing yet that Undo could take back.
+  expect(await page.getByRole("button", { name: "Undo" }).isDisabled()).toBe(true);
   expect(problems).toEqual([]);
 }, 90_000);
 
-test("somebody who says no is not asked again, and can still have the words", async () => {
+test("somebody who does not want the words found can turn it off", async () => {
   const { page } = await open(browser, `${site.app}#sample=man`);
   await settled(page);
   await page.getByRole("button", { name: "Label words" }).click();
-  await page.locator(".ask-words").getByRole("button", { name: "No" }).click();
-  expect(await page.locator(".ask-words").count()).toBe(0);
+  await page.waitForTimeout(500);
+  expect(await line(page).inputValue()).toBe("");
   await page.locator(".word-line").getByRole("button", { name: "Find words" }).click();
   await page.locator("[data-tier='3']").waitFor({ timeout: 40_000 });
   expect((await line(page).inputValue()).toLowerCase()).toContain("following the shore");
@@ -99,7 +97,6 @@ test("record, type what was said, correct a word", async () => {
   await record(page);
   await line(page).waitFor();
   await settled(page);
-  await page.locator(".ask-words").getByRole("button", { name: "No" }).click();
   expect(await page.locator(".word-line").innerText()).toContain("Downloads 0.7 MB the first time.");
   await write(page, "They were following the shore of a leak.");
   const [words, phones] = (await tiers(page)) as [Tier, Tier];
@@ -220,10 +217,9 @@ test("fits a small screen with large text", async () => {
 describe("from a phone", () => {
   // Made of the same sentence: Opus in OGG, M4A and WebM, which the engine does not read but the browser does.
   test.each(["phone.ogg", "phone.m4a", "phone.webm"])("%s opens, and its words are found", async (name) => {
-    const { page, problems } = await open(browser, site.app, { viewport: { width: 390, height: 844 } });
+    const { page, problems } = await open(browser, site.app, { viewport: { width: 390, height: 844 }, findWords: true });
     await openFiles(page, join(import.meta.dir, "recordings", name));
-    await page.locator(".ask-words").getByRole("button", { name: "Find words" }).click();
-    expect(await heard(page)).toBe(SENTENCE);
+      expect(await heard(page)).toBe(SENTENCE);
     // It is opened again from what is stored.
     await page.waitForTimeout(700);
     await page.reload();
@@ -233,7 +229,7 @@ describe("from a phone", () => {
   }, 90_000);
 
   test("somebody who waits before speaking: the first word does not begin with the silence", async () => {
-    const { page } = await open(browser, site.app, { viewport: { width: 390, height: 844 } });
+    const { page } = await open(browser, site.app, { viewport: { width: 390, height: 844 }, findWords: true });
     const samples = new Int16Array(await Bun.file(SAMPLE).arrayBuffer(), 44);
     const rate = new DataView(await Bun.file(SAMPLE).arrayBuffer()).getUint32(24, true);
     // Faint noise, as a microphone gives it.
@@ -246,8 +242,7 @@ describe("from a phone", () => {
     const path = `${import.meta.dir}/../node_modules/.waited.wav`;
     await Bun.write(path, wav);
     await openFiles(page, path);
-    await page.locator(".ask-words").getByRole("button", { name: "Find words" }).click();
-    expect(await heard(page)).toBe(SENTENCE);
+      expect(await heard(page)).toBe(SENTENCE);
     const [words] = (await tiers(page)) as Tier[];
     const they = words!.intervals.find((v) => v[2] === "They")!;
     expect(they[0]).toBeGreaterThan(9.05);
@@ -263,12 +258,11 @@ describe("from a phone", () => {
   }, 40_000);
 
   test("Record yourself on the start page records at once, with Parla's own recorder", async () => {
-    const { page } = await open(browser, site.url, { permissions: ["microphone"], viewport: { width: 390, height: 844 } });
+    const { page } = await open(browser, site.url, { permissions: ["microphone"], viewport: { width: 390, height: 844 }, findWords: true });
     await page.getByRole("link", { name: "Record yourself", exact: true }).click();
     await page.getByRole("timer").waitFor();
     await page.waitForFunction(() => document.querySelector("[role=timer]")!.textContent === "0:03");
     await page.getByRole("button", { name: "Stop" }).click();
-    await page.locator(".ask-words").getByRole("button", { name: "Find words" }).click();
-    expect(await heard(page)).toContain("the shore of a lake");
+      expect(await heard(page)).toContain("the shore of a lake");
   }, 90_000);
 });

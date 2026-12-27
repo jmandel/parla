@@ -1,6 +1,6 @@
 // Labelling words and phones: the line of text above the tiers, and the tiers that follow it.
 import { edit, finishGesture, focusItem, report } from "../actions";
-import type { WordTiers } from "../doc/doc";
+import type { Doc, WordTiers } from "../doc/doc";
 import { change } from "../doc/history";
 import { insertTier, itemCount, newTier, uniqueName } from "../doc/tiers";
 import { engine } from "../engine-instance";
@@ -53,14 +53,16 @@ export function openWords(): void {
   const { selection } = store.get();
   words.set({ open: true, range: selection && selection.to > selection.from ? selection : null, none: false });
   void knowDownload().then(() => {
-    if (store.get().autoWords && words.get().findDownload !== null) void findWords();
+    if (store.get().autoWords && words.get().findDownload !== null) void findWords(true);
   });
 }
 
-/** The answer to the question whether words are to be found without asking. */
-export function chooseAutoWords(autoWords: boolean): void {
-  store.set({ autoWords });
-  if (autoWords) void findWords();
+/** While somebody is still speaking, so that the words are there soon after. */
+export function prepareWords(): void {
+  const { autoWords, wordLanguage } = store.get();
+  const heard = heardLanguage(wordLanguage);
+  // If it fails, the search says so.
+  if (autoWords && heard) engine.prepareWords(heard, wordLanguage).catch(() => {});
 }
 
 export function closeWords(): void {
@@ -121,7 +123,7 @@ async function silences(id: number): Promise<Interval[]> {
 }
 
 /** Listens for the words, in the selection for which the line was opened or in everything, and labels them. */
-export async function findWords(): Promise<void> {
+export async function findWords(unasked = false): Promise<void> {
   const { recording, wordLanguage } = store.get();
   const language = heardLanguage(wordLanguage);
   if (!recording || !language) return;
@@ -139,7 +141,7 @@ export async function findWords(): Promise<void> {
     words.set({ findDownload: 0, none: !found.words.length });
     if (!found.words.length) return;
     const timed = outsideSilences(found.words, await silences(recording.analysed.id));
-    if (!mine.signal.aborted) await put(() => pieces(timed, from, to), found.words);
+    if (!mine.signal.aborted) await put(() => pieces(timed, from, to), found.words, unasked);
   } catch (e) {
     if (!(e instanceof SupersededError)) report(e);
   } finally {
@@ -151,7 +153,7 @@ export async function findWords(): Promise<void> {
 }
 
 /** Puts words and phones where the text was changed; makes the tiers if there are none. */
-async function put(stretches: (tier: IntervalTier) => Piece[], heard: HeardWord[] = []): Promise<void> {
+async function put(stretches: (tier: IntervalTier) => Piece[], heard: HeardWord[] = [], unasked = false): Promise<void> {
   const { recording } = store.get();
   if (!recording) return;
   running?.abort();
@@ -192,7 +194,12 @@ async function put(stretches: (tier: IntervalTier) => Piece[], heard: HeardWord[
         const spoken = labels.filter((v) => v.text);
         const whole = s.view.from === 0 && s.view.to === s.view.duration;
         const view = !at && whole && spoken.length ? zoomToRange(s.view, { from: spoken[0]!.start, to: spoken.at(-1)!.end }, 0.03) : s.view;
-        return { history: change(s.history!, { ...s.history!.present, tiers, words: names }, null), focus, view, editingLabel: false };
+        const labelledDoc = (d: Doc): Doc => ({ ...d, tiers, words: names });
+        // Words that nobody asked for belong to the opening: Undo takes back what somebody did, and the words stay.
+        const everywhere = (d: Doc) => (d.tiers === doc.tiers ? labelledDoc(d) : d);
+        const h = s.history!;
+        const history = unasked && !at ? { ...h, past: h.past.map(everywhere), present: labelledDoc(h.present), future: h.future.map(everywhere) } : change(h, labelledDoc(h.present), null);
+        return { history, focus, view, editingLabel: false };
       });
       words.set({ range: null, download: 0 });
       return;

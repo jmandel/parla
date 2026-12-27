@@ -83,6 +83,15 @@ export class Transcriber {
     return Promise.race([result, new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(new SupersededError()), { once: true }))]);
   }
 
+  /** Loads and starts everything ahead, for instance while somebody is still speaking. If it fails, `transcribe` says so. */
+  async prepare(language = STANDARD_LANGUAGE): Promise<void> {
+    // One that is asked to transcribe meanwhile need not wait for this: it shows how the loading goes on.
+    await downloads.load(needed(language));
+    const started = this.#last.then(() => this.#start(language));
+    this.#last = started.catch(() => {});
+    await started;
+  }
+
   async #transcribe(id: number, from: number, to: number, options: TranscribeOptions): Promise<Transcript> {
     const { language = STANDARD_LANGUAGE, progress, signal } = options;
     const files = needed(language);

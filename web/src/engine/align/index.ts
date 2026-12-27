@@ -88,6 +88,9 @@ export class TextAligner {
     return Promise.race([result, new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(new SupersededError()), { once: true }))]);
   }
 
+  /** Loads everything ahead. If it fails, `align` says so. */
+  prepare = (language = STANDARD_LANGUAGE): Promise<void> => downloads.load(needed([dictionaryOf(language)]));
+
   async #align(id: number, from: number, to: number, text: string, options: AlignOptions): Promise<AlignedText> {
     const { language = STANDARD_LANGUAGE, separateSilence, into, progress, signal } = options;
     // Before anything is loaded, so that the reason comes at once.

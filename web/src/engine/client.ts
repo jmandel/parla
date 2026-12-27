@@ -312,6 +312,9 @@ export class Client implements Engine {
 
   #transcriber = new Transcriber((id, from, to) => this.#drawing.call("transcribeJob", [id, from, to], { id }));
   transcribe: Engine["transcribe"] = (...args) => this.#transcriber.transcribe(...args);
+  prepareWords: Engine["prepareWords"] = async (heard, aligned) => {
+    await Promise.all([this.#transcriber.prepare(heard), this.#aligner.prepare(aligned)]);
+  };
 
   parseTextGrid: Engine["parseTextGrid"] = (bytes) =>
     this.#drawing.call("parseTextGrid", [bytes], { transfer: [bytes] });

@@ -1106,6 +1106,8 @@ export interface Engine {
    * how many bytes. Of several channels, their mean. No words if there is no speech.
    */
   transcribe(id: number, from: number, to: number, options?: TranscribeOptions): Promise<Transcript>;
+  /** Loads what `transcribe` and `align` need in these languages ahead of time, for instance while somebody is still speaking. */
+  prepareWords(heard: string, aligned: string): Promise<void>;
 
   // ---- Vowels and formants, docs/VOWELS.md ----
 

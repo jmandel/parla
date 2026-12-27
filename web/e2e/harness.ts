@@ -34,14 +34,16 @@ export interface Session {
   problems: string[];
 }
 
-export async function open(browser: Browser, url: string, options: BrowserContextOptions & { text?: number } = {}): Promise<Session> {
-  const { text, ...rest } = options;
+export async function open(browser: Browser, url: string, options: BrowserContextOptions & { text?: number; findWords?: boolean } = {}): Promise<Session> {
+  const { text, findWords = false, ...rest } = options;
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true, ...rest });
   const page = await context.newPage();
   const problems: string[] = [];
   page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
   page.on("pageerror", (e) => problems.push(String(e)));
   page.on("requestfailed", (r) => problems.push(`${r.url()} ${r.failure()?.errorText}`));
+  // Otherwise every recording gets labels a moment after it was opened, in the middle of other tests.
+  if (!findWords) await page.addInitScript(() => localStorage.getItem("parla") ?? localStorage.setItem("parla", JSON.stringify({ autoWords: false })));
   if (text) {
     await page.addInitScript((size) => {
       const add = () => {
