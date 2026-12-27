@@ -225,6 +225,129 @@ export interface VoiceSettings {
   voicingThreshold: number;
 }
 
+// ---- Pauses and more measurements, docs/HANDWORK.md ----
+
+/** Praat's "To TextGrid (silences)". */
+export interface SilenceSettings {
+  /** Lowest pitch, Hz; determines the window of the intensity. */
+  pitchFloor: number;
+  /** null = automatic. */
+  timeStep: number | null;
+  /** dB; negative: how far below the loudest moment a silence begins. */
+  threshold: number;
+  shortestSilence: number;
+  shortestSounding: number;
+  silentLabel: string;
+  soundingLabel: string;
+  /** Listen to 80 to 8000 Hz only, as Praat's command for a Sound does. */
+  bandFilter: boolean;
+}
+
+/** Praat's "To TextGrid (speech activity, LTSF)", for recordings with noise. */
+export interface SpeechActivitySettings {
+  /** null = automatic. */
+  timeStep: number | null;
+  longTermWindow: number;
+  shortTermWindow: number;
+  minFrequency: number;
+  maxFrequency: number;
+  /** Speech is where the spectrum is less flat than this. */
+  flatnessThreshold: number;
+  /** dB below the loudest moment; what is softer is no speech either. At -50 or lower it does not count. */
+  silenceThreshold: number;
+  shortestNonSpeech: number;
+  shortestSpeech: number;
+  nonSpeechLabel: string;
+  speechLabel: string;
+}
+
+/** Hz */
+export interface Band {
+  from: number;
+  to: number;
+}
+
+export type LtasAveraging = "energy" | "sones" | "db";
+export type LineFit = "leastSquares" | "robust";
+
+/** A line through a long-term average spectrum: "Report spectral trend" (earlier "tilt"). */
+export interface TrendSettings {
+  band: Band;
+  /** Straight over the logarithm of the frequency. */
+  logarithmic: boolean;
+  fit: LineFit;
+}
+
+/** "To Ltas (pitch-corrected)": from single periods of the voice, so that harmonics do not show. */
+export interface VoicedLtasSettings {
+  pitchFloor: number;
+  pitchCeiling: number;
+  maxFrequency: number;
+  bandwidth: number;
+  shortestPeriod: number;
+  longestPeriod: number;
+  maxPeriodFactor: number;
+  /** For `harmonicLtas`: how many values, counting the one for 0 Hz as Praat does. */
+  harmonics: number;
+}
+
+export interface LtasMeasureSettings {
+  /** Of the pitch-corrected one (`MoreSettings.voicedLtas`); otherwise of everything, with `bandwidth`. */
+  voiced: boolean;
+  bandwidth: number;
+  averaging: LtasAveraging;
+  /** For `slope`: the level of `high` minus that of `low`. */
+  low: Band;
+  high: Band;
+  /** For `peakHeight`: the level of `peak` above what lies beside it in `environment`. */
+  environment: Band;
+  peak: Band;
+  trend: TrendSettings;
+}
+
+/** Glottal-to-noise excitation ratio, Hz. */
+export interface GneSettings {
+  minFrequency: number;
+  maxFrequency: number;
+  bandwidth: number;
+  step: number;
+}
+
+/** For `measureMore`. */
+export interface MoreSettings {
+  /** `band` for energy and density, `low` and `high` for the differences. */
+  spectrum: { band: Band; low: Band; high: Band };
+  ltas: LtasMeasureSettings;
+  voicedLtas: VoicedLtasSettings;
+  gne: GneSettings;
+}
+
+/** Filters of a bark or mel spectrogram, in bark or mel. */
+export interface FilterBankSettings {
+  windowLength: number;
+  timeStep: number;
+  /** Centre of the first filter. */
+  first: number;
+  /** Between the centres. */
+  spacing: number;
+  /** null = as high as the recording goes. */
+  highest: number | null;
+}
+
+export interface CochleagramSettings {
+  timeStep: number;
+  /** Width of a band in bark. */
+  resolution: number;
+  windowLength: number;
+  /** Seconds in which the ear recovers from a sound. */
+  forwardMasking: number;
+}
+
+/** What can be drawn instead of the spectrogram. */
+export type AuditorySettings =
+  | ({ kind: "bark" | "mel" } & FilterBankSettings)
+  | ({ kind: "cochleagram" } & CochleagramSettings);
+
 interface OtherSettings {
   formant: FormantSettings;
   intensity: IntensitySettings;
@@ -247,11 +370,126 @@ export interface DefaultSettings extends OtherSettings {
   tracking: FormantTracking;
   /** Bandwidth for `ltas`, Hz. */
   ltasBandwidth: number;
+  silences: SilenceSettings;
+  speechActivity: SpeechActivitySettings;
+  more: MoreSettings;
+  /** For `trendLine`: Praat's "Compute trend line". */
+  trendLine: TrendSettings;
+  auditory: { bark: AuditorySettings; mel: AuditorySettings; cochleagram: AuditorySettings };
+  edit: EditDefaults;
 }
 
 /** The settings in use: one pitch method. */
 export interface Settings extends OtherSettings {
   pitch: PitchSettings;
+}
+
+/**
+ * For `measure`: the settings with a person's corrections, which belong to one document and not to the preferences.
+ * Leave them out, or null, for the analysis as it is.
+ */
+export interface MeasureSettings extends Settings {
+  /** For everything that `measure` gives as `pitch`. */
+  pitchEdits?: PitchEdits | null;
+  /** For jitter, shimmer and all else in the voice report that depends on pulses. */
+  pulseEdits?: PulseEdits | null;
+}
+
+// ---- Corrections by hand, docs/HANDWORK.md ----
+// Plain data for the document. They belong to the analysis of one recording with certain settings. If these have
+// changed, `fitPitchEdits` and `fitPulseEdits` say what still fits; everything else rejects edits that do not.
+
+/** What a person chose in one frame of the pitch analysis. */
+export interface PitchCorrection {
+  /** From 0. */
+  frame: number;
+  /** Of the candidate, in Hz; 0 = voiceless. */
+  frequency: number;
+}
+
+/** Changes of the whole contour, as Praat's commands of these names: they give frequencies that are no candidates. */
+export type PitchStep =
+  | { kind: "killOctaveJumps" }
+  /** Also gives voiceless stretches between voiced ones a pitch. */
+  | { kind: "interpolate" }
+  /** `bandwidth` in Hz; Praat's standard is 10. Less is smoother. */
+  | { kind: "smooth"; bandwidth: number };
+
+export interface PitchEdits {
+  /** One for each corrected frame, in order of time. Their number is the number of corrected frames. */
+  corrections: PitchCorrection[];
+  /** Made after the corrections, in this order. */
+  steps: PitchStep[];
+}
+
+export interface EditedPitch extends PitchData {
+  /** For each frame: 0 = as measured, 1 = chosen by a person, 2 = changed by a step. */
+  edited: Uint8Array;
+}
+
+/** All candidates of some frames, for drawing and for `changePitch`. */
+export interface PitchCandidates {
+  /** Of these frames; frame i here is frame `first + i` of the analysis. */
+  axis: Axis;
+  first: number;
+  /** The candidates of frame i are at starts[i] up to starts[i + 1] in the lists below. */
+  starts: Uint32Array;
+  /** 0 = the voiceless candidate, which every frame has. The order is that of the analysis, whatever was corrected. */
+  hz: Float32Array;
+  /** Mostly from 0 to 1; the voiceless one has 0. */
+  strength: Float32Array;
+  /** For each frame, which candidate (from 0) is chosen now, with the corrections and without the steps. */
+  chosen: Uint16Array;
+}
+
+/** `candidate` is its place among those of its frame in `PitchCandidates`. */
+export type PitchChange =
+  | { choose: { frame: number; candidate: number } }
+  | {
+      /**
+       * Up and down as in Praat: to the candidate nearest to 2, 1/2, 3/2 or 2/3 times the frequency, within 10 %; where
+       * there is none, the frame stays. `voice` gives voiceless frames their best voiced candidate; voiced ones stay.
+       * `measured` takes the corrections back.
+       */
+      move: "octaveUp" | "octaveDown" | "fifthUp" | "fifthDown" | "unvoice" | "voice" | "measured";
+      from: number;
+      to: number;
+    };
+
+export interface ChangedPitch {
+  edits: PitchEdits;
+  /** Frames that have another frequency now. */
+  changed: number;
+  /** Frames in the range that the move was for, but that have no candidate there: "3 frames have none an octave higher". */
+  without: number;
+}
+
+/** Pulses that a person changed: what counts are the measured ones without `removed` and with `added`. Seconds, ascending. */
+export interface PulseEdits {
+  removed: number[];
+  added: number[];
+}
+
+/** Pulses of the voice analysis in a range, with the edits. */
+export interface PulseData {
+  times: Float64Array;
+  /** For each: 0 = measured, 1 = added by a person. */
+  added: Uint8Array;
+  /** Measured ones that a person removed, to be drawn as such. */
+  removed: Float64Array;
+}
+
+export type PulseChange =
+  | { add: number }
+  /** The nearest one. */
+  | { removeNear: number }
+  | { remove: { from: number; to: number } }
+  /** Takes the changes back. */
+  | { measured: { from: number; to: number } };
+
+export interface ChangedPulses {
+  edits: PulseEdits;
+  changed: number;
 }
 
 // ---- Results ----
@@ -318,6 +556,61 @@ export interface LtasData {
   db: Float64Array;
 }
 
+/** Intervals for a new tier; they cover the whole recording. */
+export interface Pauses {
+  intervals: Interval[];
+  /**
+   * dB between the loudest and the softest moment; null if it was not needed. Below 10 dB Praat warns: the
+   * recording may have no pauses, or too much noise.
+   */
+  loudnessRange: number | null;
+}
+
+export type MoreQuantity = "spectrum" | "ltas" | "gne";
+
+/** null where it is undefined, and for a quantity that was not asked for or that failed. */
+export interface MoreMeasurements {
+  from: number;
+  to: number;
+  spectrum: {
+    /** Pa² s */
+    bandEnergy: number | null;
+    /** Pa²/Hz² */
+    bandDensity: number | null;
+    /** dB, high band minus low band. */
+    energyDifference: number | null;
+    densityDifference: number | null;
+  } | null;
+  ltas: {
+    /** dB, high band minus low band. */
+    slope: number | null;
+    /** dB */
+    peakHeight: number | null;
+    /** Level at a frequency f in Hz: offset + slope * f, or offset + slope * log10(f). dB, and dB/Hz or dB/decade. */
+    trend: { slope: number; offset: number } | null;
+  } | null;
+  /** 0 to 1; the higher, the more the voice is excited by pulses and not by noise. */
+  gne: number | null;
+  /** Why a quantity is missing, as a sentence for the user. */
+  problems: Partial<Record<MoreQuantity, string>>;
+}
+
+/** A spectrogram in the bands of hearing. */
+export interface AuditoryData {
+  time: Axis;
+  /** In bark or mel. */
+  bands: Axis;
+  scale: "bark" | "mel";
+  /** Centre of each band in Hz, by the formula that Praat uses for this kind. */
+  hertz: Float64Array;
+  /** dB for "bark" and "mel", phon for "cochleagram". */
+  unit: "dB" | "phon";
+  /** values[frame * bands.nx + band]. Always finite; silence is very low. */
+  values: Float32Array;
+  /** Highest value in the whole recording, for the darkest colour. */
+  maximum: number;
+}
+
 /** At a cursor only `mean` is given: the interpolated value at that time. */
 export interface PitchStatistics {
   mean: number | null;
@@ -325,6 +618,8 @@ export interface PitchStatistics {
   standardDeviation: number | null;
   minimum: number | null;
   maximum: number | null;
+  /** Of the unit per second, over the voiced frames; Praat's "Get mean absolute slope". */
+  meanAbsoluteSlope: number | null;
 }
 
 export interface FormantMeasurement {
@@ -390,6 +685,8 @@ export interface Measurements {
   from: number;
   to: number;
   pitch: Record<PitchUnit, PitchStatistics>;
+  /** Semitones per second; null at a cursor. */
+  pitchSlopeWithoutOctaveJumps: number | null;
   /** Always five: F1 to F5. */
   formants: FormantMeasurement[];
   /** Fewest and most formants in a frame of the range; null at a cursor. */
@@ -538,6 +835,123 @@ export interface TextGrid {
   tiers: AnnotationTier[];
 }
 
+// ---- Editing the sound, docs/HANDWORK.md, section 3 ----
+
+/**
+ * One step, as plain data. The document keeps the opened recording and a list of steps; `Engine.edit` makes the result.
+ * Times are in seconds, in the sound as it is before the step. A step on a stretch concerns the samples in
+ * [from, to]; to change everything, use 0 and the duration.
+ */
+export type EditStep =
+  | { kind: "cut"; from: number; to: number }
+  /** Cuts everything else. */
+  | { kind: "keep"; from: number; to: number }
+  /** In place of [from, to]; with `from = to`, at the cursor. Praat's paste before and after a selection: at its start or end. */
+  | { kind: "paste"; from: number; to: number; source: string }
+  | { kind: "insertSilence"; at: number; duration: number }
+  | { kind: "silence"; from: number; to: number }
+  | { kind: "reverse"; from: number; to: number }
+  /** From silence at `from` to the full level at `to`. */
+  | { kind: "fadeIn"; from: number; to: number }
+  | { kind: "fadeOut"; from: number; to: number }
+  | { kind: "level"; from: number; to: number; dB: number }
+  | { kind: "multiply"; from: number; to: number; factor: number }
+  | { kind: "filter"; from: number; to: number; filter: SoundFilter; scale: FilterScale }
+  /** Praat's "Reduce noise" of the whole recording, of which [from, to] is taken. */
+  | { kind: "reduceNoise"; from: number; to: number; settings: NoiseSettings }
+  /** The largest absolute value in any channel becomes `peak`; 1 is full scale. */
+  | { kind: "scalePeak"; peak: number }
+  | { kind: "scaleIntensity"; dB: number }
+  | { kind: "subtractMean" }
+  | { kind: "resample"; sampleRate: number; precision: number }
+  /** By overlap-add, `factor` from more than 0 to 3; only mono, as in Praat. */
+  | { kind: "lengthen"; factor: number; floor: number; ceiling: number }
+  /** Joins another sound to the start or the end; in `overlap` seconds one fades into the other. */
+  | { kind: "append"; at: "start" | "end"; source: string; overlap: number }
+  /** From 0. */
+  | { kind: "extractChannel"; channel: number }
+  /** The mean of the channels. */
+  | { kind: "mono" }
+  /** The channels of another sound beside those that are there: two mono files become stereo. */
+  | { kind: "addChannels"; source: string };
+
+/** What `paste`, `append` and `addChannels` take, by the names that the steps use. The document keeps this table too. */
+export type EditSources = Record<string, EditSource>;
+
+/**
+ * Either an open recording: another file, whose number the document looks up before the call.
+ * Or a copied stretch: what the opened recording was after `steps`, from `from` to `to`. Copying stores only this.
+ *
+ * Sampling frequencies and numbers of channels must be equal; with `convert`, the source is resampled and gets
+ * the channels of the recording (mono twice, or the mean).
+ */
+export type EditSource = ({ recording: number } | { steps: EditStep[]; from: number; to: number }) & { convert?: boolean };
+
+export type SoundFilter =
+  /** Hz. `to: 0` = up to the highest frequency. */
+  | { kind: "passBand"; from: number; to: number; smoothing: number }
+  | { kind: "stopBand"; from: number; to: number; smoothing: number }
+  | { kind: "oneFormant"; frequency: number; bandwidth: number }
+  | { kind: "preEmphasis"; from: number }
+  | { kind: "deEmphasis"; from: number };
+
+/**
+ * What happens to the level of what was filtered. "peak": its largest value becomes 0.99, as Praat does after
+ * `oneFormant`, `preEmphasis` and `deEmphasis`. "intensity": it is as loud as before. "none": as it comes, as Praat does after a band.
+ */
+export type FilterScale = "none" | "peak" | "intensity";
+
+/** Praat's "Reduce noise": spectral subtraction, after a band filter. */
+export interface NoiseSettings {
+  /** Where there is only noise. `from = to`: the softest stretch of twice the window length, found for each channel. */
+  noise: { from: number; to: number };
+  windowLength: number;
+  band: { from: number; to: number; smoothing: number };
+  /** Below 0; 0 = Praat's "Remove noise". */
+  dB: number;
+}
+
+/** What Praat's forms start with. */
+export interface EditDefaults {
+  passBand: { from: number; to: number; smoothing: number };
+  oneFormant: { frequency: number; bandwidth: number };
+  emphasisFrom: number;
+  noise: NoiseSettings;
+  peak: number;
+  intensity: number;
+  resamplePrecision: number;
+  lengthen: { factor: number; floor: number; ceiling: number };
+  overlap: number;
+}
+
+/**
+ * What a step did to time: [from, to) of the sound before it lasts `duration` after it. A cut has 0; an insertion has `from = to`.
+ * "new": what was there is gone, "stretched": it is there, longer or shorter. A step has none, one, or (`keep`) two,
+ * each in the times after the one before.
+ */
+export interface TimeChange {
+  from: number;
+  to: number;
+  duration: number;
+  content: "new" | "stretched";
+}
+
+/** The edited recording. */
+export interface EditedRecording extends RecordingInfo {
+  /** For each step. */
+  changes: TimeChange[][];
+}
+
+/** A label that has no place any more. */
+export interface LostLabel {
+  /** Name of the tier. */
+  tier: string;
+  text: string;
+  start: number;
+  /** Of a point the same as `start`. */
+  end: number;
+}
+
 // ---- Engine ----
 
 /**
@@ -567,6 +981,39 @@ export interface Engine {
    */
   spectrogram(id: number, settings: SpectrogramSettings, from: number, to: number, view?: string): Promise<SpectrogramData>;
   pitch(id: number, settings: PitchSettings, view?: string): Promise<PitchData>;
+  /** The contour with a person's edits; `pitch` gives the measured one. */
+  editedPitch(id: number, settings: PitchSettings, edits: PitchEdits, view?: string): Promise<EditedPitch>;
+  /** Of the frames whose centres lie in [from, to]. Ask for the visible part only. */
+  pitchCandidates(
+    id: number,
+    settings: PitchSettings,
+    edits: PitchEdits | null,
+    from: number,
+    to: number,
+    view?: string,
+  ): Promise<PitchCandidates>;
+  /** The edits after a click or a command; the given ones stay as they are. */
+  changePitch(id: number, settings: PitchSettings, edits: PitchEdits | null, change: PitchChange): Promise<ChangedPitch>;
+  /** Which corrections still fit after a change of settings, and which do not. */
+  fitPitchEdits(
+    id: number,
+    settings: PitchSettings,
+    edits: PitchEdits,
+  ): Promise<{ edits: PitchEdits; lost: PitchCorrection[] }>;
+  /** The contour with its candidates as a Pitch file, which Praat reads: "Read from file...". */
+  writePitch(id: number, settings: PitchSettings, edits: PitchEdits | null): Promise<string>;
+  /** The pulses behind the voice report in [from, to]. */
+  pulses(
+    id: number,
+    settings: VoiceSettings,
+    edits: PulseEdits | null,
+    from: number,
+    to: number,
+    view?: string,
+  ): Promise<PulseData>;
+  changePulses(id: number, settings: VoiceSettings, edits: PulseEdits | null, change: PulseChange): Promise<ChangedPulses>;
+  /** Which edits still fit after a change of settings. Added pulses always do; `lost` are removed ones that are not there. */
+  fitPulseEdits(id: number, settings: VoiceSettings, edits: PulseEdits): Promise<{ edits: PulseEdits; lost: number[] }>;
   formants(id: number, settings: FormantSettings, view?: string): Promise<FormantData>;
   intensity(id: number, settings: IntensitySettings, view?: string): Promise<IntensityData>;
   spectrum(id: number, from: number, to: number, view?: string): Promise<SpectrumData>;
@@ -582,19 +1029,33 @@ export interface Engine {
    */
   measure(
     id: number,
-    settings: Settings,
+    settings: MeasureSettings,
     from: number,
     to: number,
     view?: string,
     early?: (m: Measurements) => void,
   ): Promise<Measurements>;
   // Editing pitch and duration works as Praat's Manipulation, by raw autocorrelation of the mono sound:
-  // settings of another method are replaced by defaults().pitch.rawAc.
+  // settings of another method are replaced by defaults().pitch.rawAc. With `edits`, the edited contour of the analysis
+  // with exactly these settings is used instead, as Praat's "To Manipulation" from a Sound and a Pitch.
 
   /** A new recording; close it when it is no longer needed. An empty duration tier leaves the duration unchanged. */
-  resynthesise(id: number, settings: PitchSettings, pitch: TierPoint[], duration: TierPoint[], view?: string): Promise<RecordingInfo>;
+  resynthesise(
+    id: number,
+    settings: PitchSettings,
+    pitch: TierPoint[],
+    duration: TierPoint[],
+    view?: string,
+    edits?: PitchEdits | null,
+  ): Promise<RecordingInfo>;
   /** Pitch points in Hz; `stylise` is a resolution in semitones, null = all points. */
-  pitchPoints(id: number, settings: PitchSettings, stylise: number | null, view?: string): Promise<TierPoint[]>;
+  pitchPoints(
+    id: number,
+    settings: PitchSettings,
+    stylise: number | null,
+    view?: string,
+    edits?: PitchEdits | null,
+  ): Promise<TierPoint[]>;
   /** Fewer points for the same melody: stylises points that may have been edited, unlike `pitchPoints`. Independent of any recording. */
   simplifyPoints(points: TierPoint[], semitones: number): Promise<TierPoint[]>;
   /** 16-bit WAV; `clipped` is the number of samples that did not fit. */
@@ -662,6 +1123,61 @@ export interface Engine {
   vowelRecording(settings: VowelSoundSettings, path: VowelPlace[], duration: number): Promise<RecordingInfo>;
 
   changeVowelPath(path: VowelPlace[], change: VowelPathChange): Promise<VowelPlace[]>;
+
+  // ---- Pauses and more measurements, docs/HANDWORK.md ----
+
+  /** Intervals of silence and sound. With another threshold, durations or labels the answer comes at once. */
+  silences(id: number, settings: SilenceSettings, view?: string): Promise<Pauses>;
+  /** Intervals of speech and no speech, in noise. */
+  speechActivity(id: number, settings: SpeechActivitySettings, view?: string): Promise<Pauses>;
+
+  /** Those in `what` only: "gne" takes long for a long range. */
+  measureMore(
+    id: number,
+    settings: MoreSettings,
+    from: number,
+    to: number,
+    what: MoreQuantity[],
+    view?: string,
+  ): Promise<MoreMeasurements>;
+  /** The peak of the spectrum of a range that is nearest to a frequency; `level` in dB/Hz. null = there is none. */
+  nearestPeak(id: number, from: number, to: number, frequency: number, view?: string): Promise<{ frequency: number; level: number } | null>;
+  /** Of the periods of the voice in a range, see `VoicedLtasSettings`. */
+  voicedLtas(id: number, settings: VoicedLtasSettings, from: number, to: number, view?: string): Promise<LtasData>;
+  /** The level of each harmonic, in dB re 20 µPa: `db[1]` is that of the first, `db[0]` that of the constant pressure. */
+  harmonicLtas(id: number, settings: VoicedLtasSettings, from: number, to: number, view?: string): Promise<LtasData>;
+  /** The trend line to draw over an LTAS: its value in each band. For "of everything" or "voiced", as in `ltas.voiced`. */
+  trendLine(id: number, trend: TrendSettings, settings: MoreSettings, from: number, to: number, view?: string): Promise<LtasData>;
+
+  /** As `spectrogram`: adjacent ranges join. */
+  auditorySpectrogram(id: number, settings: AuditorySettings, from: number, to: number, view?: string): Promise<AuditoryData>;
+
+  // ---- Editing the sound ----
+
+  /**
+   * The opened recording after `steps`, as a recording with a new number. `opened` itself never changes, and an empty list
+   * gives a copy of it.
+   *
+   * There is one result for each opened recording: the earlier one is closed when the new one is ready, and calls that still use it
+   * are rejected with SupersededError. So undo is a call with one step less, and redo one with it again. Both, and one step more,
+   * are quick: the engine keeps what each step removed, up to 128 MB, and starts from the opened recording if that is not enough.
+   * Nothing is analysed until it is asked for. If it fails, the earlier result stays.
+   */
+  edit(opened: number, steps: EditStep[], sources?: EditSources): Promise<EditedRecording>;
+  /** Where the waveform of a channel (from 0) goes through zero, nearest to each time; NaN if it never does. */
+  nearestZeroCrossings(id: number, channel: number, times: number[]): Promise<Float64Array>;
+  /** One channel (from 0) as a recording of its own, for analysing and measuring that instead of the mean of all. Close it as any other. */
+  oneChannel(id: number, channel: number): Promise<RecordingInfo>;
+  /**
+   * Annotation after the changes of a step, by the rules of Praat's "Extract part" and "Concatenate". One difference: an interval
+   * that a cut or an insertion went through stays one interval, where Praat makes two with the same label. `inserted` is the
+   * annotation of what was pasted; its tiers go to those of the same name and kind.
+   */
+  followEdit(grid: TextGrid, changes: TimeChange[], inserted?: TextGrid | null): Promise<{ grid: TextGrid; lost: LostLabel[] }>;
+  /** The same for times (a selection, corrections); NaN where the time is gone. */
+  followTimes(times: Float64Array, changes: TimeChange[]): Promise<Float64Array>;
+  /** Praat's "Extract part" of a TextGrid, with times from 0: beside `encodeWav` of the same range, or for `inserted`. */
+  textGridPart(grid: TextGrid, from: number, to: number): Promise<TextGrid>;
 
   parseTextGrid(bytes: ArrayBuffer): Promise<TextGrid>;
   writeTextGrid(grid: TextGrid): Promise<string>;

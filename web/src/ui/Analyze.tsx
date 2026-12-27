@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  addBoundary, addTier, deleteTier, dismiss, editLabel, editTiers, finishGesture, focusItem, nextItem, removeBoundary, shiftTier,
+  addBoundary, addTier, changeTiers, deleteTier, dismiss, editLabel, editTiers, finishGesture, focusItem, nextItem, removeBoundary, shiftTier,
   targetMark,
 } from "../actions";
 import { type Draw, type Layout, Canvas, LayoutContext, layoutFor, plotOf, useLayout } from "../draw/canvas";
@@ -9,8 +9,10 @@ import { type AxisLabels, drawAxis, drawFormantTracks, drawFormants, drawIntensi
 import { drawn } from "../draw/marks";
 import { useTheme } from "../draw/theme";
 import type { AnnotationTier, RecordingInfo } from "../engine/types";
-import { allMarks, itemAt, itemCount, itemRange, itemText, marks, moveMark, renameTier, setText } from "../doc/tiers";
+import { allMarks, canMerge, clearTexts, duplicateTier, itemAt, itemCount, itemRange, itemText, marks, mergeTiers, moveMark, renameTier, setText } from "../doc/tiers";
 import { fixed } from "../format";
+import { marksToZero, openSearch, selectionToZero, tools, useTools } from "../labels/actions";
+import { fromCodes } from "../labels/codes";
 import { store, useApp, useDoc } from "../store";
 import { secondsPerPixel, snap, timeToX } from "../view/timeline";
 import { Button, Menu } from "./controls";
@@ -105,7 +107,7 @@ function LabelEditor({ tier, index, layout }: { tier: AnnotationTier; index: num
   const width = Math.min(Math.max(b - a, least), plot.width);
   const left = Math.min(Math.max((a + b - width) / 2, plot.left), plot.left + plot.width - width);
   const commit = () => {
-    if (!cancelled.current) editTiers((t) => setText(t, index, focus.item, input.current!.value));
+    if (!cancelled.current) editTiers((t) => setText(t, index, focus.item, fromCodes(input.current!.value)));
   };
   const close = () => {
     store.set({ editingLabel: false });
@@ -123,6 +125,14 @@ function LabelEditor({ tier, index, layout }: { tier: AnnotationTier; index: num
       autoComplete="off"
       spellCheck={false}
       onFocus={(e) => e.target.select()}
+      onInput={(e) => {
+        // \sh becomes ʃ as soon as it is complete.
+        const field = e.currentTarget;
+        const at = field.selectionStart ?? 0;
+        const code = field.value.slice(at - 3, at);
+        const symbol = code[0] === "\\" && !(e.nativeEvent as InputEvent).isComposing ? fromCodes(code) : code;
+        if (symbol !== code) field.setRangeText(symbol, at - 3, at, "end");
+      }}
       onBlur={() => {
         commit();
         store.set((s) => (s.focus === focus ? { editingLabel: false } : {}));
@@ -152,6 +162,7 @@ function LabelEditor({ tier, index, layout }: { tier: AnnotationTier; index: num
 
 function TierName({ tier, index, count }: { tier: AnnotationTier; index: number; count: number }) {
   const [renaming, setRenaming] = useState(false);
+  const mergeable = canMerge(useDoc().tiers, index, index + 1);
   if (renaming) {
     return (
       <input
@@ -181,11 +192,20 @@ function TierName({ tier, index, count }: { tier: AnnotationTier; index: number;
         {
           items: [
             { label: "Rename", onSelect: () => setTimeout(() => setRenaming(true)) },
+            { label: "Duplicate", onSelect: () => changeTiers((t) => duplicateTier(t, index), index + 1) },
+            ...(mergeable ? [{ label: "Merge with the tier below", onSelect: () => changeTiers((t) => mergeTiers(t, index, index + 1), index) }] : []),
             { label: "Move up", disabled: index === 0, onSelect: () => shiftTier(index, -1) },
             { label: "Move down", disabled: index === count - 1, onSelect: () => shiftTier(index, 1) },
-            { label: "Delete tier", onSelect: () => deleteTier(index) },
           ],
         },
+        {
+          items: [
+            { label: "Find and count labels", onSelect: () => openSearch({ tier: index }) },
+            { label: "Remove all text", onSelect: () => changeTiers((t) => clearTexts(t, index), index) },
+            { label: tier.type === "points" ? "Move points to zero crossings" : "Move boundaries to zero crossings", onSelect: () => void marksToZero(index) },
+          ],
+        },
+        { items: [{ label: "Delete tier", onSelect: () => deleteTier(index) }] },
       ]}
     />
   );
@@ -304,7 +324,8 @@ export function Analyze({ info }: { info: RecordingInfo }) {
             aria-label="Waveform, spectrogram and tiers"
             aria-describedby="position"
             onDoubleClick={(e) => {
-              if ((e.target as Element).closest(".tier-body")) editLabel();
+              // The area has captured the pointer and is the target of the event.
+              if (document.elementsFromPoint(e.clientX, e.clientY).some((el) => el.closest(".tier-body"))) editLabel();
             }}
             onKeyDown={(e) => {
               if (e.target !== e.currentTarget) return;
@@ -350,6 +371,7 @@ export function AnnotationBar({ narrow }: { narrow: boolean }) {
   const current = focus ? tiers[focus.tier] : undefined;
   const points = current?.type === "points";
   const target = useApp(targetMark);
+  const { symbols } = useTools();
   const mark = points ? "point" : "boundary";
   return (
     <div className="bar annotation" role="toolbar" aria-label="Annotation">
@@ -372,6 +394,25 @@ export function AnnotationBar({ narrow }: { narrow: boolean }) {
           <Button icon="boundary" label={`Add ${mark}`} bare={narrow} keys="Enter" disabled={!selection} onClick={addBoundary} />
           <Button icon="remove" label={`Remove ${mark}`} bare={narrow} keys="Delete" disabled={target === null} onClick={removeBoundary} />
           <Button icon="label" label="Edit label" bare={narrow} keys="F2" disabled={!current || focus!.item < 0} onClick={editLabel} />
+          <Menu
+            label="More"
+            icon="more"
+            bare={narrow}
+            groups={[
+              {
+                items: [
+                  { label: "Find and count labels", detail: "Ctrl F", onSelect: () => openSearch() },
+                  { label: "Phonetic symbols", checked: symbols, onSelect: () => tools.set({ symbols: !symbols }) },
+                ],
+              },
+              {
+                items: [
+                  { label: `Move ${mark} to zero crossing`, disabled: target === null, onSelect: () => void marksToZero(focus!.tier, target!) },
+                  { label: selection && selection.to > selection.from ? "Move selection to zero crossings" : "Move cursor to zero crossing", disabled: !selection, onSelect: () => void selectionToZero() },
+                ],
+              },
+            ]}
+          />
         </>
       )}
     </div>

@@ -14,6 +14,7 @@ const PATHS = {
   label: "M2.5 13.5h11M10.5 2.5l2 2L6 11H4V9z",
   more: "M3 8h.01M8 8h.01M13 8h.01",
   down: "M4 6.5 8 10l4-3.5",
+  up: "M4 9.5 8 6l4 3.5",
   close: "M4 4l8 8M12 4l-8 8",
   tier: "M1.5 3h13v5h-13zM6 3v5M11 10.5v5M8.5 13h5",
 } as const;

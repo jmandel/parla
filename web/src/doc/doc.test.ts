@@ -3,7 +3,7 @@ import type { AnnotationTier, AutomaticCeiling, IntervalTier } from "../engine/t
 import { type Doc, complete, isStandard, withAutomaticCeiling, withCeilingChoice, withSpeaker, withoutCeilingChoices } from "./doc";
 import { change, endGesture, redo, startHistory, undo } from "./history";
 import {
-  addMark, allMarks, fitTiers, freeName, itemAt, marks, moveMark, moveTier, newTier, removeMark, setText,
+  addMark, allMarks, canMerge, clearTexts, duplicateTier, fitTiers, mergeTiers, moveMarks, partOf, freeName, itemAt, marks, moveMark, moveTier, newTier, removeMark, setText,
 } from "./tiers";
 import {
   DURATION_LIMITS, PITCH_LIMITS, addPoint, movePoint, multiply, scaleRange, semitones, setRange,
@@ -190,5 +190,45 @@ describe("points", () => {
     expect(toResultTime(d, 3)).toBeCloseTo(1 + 1.5 + 2, 12);
     expect(toOriginalTime(d, 4.5, 3)).toBeCloseTo(3, 6);
     expect(DURATION_LIMITS.min).toBeGreaterThan(0);
+  });
+});
+
+describe("whole tiers", () => {
+  const words: AnnotationTier = { type: "intervals", name: "words", intervals: [{ start: 0, end: 1, text: "" }, { start: 1, end: 3, text: "lake" }, { start: 3, end: 4, text: "" }] };
+  const phones: AnnotationTier = { type: "intervals", name: "phones", intervals: [{ start: 0, end: 1.0000001, text: "" }, { start: 1.0000001, end: 2, text: "l" }, { start: 2, end: 4, text: "k" }] };
+  const tones: AnnotationTier = { type: "points", name: "tones", points: [{ time: 1, text: "H" }, { time: 2, text: "L" }] };
+  const more: AnnotationTier = { type: "points", name: "more", points: [{ time: 2, text: "%" }, { time: 1.5, text: "x" }] };
+
+  test("duplicate, under a new name", () => {
+    const twice = duplicateTier(duplicateTier([words, tones], 0), 0);
+    expect(twice.map((t) => t.name)).toEqual(["words", "words copy 2", "words copy", "tones"]);
+    expect(twice[1]).toEqual({ ...words, name: "words copy 2" });
+  });
+  test("merge: all boundaries, once where both have one, and both labels", () => {
+    const [merged, ...rest] = mergeTiers([words, tones, phones], 2, 0);
+    expect(rest).toEqual([tones]);
+    expect(merged!.name).toBe("words + phones");
+    expect((merged as IntervalTier).intervals).toEqual([
+      { start: 0, end: 1, text: "" }, { start: 1, end: 2, text: "lake l" }, { start: 2, end: 3, text: "lake k" }, { start: 3, end: 4, text: "k" },
+    ]);
+    expect(mergeTiers([tones, more], 0, 1)).toEqual([{ type: "points", name: "tones + more", points: [{ time: 1, text: "H" }, { time: 1.5, text: "x" }, { time: 2, text: "L %" }] }]);
+    expect(tones.points[1]!.text).toBe("L");
+    expect(canMerge([words, tones], 0, 1)).toBe(false);
+    expect(mergeTiers([words, tones], 0, 1)).toEqual([words, tones]);
+  });
+  test("remove all text", () => {
+    const [w] = clearTexts([words, tones], 0);
+    expect((w as IntervalTier).intervals.map((v) => v.text)).toEqual(["", "", ""]);
+    const empty = clearTexts([w!], 0);
+    expect(clearTexts(empty, 0)).toBe(empty);
+  });
+  test("a part", () => {
+    expect(partOf([words, tones], { from: 1.5, to: 2 })).toEqual([
+      { type: "intervals", name: "words", intervals: [{ start: 0, end: 0.5, text: "lake" }] }, { type: "points", name: "tones", points: [{ time: 0.5, text: "L" }] },
+    ]);
+  });
+  test("many boundaries at once", () => {
+    const [w] = moveMarks([words], 0, new Map([[0, 0.9], [1, 9]]), 4);
+    expect(marks(w!)).toEqual([0.9, 4 - 0.0001]);
   });
 });

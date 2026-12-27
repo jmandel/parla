@@ -2,13 +2,17 @@
 //! Runs in a worker (web/src/engine/worker.ts). Errors are messages for the user.
 use js_sys::{Array, Float32Array, Float64Array, Object, Reflect, Uint8Array};
 use parla_core::{
-    analyses::{self, Analyses, Kind, PitchDefaults, Request, Settings, Task},
+    analyses::{self, Analyses, Kind, MoreSettings, PitchDefaults, Request, Settings, Task},
     audio,
+    auditory::AuditoryDefaults,
+    edit,
     formant::{AutomaticCeiling, FormantSettings, Tracking},
     formant_grid::{move_formants, moved_formants, FormantGrid},
     intensity::IntensitySettings,
     lpc::LpcSettings,
+    ltas::TrendSettings,
     manipulation,
+    pauses::{SilenceSettings, SpeechActivitySettings},
     pitch::PitchSettings,
     spectrogram::{self, SpectrogramSettings},
     spectrum, textgrid,
@@ -102,6 +106,12 @@ impl Engine {
             vowel_sound: VowelSoundSettings,
             vowel_limits: VowelLimits,
             ltas_bandwidth: f64,
+            silences: SilenceSettings,
+            speech_activity: SpeechActivitySettings,
+            more: MoreSettings,
+            trend_line: TrendSettings,
+            auditory: AuditoryDefaults,
+            edit: edit::Defaults,
         }
         to_js(&Defaults {
             settings: Default::default(),
@@ -111,6 +121,12 @@ impl Engine {
             vowel_sound: Default::default(),
             vowel_limits: Default::default(),
             ltas_bandwidth: spectrum::LTAS_BANDWIDTH,
+            silences: Default::default(),
+            speech_activity: Default::default(),
+            more: Default::default(),
+            trend_line: TrendSettings::LINE,
+            auditory: Default::default(),
+            edit: Default::default(),
         })
     }
 
@@ -384,6 +400,46 @@ impl Engine {
             ("hz", doubles((0..pitch.axis.nx).map(|i| pitch.hertz(i)))),
             ("strength", doubles(pitch.frames.iter().map(strength))),
         ])
+    }
+
+    #[wasm_bindgen(js_name = editedPitch)]
+    pub fn edited_pitch(&mut self) -> JsResult {
+        Err(JsError::new("Not available yet."))
+    }
+
+    #[wasm_bindgen(js_name = pitchCandidates)]
+    pub fn pitch_candidates(&mut self) -> JsResult {
+        Err(JsError::new("Not available yet."))
+    }
+
+    #[wasm_bindgen(js_name = changePitch)]
+    pub fn change_pitch(&mut self) -> JsResult {
+        Err(JsError::new("Not available yet."))
+    }
+
+    #[wasm_bindgen(js_name = fitPitchEdits)]
+    pub fn fit_pitch_edits(&mut self) -> JsResult {
+        Err(JsError::new("Not available yet."))
+    }
+
+    #[wasm_bindgen(js_name = writePitch)]
+    pub fn write_pitch(&mut self) -> JsResult {
+        Err(JsError::new("Not available yet."))
+    }
+
+    #[wasm_bindgen(js_name = changePulses)]
+    pub fn change_pulses(&mut self) -> JsResult {
+        Err(JsError::new("Not available yet."))
+    }
+
+    #[wasm_bindgen(js_name = fitPulseEdits)]
+    pub fn fit_pulse_edits(&mut self) -> JsResult {
+        Err(JsError::new("Not available yet."))
+    }
+
+    #[wasm_bindgen(js_name = pulses)]
+    pub fn pulses(&mut self) -> JsResult {
+        Err(JsError::new("Not available yet."))
     }
 
     pub fn formants(&mut self, id: u32, settings: JsValue) -> JsResult {

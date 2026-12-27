@@ -9,6 +9,7 @@
 
 ## Under way
 - [Words](docs/WORDS.md): aligning words and phones as Praat does, and a small speech recogniser to find the words
+- [Working by hand](docs/HANDWORK.md): correcting pitch and pulses, pauses and label tools, editing and filtering sound, more measurements
 
 ## Not tried yet
 - Listening with human ears to moved formants and to the voice source; so far they are only measured

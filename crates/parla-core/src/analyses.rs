@@ -23,7 +23,9 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::rc::Rc;
 
+mod more;
 mod tasks;
+pub use more::{MoreSettings, SpectrumBands};
 pub use tasks::{compute, Kind, Request, Task};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -1,6 +1,7 @@
 // Measuring many files with the same settings.
 import { useSyncExternalStore } from "react";
 import { type Doc, newDoc, withoutCeilingChoices } from "./doc/doc";
+import { fromCodes, mapLabels } from "./labels/codes";
 import { engine, messageOf } from "./engine-instance";
 import type { TextGrid } from "./engine/types";
 import type { ColumnGroup, MeasuredPart } from "./export/columns";
@@ -46,6 +47,8 @@ export function prepare(): void {
   if (!batch.get().doc && defaults) batch.set({ doc: history ? withoutCeilingChoices(history.present) : newDoc(defaults) });
 }
 
+const withSymbols = (grid: TextGrid): TextGrid => ({ ...grid, tiers: mapLabels(grid.tiers, fromCodes).tiers });
+
 const stem = (name: string) => name.replace(/\.[^.]+$/, "").toLowerCase();
 let nextId = 1;
 
@@ -56,7 +59,7 @@ export async function addFiles(files: File[], tier?: string | null): Promise<voi
       .filter((f) => /\.textgrid$/i.test(f.name))
       .map(async (f) => {
         try {
-          return { name: f.name, grid: await engine.parseTextGrid(await f.arrayBuffer()) };
+          return { name: f.name, grid: withSymbols(await engine.parseTextGrid(await f.arrayBuffer())) };
         } catch (e) {
           return { name: f.name, grid: null, problem: messageOf(e) };
         }

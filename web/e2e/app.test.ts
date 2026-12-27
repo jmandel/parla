@@ -34,7 +34,7 @@ async function download(page: Page, act: () => Promise<void>): Promise<{ name: s
   const d = await waiting;
   return { name: d.suggestedFilename(), bytes: await Bun.file((await d.path())!).bytes() };
 }
-const exportItem = (page: Page, name: string) =>
+const exportItem = (page: Page, name: string | RegExp) =>
   download(page, async () => {
     await page.getByRole("button", { name: "Export" }).click();
     await page.getByRole("menuitem", { name }).click();
@@ -224,7 +224,7 @@ describe("annotation", () => {
     await page.waitForTimeout(700);
     await page.reload();
     await settled(page);
-    const { name, bytes } = await exportItem(page, "TextGrid");
+    const { name, bytes } = await exportItem(page, /^TextGrid Ctrl/);
     expect(name).toBe("sentence_male.TextGrid");
     expect(text(bytes)).toContain('text = "nɔɹθ"');
     expect(text(bytes).match(/intervals \[/g)?.length).toBe(3);
@@ -234,7 +234,7 @@ describe("annotation", () => {
     const { page } = await opened("sentence_male.wav");
     await drag(page, 0.3, 0.3);
     await page.keyboard.press("Enter");
-    const count = async () => text((await exportItem(page, "TextGrid")).bytes).match(/xmin = [\d.]+/g)!.map((x) => Number(x.slice(7)));
+    const count = async () => text((await exportItem(page, /^TextGrid Ctrl/)).bytes).match(/xmin = [\d.]+/g)!.map((x) => Number(x.slice(7)));
     const [, , , start] = await count();
     const body = (await page.locator(".tier-body").boundingBox())!;
     const y = body.y + body.height / 2;
@@ -585,7 +585,7 @@ describe("files", () => {
     await page.keyboard.press("Enter");
     await page.keyboard.type("a, \"quoted\"");
     await page.keyboard.press("Enter");
-    const grid = await exportItem(page, "TextGrid");
+    const grid = await exportItem(page, /^TextGrid Ctrl/);
     const path = `${import.meta.dir}/voice_low.TextGrid`;
     await Bun.write(path, grid.bytes);
     try {

@@ -344,6 +344,44 @@ export class Client implements Engine {
 
   pitch: Engine["pitch"] = (id, settings, view) => this.#layer("pitch", id, settings, view);
 
+  editedPitch: Engine["editedPitch"] = (id, settings, edits, view = "main") =>
+    this.#replacing(`editedPitch ${id} ${view}`, async (signal) => {
+      await this.#analyse("pitch", id, settings, signal);
+      return this.#analysis.call("editedPitch", [id, settings, edits], { id });
+    });
+
+  pitchCandidates: Engine["pitchCandidates"] = (id, settings, edits, from, to, view = "main") =>
+    this.#replacing(`pitchCandidates ${id} ${view}`, async (signal) => {
+      await this.#analyse("pitch", id, settings, signal);
+      return this.#analysis.call("pitchCandidates", [id, settings, edits, from, to], { id });
+    });
+
+  /** After an analysis, before anything that waits: a person has clicked. Every one of these calls counts. */
+  async #edit<T>(kind: "pitch" | "voice", method: Method, id: number, settings: unknown, ...args: unknown[]): Promise<T> {
+    await this.#analyse(kind, id, settings, new AbortController().signal);
+    return this.#analysis.call<T>(method, [id, settings, ...args], { id, priority: -1 });
+  }
+
+  changePitch: Engine["changePitch"] = (id, settings, edits, change) =>
+    this.#edit("pitch", "changePitch", id, settings, edits, change);
+
+  fitPitchEdits: Engine["fitPitchEdits"] = (id, settings, edits) =>
+    this.#edit("pitch", "fitPitchEdits", id, settings, edits);
+
+  writePitch: Engine["writePitch"] = (id, settings, edits) => this.#edit("pitch", "writePitch", id, settings, edits);
+
+  pulses: Engine["pulses"] = (id, settings, edits, from, to, view = "main") =>
+    this.#replacing(`pulses ${id} ${view}`, async (signal) => {
+      await this.#analyse("voice", id, settings, signal);
+      return this.#analysis.call("pulses", [id, settings, edits, from, to], { id });
+    });
+
+  changePulses: Engine["changePulses"] = (id, settings, edits, change) =>
+    this.#edit("voice", "changePulses", id, settings, edits, change);
+
+  fitPulseEdits: Engine["fitPulseEdits"] = (id, settings, edits) =>
+    this.#edit("voice", "fitPulseEdits", id, settings, edits);
+
   formants: Engine["formants"] = (id, settings, view) => this.#layer("formants", id, settings, view);
 
   intensity: Engine["intensity"] = (id, settings, view) => this.#layer("intensity", id, settings, view);
@@ -354,16 +392,16 @@ export class Client implements Engine {
   ltas: Engine["ltas"] = (id, bandwidth, from, to, view) =>
     this.#short(this.#analysis, "ltas", id, [bandwidth, from, to], view);
 
-  resynthesise: Engine["resynthesise"] = (id, settings, pitch, duration, view = "main") =>
+  resynthesise: Engine["resynthesise"] = (id, settings, pitch, duration, view = "main", edits = null) =>
     this.#making(`resynthesise ${id} ${view}`, async (signal) => {
-      await this.#analyse("manipulation", id, settings, signal);
-      return this.#made(this.#analysis, "resynthesise", [id, settings, pitch, duration], { id });
+      await this.#analyse(edits ? "pitch" : "manipulation", id, settings, signal);
+      return this.#made(this.#analysis, "resynthesise", [id, settings, pitch, duration, edits], { id });
     });
 
-  pitchPoints: Engine["pitchPoints"] = (id, settings, stylise, view = "main") =>
+  pitchPoints: Engine["pitchPoints"] = (id, settings, stylise, view = "main", edits = null) =>
     this.#replacing(`pitchPoints ${id} ${view}`, async (signal) => {
-      await this.#analyse("manipulation", id, settings, signal);
-      return this.#analysis.call("pitchPoints", [id, settings, stylise], { id });
+      await this.#analyse(edits ? "pitch" : "manipulation", id, settings, signal);
+      return this.#analysis.call("pitchPoints", [id, settings, stylise, edits], { id });
     });
 
   simplifyPoints: Engine["simplifyPoints"] = (points, semitones) =>
@@ -426,6 +464,26 @@ export class Client implements Engine {
       return this.#analysis.call("vocalTract", [id, settings, time], { id });
     });
 
+  // ---- The contract is there, the engine follows ----
+
+  silences: Engine["silences"] = () => notYet();
+  speechActivity: Engine["speechActivity"] = () => notYet();
+  measureMore: Engine["measureMore"] = () => notYet();
+  nearestPeak: Engine["nearestPeak"] = () => notYet();
+  voicedLtas: Engine["voicedLtas"] = () => notYet();
+  harmonicLtas: Engine["harmonicLtas"] = () => notYet();
+  trendLine: Engine["trendLine"] = () => notYet();
+  auditorySpectrogram: Engine["auditorySpectrogram"] = () => notYet();
+
+  // ---- Editing the sound: the contract is there, the engine follows ----
+
+  edit: Engine["edit"] = () => notYet();
+  nearestZeroCrossings: Engine["nearestZeroCrossings"] = () => notYet();
+  oneChannel: Engine["oneChannel"] = () => notYet();
+  followEdit: Engine["followEdit"] = () => notYet();
+  followTimes: Engine["followTimes"] = () => notYet();
+  textGridPart: Engine["textGridPart"] = () => notYet();
+
   defaults: Engine["defaults"] = () => this.#drawing.call("defaults", []);
 
   // ---- For tests ----
@@ -450,6 +508,10 @@ export class Client implements Engine {
   panic(): Promise<unknown>[] {
     return [this.#drawing, this.#analysis, this.#pool.hosts[0]!].map((host) => host.call("panic", []));
   }
+}
+
+function notYet(): Promise<never> {
+  return Promise.reject(new Error("This is not ready yet."));
 }
 
 /** Rejects when the signal is given. */

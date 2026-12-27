@@ -6,6 +6,7 @@ import { type Doc, complete, newDoc } from "./doc/doc";
 import { change, endGesture, redo as redoHistory, startHistory, undo as undoHistory } from "./doc/history";
 import { editedGrid } from "./doc/formants";
 import { toResultTime } from "./doc/points";
+import { fromCodes, mapLabels } from "./labels/codes";
 import * as tiers from "./doc/tiers";
 import { lastCrash, opened, opening } from "./opening";
 import * as player from "./audio/player";
@@ -124,11 +125,15 @@ async function openTextGrid(file: File): Promise<void> {
   const { tiers: added, difference } = tiers.fitTiers(grid, recording.info.duration);
   editTiers((t) => [...t, ...added]);
   const first = get().history!.present.tiers.length - added.length;
+  // A step of its own, so that Undo shows what is in the file.
+  const symbols = mapLabels(added, fromCodes);
+  if (symbols.changed) editTiers((t) => [...t.slice(0, first), ...symbols.tiers]);
   set({
     focus: added.length ? { tier: first, item: -1, mark: null } : get().focus,
-    notice: difference
-      ? `The TextGrid lasts ${Math.abs(difference).toFixed(3)} s ${difference > 0 ? "longer" : "shorter"} than the recording. Its tiers were fitted to the recording.`
-      : null,
+    notice: [
+      difference ? `The TextGrid lasts ${Math.abs(difference).toFixed(3)} s ${difference > 0 ? "longer" : "shorter"} than the recording. Its tiers were fitted to the recording.` : "",
+      symbols.changed ? `Praat’s codes in ${symbols.changed === 1 ? "1 label were" : `${symbols.changed} labels were`} read as symbols. Export can write the codes again.` : "",
+    ].filter(Boolean).join(" ") || null,
   });
 }
 
@@ -344,6 +349,13 @@ export function addTier(type: AnnotationTier["type"]): void {
 export function deleteTier(i: number): void {
   editTiers((t) => tiers.removeTier(t, i));
   set({ focus: tierList().length ? { tier: Math.max(0, i - 1), item: 0, mark: null } : null });
+}
+
+/** A change of whole tiers, after which this one is the current. */
+export function changeTiers(f: (t: AnnotationTier[]) => AnnotationTier[], current: number): void {
+  const before = tierList();
+  editTiers(f);
+  if (tierList() !== before) set({ focus: { tier: current, item: -1, mark: null } });
 }
 
 export function shiftTier(i: number, by: -1 | 1): void {

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
+import { zipFolder } from "../src/files/zip";
 import { AUDIO, launch, open, openFiles, openSettings, serve, settled } from "./harness";
 
 const { PRAAT, TMPDIR = "/tmp" } = process.env;
@@ -470,4 +471,65 @@ test.skipIf(!PRAAT)("linear prediction: spectrum, formants and vocal tract at th
   expect(area).toBeLessThan(1e-6);
   expect(formants).toEqual(pairs(theirs[2]!).map(([f, b]) => [Math.round(f!), Math.round(b!)]));
   console.log(`Linear prediction: largest difference ${most.toExponential(1)} dB in ${levels.length} bins; areas ${area.toExponential(1)} relative`);
+}, 60_000);
+
+const intervalsIn = (text: string) => [...text.matchAll(/intervals \[\d+\]:\s+xmin = \S+\s+xmax = (\S+)\s+text = "(.*)"/g)].map((m) => [Number(Number(m[1]).toFixed(9)), m[2]!]);
+
+test.skipIf(!PRAAT)("labels: zero crossings, replaced texts and extracted parts", async () => {
+  const { page } = await open(browser, `${site.app}#sample=woman`);
+  await settled(page);
+  const from = join(import.meta.dir, "../samples/sentence_woman");
+  await page.locator(".tier-head").getByRole("button", { name: "phones" }).click();
+  await page.getByRole("menuitem", { name: "Move boundaries to zero crossings" }).click();
+  await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>("button[aria-label=Undo]")!.disabled);
+  await page.keyboard.press("Control+f");
+  await page.getByLabel("Tier", { exact: true }).selectOption({ label: "phones" });
+  await page.getByRole("searchbox").fill("a");
+  await page.getByLabel("Replace with").fill("o");
+  await page.getByRole("button", { name: "Replace all" }).click();
+  await page.waitForTimeout(200);
+  const grid = async () => [...(await exported(page, "TextGrid")).split("item [2]:")[1]!.matchAll(/xmin = (\S+)\s+xmax = (\S+)\s+text = "(.*)"/g)].map((m) => [Number(m[1]), Number(m[2]), m[3]!] as const);
+  const ours = await grid();
+
+  await page.getByRole("searchbox").fill("");
+  const waiting = page.waitForEvent("download");
+  await page.getByRole("button", { name: /^Save 21 parts/ }).click();
+  const zip = await zipFolder(new Blob([await Bun.file((await (await waiting).path())!).arrayBuffer()]), "parts.zip");
+  const files = (await zip.list()).filter((f) => f.path.endsWith(".wav")).map((f) => f.path);
+  await exported(page, "TextGrid").then((text) => Bun.write(join(folder, "moved.TextGrid"), text));
+
+  const script = [
+    'writeInfo: ""', `sound = Read from file: "${from}.wav"`, `before = Read from file: "${from}.TextGrid"`,
+    'Replace interval texts: 2, 1, 0, "a", "o", "literals"', "n = Get number of intervals: 2", "for i to n",
+    "    selectObject: before", "    end = Get end time of interval: 2, i", "    text$ = Get label of interval: 2, i",
+    "    if i < n", "        selectObject: sound", "        end = Get nearest zero crossing: 1, end", "    endif",
+    '    appendInfoLine: end, tab$, text$', "endfor", 'appendInfoLine: "parts"',
+    `after = Read from file: "${join(folder, "moved.TextGrid")}"`, "selectObject: sound, after", 'Extract non-empty intervals: 2, "no"',
+    "part# = selected# ()", "for i to size (part#)", "    selectObject: part# [i]", "    n = Get number of samples", '    appendInfo: n, " "', "    for k to n",
+    "        appendInfo: round (32768 * object [part# [i], 1, k]), \" \"", "    endfor", 'appendInfoLine: ""', "endfor",
+    // The TextGrid of the fifth part, "f", with both tiers.
+    'appendInfoLine: "grid"', "selectObject: after", "t1 = Get start time of interval: 2, 6", "t2 = Get end time of interval: 2, 6", 'Extract part: t1, t2, "no"',
+    "for tier to 2", "    n = Get number of intervals: tier", "    for i to n", "        end = Get end time of interval: tier, i", "        text$ = Get label of interval: tier, i", "        appendInfoLine: end, tab$, text$", "    endfor", "endfor",
+  ];
+  await Bun.write(join(folder, "labels.praat"), script.join("\n"));
+  const run = Bun.spawnSync([PRAAT!, "--no-pref-files", "--no-plugins", "--run", join(folder, "labels.praat")], { timeout: 60_000 });
+  expect(run.stderr.toString()).toBe("");
+  const [list, rest] = run.stdout.toString().split("parts\n") as [string, string];
+  const [parts, cut] = rest.split("grid\n") as [string, string];
+  const theirs = list.trimEnd().split("\n").map((l) => l.split("\t"));
+  expect(ours.map((v) => v[2])).toEqual(theirs.map((v) => v[1] ?? ""));
+  const most = Math.max(...ours.map((v, i) => Math.abs(v[1] - Number(theirs[i]![0]))));
+  expect(most).toBeLessThan(1e-9);
+  expect(ours.slice(1).every((v, i) => v[0] === ours[i]![1])).toBe(true);
+
+  const samples = (b: ArrayBuffer) => [...new Int16Array(b.slice(Buffer.from(b).indexOf("data") + 8))];
+  const theirParts = parts.trimEnd().split("\n").map((l) => l.trim().split(" ").map(Number));
+  expect(files.length).toBe(theirParts.length);
+  for (const [i, f] of files.entries()) {
+    const own = samples(await (await zip.read(f)).arrayBuffer());
+    expect([f, own.length, own.join() === theirParts[i]!.slice(1).join()]).toEqual([f, theirParts[i]![0]!, true]);
+  }
+  const fifth = intervalsIn(await (await zip.read(files[4]!.replace(".wav", ".TextGrid"))).text());
+  expect(fifth).toEqual(cut.trimEnd().split("\n").map((l) => l.split("\t")).map(([end, text]) => [Number(Number(end).toFixed(9)), text ?? ""]));
+  console.log(`Labels: ${theirs.length} boundaries at zero crossings, largest difference ${most.toExponential(1)} s; ${files.length} parts with the same samples`);
 }, 60_000);

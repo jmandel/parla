@@ -36,6 +36,74 @@ export function moveTier(tiers: Tiers, from: number, to: number): Tiers {
   return insertTier(removeTier(tiers, from), to, tier);
 }
 
+const uniqueName = (tiers: Tiers, name: string): string => {
+  for (let n = 1; ; n++) {
+    const wanted = n === 1 ? name : `${name} ${n}`;
+    if (!tiers.some((t) => t.name === wanted)) return wanted;
+  }
+};
+
+export const duplicateTier = (tiers: Tiers, i: number): Tiers =>
+  tiers[i] ? insertTier(tiers, i + 1, { ...tiers[i], name: uniqueName(tiers, `${tiers[i].name} copy`) }) : tiers;
+
+export const canMerge = (tiers: Tiers, a: number, b: number): boolean => !!tiers[a] && a !== b && tiers[a].type === tiers[b]?.type;
+
+/**
+ * One tier in the place of two of the same kind, with all boundaries or points of both. Each interval has the labels
+ * that both have there, those of the upper tier first; so does a point where both have one.
+ */
+export function mergeTiers(tiers: Tiers, a: number, b: number): Tiers {
+  const [x, y] = [tiers[Math.min(a, b)], tiers[Math.max(a, b)]];
+  if (!canMerge(tiers, a, b) || !x || !y) return tiers;
+  const merged = (): AnnotationTier => {
+    const name = `${x.name} + ${y.name}`;
+    if (x.type === "points" && y.type === "points") {
+      const points = x.points.map((p) => ({ ...p }));
+      for (const p of y.points) {
+        const same = points.find((q) => Math.abs(q.time - p.time) <= ALIGNED);
+        if (same) same.text = joined(same.text, p.text);
+        else points.push({ ...p });
+      }
+      return { type: "points", name, points: points.sort((p, q) => p.time - q.time) };
+    }
+    if (x.type !== "intervals" || y.type !== "intervals") return x;
+    const all = [...x.intervals, ...y.intervals].map((v) => v.end).sort((p, q) => p - q);
+    // Where both have a boundary, however it was rounded, there is one.
+    const ends = all.filter((t, i) => i === 0 || t - all[i - 1]! > ALIGNED);
+    let [i, k, start] = [0, 0, x.intervals[0]?.start ?? 0];
+    const intervals = ends.map((end) => {
+      const text = joined(x.intervals[i]?.text ?? "", y.intervals[k]?.text ?? "");
+      if (x.intervals[i] && x.intervals[i]!.end <= end + ALIGNED) i++;
+      if (y.intervals[k] && y.intervals[k]!.end <= end + ALIGNED) k++;
+      const v = { start, end, text };
+      start = end;
+      return v;
+    });
+    return { type: "intervals", name, intervals };
+  };
+  return replace(tiers, tiers.indexOf(x), merged()).filter((t) => t !== y);
+}
+
+export function clearTexts(tiers: Tiers, i: number): Tiers {
+  const t = tiers[i];
+  if (!t || !tierItems(t).some((v) => v.text)) return tiers;
+  const empty = <T extends { text: string }>(items: T[]) => items.map((v) => ({ ...v, text: "" }));
+  return replace(tiers, i, t.type === "points" ? { ...t, points: empty(t.points) } : { ...t, intervals: empty(t.intervals) });
+}
+
+/** The tiers between two times, which become 0 and the duration; as Praat's "Extract part". */
+export const partOf = (tiers: Tiers, { from, to }: Range): Tiers =>
+  tiers.map((t) =>
+    t.type === "points"
+      ? { ...t, points: t.points.filter((p) => p.time >= from && p.time <= to).map((p) => ({ ...p, time: p.time - from })) }
+      : {
+          ...t,
+          intervals: t.intervals
+            .filter((v) => v.start < to && v.end > from)
+            .map((v) => ({ ...v, start: Math.max(v.start, from) - from, end: Math.min(v.end, to) - from })),
+        },
+  );
+
 /** Times that can be dragged: inner boundaries of an interval tier, or points. */
 export function marks(tier: AnnotationTier): number[] {
   return tier.type === "points" ? tier.points.map((p) => p.time) : tier.intervals.slice(1).map((v) => v.start);
@@ -157,6 +225,13 @@ export function moveMark(tiers: Tiers, tier: number, i: number, to: number, dura
   const t = Math.min(Math.max(to, lo), hi);
   if (hi < lo || t === time) return tiers;
   return tiers.map((x, k) => (moving[k]! < 0 ? x : placeMark(x, moving[k]!, t)));
+}
+
+/** Moves many marks of one tier, those with a new time in `to`, as far as their neighbours allow, with the marks at the same time in other tiers. */
+export function moveMarks(tiers: Tiers, tier: number, to: ReadonlyMap<number, number>, duration: number): Tiers {
+  let next = tiers;
+  for (const [i, t] of to) next = moveMark(next, tier, i, t, duration, true);
+  return next;
 }
 
 /** Every boundary and point, for snapping. `except` leaves out one tier. */

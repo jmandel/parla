@@ -3,6 +3,7 @@ import { notify, result, voiceSource } from "../actions";
 import { combined } from "../draw/canvas";
 import { engine } from "../engine-instance";
 import { COLUMN_GROUPS, measurementsCsv } from "../export/columns";
+import { mapLabels, toCodes } from "../labels/codes";
 import { praatScript } from "../export/praatScript";
 import { formantCsv, intensityCsv, pitchCsv, spectrumCsv, tractCsv } from "../export/tracks";
 import { type State, store } from "../store";
@@ -50,12 +51,13 @@ const picture = () =>
     save(blob, "image/png", `${stem(s.recording!.name)} ${s.view.from.toFixed(3)}-${s.view.to.toFixed(3)}.png`);
   });
 
-export const saveTextGrid = () =>
+/** `codes`: symbols as Praat's backslash codes, for scripts that expect them. */
+export const saveTextGrid = (codes = false) =>
   attempt(async () => {
     const { recording, history } = store.get();
     const { tiers } = history!.present;
     if (!tiers.length) throw new Error("There are no annotation tiers to save.");
-    const text = await engine.writeTextGrid({ xmin: 0, xmax: recording!.info.duration, tiers });
+    const text = await engine.writeTextGrid({ xmin: 0, xmax: recording!.info.duration, tiers: codes ? mapLabels(tiers, toCodes).tiers : tiers });
     save(text, "text/plain;charset=utf-8", `${stem(recording!.name)}.TextGrid`);
   });
 
@@ -107,7 +109,10 @@ export function exportGroups(s: State): MenuGroup[] {
     },
     {
       heading: "Export annotation",
-      items: [{ label: "TextGrid", detail: "Ctrl S", disabled: !s.history!.present.tiers.length, onSelect: saveTextGrid }],
+      items: [
+        { label: "TextGrid", detail: "Ctrl S", disabled: !s.history!.present.tiers.length, onSelect: () => saveTextGrid() },
+        ...(mapLabels(s.history!.present.tiers, toCodes).changed ? [{ label: "TextGrid with Praat’s codes for symbols", onSelect: () => saveTextGrid(true) }] : []),
+      ],
     },
   ];
 }

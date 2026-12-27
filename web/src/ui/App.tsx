@@ -4,6 +4,7 @@ import {
 } from "../actions";
 import { batch, removeAll, useBatch } from "../batch";
 import { clock } from "../format";
+import { openSearch } from "../labels/actions";
 import { openSample } from "../samples";
 import { type Layer, type Mode, type Origin, type SampleEntry, store, useApp } from "../store";
 import { useSize } from "../draw/canvas";
@@ -13,6 +14,7 @@ import { Button, Menu, type MenuGroup } from "./controls";
 import { Edit, EditPanel } from "./Edit";
 import { exportGroups, saveResult, saveTextGrid } from "./exports";
 import { openPicker } from "./files";
+import { LabelPanes } from "./Labels";
 import { MeasurementPanel } from "./Measurements";
 import { Microphone } from "./Microphone";
 import { SettingsList } from "./Settings";
@@ -426,6 +428,7 @@ function onKey(e: KeyboardEvent): void {
         if (batch.get().files.length) saveBatch();
       } else if (s.recording) (s.mode === "edit" ? saveResult : saveTextGrid)();
     } else if (key === "z" && !draft && s.mode !== "batch") (e.shiftKey ? redo : undo)();
+    else if (key === "f" && s.mode === "analyze" && s.history?.present.tiers.length && !s.microphone) openSearch();
     else if (key === "y" && !draft && s.mode !== "batch") redo();
     else return;
     e.preventDefault();
@@ -488,6 +491,8 @@ export function App() {
     const press = (e: MouseEvent) => {
       if (!(e.target as Element).closest("button, summary, label, input[type=checkbox]")) return;
       e.preventDefault();
+      // A symbol goes into the label that is being edited.
+      if ((e.target as Element).closest(".symbols")) return;
       // A number that is still being typed counts.
       if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     };
@@ -544,6 +549,7 @@ export function App() {
         <aside className="panel" aria-label="Measurements and settings">
           {edit ? <EditPanel /> : (
             <>
+              <LabelPanes />
               <MeasurementPanel />
               <SettingsList doc={history.present} prediction={prediction} />
             </>
