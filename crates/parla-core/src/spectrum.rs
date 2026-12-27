@@ -21,31 +21,49 @@ pub struct SpectralMoments {
     pub kurtosis: f64,
 }
 
-/// Of the mean of the channels, in Pa/Hz. `fast`: zero-pad to a power of two.
-pub fn from_sound(sound: &Sound, fast: bool) -> Result<Spectrum> {
+/// Of the mean of the channels, in Pa/Hz, zero-padded to a power of two: Praat's "fast".
+pub fn from_sound(sound: &Sound) -> Result<Spectrum> {
     let nx = sound.axis.nx;
-    if nx == 0 || sound.channels.is_empty() {
+    check(sound)?;
+    let n = nx.next_power_of_two();
+    let mut bins = reserve(n / 2 + 1)?;
+    bins.resize(n / 2 + 1, C64::default());
+    let value = |i: usize| if i < nx { sound.mono(i) } else { 0.0 };
+    long_fft::spectrum(n, value, |place, values| {
+        let im = values.get(1).copied().unwrap_or(0.0);
+        bins[place.div_ceil(2)] = C64::new(values[0], im);
+    })?;
+    Ok(scaled(bins, sound.axis.dx, n))
+}
+
+/// As `from_sound`, without zeros. The web app does not use it, and so does without `rustfft`, a fifth of the code.
+pub fn exact(sound: &Sound) -> Result<Spectrum> {
+    let nx = sound.axis.nx;
+    if nx.is_power_of_two() {
+        return from_sound(sound);
+    }
+    check(sound)?;
+    let samples: Vec<f64> = (0..nx).map(|i| sound.mono(i)).collect();
+    Ok(scaled(
+        RealFft::new(nx).forward(&samples),
+        sound.axis.dx,
+        nx,
+    ))
+}
+
+fn check(sound: &Sound) -> Result<()> {
+    if sound.axis.nx == 0 || sound.channels.is_empty() {
         return Err(Error::Analysis("The recording is empty.".into()));
     }
-    let n = if fast { nx.next_power_of_two() } else { nx };
-    let mut bins = if n.is_power_of_two() {
-        let mut bins = reserve(n / 2 + 1)?;
-        bins.resize(n / 2 + 1, C64::default());
-        let value = |i: usize| if i < nx { sound.mono(i) } else { 0.0 };
-        long_fft::spectrum(n, value, |place, values| {
-            let im = values.get(1).copied().unwrap_or(0.0);
-            bins[place.div_ceil(2)] = C64::new(values[0], im);
-        })?;
-        bins
-    } else {
-        let samples: Vec<f64> = (0..nx).map(|i| sound.mono(i)).collect();
-        RealFft::new(n).forward(&samples)
-    };
-    let dx = sound.axis.dx;
+    Ok(())
+}
+
+/// From the transform of `n` samples.
+fn scaled(mut bins: Vec<C64>, dx: f64, n: usize) -> Spectrum {
     for bin in &mut bins {
         *bin *= dx;
     }
-    Ok(Spectrum {
+    Spectrum {
         axis: Sampled {
             xmin: 0.0,
             xmax: 0.5 / dx,
@@ -54,7 +72,7 @@ pub fn from_sound(sound: &Sound, fast: bool) -> Result<Spectrum> {
             x1: 0.0,
         },
         bins,
-    })
+    }
 }
 
 impl Spectrum {
@@ -154,7 +172,7 @@ pub const LTAS_BANDWIDTH: f64 = 100.0;
 
 /// Mean power density in bands of `bandwidth` Hz: `Sound_to_Ltas`.
 pub fn ltas(sound: &Sound, bandwidth: f64) -> Result<Ltas> {
-    let spectrum = from_sound(sound, true)?;
+    let spectrum = from_sound(sound)?;
     let axis = spectrum.axis;
     if !(bandwidth > axis.dx && bandwidth.is_finite()) {
         return Err(Error::Setting(format!(

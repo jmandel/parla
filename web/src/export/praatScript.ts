@@ -1,5 +1,6 @@
 // A script for Praat 7 that repeats the measurements in the panel.
-import type { CppsSettings, FormantSettings, FormantTracking, HarmonicitySettings, IntensitySettings, PitchMethod, PitchSettings, Settings, SpectrogramSettings, TrendFit, VoiceSettings, WindowShape } from "../engine/types";
+import type { CppsSettings, FormantMethod, FormantSettings, FormantTracking, HarmonicitySettings, IntensitySettings, PitchMethod, PitchSettings, Settings, SpectrogramSettings, TrendFit, VoiceSettings, WindowShape } from "../engine/types";
+import { isAutomatic } from "../doc/doc";
 import type { Range } from "../view/timeline";
 
 type Argument = number | string | boolean | null;
@@ -28,8 +29,20 @@ export function pitchCommand(p: PitchSettings): string {
     p.silenceThreshold, p.voicingThreshold, p.octaveCost, p.octaveJumpCost, p.voicedUnvoicedCost,
   );
 }
-export const formantCommand = (f: FormantSettings) =>
-  command("To Formant (burg)", f.timeStep, f.maxFormants, f.ceiling, f.windowLength, f.preEmphasisFrom);
+const FORMANT_COMMANDS: Record<FormantMethod, string> = { burg: "burg", burgKeepAll: "keep all", splitLevinson: "sl", robust: "robust" };
+/** The commands that end with the Formant selected. */
+export function formantCommands(f: FormantSettings): string[] {
+  const analysis = [f.timeStep, f.maxFormants, f.ceiling, f.windowLength, f.preEmphasisFrom];
+  const robust = f.method === "robust" ? [f.robust.deviations, f.robust.maxIterations, f.robust.tolerance] : [];
+  const finder = f.automaticCeiling?.finder;
+  if (!f.automaticCeiling || !finder) return [`formant = ${command(`To Formant (${FORMANT_COMMANDS[f.method]})`, ...analysis, ...robust)}`];
+  const weights = [finder.qWeight, finder.frequencyChangeWeight, finder.stressWeight, finder.ceilingChangeWeight, finder.intensityModulationStep, finder.windowLength];
+  return [
+    `path = ${command(`To FormantPath (${FORMANT_COMMANDS[f.method]})`, f.timeStep ?? 0.005, ...analysis.slice(1), ...robust, f.automaticCeiling.step, f.automaticCeiling.steps)}`,
+    `Path finder: ${weights.join(", ")}, { ${finder.fit.coefficients.join(", ")} }, ${finder.fit.power}`,
+    "formant = Extract Formant",
+  ];
+}
 export const intensityCommand = (i: IntensitySettings) => command("To Intensity", i.floor, i.timeStep, i.subtractMean);
 export const harmonicityCommand = (h: HarmonicitySettings) =>
   command(`To Harmonicity (${h.crossCorrelation ? "cc" : "ac"})`, h.timeStep, h.floor, h.silenceThreshold, h.periodsPerWindow);
@@ -100,8 +113,12 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
   }
 
   part("Formants");
-  const { tracking } = settings.formant;
-  lines.push("selectObject: sound", `formant = ${formantCommand(settings.formant)}`);
+  const { tracking, automaticCeiling } = settings.formant;
+  if (automaticCeiling?.choices.length) {
+    lines.push("# In Parla, the ceiling was chosen by hand in a part of the recording. Praat can do that in a FormantPath (Set path),");
+    lines.push("# but it cannot extract the formants afterwards, so the formants here are without that choice and can differ.");
+  }
+  lines.push("selectObject: sound", ...formantCommands(settings.formant));
   if (tracking) lines.push("untracked = formant", `formant = ${trackCommand(tracking)}`);
   lines.push("for n to 5");
   const formant = (label: string, query: string) =>
@@ -114,6 +131,18 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
     formant("Median FN (Hz)", 'Get quantile: n, start, end, "hertz", 0.5');
     formant("Standard deviation of FN (Hz)", 'Get standard deviation: n, start, end, "hertz"');
     formant("Median bandwidth of FN (Hz)", 'Get quantile of bandwidth: n, start, end, "hertz", 0.5');
+    formant("Minimum FN (Hz)", 'Get minimum: n, start, end, "hertz", "parabolic"');
+    formant("Time of minimum FN (s)", 'Get time of minimum: n, start, end, "hertz", "parabolic"');
+    formant("Maximum FN (Hz)", 'Get maximum: n, start, end, "hertz", "parabolic"');
+    formant("Time of maximum FN (s)", 'Get time of maximum: n, start, end, "hertz", "parabolic"');
+    lines.push(
+      "    slope# = { undefined }",
+      '    slope# = nocheck List formant slope: n, start, end, "Parabolic"',
+      "    if size (slope#) = 0",
+      "        slope# = { undefined }",
+      "    endif",
+      '    appendInfoLine: "Slope of F", n, " (Hz/s)", tab$, slope# [1]',
+    );
   }
   lines.push("endfor");
 
@@ -180,7 +209,7 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
 
   lines.push(
     "",
-    `removeObject: pitch, formant, intensity, harmonicity${tracking ? ", untracked" : ""}${cursor ? "" : `, part, cepstrogram, spectrum, ${ltas === null ? "" : "ltas, "}voicePitch, pulses`}`,
+    `removeObject: pitch, formant, intensity, harmonicity${tracking ? ", untracked" : ""}${isAutomatic(settings.formant) ? ", path" : ""}${cursor ? "" : `, part, cepstrogram, spectrum, ${ltas === null ? "" : "ltas, "}voicePitch, pulses`}`,
     "",
   );
   lines.push(

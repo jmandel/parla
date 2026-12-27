@@ -1,6 +1,6 @@
 //! Pitch against Praat: `parity/scripts/measure_pitch*.praat`.
 mod common;
-use common::{expected, read_wav, recordings, Arbitrary, Check, Line};
+use common::{expected, read_wav, recordings, Check, Line};
 use parla_core::pitch::{
     analyse, Candidate, Pitch, PitchFrame, PitchMethod, PitchSettings, PitchUnit,
 };
@@ -31,17 +31,17 @@ fn settings(line: &Line) -> PitchSettings {
     }
 }
 
-/// Calls `compare` with the number (from 1) of the analysis, ours and Praat's lines for each analysis by `method` that Praat did not refuse.
+/// Calls `compare` with ours and Praat's lines for each analysis by `method` that Praat did not refuse.
 fn each_analysis(
     area: &str,
     name: &str,
     method: PitchMethod,
-    mut compare: impl FnMut(&str, usize, &Pitch, &[Line]),
+    mut compare: impl FnMut(&str, &Pitch, &[Line]),
 ) {
     let sound = read_wav(name);
     let lines = expected(area, name);
     let analyses = lines.chunk_by(|_, next| next.key != "analysis");
-    for (number, analysis) in (1..).zip(analyses) {
+    for analysis in analyses {
         let settings = settings(&analysis[0]);
         if settings.method != method {
             continue;
@@ -51,7 +51,7 @@ fn each_analysis(
         if analysis[1].key == "refused" {
             assert!(pitch.is_err(), "Praat refuses {place}");
         } else {
-            compare(&place, number, &pitch.expect(&place), &analysis[1..]);
+            compare(&place, &pitch.expect(&place), &analysis[1..]);
         }
     }
 }
@@ -64,13 +64,11 @@ struct Frames {
     frequency: Check,
     strength: Check,
     voiced: usize,
-    arbitrary: Arbitrary,
 }
 
 impl Frames {
-    fn new(arbitrary: Arbitrary) -> Self {
+    fn new() -> Self {
         Frames {
-            arbitrary,
             times: Check::new("frame times, s", 1e-9),
             voicing: Check::new("voicing", 0.0),
             count: Check::new("number of candidates compared", 0.0),
@@ -84,7 +82,6 @@ impl Frames {
     fn compare(
         &mut self,
         place: &str,
-        number: usize,
         pitch: &Pitch,
         lines: &[Line],
         candidates: impl Fn(&PitchFrame) -> &[Candidate],
@@ -106,12 +103,6 @@ impl Frames {
             self.voicing
                 .absolute((ours[0].frequency > 0.0).into(), voiced.into(), place);
             self.voiced += usize::from(voiced);
-            if self.arbitrary.frame(number, i) {
-                if !self.arbitrary.strength(number, i) {
-                    self.strength.absolute(ours[0].strength, praat[0][1], place);
-                }
-                continue;
-            }
             self.count
                 .absolute(ours.len() as f64, praat.len() as f64, place);
             for (ours, praat) in ours.iter().zip(praat) {
@@ -134,11 +125,10 @@ impl Frames {
 }
 
 fn chosen_candidates_agree_with_praat(method: PitchMethod) {
-    let mut frames = Frames::new(Arbitrary::new("pitch", 2));
+    let mut frames = Frames::new();
     for name in recordings() {
-        frames.arbitrary.open(&name);
-        each_analysis("pitch", &name, method, |place, number, pitch, lines| {
-            frames.compare(place, number, pitch, lines, |frame| &frame.candidates[..1]);
+        each_analysis("pitch", &name, method, |place, pitch, lines| {
+            frames.compare(place, pitch, lines, |frame| &frame.candidates[..1]);
         });
     }
     frames.finish(1000);
@@ -166,11 +156,10 @@ fn raw_cross_correlation() {
 
 /// Every candidate of every frame, in Praat's order.
 fn all_candidates_agree_with_praat(name: &str) {
-    let mut frames = Frames::new(Arbitrary::new("candidates", 4));
-    frames.arbitrary.open(name);
+    let mut frames = Frames::new();
     for method in METHODS {
-        each_analysis("candidates", name, method, |place, number, pitch, lines| {
-            frames.compare(place, number, pitch, lines, |frame| &frame.candidates);
+        each_analysis("candidates", name, method, |place, pitch, lines| {
+            frames.compare(place, pitch, lines, |frame| &frame.candidates);
         });
     }
     frames.finish(100);

@@ -99,3 +99,16 @@ Made by `tools/trials-example/generate.py`; the README inside describes it.
 - Licence of the session: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 Changes to the synthesised words: formants, pitch, level and timing were varied, and errors added on purpose.
+
+## Published vowels (`../vowels/`)
+
+Formant frequencies of vowels from four studies, as the program Praat 7.0.04 contains them (`dwtools/Table_dataSets.cpp`, copyright
+1997–2022 David Weenink, 2023, 2026 Paul Boersma; GNU General Public License, version 2 or later). They are distributed here
+under Praat's licence, like the rest of this program. The source states no other terms for any of them. The original publications:
+
+- Peterson, G.E. & Barney, H.L. (1952). Control methods used in a study of the vowels. *J. Acoust. Soc. Am.* 24, 175–184.
+  According to Praat's source, from a file at the University of Pennsylvania that was made from a print supplied by Ignatius Mattingly in 1990.
+- Pols, L.C.W., Tromp, H.R.C. & Plomp, R. (1973). Frequency analysis of Dutch vowels from 50 male speakers. *J. Acoust. Soc. Am.* 53, 1093–1101.
+- Van Nierop, D.J.P.J., Pols, L.C.W. & Plomp, R. (1973). Frequency analysis of Dutch vowels from 25 female speakers. *Acustica* 29, 110–118.
+- Weenink, D.J.M. (1985). Formant analysis of Dutch vowels from 10 children. *Proc. Inst. Phon. Sci. Univ. Amsterdam* 9, 45–52.
+- Hillenbrand, J., Getty, L.A., Clark, M.J. & Wheeler, K. (1995). Acoustic characteristics of American English vowels. *J. Acoust. Soc. Am.* 97, 3099–3111.

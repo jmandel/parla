@@ -1,4 +1,0 @@
-arbitrary	5	169	-17.4	0
-arbitrary	5	170	-17.4	0
-arbitrary	7	416	-17.1	0
-arbitrary	8	66	-17.1	0

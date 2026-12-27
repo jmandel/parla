@@ -1,6 +1,6 @@
 // Measuring many files with the same settings.
 import { useSyncExternalStore } from "react";
-import { type Doc, newDoc } from "./doc/doc";
+import { type Doc, newDoc, withoutCeilingChoices } from "./doc/doc";
 import { engine, messageOf } from "./engine-instance";
 import type { TextGrid } from "./engine/types";
 import type { ColumnGroup, MeasuredPart } from "./export/columns";
@@ -43,7 +43,7 @@ export function useBatch<U>(select: (s: BatchState) => U): U {
 /** Starts with the settings of the open recording, or the standard ones. */
 export function prepare(): void {
   const { defaults, history } = store.get();
-  if (!batch.get().doc && defaults) batch.set({ doc: history?.present ?? newDoc(defaults) });
+  if (!batch.get().doc && defaults) batch.set({ doc: history ? withoutCeilingChoices(history.present) : newDoc(defaults) });
 }
 
 const stem = (name: string) => name.replace(/\.[^.]+$/, "").toLowerCase();

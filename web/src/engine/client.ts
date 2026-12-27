@@ -25,6 +25,8 @@ const PRIORITY = {
   pitch: 3,
   manipulation: 3,
   formants: 4,
+  ceilings: 4,
+  lpc: 4,
   harmonicity: 5,
   voice: 6,
   cpps: 7,
@@ -90,6 +92,16 @@ export class Client implements Engine {
     } finally {
       if (this.#newest.get(key) === controller) this.#newest.delete(key);
     }
+  }
+
+  /** The same for making a recording. */
+  #making(key: string, make: (signal: AbortSignal) => Promise<RecordingInfo>): Promise<RecordingInfo> {
+    return this.#replacing(key, async (signal) => {
+      const info = await make(signal);
+      // Nobody will know the number, and so close it.
+      if (signal.aborted) void this.close(info.id);
+      return info;
+    });
   }
 
   /** A short call to a worker. */
@@ -194,11 +206,17 @@ export class Client implements Engine {
     }
   }
 
-  /** A result of an analysis for drawing. */
-  #layer<T>(kind: "pitch" | "formants" | "intensity", id: number, settings: unknown, view = "main"): Promise<T> {
-    return this.#replacing(`${kind} ${id} ${view}`, async (signal) => {
+  /** A result of an analysis for drawing, or something else made of it by `method`. */
+  #layer<T>(
+    kind: "pitch" | "formants" | "intensity",
+    id: number,
+    settings: unknown,
+    view = "main",
+    method: Method = kind,
+  ): Promise<T> {
+    return this.#replacing(`${method} ${id} ${view}`, async (signal) => {
       await this.#analyse(kind, id, settings, signal);
-      return this.#analysis.call<T>(kind, [id, settings], { id });
+      return this.#analysis.call<T>(method, [id, settings], { id });
     });
   }
 
@@ -292,6 +310,14 @@ export class Client implements Engine {
     return result;
   }
 
+  /** Has a worker make a new recording, and keeps it for the others. */
+  async #made(host: Host, method: Method, args: unknown[], options: { id?: number }): Promise<RecordingInfo> {
+    const id = this.#nextId++;
+    type Made = { info: RecordingInfo; axis: Axis; samples: Float64Array<ArrayBuffer> };
+    const { info, axis, samples } = await host.call<Made>(method, [id, ...args], options);
+    return this.#add({ id, axis, samples: new Blob([samples]) }, Promise.resolve(info));
+  }
+
   open: Engine["open"] = (bytes) => {
     const id = this.#nextId++;
     const start = new TextDecoder("latin1").decode(bytes.slice(0, 4));
@@ -329,19 +355,9 @@ export class Client implements Engine {
     this.#short(this.#analysis, "ltas", id, [bandwidth, from, to], view);
 
   resynthesise: Engine["resynthesise"] = (id, settings, pitch, duration, view = "main") =>
-    this.#replacing(`resynthesise ${id} ${view}`, async (signal) => {
+    this.#making(`resynthesise ${id} ${view}`, async (signal) => {
       await this.#analyse("manipulation", id, settings, signal);
-      const newId = this.#nextId++;
-      const { info, axis, samples } = await this.#analysis.call<{ info: RecordingInfo; axis: Axis; samples: Float64Array }>(
-        "resynthesise",
-        [newId, id, settings, pitch, duration],
-        { id },
-      );
-      const recipe = { id: newId, axis, samples: new Blob([samples as Float64Array<ArrayBuffer>]) };
-      await this.#add(recipe, Promise.resolve(info));
-      // Nobody will know the number, and so close it.
-      if (signal.aborted) void this.close(newId);
-      return info;
+      return this.#made(this.#analysis, "resynthesise", [id, settings, pitch, duration], { id });
     });
 
   pitchPoints: Engine["pitchPoints"] = (id, settings, stylise, view = "main") =>
@@ -352,6 +368,63 @@ export class Client implements Engine {
 
   simplifyPoints: Engine["simplifyPoints"] = (points, semitones) =>
     this.#analysis.call("simplifyPoints", [points, semitones]);
+
+  vowels: Engine["vowels"] = (id, settings, intervals, part, view = "main") =>
+    this.#replacing(`vowels ${id} ${view}`, async (signal) => {
+      await this.#analyse("formants", id, settings, signal);
+      const times = Float64Array.from(intervals.flatMap(({ start, end }) => [start, end]));
+      return this.#analysis.call("vowels", [id, settings, times, part], { id });
+    });
+
+  formantGrid: Engine["formantGrid"] = (id, settings, view) => this.#layer("formants", id, settings, view, "formantGrid");
+
+  voiceSource: Engine["voiceSource"] = (id, settings, view = "main") =>
+    this.#making(`voiceSource ${id} ${view}`, async (signal) => {
+      await this.#analyse("lpc", id, settings, signal);
+      return this.#made(this.#analysis, "voiceSource", [id, settings], { id });
+    });
+
+  shiftFormant: Engine["shiftFormant"] = (grid, formant, shift, from, to) =>
+    this.#drawing.call("shiftFormant", [grid, formant, shift, from, to]);
+
+  changeFormants: Engine["changeFormants"] = (id, before, after, view = "main") =>
+    this.#making(`changeFormants ${id} ${view}`, () =>
+      this.#made(this.#analysis, "changeFormants", [id, before, after], { id }),
+    );
+
+  movedFormants: Engine["movedFormants"] = (id, changed, after, settings, from, to, view = "main") =>
+    this.#replacing(`movedFormants ${id} ${view}`, async (signal) => {
+      await Promise.all([id, changed].map((i) => this.#analyse("formants", i, settings, signal)));
+      return this.#analysis.call("movedFormants", [id, changed, after, settings, from, to], { id });
+    });
+
+  /** Before anything that waits, because a person has clicked and wants to hear it. */
+  vowelSound: Engine["vowelSound"] = (settings, path, duration) =>
+    this.#drawing.call("vowelSound", [settings, path, duration], { priority: -1 });
+
+  vowelRecording: Engine["vowelRecording"] = (settings, path, duration) =>
+    this.#made(this.#drawing, "vowelRecording", [settings, path, duration], {});
+
+  changeVowelPath: Engine["changeVowelPath"] = (path, change) => this.#drawing.call("changeVowelPath", [path, change]);
+
+  summariseVowels: Engine["summariseVowels"] = (marks, scale, size) =>
+    this.#drawing.call("summariseVowels", [marks, scale, size]);
+
+  toScale: Engine["toScale"] = (hertz, scale) => this.#drawing.call("toScale", [hertz, scale]);
+
+  fromScale: Engine["fromScale"] = (values, scale) => this.#drawing.call("fromScale", [values, scale]);
+
+  ceilings: Engine["ceilings"] = (id, settings, from, to, view = "main") =>
+    this.#replacing(`ceilings ${id} ${view}`, async (signal) => {
+      await this.#analyse(settings.automaticCeiling?.finder ? "formants" : "ceilings", id, settings, signal);
+      return this.#analysis.call("ceilings", [id, settings, from, to], { id });
+    });
+
+  vocalTract: Engine["vocalTract"] = (id, settings, time, view = "main") =>
+    this.#replacing(`vocalTract ${id} ${view}`, async (signal) => {
+      await this.#analyse("lpc", id, settings, signal);
+      return this.#analysis.call("vocalTract", [id, settings, time], { id });
+    });
 
   defaults: Engine["defaults"] = () => this.#drawing.call("defaults", []);
 

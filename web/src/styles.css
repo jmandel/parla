@@ -200,6 +200,8 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .hint { color: var(--muted); }
 /* Only when it takes a while: short recordings are measured at once. */
 .measuring { color: var(--muted); animation: appear 0s 0.7s both; }
+.measurements[aria-busy=true] .values td { animation: fade 0s 0.7s both; }
+@keyframes fade { to { color: var(--muted); } }
 @keyframes appear { from { visibility: hidden; } }
 .values { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .values th { text-align: left; font-weight: 400; padding: 0; overflow-wrap: break-word; hyphens: auto; }
@@ -213,13 +215,22 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .group > summary { min-height: 1.55rem; display: flex; align-items: center; gap: 0.4em; cursor: pointer; list-style: none; }
 .group > summary::-webkit-details-marker { display: none; }
 .more { display: flex; align-items: center; gap: 0.4em; width: 100%; min-height: 1.55rem; padding: 0; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
-.values .more { color: var(--accent); }
+.values .more, .measurements section > .more { color: var(--accent); }
 .more::before, .group > summary::before { content: ""; width: 0.38em; height: 0.38em; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); margin: 0 0.25em 0 0.1em; flex: none; }
 .group[open] > summary::before, .more[aria-expanded=true]::before { transform: rotate(45deg); }
 .group > summary .detail { margin-left: auto; }
 .settings .group > .field { padding-left: 1.05em; }
 .settings .group > .link { margin-left: 1.05em; }
 .measurements .group > summary { font-weight: 600; }
+.tract { height: 5rem; }
+.measurements h4 { margin: 0.4rem 0 0; font-size: inherit; font-weight: 400; color: var(--muted); }
+.ceilings label { display: flex; align-items: center; gap: 0.4em; cursor: pointer; }
+.ceilings input { margin: 0; }
+.ceilings td:last-child { width: 3.5em; }
+.ceilings .best { font-weight: 600; }
+.ceilings .best th { font-weight: 600; }
+.sideways { overflow-x: auto; }
+.values.more-formants td { padding-left: 0.4em; }
 .spectrum { height: 8rem; margin: 0.3rem 0; }
 .operation { display: grid; grid-template-columns: 4.5em 1.2em minmax(0, 10em); align-items: center; gap: 0.4em; min-height: calc(var(--row) + 0.15rem); }
 .operation .button { min-height: 1.6rem; padding: 0 0.3em; }
@@ -237,6 +248,14 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .editing .wave { flex: 1 1 0; }
 .edit-track { position: relative; flex: 4 1 0; min-height: 5rem; }
 .pitch-track { position: absolute; inset: 0; }
+main > .bar.two-rows { flex-wrap: wrap; }
+main > .bar.two-rows .editing-choice { flex: 0 0 100%; max-width: none; }
+.formant-track > .track { position: absolute; inset: 0; }
+.formant-medians { margin: 0.2rem 0; }
+.formant-medians td { width: 5.5em; height: calc(var(--row) + 0.15rem); }
+.formant-medians .original { color: var(--muted); }
+.formant-medians .number { width: 4.5em; }
+.editing .tier-head .tier-name { display: flex; align-items: center; }
 .duration-track { flex: 1.3 1 0; min-height: 3.5rem; }
 
 /* Empty, microphone */
@@ -278,6 +297,32 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .table-scroll tr:not(.first) .file { color: var(--muted); padding-left: 1.55em; }
 .waiting, .empty-line { color: var(--muted); }
 
+/* Vowels */
+.source { font-weight: 600; min-width: 0; max-width: 24rem; }
+.vowel-bar { gap: 0.9rem; border-bottom: 1px solid var(--line); }
+.choice { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.choice label { white-space: nowrap; }
+.choice select { min-width: 0; max-width: 20rem; }
+.vowel-note { padding: 0.35rem 0.75rem; }
+.vowel-note .link { min-height: 0; }
+.vowel-plane { flex: 1; min-height: 12rem; display: flex; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.plane-track { flex: 1; }
+.vowel-line { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: calc(var(--row) + 0.4rem); padding: 0.1rem 0.5rem 0.1rem 0.75rem; border-top: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.vowel-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.vowel-table th { text-align: left; font-weight: 400; padding: 0; }
+.vowel-table td { text-align: right; padding: 0; }
+.vowel-table thead th { color: var(--muted); text-align: right; }
+.vowel-table thead th:first-child { text-align: left; }
+.vowel-table tbody tr { height: 1.5rem; }
+.vowel-table tbody th input { vertical-align: -0.12em; margin: 0 0.5em 0 0; }
+.vowel-table button { background: none; border: 0; padding: 0; min-height: 1.5rem; min-width: 3em; text-align: left; cursor: pointer; }
+.vowel-table button:disabled { opacity: 1; }
+.vowel-table .chosen { background: var(--select); }
+.vowel-table .chosen > th > button { font-weight: 700; }
+.vowel-table .token th { padding-left: 1.6em; color: var(--muted); }
+.higher { display: grid; grid-template-columns: 1fr 4.4em 4.4em 1.6em; align-items: center; gap: 0.3em; min-height: 1.75rem; padding-left: 1.05em; }
+.higher .number { width: 100%; }
+
 /* One column on narrow screens or with large text */
 .narrow .content { flex-direction: column; overflow-y: auto; }
 .narrow main { flex: none; min-height: max(65%, min(20rem, 100% - 2.2rem)); }
@@ -301,6 +346,8 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .narrow .batch .table-scroll { max-height: 70vh; flex: none; }
 .narrow .batch .file .text { max-width: 9rem; }
 .narrow .table-scroll tbody th, .narrow .table-scroll thead th:first-child { position: static; }
+.narrow .formant-medians td { width: auto; }
+.narrow .formant-medians .number { width: 3.6em; padding-inline: 0.3em; }
 .narrow .operation { grid-template-columns: 3em 0.9em minmax(0, 1fr); }
 .narrow .spectrogram-track, .narrow .edit-track { flex: 5 0 6rem; }
 .narrow .wave { flex: 2 0 2.4rem; }
@@ -327,3 +374,14 @@ main > .bar { padding: 0.25rem 0.5rem; }
 /* A number gives way to its label and unit, not the other way round. */
 .narrow .field .number { max-width: 100%; }
 .narrow .field:has(> select) select { padding-inline: 0.15em; }
+.narrow .vowel-plane { flex: none; height: min(100vw, 70vh); }
+.narrow .vowel-bar .choice, .narrow .vowel-bar select { flex: 1; }
+.narrow .vowel-line { flex-wrap: wrap; }
+.narrow .source { width: 100%; max-width: none; }
+.narrow .vowel-table tbody tr, .narrow .vowel-table button { min-height: 1.8rem; height: 1.8rem; }
+.narrow .higher { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; padding: 0 0 0.4rem 0.4em; }
+.narrow .higher > span:first-child { grid-column: 1 / -1; }
+.narrow .vowel-table { font-size: min(1em, 5.8vw); }
+.narrow .vowel-table td, .narrow .vowel-table thead th:not(:first-child) { padding-left: 0.5em; }
+.narrow .vowel-table button { min-width: 1.5em; }
+.narrow .vowel-table thead .unit { display: none; }

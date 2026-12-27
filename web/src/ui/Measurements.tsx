@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 import { useCallback, useMemo } from "react";
-import { edit, finishGesture, selectAndShow } from "../actions";
-import { asksForMale, ceilingOf, withSpeaker } from "../doc/doc";
+import { edit, finishGesture, play, selectAndShow, stopPlaying } from "../actions";
+import { asksForMale, ceilingOf, withCeilingChoice, withSpeaker, withoutCeilingChoices } from "../doc/doc";
 import { type Draw, Canvas } from "../draw/canvas";
-import { setFont } from "../draw/tracks";
+import { haloed, setFont } from "../draw/tracks";
 import { useTheme } from "../draw/theme";
-import type { LtasData, MeasuredQuantity, PitchData, PitchUnit } from "../engine/types";
+import type { FormantData, LtasData, MeasuredQuantity, Measurements, PitchData, PitchUnit, VocalTract } from "../engine/types";
 import { UNITS, count, fixed, percent } from "../format";
 import { store, useApp, useDoc } from "../store";
 import { ticks } from "../view/timeline";
-import { Field, NumberInput } from "./controls";
+import { Button, Field, NumberInput } from "./controls";
+import { saveSource } from "./exports";
 import { Icon } from "./icons";
 import { SpeakerSelect } from "./Settings";
 
@@ -50,7 +51,15 @@ function Group({ label, extra, problem, children }: { label: string; extra?: Rea
   );
 }
 
-function Spectrum({ data, label }: { data: LtasData; label: string }) {
+/** Mean power up to a frequency, in dB. */
+function meanPower({ axis, db }: LtasData, to: number): number {
+  let [sum, n] = [0, 0];
+  for (; n < axis.nx && axis.x1 + n * axis.dx <= to; n++) sum += 10 ** (db[n]! / 10);
+  return 10 * Math.log10(sum / n);
+}
+
+/** `prediction` is drawn over the spectrum with the same mean power; its own level depends on the frame alone. */
+function Spectrum({ data, prediction, label }: { data: LtasData; prediction?: VocalTract; label: string }) {
   const theme = useTheme();
   const shape = useMemo(() => {
     let max = -Infinity;
@@ -96,8 +105,28 @@ function Spectrum({ data, label }: { data: LtasData; label: string }) {
       g.stroke();
       g.fillStyle = theme.line;
       g.fillRect(0, bottom, width, 1);
+      if (!prediction) return;
+      const { spectrum, formants } = prediction;
+      const x = (hz: number) => (hz / axis.xmax) * width;
+      g.font = `600 ${g.font}`;
+      let free = 0;
+      formants.forEach(({ frequency }, i) => {
+        if (frequency > axis.xmax) return;
+        g.fillStyle = theme.formant;
+        g.fillRect(x(frequency) - 0.5, font * 1.2, 1, bottom - font * 1.2);
+        const text = `F${i + 1}`;
+        const w = g.measureText(text).width;
+        const left = Math.min(Math.max(free, x(frequency) - w / 2), width - w);
+        g.fillText(text, left, font);
+        free = left + w + font * 0.3;
+      });
+      if (spectrum === data) return;
+      const raise = meanPower(data, spectrum.axis.xmax) - meanPower(spectrum, axis.xmax);
+      const curve = new Path2D();
+      spectrum.db.forEach((v, i) => curve.lineTo(x(spectrum.axis.x1 + i * spectrum.axis.dx), y(v + raise)));
+      haloed(g, curve, theme.formant, theme.halo, 1.75);
     },
-    [data, shape, theme],
+    [data, prediction, shape, theme],
   );
   return (
     <div role="img" aria-label={`${label}, 0 to the highest frequency, 80 dB range`}>
@@ -106,14 +135,87 @@ function Spectrum({ data, label }: { data: LtasData; label: string }) {
   );
 }
 
+/** Cross-section from the glottis to the lips. */
+function Tract({ data: { tract } }: { data: VocalTract }) {
+  const theme = useTheme();
+  const draw = useCallback<Draw>(
+    (g, { width, height }) => {
+      const { axis, area } = tract;
+      const font = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.7;
+      setFont(g, font);
+      g.textBaseline = "alphabetic";
+      const [top, bottom] = [font * 1.4, height - font * 1.6];
+      const most = area.reduce((a, b) => Math.max(a, b), 0);
+      const y = (v: number) => bottom - (v / most) * (bottom - top);
+      g.beginPath();
+      g.moveTo(0, bottom);
+      area.forEach((v, i) => {
+        g.lineTo((i / axis.nx) * width, y(v));
+        g.lineTo(((i + 1) / axis.nx) * width, y(v));
+      });
+      g.lineTo(width, bottom);
+      g.globalAlpha = 0.18;
+      g.fillStyle = theme.wave;
+      g.fill();
+      g.globalAlpha = 1;
+      g.strokeStyle = theme.wave;
+      g.lineWidth = 1.25;
+      g.stroke();
+      g.fillStyle = theme.muted;
+      const right = `lips, ${fixed(axis.xmax * 100, 0)} cm`;
+      const line = height - font * 0.4;
+      g.fillText("glottis", 0, line);
+      g.fillText(right, width - g.measureText(right).width, line);
+    },
+    [tract, theme],
+  );
+  return (
+    <div role="img" aria-label="Cross-section of the vocal tract from the glottis to the lips">
+      <Canvas draw={draw} className="spectrum tract" />
+    </div>
+  );
+}
+
+/** The voice without its formants. */
+function VoiceSource() {
+  const playing = useApp((s) => s.playing?.what === "source");
+  return (
+    <div className="point-buttons">
+      <Button icon={playing ? "stop" : "play"} label={playing ? "Stop" : "Play voice source"} alternative={["Play voice source", "Stop"]} onClick={() => (playing ? stopPlaying() : void play("source"))} />
+      <Button label="Save as WAV" name="Save voice source as WAV" onClick={saveSource} />
+    </div>
+  );
+}
+
+function Prediction({ data, spectrum }: { data: VocalTract; spectrum: LtasData | null }) {
+  return (
+    <>
+      <Spectrum data={spectrum ?? data.spectrum} prediction={data} label="Spectrum with the curve of linear prediction and its formants" />
+      <table className="values columns">
+        <thead><tr><th scope="col">Hz, at {fixed(data.time, 3)} s</th><th scope="col">Frequency</th><th scope="col">Bandwidth</th></tr></thead>
+        <tbody>
+          {data.formants.map((f, i) => (
+            <tr key={i}><th scope="row">F{i + 1}</th><td>{fixed(f.frequency, 0)}</td><td>{fixed(f.bandwidth, 0)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <h4>Vocal tract, relative cross-section estimated from the sound</h4>
+      <Tract data={data} />
+      <VoiceSource />
+    </>
+  );
+}
+
 function SpectrumGroup({ cursor }: { cursor: boolean }) {
   const open = useApp((s) => s.spectrumOpen);
-  const average = useApp((s) => s.average);
+  const type = useApp((s) => s.spectrumType);
   const spectrum = useApp((s) => s.spectrum);
   const ltas = useApp((s) => s.ltas);
-  const { ltasBandwidth } = useDoc();
+  const tract = useApp((s) => s.tract);
+  const whole = useApp((s) => s.selection === null);
+  const { ltasBandwidth, lpc } = useDoc();
   const m = spectrum.value?.moments;
-  const { value, error } = average ? ltas : spectrum;
+  const { value, error } = type === "average" ? ltas : type === "prediction" ? tract : spectrum;
   return (
     <details
       className="group"
@@ -123,13 +225,14 @@ function SpectrumGroup({ cursor }: { cursor: boolean }) {
       <summary>Spectrum</summary>
       <Field label="Type">
         {(id) => (
-          <select id={id} value={average ? "average" : "spectrum"} onChange={(e) => store.set({ average: e.target.value === "average" })}>
+          <select id={id} value={type} onChange={(e) => store.set({ spectrumType: e.target.value as typeof type })}>
             <option value="spectrum">Spectrum</option>
             <option value="average">Long-term average</option>
+            <option value="prediction">Linear prediction</option>
           </select>
         )}
       </Field>
-      {average && (
+      {type === "average" && (
         <Field label="Bandwidth" unit="Hz">
           {(id) => (
             <NumberInput id={id} value={ltasBandwidth} positive onDone={finishGesture}
@@ -137,10 +240,22 @@ function SpectrumGroup({ cursor }: { cursor: boolean }) {
           )}
         </Field>
       )}
-      {cursor && <p className="problem">Select a part to see its spectrum.</p>}
+      {type === "prediction" && (
+        <Field label="Prediction order">
+          {(id) => (
+            <NumberInput id={id} value={lpc.order} min={1} max={200} integer onDone={finishGesture}
+              onChange={(v) => edit((d) => ({ ...d, lpc: { ...d.lpc, order: v! } }), "lpc.order")} />
+          )}
+        </Field>
+      )}
+      {type === "prediction"
+        ? whole && <p className="hint">Select a part, or place the cursor, to see one moment.</p>
+        : cursor && <p className="problem">Select a part to see its spectrum.</p>}
       {error && <p className="problem">{error}</p>}
-      {value && !cursor && <Spectrum data={value} label={average ? "Long-term average spectrum" : "Spectrum"} />}
-      {!average && spectrum.value && !cursor && (
+      {type === "prediction"
+        ? tract.value && !whole && <Prediction data={tract.value} spectrum={spectrum.value} />
+        : value && !cursor && <Spectrum data={value as LtasData} label={type === "average" ? "Long-term average spectrum" : "Spectrum"} />}
+      {type === "spectrum" && spectrum.value && !cursor && (
         <table className="values">
           <tbody>
             <Row label="Centre of gravity" value={fixed(m?.centreOfGravity, 0)} unit="Hz" />
@@ -203,17 +318,21 @@ function voiceless(pitch: PitchData, { from, to }: { from: number; to: number })
   return count ? without / count : null;
 }
 
+/** `purpose`: what to select a vowel for. */
+export function VoicelessNote({ from, to, purpose }: { from: number; to: number; purpose: string }) {
+  const pitch = useApp((s) => s.pitch.value);
+  const share = useMemo(() => (pitch && from < to ? voiceless(pitch, { from, to }) : null), [pitch, from, to]);
+  if (share === null || share <= VOICELESS) return null;
+  return <p className="hint">{share > 0.95 ? "Voiceless" : share > 0.5 ? "Mostly voiceless" : "Partly voiceless"}: select a vowel {purpose}.</p>;
+}
+
 /** What to know before trusting the formants: noise in the range, and a ceiling that hardly fits the voice. */
 function FormantNotes({ from, to }: { from: number; to: number }) {
   const doc = useDoc();
-  const pitch = useApp((s) => s.pitch.value);
   const medianPitch = useApp((s) => s.medianPitch);
-  const share = useMemo(() => (pitch && from < to ? voiceless(pitch, { from, to }) : null), [pitch, from, to]);
   return (
     <>
-      {share !== null && share > VOICELESS && (
-        <p className="hint">{share > 0.95 ? "Voiceless" : share > 0.5 ? "Mostly voiceless" : "Partly voiceless"}: select a vowel for its formants.</p>
-      )}
+      <VoicelessNote from={from} to={to} purpose="for its formants" />
       {asksForMale(doc, medianPitch) && (
         <div className="suggestion">
           <button type="button" className="link" onClick={() => edit((d) => withSpeaker(d, "male"))}>
@@ -225,6 +344,80 @@ function FormantNotes({ from, to }: { from: number; to: number }) {
         </div>
       )}
     </>
+  );
+}
+
+/** Which ceilings were chosen in the range, when they can differ. */
+function UsedCeilings({ data, from, to }: { data: FormantData; from: number; to: number }) {
+  const { ceiling, axis } = data;
+  if (!ceiling) return null;
+  const last = axis.nx - 1;
+  const at = (t: number) => Math.min(Math.max((t - axis.x1) / axis.dx, 0), last);
+  const used = from === to ? ceiling.slice(Math.round(at(from)), Math.round(at(from)) + 1) : ceiling.slice(Math.ceil(at(from)), Math.floor(at(to)) + 1);
+  if (!used.length) return null;
+  const [lo, hi] = [used.reduce((a, b) => Math.min(a, b)), used.reduce((a, b) => Math.max(a, b))];
+  return <p className="hint">{lo === hi ? `Ceiling ${fixed(lo, 0)} Hz` : `Ceilings ${fixed(lo, 0)} to ${fixed(hi, 0)} Hz`}</p>;
+}
+
+/** The candidates for the ceiling, how well each fits the selection, and a choice for this stretch only. */
+function CeilingChooser() {
+  const open = useApp((s) => s.ceilingsOpen);
+  const { value, error, pending } = useApp((s) => s.ceilings);
+  const standard = useApp((s) => s.defaults?.automaticCeiling);
+  const selection = useApp((s) => s.selection)!;
+  const choices = useDoc().settings.formant.automaticCeiling?.choices;
+  // A choice shows at once; the engine confirms it with the next result.
+  const chosen = choices?.findLast((c) => c.from <= selection.from && c.to >= selection.to)?.candidate ?? value?.current;
+  const choose = (candidate: number) => edit((d) => withCeilingChoice(d, { from: selection.from, to: selection.to, candidate }, standard!));
+  return (
+    <>
+      <button type="button" className="more" aria-expanded={open} onClick={() => store.set({ ceilingsOpen: !open })}>Ceiling for this selection</button>
+      {open && error && <p className="problem">{error}</p>}
+      {open && !value && pending && <p className="measuring" role="status">Trying ceilings…</p>}
+      {open && value && (
+        <table className="values columns ceilings">
+          <thead><tr><th scope="col">Ceiling, Hz</th><th scope="col">Stress</th><th></th></tr></thead>
+          <tbody>
+            {value.ceilings.map((hz, i) => (
+              <tr key={i} className={i === value.best ? "best" : undefined}>
+                <th scope="row">
+                  <label><input type="radio" name="ceiling" checked={i === chosen} onChange={() => choose(i)} />{fixed(hz, 0)}</label>
+                </th>
+                <td>{fixed(value.stresses[i], 1)}</td>
+                <td>{i === value.best ? "lowest" : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {open && value && <p className="hint">Stress is how far the formants are from smooth curves. The lowest is often right, not always: compare the spectrogram.</p>}
+    </>
+  );
+}
+
+function MoreFormants({ m }: { m: Measurements }) {
+  const n = m.formantCount;
+  return (
+    <div className="sideways">
+      <table className="values columns more-formants">
+        <thead>
+          <tr>
+            <th scope="col">Hz</th><th scope="col">Min</th><th scope="col">at s</th><th scope="col">Max</th><th scope="col">at s</th>
+            <th scope="col"><abbr title="From the start to the end of the selection, by a parabola through the frames">Hz/ms</abbr></th>
+          </tr>
+        </thead>
+        <tbody>
+          {m.formants.map((f, i) => (
+            <tr key={i}>
+              <th scope="row">F{i + 1}</th>
+              <td>{fixed(f.minimum, 0)}</td><td>{fixed(f.timeOfMinimum, 3)}</td><td>{fixed(f.maximum, 0)}</td><td>{fixed(f.timeOfMaximum, 3)}</td>
+              <td>{fixed(scaled(f.slope, 1e-3), 2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {n && <p className="hint">Formants in a frame: {n.minimum === n.maximum ? n.minimum : `${n.minimum} to ${n.maximum}`}</p>}
+    </div>
   );
 }
 
@@ -246,6 +439,11 @@ export function MeasurementPanel() {
   const v = m?.voice;
   const busy = waiting("voice");
   const more = useApp((s) => s.moreVoice);
+  const moreFormants = useApp((s) => s.moreFormants);
+  const tracks = useApp((s) => s.formants.value);
+  const analysing = useApp((s) => s.formants.pending);
+  const selected = useApp((s) => s.selection !== null);
+  const choices = doc.settings.formant.automaticCeiling?.choices.length ?? 0;
   return (
     <div className={`measurements${outdated ? " outdated" : ""}`} aria-busy={pending || outdated}>
       <TimeRange />
@@ -298,6 +496,22 @@ export function MeasurementPanel() {
                 ))}
               </tbody>
             </table>
+            {(pending && !outdated) || analysing
+              ? <p className="measuring" role="status">Analysing…</p>
+              : tracks && <UsedCeilings data={tracks} from={m.from} to={m.to} />}
+            {!cursor && (
+              <button type="button" className="more" aria-label={moreFormants ? "Fewer formant values" : "More formant values"} aria-expanded={moreFormants} onClick={() => store.set({ moreFormants: !moreFormants })}>
+                {moreFormants ? "Less" : "More"}
+              </button>
+            )}
+            {!cursor && moreFormants && <MoreFormants m={m} />}
+            {!cursor && selected && <CeilingChooser />}
+            {choices > 0 && (
+              <p className="hint">
+                Ceiling chosen by hand in {choices === 1 ? "1 stretch" : `${choices} stretches`}.{" "}
+                <button type="button" className="link" onClick={() => edit(withoutCeilingChoices)}>Undo all</button>
+              </p>
+            )}
           </Group>
           {!cursor && (
             <Group label="Voice quality" problem={problem("voice")}>

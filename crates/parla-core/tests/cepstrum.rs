@@ -4,7 +4,7 @@
 //! line gives a different answer every time.
 mod common;
 
-use common::{expected, read_wav, recordings, Arbitrary, Check, Line};
+use common::{expected, read_wav, recordings, Check, Line};
 use parla_core::{
     cepstrum::{
         compute, cpps, highest_peak, peaks, power_cepstrogram, CppsSettings, Plan, TrendFit,
@@ -39,15 +39,8 @@ fn cepstrograms_agree() {
     let mut axes = Check::new("frames, quefrencies (s)", 1e-9);
     let mut sum = Check::new("sum of a cepstrogram (relative)", 1e-6);
     let mut value = Check::new("cepstrogram (dB, within 100 dB of the maximum)", 1e-6);
-    // The cells listed are all in digital silence, so none of them is loud.
-    let mut arbitrary = Arbitrary::new("cepstrum", 0);
     for (name, sound, settings, lines) in cases() {
         let place = || name.clone();
-        let (recording, set) = name.split_once(' ').unwrap();
-        let analysis = 1 + SETTINGS.iter().position(|s| *s == set).unwrap();
-        if analysis == 1 {
-            arbitrary.open(recording);
-        }
         let ours = power_cepstrogram(&sound, &settings);
         if lines[1].key == "too_short" {
             assert!(ours.is_err(), "{name}");
@@ -69,9 +62,6 @@ fn cepstrograms_agree() {
         let highest = ours.power.iter().fold(0.0_f64, |a, &b| a.max(b));
         for line in lines.iter().filter(|l| l.key == "value") {
             let (frame, bin, praat) = (line.index(0), line.index(1), line.values[2]);
-            if arbitrary.cell(analysis, frame, bin) {
-                continue;
-            }
             let ours = ours.power[frame * ours.quefrency.nx + bin];
             let place = || format!("{name} frame {frame} bin {bin}");
             if praat > highest * 1e-10 {
@@ -138,20 +128,11 @@ fn frames_agree() {
     let mut peak = Check::new("peak in a frame (dB)", 1e-4);
     let mut quefrency = Check::new("quefrency of the peak (s)", 1e-7);
     let mut trend = Check::new("trend line at 0.1 and 50 ms (dB)", 1e-4);
-    let mut arbitrary = Arbitrary::new("prominence", 0);
-    let (mut recording, mut analysis) = (String::new(), 0);
     for (name, sound, mut settings, lines) in cases() {
         let mut frames = None;
-        let this = name.split(' ').next().unwrap();
-        if recording != this {
-            recording = this.to_string();
-            analysis = 0;
-            arbitrary.open(this);
-        }
         for line in &lines[1..] {
             let v = &line.values;
             if line.key == "cpps" {
-                analysis += 1;
                 settings = with_prominence_settings(settings, v);
                 frames = Some(peaks(&sound, &settings).unwrap());
             }
@@ -168,9 +149,6 @@ fn frames_agree() {
             let (axis, frames) = frames.as_ref().unwrap();
             let ours = &frames[line.index(0)];
             time.absolute(axis.x(line.index(0)), v[1], place);
-            if arbitrary.frame(analysis, line.index(0)) {
-                continue;
-            }
             for q in [1e-4, 0.05_f64] {
                 let x = match settings.trend {
                     TrendLine::Straight => q,

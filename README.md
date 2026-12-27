@@ -36,7 +36,7 @@ group and not endorsed by it. Design: [docs/TRIALS.md](docs/TRIALS.md).
 `parla measure` prints one row for each file or labelled interval, with all measurements. Here the vowels of one of the samples, and
 a few of the columns (vowels shorter than 0.1 s have no CPPS, which it says on standard error):
 
-    $ parla measure --tier vowels web/samples/batch/clb_old.wav | cut -d, -f2-4,6,26,30
+    $ parla measure --tier vowels web/samples/batch/clb_old.wav | cut -d, -f2-4,6,26,35
     label,from,to,pitch_median_hz,f1_median,f2_median
     aw,0.232,0.372,180.45904970729623,897.5014842211269,1392.215990225906
     ow,0.372,0.552,184.45892203682357,458.4901173775426,979.1383748404376
@@ -45,7 +45,10 @@ a few of the columns (vowels shorter than 0.1 s have no CPPS, which it says on s
     ae,1.042,1.192,160.79576077502855,717.6869451219254,2043.821816257567
     iy,1.232,1.452,151.88311439597413,353.087025168213,2736.0110624932386
 
-There are also `pitch`, `formants`, `intensity`, `harmonicity`, `voice`, `cpps`, `spectrum` and `ltas`. All settings are options (`parla pitch --help`),
+There are also `pitch`, `formants`, `intensity`, `harmonicity`, `voice`, `cpps`, `spectrum` and `ltas`. `parla vowels --tier vowels
+*.wav` prints one row for each vowel with F1 to F4, and with `--summary` means and ellipses; `ceiling` tells how well each formant
+ceiling fits; `vowel` makes a vowel from F1 and F2, and
+`filter` moves the formants of a recording. All settings are options (`parla pitch --help`),
 and `--format json` gives JSON.
 
 ## Building

@@ -15,22 +15,49 @@ pub struct Tier {
     pub points: Vec<TierPoint>,
 }
 
+/// Adds a point in its place, unless there is one at exactly this time: `RealTier_addPoint`.
+pub fn add_point(points: &mut Vec<TierPoint>, time: f64, value: f64) {
+    let i = points.partition_point(|p| p.time < time);
+    if points.get(i).is_none_or(|p| p.time != time) {
+        points.insert(i, TierPoint { time, value });
+    }
+}
+
+/// `AnyTier_removePointsBetween`; the ends are included.
+pub fn remove_points_between(points: &mut Vec<TierPoint>, from: f64, to: f64) {
+    points.retain(|p| !(from..=to).contains(&p.time));
+}
+
+/// Linear between points, constant outside; `None` if empty.
+pub fn value_at(points: &[TierPoint], t: f64) -> Option<f64> {
+    let (first, last) = (points.first()?, points.last()?);
+    if t <= first.time {
+        return Some(first.value);
+    }
+    if t >= last.time {
+        return Some(last.value);
+    }
+    let right = points.partition_point(|p| p.time <= t);
+    let (l, r) = (points.get(right.checked_sub(1)?)?, points.get(right)?);
+    Some(l.value + (t - l.time) * (r.value - l.value) / (r.time - l.time))
+}
+
 impl Tier {
+    pub fn new(xmin: f64, xmax: f64) -> Self {
+        Tier {
+            xmin,
+            xmax,
+            points: Vec::new(),
+        }
+    }
+
+    pub fn add(&mut self, time: f64, value: f64) {
+        add_point(&mut self.points, time, value);
+    }
+
     /// Linear between points, constant outside; `None` if empty.
     pub fn value_at(&self, t: f64) -> Option<f64> {
-        let (first, last) = (self.points.first()?, self.points.last()?);
-        if t <= first.time {
-            return Some(first.value);
-        }
-        if t >= last.time {
-            return Some(last.value);
-        }
-        let right = self.points.partition_point(|p| p.time <= t);
-        let (l, r) = (
-            self.points.get(right.checked_sub(1)?)?,
-            self.points.get(right)?,
-        );
-        Some(l.value + (t - l.time) * (r.value - l.value) / (r.time - l.time))
+        value_at(&self.points, t)
     }
 
     /// Integral of the interpolated curve; `None` if empty.

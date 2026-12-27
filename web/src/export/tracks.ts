@@ -1,5 +1,5 @@
 // One row per analysis frame, with the exact frame times.
-import type { Axis, FormantData, IntensityData, LtasData, PitchData } from "../engine/types";
+import type { Axis, FormantData, IntensityData, LtasData, PitchData, VocalTract } from "../engine/types";
 import type { Range } from "../view/timeline";
 import { csv } from "./columns";
 
@@ -25,7 +25,11 @@ export const intensityCsv = (d: IntensityData, r: Range | null) =>
 export function formantCsv(d: FormantData, r: Range | null): string {
   const slots = Array.from({ length: d.perFrame }, (_, n) => n);
   return csv([
-    ["time_s", ...slots.flatMap((n) => [`f${n + 1}_hz`, `b${n + 1}_hz`])],
-    ...rows(d.axis, r, (i) => slots.flatMap((n) => [d.hz[i * d.perFrame + n]!, d.bandwidth[i * d.perFrame + n]!])),
+    ["time_s", ...slots.flatMap((n) => [`f${n + 1}_hz`, `b${n + 1}_hz`]), ...(d.ceiling ? ["ceiling_hz"] : [])],
+    ...rows(d.axis, r, (i) => [...slots.flatMap((n) => [d.hz[i * d.perFrame + n]!, d.bandwidth[i * d.perFrame + n]!]), ...(d.ceiling ? [d.ceiling[i]!] : [])]),
   ]);
 }
+
+/** One row for each tube, from the glottis to the lips. */
+export const tractCsv = ({ tract: { axis, area } }: VocalTract) =>
+  csv([["from_m", "to_m", "relative_area"], ...Array.from(area, (v, i) => [axis.xmin + i * axis.dx, axis.xmin + (i + 1) * axis.dx, v])]);

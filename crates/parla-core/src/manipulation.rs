@@ -292,7 +292,26 @@ fn change_pitch_and_duration(
     })
 }
 
-/// `PitchTier_to_PointProcess`: one pulse for every unit of area under the pitch curve.
+/// `PitchTier_to_PointProcess`: one pulse for every unit of area under the pitch curve. There can be
+/// at most `highest` pulses per second.
+pub fn pitch_tier_pulses(pitch: &Tier, highest: f64) -> Result<Pulses> {
+    if !(pitch.xmin.is_finite() && pitch.xmax.is_finite())
+        || !pitch.points.iter().all(|p| {
+            p.value > 0.0 && p.value <= highest && p.time >= pitch.xmin && p.time <= pitch.xmax
+        })
+    {
+        return Err(Error::Setting(format!(
+            "Pitch points must lie between 0 and {highest:.0} Hz, and within the time range."
+        )));
+    }
+    Ok(Pulses {
+        xmin: pitch.xmin,
+        xmax: pitch.xmax,
+        times: pulses_at_pitch(pitch),
+    })
+}
+
+/// See [`pitch_tier_pulses`].
 fn pulses_at_pitch(pitch: &Tier) -> Vec<f64> {
     let mut times = Vec::new();
     let (Some(first), Some(last)) = (pitch.points.first(), pitch.points.last()) else {

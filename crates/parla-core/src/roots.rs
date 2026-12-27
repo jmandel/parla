@@ -34,6 +34,30 @@ impl RootFinder {
         &self.roots
     }
 
+    /// As `find`, but with the real roots, and in the order in which LAPACK finds them, which decides the order of
+    /// formants with the same frequency.
+    pub fn find_with_real(&mut self, coefficients: &[f64]) -> &[C64] {
+        self.n = coefficients.len().saturating_sub(1);
+        self.eigenvalues_of_companion(coefficients);
+        let mut all = std::mem::take(&mut self.roots);
+        all.retain(|root| root.im >= 0.0);
+        let mut pairs: Vec<C64> = all.iter().copied().filter(|root| root.im > 0.0).collect();
+        polish(coefficients, &mut pairs);
+        let mut pairs = pairs.into_iter();
+        for root in all {
+            if root.im == 0.0 {
+                let x = polish_real(coefficients, root.re);
+                self.roots.push(C64::new(x, 0.0));
+            } else if let Some(polished) = pairs.next() {
+                self.roots.push(polished);
+                if polished.im == 0.0 {
+                    self.roots.push(polished); // the other one of the pair
+                }
+            }
+        }
+        &self.roots
+    }
+
     fn at(&self, row: usize, column: usize) -> f64 {
         self.h[column * self.n + row]
     }
@@ -276,11 +300,24 @@ impl RootFinder {
 
 /// Householder reflection that turns `x` into `(result, 0, ...)`. Returns tau; `x` becomes the result
 /// followed by the rest of the reflection vector (whose first element is 1).
-fn reflector(x: &mut [f64]) -> f64 {
+pub(crate) fn reflector(x: &mut [f64]) -> f64 {
     let norm = match x[1..] {
+        [] => 0.0,
         [a] => a.abs(),
-        [a, b] => hypotenuse(a, b), // `dnrm2` with two elements comes down to the same
-        _ => 0.0,
+        [a, b] => hypotenuse(a, b), // the same as below
+        ref more => {
+            // `dnrm2`
+            let (mut scale, mut squares) = (0f64, 1.0);
+            for x in more.iter().map(|x| x.abs()).filter(|&x| x != 0.0) {
+                if scale < x {
+                    squares = squares * ((scale / x) * (scale / x)) + 1.0;
+                    scale = x;
+                } else {
+                    squares += (x / scale) * (x / scale);
+                }
+            }
+            scale * squares.sqrt()
+        }
     };
     if norm == 0.0 {
         return 0.0;
@@ -378,6 +415,25 @@ fn polish(coefficients: &[f64], roots: &mut [C64]) {
             *root = lane.root;
         }
     }
+}
+
+/// `Polynomial_polish_realroot`.
+fn polish_real(coefficients: &[f64], mut x: f64) -> f64 {
+    let (mut best, mut smallest) = (x, 1e308);
+    for _ in 0..80 {
+        let point = C64::new(x, 0.0);
+        let value = evaluate(coefficients, point).re;
+        if value.abs() > smallest || (value.abs() - smallest).abs() < POLISHED {
+            return best;
+        }
+        (best, smallest) = (x, value.abs());
+        let derivative = evaluate_derivative(coefficients, point).re;
+        if derivative == 0.0 {
+            break;
+        }
+        x -= value / derivative;
+    }
+    x
 }
 
 struct Polishing {

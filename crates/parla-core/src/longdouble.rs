@@ -194,9 +194,22 @@ impl<const N: usize> LongLanes<N> {
         }
     }
 
+    #[cfg(test)]
+    pub fn all_doubtful() -> Self {
+        LongLanes {
+            doubtful: [true; N],
+            ..Self::new([0.0; N])
+        }
+    }
+
     /// Rounded to `f64`; `None` if doubtful.
     pub fn value(&self, i: usize) -> Option<f64> {
         (!self.doubtful[i]).then_some(self.high[i] + self.low[i])
+    }
+
+    /// `None` if doubtful.
+    pub fn get(&self, i: usize) -> Option<LongDouble> {
+        (!self.doubtful[i]).then(|| LongDouble::from(self.high[i]) + LongDouble::from(self.low[i]))
     }
 
     /// Rounds `sum + rest`, where the error of `rest` is at most 2^-30 of the last digit, or 0 if `exact`.
@@ -256,6 +269,14 @@ impl<const N: usize> LongLanes<N> {
     }
 }
 
+impl<const N: usize> Add for LongLanes<N> {
+    type Output = Self;
+    #[inline(always)]
+    fn add(self, other: Self) -> Self {
+        self.plus(other)
+    }
+}
+
 /// `N` running sums side by side, each rounded to 64 bits after every addition, as `LongDouble` would, but in `f64`
 /// arithmetic without branches, so that the compiler can use vector instructions.
 #[derive(Clone, Copy)]
@@ -286,6 +307,15 @@ impl<const N: usize> LongSums<N> {
             let rounder = power_below(high, rest) * ROUNDER;
             self.high[i] = high;
             self.low[i] = (rest + rounder) - rounder;
+        }
+    }
+
+    /// Unlike `total`, also for sums that are not finite: then NaN.
+    pub fn rounded(&self, i: usize) -> f64 {
+        if self.high[i].is_finite() {
+            self.total(i).into()
+        } else {
+            f64::NAN
         }
     }
 

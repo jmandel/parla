@@ -1,6 +1,7 @@
 //! Correlation functions of single frames, for pitch: part of `Sound_into_PitchFrame` in `Sound_to_Pitch.cpp`,
 //! by Paul Boersma.
 use crate::correlation::Correlation;
+use crate::elementary::{cos, exp};
 use crate::pair::Pair;
 use crate::track::Accumulator;
 use std::ops::Range;
@@ -212,11 +213,11 @@ impl Autocorrelator {
             .map(|i| i as f64)
             .map(|i| {
                 if gaussian {
-                    let edge = (-12.0_f64).exp();
+                    let edge = exp(-12.0);
                     let distance = i - 0.5 * n;
-                    ((-48.0 * distance * distance / n / n).exp() - edge) / (1.0 - edge)
+                    (exp(-48.0 * distance * distance / n / n) - edge) / (1.0 - edge)
                 } else {
-                    0.5 - 0.5 * (std::f64::consts::TAU * i / n).cos()
+                    0.5 - 0.5 * cos(std::f64::consts::TAU * i / n)
                 }
             })
             .collect();

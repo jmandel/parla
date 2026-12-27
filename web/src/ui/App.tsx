@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
-  dismiss, escape, forgetRecent, openFiles, openRecent, play, redo, rename, setMode, showAll, showSelection, start, stopPlaying, toggleLayer, undo, zoom,
+  dismiss, escape, forgetRecent, openFiles, openRecent, play, redo, rename, setEditing, setMode, showAll, showSelection, start, stopPlaying, toggleLayer, undo, zoom,
 } from "../actions";
 import { batch, removeAll, useBatch } from "../batch";
 import { clock } from "../format";
@@ -16,11 +16,14 @@ import { openPicker } from "./files";
 import { MeasurementPanel } from "./Measurements";
 import { Microphone } from "./Microphone";
 import { SettingsList } from "./Settings";
+import { playLast, useVowels } from "../vowels/state";
 import { Icon } from "./icons";
+import { SourceSelect, VowelBar, VowelPanel, VowelPlane, vowelExports } from "./Vowels";
 
-const MODES: { id: Mode; label: string; short?: string }[] = [
+const MODES: { id: Mode; label: string }[] = [
   { id: "analyze", label: "Analyze" },
-  { id: "edit", label: "Edit pitch & duration", short: "Pitch & duration" },
+  { id: "vowels", label: "Vowels" },
+  { id: "edit", label: "Edit" },
   { id: "batch", label: "Batch" },
 ];
 
@@ -122,11 +125,23 @@ function Playback({ room, edit }: { room: Room; edit: boolean }) {
   );
 }
 
+/** What is edited. */
+function Editing() {
+  const editing = useApp((s) => s.editing);
+  return (
+    <select className="editing-choice" aria-label="Edit" value={editing} onChange={(e) => setEditing(e.target.value as typeof editing)}>
+      <option value="pitch">Pitch and duration</option>
+      <option value="formants">Formants</option>
+    </select>
+  );
+}
+
 function StageBar({ room, edit }: { room: Room; edit: boolean }) {
   const selected = useApp((s) => s.selection !== null && s.selection.to > s.selection.from);
   const wide = room === "wide";
   return (
-    <div className="bar" role="toolbar" aria-label="Playback and view">
+    <div className={`bar${room === "tiny" && edit ? " two-rows" : ""}`} role="toolbar" aria-label="Playback and view">
+      {edit && <Editing />}
       <Playback room={room} edit={edit} />
       {(wide || (room === "narrow" && !edit)) && (
         <>
@@ -226,11 +241,19 @@ function TopBar({ room }: { room: Room }) {
   const whole = useApp((s) => s);
   const samples = whole.samples;
   const microphone = useApp((s) => s.microphone);
-  const showFile = !microphone && recording && mode !== "batch";
+  const showFile = !microphone && recording && mode !== "batch" && mode !== "vowels";
+  const plane = !microphone && mode === "vowels";
+  // What can be exported from there changes with it.
+  useVowels((s) => s);
   const measured = useBatch((s) => s.files.length > 0 && !s.running);
   if (narrow) {
     const selected = whole.selection !== null && whole.selection.to > whole.selection.from;
-    const groups: MenuGroup[] = mode === "batch" ? [
+    const groups: MenuGroup[] = plane ? [
+      ...vowelExports(),
+      { items: [{ label: "Undo", disabled: !canUndo, onSelect: undo }, { label: "Redo", disabled: !canRedo, onSelect: redo }, { label: "Open…", onSelect: openPicker }, { label: "Record", onSelect: record }] },
+      sampleGroup(samples),
+      pagesNarrow,
+    ] : mode === "batch" ? [
       {
         items: [
           { label: "Export CSV", disabled: !measured, onSelect: saveBatch },
@@ -268,12 +291,13 @@ function TopBar({ room }: { room: Room }) {
         <div className="bar">
           <select aria-label="Mode" disabled={microphone} value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
             {MODES.map((m) => (
-              <option key={m.id} value={m.id}>{m.short ?? m.label}</option>
+              <option key={m.id} value={m.id}>{m.label}</option>
             ))}
           </select>
           {!microphone && <Menu label="Menu" icon="more" bare align="right" groups={groups} />}
         </div>
         {showFile && <FileName narrow />}
+        {plane && <div className="file"><SourceSelect /></div>}
       </header>
     );
   }
@@ -288,7 +312,14 @@ function TopBar({ room }: { room: Room }) {
           </button>
         ))}
       </nav>
-      {showFile ? <FileName narrow={false} /> : <span className="space" />}
+      {showFile ? <FileName narrow={false} /> : plane ? <div className="file"><SourceSelect /></div> : <span className="space" />}
+      {plane && (
+        <div className="bar">
+          <Button label="Open" keys="Ctrl O" onClick={openPicker} />
+          <Button label="Record" onClick={record} />
+          <Menu label="Export" align="right" groups={vowelExports()} />
+        </div>
+      )}
       {showFile && (
         <div className="bar">
           {recording && (
@@ -390,6 +421,7 @@ function onKey(e: KeyboardEvent): void {
     const draft = e.target instanceof HTMLInputElement && (e.target.dataset.draft !== undefined || !e.target.classList.contains("number"));
     if (key === "o") openPicker();
     else if (key === "s") {
+      if (s.mode === "vowels") return;
       if (s.mode === "batch") {
         if (batch.get().files.length) saveBatch();
       } else if (s.recording) (s.mode === "edit" ? saveResult : saveTextGrid)();
@@ -399,8 +431,17 @@ function onKey(e: KeyboardEvent): void {
     e.preventDefault();
     return;
   }
-  if (typing(e) || e.altKey || !s.recording || s.mode === "batch" || s.microphone) return;
   const el = e.target as HTMLElement;
+  if (s.mode === "vowels" && !s.microphone && !typing(e) && !e.altKey) {
+    if (e.key === "Escape") stopPlaying();
+    else if (e.key === " " && !el.closest("button, summary, input")) {
+      e.preventDefault();
+      if (s.playing) stopPlaying();
+      else playLast();
+    }
+    return;
+  }
+  if (typing(e) || e.altKey || !s.recording || s.mode === "batch" || s.microphone) return;
   if (e.key === "Escape") escape();
   else if (e.key === " " && !el.closest("button, summary, input")) {
     if (s.playing) stopPlaying();
@@ -466,6 +507,7 @@ export function App() {
     };
   }, []);
 
+  const prediction = useApp((s) => s.spectrumOpen && s.spectrumType === "prediction");
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const room = roomFor((size?.width ?? innerWidth) / rem);
   const narrow = room !== "wide";
@@ -477,6 +519,16 @@ export function App() {
       <>
         <BatchView narrow={narrow} />
         <aside className="panel"><BatchPanel /></aside>
+      </>
+    );
+  } else if (mode === "vowels") {
+    content = (
+      <>
+        <main className="vowels">
+          <VowelBar narrow={narrow} small={room === "small" || room === "tiny"} />
+          <VowelPlane />
+        </main>
+        <aside className="panel" aria-label="Vowels"><VowelPanel narrow={narrow} /></aside>
       </>
     );
   } else if (!recording || !history) content = busy ? null : <Empty />;
@@ -493,7 +545,7 @@ export function App() {
           {edit ? <EditPanel /> : (
             <>
               <MeasurementPanel />
-              <SettingsList doc={history.present} />
+              <SettingsList doc={history.present} prediction={prediction} />
             </>
           )}
         </aside>

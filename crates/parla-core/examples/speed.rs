@@ -1,5 +1,8 @@
 //! Time to analyse a minute of speech: `cargo run --release --example speed`.
+use parla_core::formant::{FormantMethod, FormantSettings, PathFinder};
+use parla_core::formant_path::{self, FormantPath};
 use parla_core::harmonicity::{self, HarmonicitySettings};
+use parla_core::lpc::{self, LpcMethod};
 use parla_core::pitch::{self, PitchMethod, PitchSettings};
 use parla_core::{formant, intensity, resample, spectrogram, spectrum, Sound};
 use std::time::Instant;
@@ -7,7 +10,14 @@ use std::time::Instant;
 #[path = "../tests/common/mod.rs"]
 mod common;
 
+/// Only what has the argument in its name, if there is one.
 fn time(what: &str, mut run: impl FnMut()) {
+    if std::env::args()
+        .nth(1)
+        .is_some_and(|name| !what.contains(&name))
+    {
+        return;
+    }
     let best = (0..5)
         .map(|_| {
             let start = Instant::now();
@@ -20,6 +30,9 @@ fn time(what: &str, mut run: impl FnMut()) {
 }
 
 fn main() {
+    // THREADS=1 for one core.
+    let threads = std::env::var("THREADS").ok().and_then(|n| n.parse().ok());
+    parla_core::parallel::set_threads(threads.unwrap_or(0));
     let sound = common::read_wav("sentence_male");
     let samples = sound.channels[0].iter().copied().cycle();
     let sound = Sound::new(44100.0, vec![samples.take(60 * 44100).collect()]);
@@ -67,7 +80,54 @@ fn main() {
             std::hint::black_box(harmonicity::analyse(&sound, &settings).unwrap());
         });
     }
-    time("formants", || {
-        std::hint::black_box(formant::analyse(&sound, &Default::default()).unwrap());
-    });
+    for method in [
+        FormantMethod::Burg,
+        FormantMethod::BurgKeepAll,
+        FormantMethod::SplitLevinson,
+        FormantMethod::Robust,
+    ] {
+        let settings = formant::FormantSettings {
+            method,
+            ..Default::default()
+        };
+        time(&format!("formants, {method:?}"), || {
+            std::hint::black_box(formant::analyse(&sound, &settings).unwrap());
+        });
+    }
+    for method in [
+        LpcMethod::Autocorrelation,
+        LpcMethod::Covariance,
+        LpcMethod::Burg,
+        LpcMethod::Marple,
+        LpcMethod::Robust,
+    ] {
+        let settings = lpc::LpcSettings {
+            method,
+            ..Default::default()
+        };
+        time(&format!("LPC, {method:?}"), || {
+            std::hint::black_box(lpc::analyse(&sound, &settings).unwrap());
+        });
+    }
+    for method in [FormantMethod::Burg, FormantMethod::Robust] {
+        let settings = FormantSettings {
+            method,
+            ..Default::default()
+        };
+        let ceilings = formant_path::ceilings(&sound, &settings).unwrap();
+        let mut candidates = Vec::new();
+        time(&format!("formants with 9 ceilings, {method:?}"), || {
+            candidates = formant_path::candidates(&sound, &settings, &ceilings).unwrap();
+        });
+        let candidates = &candidates;
+        if candidates.is_empty() {
+            continue;
+        }
+        time("path through 9 ceilings", || {
+            let candidates = candidates.clone();
+            let finder = PathFinder::default();
+            let path = FormantPath::new(ceilings.clone(), candidates, Some(&finder));
+            std::hint::black_box(path.unwrap());
+        });
+    }
 }

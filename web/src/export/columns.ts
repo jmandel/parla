@@ -16,6 +16,8 @@ export interface Column {
   id: string;
   label: string;
   unit: string;
+  /** In files only: the table on the screen would become too wide. */
+  file?: true;
   value: (m: Measurements) => number | null;
   show: (v: number | null) => string;
 }
@@ -42,6 +44,9 @@ const FORMANTS: Column[] = [
   ...formants("median", ALL, (n) => `f${n}_median_hz`, (n) => `F${n} median`),
   ...formants("standardDeviation", ALL, (n) => `f${n}_sd_hz`, (n) => `F${n} SD`),
   ...formants("bandwidth", ALL, (n) => `b${n}_median_hz`, (n) => `B${n}`),
+  ...([
+    ["minimum", "min_hz"], ["timeOfMinimum", "time_of_min_s"], ["maximum", "max_hz"], ["timeOfMaximum", "time_of_max_s"], ["slope", "slope_hz_per_s"],
+  ] as const).flatMap(([key, id]) => formants(key, ALL, (n) => `f${n}_${id}`, (n) => `F${n} ${key}`).map((c) => ({ ...c, file: true as const }))),
 ];
 
 const UNIT_IDS: Record<PitchUnit, string> = { hertz: "hz", semitones: "st", mel: "mel", erb: "erb" };

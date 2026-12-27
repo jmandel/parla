@@ -43,6 +43,10 @@ export function marks(tier: AnnotationTier): number[] {
 
 export const itemCount = (tier: AnnotationTier) => (tier.type === "points" ? tier.points.length : tier.intervals.length);
 
+/** Intervals and points alike; a point starts and ends at its time. */
+export const tierItems = (tier: AnnotationTier): Interval[] =>
+  tier.type === "points" ? tier.points.map((p) => ({ start: p.time, end: p.time, text: p.text })) : tier.intervals;
+
 export function itemRange(tier: AnnotationTier, i: number): Range | null {
   if (tier.type === "points") {
     const p = tier.points[i];

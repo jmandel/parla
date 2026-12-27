@@ -280,7 +280,7 @@ fn settings(window: Window) -> FormantSettings {
         ceiling: CEILING,
         window_length: window.length(),
         pre_emphasis_from: PRE_EMPHASIS_FROM,
-        tracking: None,
+        ..FormantSettings::default()
     }
 }
 

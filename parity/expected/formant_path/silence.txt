@@ -1,0 +1,366 @@
+setting	1	0.005	5	5500	0.025	50	0.05	4
+ceilings	4503.0191419289	4733.893870337818	4976.605799197778	5231.761834753927	5500	5781.991030068132	6078.440049416063	6390.0883350055565	6717.715169880934
+fit	3	3	3
+stresses	0	0	1.25	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0	0	1.5	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0	0	1	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.155	0.36	1.25	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.155	0.36	1.5	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.155	0.36	1	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.235	0.285	1.25	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.235	0.285	1.5	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.235	0.285	1	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.3	0.312	1.25	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.3	0.312	1.5	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.3	0.312	1	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+setting	2	0.01	5.5	4800	0.02	70	0.1	2
+ceilings	3929.9076147743126	4343.219606572606	4800	5304.820406763109	5862.733239168815
+fit	3	3	3
+stresses	0	0	1.25	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0	0	1.5	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0	0	1	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.155	0.36	1.25	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.155	0.36	1.5	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.155	0.36	1	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.235	0.285	1.25	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.235	0.285	1.5	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.235	0.285	1	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.3	0.312	1.25	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.3	0.312	1.5	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.3	0.312	1	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+setting	3	0.01	5	5000	0.025	50	0.07	3
+ceilings	4052.9212298509356	4346.791176994029	4661.9690995297415	5000	5362.540906271082	5751.3689942861365	6168.390299783716
+fit	3	3	3
+stresses	0	0	1.25	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0	0	1.5	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0	0	1	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.155	0.36	1.25	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.155	0.36	1.5	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.155	0.36	1	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.235	0.285	1.25	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.235	0.285	1.5	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.235	0.285	1	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.3	0.312	1.25	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.3	0.312	1.5	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.3	0.312	1	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--

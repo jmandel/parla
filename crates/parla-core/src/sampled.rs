@@ -31,12 +31,12 @@ impl Sampled {
 
     /// 0-based index of the first sample at or after `x`; may lie outside `0..nx`.
     pub fn high_index(&self, x: f64) -> isize {
-        (self.index(x) + 1.0).ceil() as isize - 1
+        ((self.index(x) + 1.0).ceil() as isize).saturating_sub(1)
     }
 
     /// 0-based index of the sample nearest to `x`; may lie outside `0..nx`.
     pub fn nearest_index(&self, x: f64) -> isize {
-        (self.index(x) + 1.0 + 0.5).floor() as isize - 1
+        ((self.index(x) + 1.0 + 0.5).floor() as isize).saturating_sub(1)
     }
 
     /// Samples whose centres lie in `[from, to]`.
@@ -45,6 +45,19 @@ impl Sampled {
         let hi = (self.index(to).floor() + 1.0).max(0.0) as usize;
         let hi = hi.min(self.nx);
         lo.min(hi)..hi
+    }
+
+    /// The part of the domain in a range, where `from >= to` means all of it. `None` if there is none.
+    pub(crate) fn part(&self, from: f64, to: f64) -> Option<(f64, f64)> {
+        let (xmin, xmax) = (self.xmin, self.xmax);
+        if from.is_nan() || to.is_nan() {
+            return None;
+        }
+        if from >= to {
+            return (xmin < xmax).then_some((xmin, xmax));
+        }
+        let (from, to) = (from.max(xmin), to.min(xmax));
+        (from < to).then_some((from, to))
     }
 
     pub fn duration(&self) -> f64 {

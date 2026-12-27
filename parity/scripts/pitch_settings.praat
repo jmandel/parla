@@ -1,4 +1,4 @@
-# Included by measure_pitch.praat and measure_arbitrary_pitch.praat.
+# Included by measure_pitch.praat.
 procedure everyAnalysis
     for method from 0 to 3
         if method = 0 or method = 2

@@ -182,7 +182,7 @@ fn low_pass(sound: &Sound, top: f64, attenuation: f64) -> Result<Vec<Filtered>> 
         let exponent = -0.5 * ratio * ratio;
         // Below this it is 0, as for about half of the bins.
         let gain = if exponent > -750.0 {
-            exponent.exp()
+            crate::elementary::exp(exponent)
         } else {
             0.0
         };

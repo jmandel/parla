@@ -1,13 +1,13 @@
 //! Tracked formants, drawn and measured, against Praat's "Track": `parity/scripts/measure_tracking.praat`.
 mod common;
-use common::{expected, read_wav, recordings, Arbitrary, Check};
+use common::{expected, read_wav, recordings, Check};
 use parla_core::{
     analyses::{Analyses, Settings},
     formant::{FormantSettings, Tracking},
 };
 
-/// As in the Praat script. Also the number of the same formant analysis in the lists of arbitrary frames.
-fn settings(set: usize) -> (FormantSettings, usize) {
+/// As in the Praat script.
+fn settings(set: usize) -> FormantSettings {
     let standard = FormantSettings::default();
     let track = |tracks, references, costs: [f64; 3], settings| FormantSettings {
         tracking: Some(Tracking {
@@ -20,17 +20,11 @@ fn settings(set: usize) -> (FormantSettings, usize) {
         ..settings
     };
     match set {
-        1 => (
-            FormantSettings {
-                tracking: Some(Tracking::default()),
-                ..standard
-            },
-            1,
-        ),
-        2 => (
-            track(2, [700.0, 2300.0, 0.0, 0.0, 0.0], [3.0, 0.2, 5.0], standard),
-            1,
-        ),
+        1 => FormantSettings {
+            tracking: Some(Tracking::default()),
+            ..standard
+        },
+        2 => track(2, [700.0, 2300.0, 0.0, 0.0, 0.0], [3.0, 0.2, 5.0], standard),
         _ => {
             let other = FormantSettings {
                 time_step: Some(0.01),
@@ -39,9 +33,10 @@ fn settings(set: usize) -> (FormantSettings, usize) {
                 window_length: 0.03,
                 pre_emphasis_from: 60.0,
                 tracking: None,
+                ..Default::default()
             };
             let references = [400.0, 1300.0, 2400.0, 3500.0, 4500.0];
-            (track(2, references, [0.5, 2.0, 0.0], other), 2)
+            track(2, references, [0.5, 2.0, 0.0], other)
         }
     }
 }
@@ -52,17 +47,18 @@ fn drawn_and_measured_as_in_praat() {
     let mut bandwidth = Check::new("tracked bandwidth, relative", 1e-5);
     let mut statistics = Check::new("measured frequency, median, SD", 1e-6);
     let mut median_bandwidth = Check::new("measured bandwidth", 1e-5);
-    let mut arbitrary = Arbitrary::new("analyses", 1);
     let mut refused = 0;
     for name in recordings() {
-        arbitrary.open(&name);
         let mut analyses = Analyses::new(read_wav(&name));
         let lines = expected("tracking", &name);
         let sets = lines.chunk_by(|_, next| next.key != "set");
         for (set, part) in (1..).zip(sets) {
-            let (formant, analysis) = settings(set);
+            let formant = settings(set);
             let all = <Settings>::default();
-            let all = Settings { formant, ..all };
+            let all = Settings {
+                formant: formant.clone(),
+                ..all
+            };
             let place = format!("{name}, set {set}");
             if part[1].key == "refused" {
                 let reason = analyses.formants(&formant).unwrap_err().to_string();
@@ -78,9 +74,6 @@ fn drawn_and_measured_as_in_praat() {
             for (i, (line, frame)) in frames.zip(&ours.frames).enumerate() {
                 let place = || format!("{place}, frame {i}");
                 assert_eq!(line.values.len(), 2 * frame.formants.len(), "{}", place());
-                if arbitrary.frame(analysis, i) {
-                    continue;
-                }
                 for (ours, praat) in frame.formants.iter().zip(line.values.chunks(2)) {
                     frequency.relative(ours.frequency, praat[0], place);
                     bandwidth.relative(ours.bandwidth, praat[1], place);
@@ -90,10 +83,6 @@ fn drawn_and_measured_as_in_praat() {
             let queries: Vec<_> = queries.collect();
             for query in queries.chunk_by(|_, next| next.key == "formant") {
                 let (from, to) = (query[0].values[0], *query[0].values.last().unwrap());
-                let end = if to > from { to } else { from.next_up() };
-                if arbitrary.range(analysis, &ours.axis, from, end) {
-                    continue;
-                }
                 let m = analyses.measure(&all, from, to);
                 assert_eq!(query.len(), 6);
                 for (n, (ours, line)) in (1..).zip(m.formants.iter().zip(&query[1..])) {
@@ -103,7 +92,7 @@ fn drawn_and_measured_as_in_praat() {
                     median_bandwidth.optional(ours.bandwidth, v[v.len() - 1], place);
                     if v.len() == 4 {
                         statistics.optional(ours.median, v[1], place);
-                        statistics.deviation(ours.standard_deviation, v[2], v[0], place);
+                        statistics.optional(ours.standard_deviation, v[2], place);
                     }
                 }
             }

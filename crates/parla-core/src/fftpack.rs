@@ -2,6 +2,7 @@
 //! by Paul N. Swarztrauber (public domain).
 //!
 //! See `fft.rs` for when to use it.
+use crate::elementary::sin_cos;
 use crate::fft::C64;
 use crate::pair::Pair;
 use std::f64::consts::{FRAC_1_SQRT_2, PI, SQRT_2};
@@ -110,7 +111,7 @@ impl Fftpack {
 /// If `multiple` is a power of two times another, so is that angle, exactly.
 pub(crate) fn twiddle(n: usize, multiple: usize, k: usize) -> [f64; 2] {
     let angle = multiple as f64 * (2.0 * PI / n as f64);
-    let (sin, cos) = (k as f64 * angle).sin_cos();
+    let (sin, cos) = sin_cos(k as f64 * angle);
     [cos, sin]
 }
 

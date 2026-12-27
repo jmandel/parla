@@ -2,6 +2,7 @@
 //! and Brent's minimiser as in `NUM2.cpp` by David Weenink, after Oleg Kiselyov's netlib code.
 //!
 //! Positions are real-valued 0-based sample indices.
+use crate::elementary::{cos, sin, sin_cos};
 use crate::pair::Pair;
 use serde::{Deserialize, Serialize};
 use std::f64::consts::PI;
@@ -66,11 +67,11 @@ pub fn value_at(y: &[f64], x: f64, max_depth: usize) -> Option<f64> {
 /// But harmonicities above 100 dB depend on the last bits of the sum, so the addition is in Praat's order.
 fn sinc_sum<'a>(before: impl Iterator<Item = &'a f64>, after: &[f64], start: [f64; 2]) -> f64 {
     let width = after.len() as f64 + 0.5;
-    let (sin_step, cos_step) = (PI / width).sin_cos();
+    let (sin_step, cos_step) = sin_cos(PI / width);
     let mut phase = start.map(|x| PI * x);
-    let mut half_sin = phase.map(|x| 0.5 * x.sin());
-    let mut sin = phase.map(|x| (x / width).sin());
-    let mut cos = phase.map(|x| (x / width).cos());
+    let mut half_sin = phase.map(|x| 0.5 * sin(x));
+    let mut sin = phase.map(|x| sin(x / width));
+    let mut cos = phase.map(|x| cos(x / width));
     let mut sum = 0.0;
     let mut weighted = [0.0; MAX_DEPTH];
     for ((before, after), weighted) in before.zip(after).zip(&mut weighted) {
@@ -174,8 +175,8 @@ impl SincInterval {
         let right = left + 1;
         let depth = depth.min(right).min(y.len() - right);
         let step = PI / (depth as f64 + 0.5);
-        let (sin_step, cos_step) = step.sin_cos();
-        let (mut sin, mut cos) = (0.5 * step).sin_cos();
+        let (sin_step, cos_step) = sin_cos(step);
+        let (mut sin, mut cos) = sin_cos(0.5 * step);
         let mut near = [[Pair::default(); 3]; NEAR];
         let mut far = [[Pair::default(); 3]; HALF_ORDER];
         let mut sign = 1.0;
@@ -289,7 +290,7 @@ impl Default for PeakBound {
         let sinc = |k: usize, start: f64| {
             let d = k as f64 + start;
             let sign = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
-            sign * (PI * start).sin() / (PI * d)
+            sign * sin(PI * start) / (PI * d)
         };
         PeakBound {
             weights: std::array::from_fn(|step| {

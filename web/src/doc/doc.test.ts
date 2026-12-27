@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { AnnotationTier, IntervalTier } from "../engine/types";
-import { type Doc, complete, isStandard } from "./doc";
+import type { AnnotationTier, AutomaticCeiling, IntervalTier } from "../engine/types";
+import { type Doc, complete, isStandard, withAutomaticCeiling, withCeilingChoice, withSpeaker, withoutCeilingChoices } from "./doc";
 import { change, endGesture, redo, startHistory, undo } from "./history";
 import {
   addMark, allMarks, fitTiers, freeName, itemAt, marks, moveMark, moveTier, newTier, removeMark, setText,
@@ -24,6 +24,30 @@ describe("saved work", () => {
   test("a saved method stays, and what was not saved is standard", () => {
     expect(restored({ fit: "robustSiegel" }).settings.cpps as object).toEqual({ ...cpps, fit: "robustSiegel" });
     expect(restored({}).dynamicRange).toBe(70);
+  });
+});
+
+describe("formant ceilings", () => {
+  const standard = { step: 0.05, steps: 4, finder: { qWeight: 1 }, choices: [] } as unknown as AutomaticCeiling;
+  const doc = { settings: { formant: { ceiling: 5500, timeStep: null, windowLength: 0.025, automaticCeiling: null } }, lpc: { maxFrequency: 5500 } } as unknown as Doc;
+  const formant = (d: Doc) => d.settings.formant;
+  const at = (from: number, to: number, candidate: number) => ({ from, to, candidate });
+
+  test("a choice for one stretch leaves the rest fixed; without choices all is as before", () => {
+    const one = withCeilingChoice(doc, at(1, 2, 0), standard);
+    expect(formant(one)).toMatchObject({ ceiling: 5500, timeStep: null, automaticCeiling: { finder: null, choices: [at(1, 2, 0)] } });
+    expect(withoutCeilingChoices(one)).toEqual(doc);
+  });
+  test("a later choice replaces those inside its stretch", () => {
+    const d = [at(1, 2, 0), at(3, 4, 1), at(0.5, 3.5, 2)].reduce((d, c) => withCeilingChoice(d, c, standard), doc);
+    expect(formant(d).automaticCeiling!.choices).toEqual([at(3, 4, 1), at(0.5, 3.5, 2)]);
+  });
+  test("choices stay when the rest becomes automatic, and go with another speaker", () => {
+    const d = withAutomaticCeiling(withCeilingChoice(doc, at(1, 2, 0), standard), standard);
+    expect(formant(d).automaticCeiling).toMatchObject({ finder: { qWeight: 1 }, choices: [at(1, 2, 0)] });
+    const male = withSpeaker(d, "male");
+    expect(formant(male)).toMatchObject({ ceiling: 5000, automaticCeiling: null });
+    expect(male.lpc.maxFrequency).toBe(5000);
   });
 });
 

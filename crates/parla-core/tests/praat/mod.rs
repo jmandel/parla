@@ -1,6 +1,7 @@
 //! Reads objects that Praat saved as short text files, to use its own analyses as input.
 #![allow(dead_code)]
 use parla_core::{
+    formant::{Formant, FormantFrame, FormantPoint},
     pitch::{Candidate, Pitch, PitchFrame},
     pulses::Pulses,
     tier::{Tier, TierPoint},
@@ -71,4 +72,29 @@ pub fn tier(file: &str) -> Tier {
         })
         .collect();
     Tier { xmin, xmax, points }
+}
+
+pub fn formant(file: &str) -> Formant {
+    let mut n = numbers(file, "Formant 2");
+    let mut next = || n.next().unwrap();
+    let axis = Sampled {
+        xmin: next(),
+        xmax: next(),
+        nx: next() as usize,
+        dx: next(),
+        x1: next(),
+    };
+    let _max_formants = next();
+    let frames = (0..axis.nx)
+        .map(|_| FormantFrame {
+            intensity: next(),
+            formants: (0..next() as usize)
+                .map(|_| FormantPoint {
+                    frequency: next(),
+                    bandwidth: next(),
+                })
+                .collect(),
+        })
+        .collect();
+    Formant { axis, frames }
 }

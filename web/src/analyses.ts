@@ -1,10 +1,11 @@
 // Keeps the results in the store up to date with the recording, settings, layers and selection.
 import { engine, messageOf } from "./engine-instance";
 import { type Measurements, SupersededError } from "./engine/types";
+import { editedFormants, isAutomatic } from "./doc/doc";
 import { opened } from "./opening";
 import { type Result, type State, nothing, store } from "./store";
 
-type Kind = "pitch" | "formants" | "intensity" | "measurements" | "spectrum" | "ltas" | "points";
+type Kind = "pitch" | "formants" | "intensity" | "measurements" | "spectrum" | "ltas" | "tract" | "ceilings" | "points" | "grid" | "changedGrid";
 
 interface Request {
   /** The result depends on these and nothing else. The first is the recording. */
@@ -41,29 +42,58 @@ const wanted: Record<Kind, (s: State) => Request | null> = {
     return { on: [id, settings, from, to], run: (early) => engine.measure(id, settings, from, to, "panel", early) };
   },
   spectrum: (s) => {
-    if (!s.recording || !s.spectrumOpen || s.average || s.mode !== "analyze") return null;
+    if (!s.recording || !s.spectrumOpen || s.spectrumType === "average" || s.mode !== "analyze") return null;
     const { id, duration } = s.recording.info;
     const { from, to } = s.selection ?? { from: 0, to: duration };
     return from === to ? null : { on: [id, from, to], run: () => engine.spectrum(id, from, to) };
   },
   ltas: (s) => {
     const bandwidth = s.history?.present.ltasBandwidth;
-    if (!s.recording || !bandwidth || !s.spectrumOpen || !s.average || s.mode !== "analyze") return null;
+    if (!s.recording || !bandwidth || !s.spectrumOpen || s.spectrumType !== "average" || s.mode !== "analyze") return null;
     const { id, duration } = s.recording.info;
     const { from, to } = s.selection ?? { from: 0, to: duration };
     return from === to ? null : { on: [id, bandwidth, from, to], run: () => engine.ltas(id, bandwidth, from, to) };
   },
+  tract: (s) => {
+    const lpc = s.history?.present.lpc;
+    if (!s.recording || !lpc || !s.selection || !s.spectrumOpen || s.spectrumType !== "prediction" || s.mode !== "analyze") return null;
+    const { id } = s.recording.info;
+    const time = (s.selection.from + s.selection.to) / 2;
+    return { on: [id, lpc, time], run: () => engine.vocalTract(id, lpc, time) };
+  },
+  ceilings: (s) => {
+    const settings = s.history?.present.settings.formant;
+    if (!s.recording || !settings || !s.ceilingsOpen || !s.selection || s.selection.from === s.selection.to || s.mode !== "analyze") return null;
+    const { id } = s.recording.info;
+    const { from, to } = s.selection;
+    // The stress depends on the time step: that of the formants on the screen, not the 5 ms of an automatic ceiling.
+    const timeStep = settings.timeStep ?? (isAutomatic(settings) ? null : settings.windowLength / 4);
+    return { on: [id, settings, from, to], run: () => engine.ceilings(id, { ...settings, timeStep }, from, to) };
+  },
   points: (s) => {
     const id = s.recording?.info.id;
     const settings = s.history?.present.manipulation;
-    if (id === undefined || !settings || s.mode !== "edit") return null;
+    if (id === undefined || !settings || s.mode !== "edit" || s.editing !== "pitch") return null;
     return { on: [id, settings], run: () => engine.pitchPoints(id, settings, null) };
+  },
+  grid: (s) => {
+    const id = s.recording?.info.id;
+    const settings = s.history && editedFormants(s.history.present);
+    if (id === undefined || !settings || s.mode !== "edit" || s.editing !== "formants") return null;
+    return { on: [id, settings], run: () => engine.formantGrid(id, settings) };
+  },
+  changedGrid: (s) => {
+    const edit = s.history?.present.formantEdit;
+    // Only for the points that the result was made with.
+    if (!edit || s.changed?.edit !== edit || s.mode !== "edit" || s.editing !== "formants") return null;
+    const { id } = s.changed;
+    return { on: [id, edit.settings], run: () => engine.formantGrid(id, edit.settings, "result") };
   },
 };
 
 /** While a selection is dragged, it is measured when it rests this long, not at every step. */
 const REST_MS = 80;
-const FOLLOWS_SELECTION = new Set<Kind>(["measurements", "spectrum", "ltas"]);
+const FOLLOWS_SELECTION = new Set<Kind>(["measurements", "spectrum", "ltas", "tract", "ceilings"]);
 let selected = 0;
 let resting: ReturnType<typeof setTimeout> | undefined;
 
@@ -102,7 +132,7 @@ function update(s: State, before?: State): void {
     // Once the recording is shown and measured (or, in Edit, its points are there), it opened well.
     const finish = (r: Result<unknown>) => {
       put(kind, r);
-      if (kind === "measurements" || kind === "points") opened();
+      if (kind === "measurements" || kind === "points" || kind === "grid") opened();
     };
     request.run((value) => current() && put(kind, { value, error: null, pending: true })).then(
       (value) => {

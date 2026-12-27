@@ -107,7 +107,7 @@
         <a href="./app.html#sample=woman" aria-label="Open Analyze with a sentence"><picture><source media="(prefers-color-scheme: dark)" srcset="./home/analyze-dark.webp" /><img src="./home/analyze-light.webp" width="800" height="500" alt="Waveform, spectrogram with pitch and formants, words and phones of a sentence, and the measurements of a selected vowel" /></picture></a>
         <div>
           <h3><a href="./app.html#sample=woman">Analyze a sentence</a></h3>
-          <p>A woman says “They were following the shore of a lake”, with words and phones labelled.</p>
+          <p>A woman says “They were following the shore of a lake”, with words and phones labelled. The labels come with the recording: Parla does not find words by itself. For your own recordings, open a TextGrid or add labels in the app.</p>
           <ol>
             <li>Click a sound in the row <i>phones</i>, such as <i>ao</i> in “shore”. Its pitch, formants and voice quality appear at the right.</li>
             <li>Press Space to hear it.</li>
@@ -132,7 +132,36 @@
       </section>
 
       <section class="demo">
-        <a href="./app.html#sample=man&amp;edit" aria-label="Open Edit pitch and duration with a sentence"><picture><source media="(prefers-color-scheme: dark)" srcset="./home/edit-dark.webp" /><img src="./home/edit-light.webp" width="800" height="500" loading="lazy" alt="Pitch points of a sentence, raised above the original pitch" /></picture></a>
+        <a href="./app.html#sample=woman&amp;prediction" aria-label="Open Analyze with the spectrum of linear prediction"><picture><source media="(prefers-color-scheme: dark)" srcset="./home/prediction-dark.webp" /><img src="./home/prediction-light.webp" width="800" height="500" loading="lazy" alt="Spectrum of a vowel with the curve of linear prediction and five formants, and the vocal tract from the glottis to the lips" /></picture></a>
+        <div>
+          <h3><a href="./app.html#sample=woman&amp;prediction">Look closer at a vowel</a></h3>
+          <p>Formants are found by linear prediction, and the result depends on the ceiling. Here you can see both.</p>
+          <ol>
+            <li>Click <i>ao</i> in “shore”. The curve over its spectrum has a peak for each formant; the shape below is the vocal tract that fits it.</li>
+            <li>Press Play voice source to hear the voice without its formants.</li>
+            <li>Under Formants, open Ceiling for this selection, and choose the one with the lowest stress. Only this vowel changes.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="demo">
+        <a href="./app.html#sample=batch&amp;vowels" aria-label="Open Vowels with the vowels of two women"><picture><source media="(prefers-color-scheme: dark)" srcset="./home/vowels-dark.webp" /><img src="./home/vowels-light.webp" width="800" height="500" loading="lazy" alt="The vowels of two women on the plane of F1 and F2, with ellipses, published vowels, and a glide drawn across it" /></picture></a>
+        <div>
+          <h3><a href="./app.html#sample=batch&amp;vowels">See and hear vowels</a></h3>
+          <p>
+            Every vowel stands where its first two formants put it: close vowels at the top, front vowels at the left. The symbols between slashes are the
+            averages of 48 American women.
+          </p>
+          <ol>
+            <li>Click a vowel to hear it as it was said. Double-click it to see it in its sentence.</li>
+            <li>Press anywhere else to hear a synthetic vowel with those two formants.</li>
+            <li>Draw a line from the bottom to the top left, about as fast as you say “I”, and hear it glide.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="demo">
+        <a href="./app.html#sample=man&amp;edit" aria-label="Open Edit with a sentence"><picture><source media="(prefers-color-scheme: dark)" srcset="./home/edit-dark.webp" /><img src="./home/edit-light.webp" width="800" height="500" loading="lazy" alt="Pitch points of a sentence, raised above the original pitch" /></picture></a>
         <div>
           <h3><a href="./app.html#sample=man&amp;edit">Change pitch and timing</a></h3>
           <p>A man says the same sentence. You can move his pitch and stretch his words without changing the voice.</p>
@@ -140,6 +169,19 @@
             <li>Press Shift pitch, then Play result, to hear him two semitones higher. The original pitch stays in grey behind the points.</li>
             <li>Press Simplify to keep only the main turns of the melody, and drag one of the points.</li>
             <li>Drag over a word in the waveform and press Set duration to make it one and a half times as long.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="demo">
+        <a href="./app.html#sample=woman&amp;formants" aria-label="Open Edit, Formants, with a sentence"><picture><source media="(prefers-color-scheme: dark)" srcset="./home/formants-dark.webp" /><img src="./home/formants-light.webp" width="800" height="500" loading="lazy" alt="Formants of a sentence as lines over its spectrogram; in one vowel F1 is lowered and F2 raised" /></picture></a>
+        <div>
+          <h3><a href="./app.html#sample=woman&amp;formants">Change a vowel</a></h3>
+          <p>The lines are the formants of the sentence. Moving them changes the vowel; the voice, its pitch and the rest of the sentence stay.</p>
+          <ol>
+            <li>In the row of phones, click <i>ey</i>, the vowel of “lake”.</li>
+            <li>Type 330 for the new F1 and 2850 for F2, towards the vowel of “leak”. You can also drag the lines.</li>
+            <li>Click “lake” in the row of words, and compare Play original and Play result.</li>
           </ol>
         </div>
       </section>
@@ -183,8 +225,8 @@ parla measure --tier vowels *.wav &gt; vowels.csv</pre>
       <h3>Results</h3>
       <p>
         Every analysis below marked “yes” is compared with Praat 7.0.04 on eleven recordings, with standard and other settings. In the browser the largest
-        difference in pitch is 0.00007 %, and in formant frequency 0.00009 %. The <a href="./about.html#praat">About page</a> has the table and the exceptions.
-        The main one is CPPS with Praat’s standard fit method, for which Praat itself gives a different value on every run.
+        difference in pitch is 0.00003 %, and in formant frequency less than 0.000001 %. The <a href="./about.html#praat">About page</a> has the table and what is different on purpose.
+        The main exception is CPPS with Praat’s standard fit method, for which Praat itself gives a different value on every run.
       </p>
       <h3>Functions</h3>
       <div class="scroll">
@@ -192,13 +234,15 @@ parla measure --tier vowels *.wav &gt; vowels.csv</pre>
           <thead><tr><th scope="col"></th><th scope="col">Praat</th><th scope="col">Parla</th></tr></thead>
           <tbody>
             <tr><th scope="row">Pitch: four methods</th><td>yes</td><td>yes</td></tr>
-            <tr><th scope="row">Formants: Burg’s method, tracking</th><td>yes</td><td>yes</td></tr>
-            <tr><th scope="row">Formants: other methods, automatic choice of the ceiling, models, synthesis from formants</th><td>yes</td><td>no</td></tr>
+            <tr><th scope="row">Formants: four methods, tracking, automatic ceiling</th><td>yes</td><td>yes</td></tr>
+            <tr><th scope="row">Linear prediction, vocal tract, voice source</th><td>yes</td><td>yes</td></tr>
+            <tr><th scope="row">Vowel plane with ellipses, published vowels, vowels and glides to hear</th><td>yes</td><td>yes</td></tr>
             <tr><th scope="row">Intensity, harmonics-to-noise ratio</th><td>yes</td><td>yes</td></tr>
             <tr><th scope="row">Jitter, shimmer, voice report, CPPS</th><td>yes</td><td>yes</td></tr>
             <tr><th scope="row">Spectrogram, spectrum, long-term average spectrum</th><td>yes</td><td>yes</td></tr>
             <tr><th scope="row">Labelling in tiers</th><td>yes</td><td>yes</td></tr>
             <tr><th scope="row">Changing pitch and duration</th><td>yes</td><td>yes</td></tr>
+            <tr><th scope="row">Moving the formants of a recording</th><td>in steps, by filtering a source</td><td>yes</td></tr>
             <tr><th scope="row">Opening sound files</th><td>WAV, AIFF, FLAC, MP3, OGG, NIST, NeXT/Sun and others</td><td>WAV, AIFF, FLAC, MP3, OGG, M4A</td></tr>
             <tr><th scope="row">Saving sound files</th><td>WAV, AIFF, FLAC and others, 8 to 32 bits</td><td>WAV, 16 bits</td></tr>
             <tr><th scope="row">Annotation files</th><td>TextGrid as text or binary, and other programs’ labels</td><td>TextGrid as text</td></tr>
@@ -222,11 +266,11 @@ parla measure --tier vowels *.wav &gt; vowels.csv</pre>
             <tr><th scope="col"></th><th scope="col">Praat</th><th scope="col">Parla</th><th scope="col">Praat</th><th scope="col">Parla</th><th scope="col">one core</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Pitch, standard method</th><td>0.41</td><td>0.30</td><td>0.27</td><td>0.18</td><td>0.30</td></tr>
-            <tr><th scope="row">Pitch for voice quality (raw cross-correlation)</th><td>7.84</td><td>0.69</td><td>0.74</td><td>0.11</td><td>0.65</td></tr>
-            <tr><th scope="row">Formants</th><td>0.63</td><td>0.50</td><td>0.43</td><td>0.20</td><td>0.55</td></tr>
+            <tr><th scope="row">Pitch, standard method</th><td>0.41</td><td>0.30</td><td>0.27</td><td>0.18</td><td>0.35</td></tr>
+            <tr><th scope="row">Pitch for voice quality (raw cross-correlation)</th><td>7.84</td><td>0.69</td><td>0.74</td><td>0.11</td><td>0.66</td></tr>
+            <tr><th scope="row">Formants</th><td>0.63</td><td>0.50</td><td>0.43</td><td>0.20</td><td>0.59</td></tr>
             <tr><th scope="row">Harmonics-to-noise ratio</th><td>4.29</td><td>0.22</td><td>0.47</td><td>0.04</td><td>0.22</td></tr>
-            <tr><th scope="row">CPPS, standard method</th><td>63.3</td><td>1.70</td><td>10.4</td><td>0.34</td><td>2.19</td></tr>
+            <tr><th scope="row">CPPS, standard method</th><td>63.3</td><td>1.70</td><td>10.4</td><td>0.34</td><td>2.25</td></tr>
             <tr><th scope="row">CPPS, “Least squares”</th><td>4.69</td><td>0.87</td><td>3.44</td><td>0.25</td><td>1.2</td></tr>
             <tr><th scope="row">Spectrogram</th><td>0.13</td><td>0.12</td><td>0.02</td><td>0.02</td><td>0.20</td></tr>
             <tr><th scope="row">Intensity</th><td>0.04</td><td>0.06</td><td>0.04</td><td>0.06</td><td>0.05</td></tr>
@@ -240,8 +284,8 @@ parla measure --tier vowels *.wav &gt; vowels.csv</pre>
       </p>
       <h3>What you wait for in the browser</h3>
       <p>
-        The app runs the same Rust code as the command line, compiled to WebAssembly. On one core that is about as fast as the native program; CPPS takes
-        about 1.3 times and the spectrogram 1.7 times as long, because browsers offer narrower vector instructions. The app then divides the work over several
+        The app runs the same Rust code as the command line, compiled to WebAssembly. On one core that is as fast as the native program for voice quality.
+        Pitch and formants take about 1.2 times, CPPS 1.3 times and the spectrogram 1.7 times as long, because browsers offer narrower vector instructions. The app then divides the work over several
         cores and draws each result as soon as it is there, the quickest first. These are the seconds from opening a one-minute recording until each appears,
         with four worker threads for the analyses:
       </p>

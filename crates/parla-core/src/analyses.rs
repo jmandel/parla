@@ -2,14 +2,19 @@
 //! is first needed; everything drawn or measured comes from that one result.
 use crate::{
     cepstrum::{self, CppsSettings},
-    formant::{self, Formant, FormantSettings},
+    formant::{
+        self, AutomaticCeiling, Formant, FormantPoint, FormantSettings, TrackFit, SAFETY_MARGIN,
+    },
+    formant_path::{self, CandidateStress, Candidates, Corrected, FormantPath},
     harmonicity::{self, Harmonicity, HarmonicitySettings},
     intensity::{self, Averaging, Intensity, IntensitySettings},
+    lpc::{self, Lpc, LpcSettings, SliceSettings, VocalTract, TRACT_LENGTH},
     manipulation,
     parallel::map_ranges,
     pitch::{self, Pitch, PitchMethod, PitchSettings, PitchUnit},
     pulses::{self, Pulses},
     spectrogram::SpectrogramSettings,
+    spectrum::Spectrum,
     tier::Tier,
     track::Track,
     voice::{self, Voice, VoiceReport, VoiceSettings},
@@ -21,7 +26,7 @@ use std::rc::Rc;
 mod tasks;
 pub use tasks::{compute, Kind, Request, Task};
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings<P = PitchSettings> {
     pub pitch: P,
@@ -80,7 +85,7 @@ struct Cache<S, T, const REMEMBERED: usize = 4>(Vec<(S, Rc<T>)>);
 
 pub const CPPS_REMEMBERED: usize = 100;
 
-impl<S: PartialEq + Copy, T, const REMEMBERED: usize> Cache<S, T, REMEMBERED> {
+impl<S: PartialEq + Clone, T, const REMEMBERED: usize> Cache<S, T, REMEMBERED> {
     fn knows(&self, settings: &S) -> bool {
         self.0.iter().any(|(s, _)| s == settings)
     }
@@ -89,7 +94,7 @@ impl<S: PartialEq + Copy, T, const REMEMBERED: usize> Cache<S, T, REMEMBERED> {
         let found = self.0.iter().position(|(s, _)| s == settings);
         let entry = match found {
             Some(i) => self.0.remove(i),
-            None => (*settings, Rc::new(compute()?)),
+            None => (settings.clone(), Rc::new(compute()?)),
         };
         if self.0.len() >= REMEMBERED {
             self.0.remove(0);
@@ -116,8 +121,59 @@ fn for_manipulation(settings: &PitchSettings) -> PitchSettings {
 fn untracked(settings: &FormantSettings) -> FormantSettings {
     FormantSettings {
         tracking: None,
-        ..*settings
+        ..settings.clone()
     }
+}
+
+/// What decides the formants with each of the ceilings.
+fn ceiling_settings(settings: &FormantSettings) -> FormantSettings {
+    let mut settings = path_settings(settings);
+    let mut automatic = settings.automatic_ceiling.unwrap_or_default();
+    automatic.finder = None;
+    settings.automatic_ceiling = Some(automatic);
+    settings
+}
+
+/// What decides the path through the ceilings before a person changes it.
+fn path_settings(settings: &FormantSettings) -> FormantSettings {
+    let mut settings = untracked(settings);
+    if let Some(automatic) = &mut settings.automatic_ceiling {
+        automatic.choices = Vec::new();
+        automatic.fit = TrackFit::default();
+    }
+    settings
+}
+
+/// The formants with each of several ceilings.
+struct Ceilings {
+    ceilings: Vec<f64>,
+    formants: Rc<[Formant]>,
+}
+
+impl Ceilings {
+    fn candidates(&self) -> Result<Candidates<'_>> {
+        Candidates::new(&self.ceilings, &self.formants)
+    }
+}
+
+/// How well each ceiling fits a range.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct CeilingStresses {
+    pub ceilings: Vec<f64>,
+    /// The misfit of smooth curves through the formants; `None` where there are too few.
+    pub stresses: Vec<Option<f64>>,
+    /// Index of the lowest stress.
+    pub best: Option<usize>,
+    /// Index of the ceiling in the middle of the range.
+    pub current: usize,
+}
+
+/// One frame of a linear prediction.
+pub struct TractAt {
+    pub time: f64,
+    pub spectrum: Spectrum,
+    pub formants: Vec<FormantPoint>,
+    pub tract: VocalTract,
 }
 
 pub struct Analyses {
@@ -127,9 +183,15 @@ pub struct Analyses {
     /// Of ranges.
     reports: Cache<(VoiceSettings, f64, f64), VoiceReport>,
     manipulation: Cache<PitchSettings, (Pitch, Pulses)>,
-    formants: Cache<FormantSettings, Formant>,
+    /// Many, because corrected ones are made of analyses with several ceilings.
+    formants: Cache<FormantSettings, Formant, 16>,
+    /// By `ceiling_settings`.
+    ceilings: Cache<FormantSettings, Ceilings, 2>,
+    /// By `path_settings`.
+    paths: Cache<FormantSettings, FormantPath, 2>,
     intensity: Cache<IntensitySettings, Intensity>,
     harmonicity: Cache<HarmonicitySettings, Harmonicity>,
+    lpc: Cache<LpcSettings, Lpc, 2>,
     /// Single numbers for ranges, so that clearing a selection shows the whole recording's at once.
     cpps: Cache<(CppsSettings, f64, f64), f64, CPPS_REMEMBERED>,
 }
@@ -143,8 +205,11 @@ impl Analyses {
             reports: Cache(Vec::new()),
             manipulation: Cache(Vec::new()),
             formants: Cache(Vec::new()),
+            ceilings: Cache(Vec::new()),
+            paths: Cache(Vec::new()),
             intensity: Cache(Vec::new()),
             harmonicity: Cache(Vec::new()),
+            lpc: Cache(Vec::new()),
             cpps: Cache(Vec::new()),
         }
     }
@@ -161,13 +226,119 @@ impl Analyses {
     /// Tracking is quick, so with other settings for it, the analysis itself is not made again.
     pub fn formants(&mut self, settings: &FormantSettings) -> Result<Rc<Formant>> {
         let untracked = untracked(settings);
-        let formants = self
-            .formants
-            .get(&untracked, || formant::analyse(&self.sound, &untracked))?;
+        let formants = match &settings.automatic_ceiling {
+            Some(AutomaticCeiling { finder: None, .. }) if !self.formants.knows(&untracked) => {
+                let corrected = Corrected::new(&self.sound, &untracked)?;
+                let analyses = corrected.analyses.iter().map(|s| self.formants(s));
+                let analyses = analyses.collect::<Result<Vec<_>>>()?;
+                self.formants
+                    .get(&untracked, || Ok(corrected.formant(&analyses)))?
+            }
+            Some(automatic) if !self.formants.knows(&untracked) => {
+                let path = self.path(settings)?;
+                let chosen = path.path(&automatic.choices)?;
+                self.formants
+                    .get(&untracked, || Ok(path.formant(&chosen)))?
+            }
+            _ => self
+                .formants
+                .get(&untracked, || formant::analyse(&self.sound, &untracked))?,
+        };
         match &settings.tracking {
             Some(tracking) => self.formants.get(settings, || formants.track(tracking)),
             None => Ok(formants),
         }
+    }
+
+    /// The formants with each ceiling, which do not depend on the path finder and on choices.
+    fn ceilings(&mut self, settings: &FormantSettings) -> Result<Rc<Ceilings>> {
+        let settings = ceiling_settings(settings);
+        self.ceilings.get(&settings, || {
+            let ceilings = formant_path::ceilings(&self.sound, &settings)?;
+            Ok(Ceilings {
+                formants: formant_path::candidates(&self.sound, &settings, &ceilings)?.into(),
+                ceilings,
+            })
+        })
+    }
+
+    /// The path through the ceilings before a person changes it.
+    fn path(&mut self, settings: &FormantSettings) -> Result<Rc<FormantPath>> {
+        let settings = path_settings(settings);
+        if !self.paths.knows(&settings) {
+            let Ceilings { ceilings, formants } = &*self.ceilings(&settings)?;
+            let automatic = settings.automatic_ceiling.as_ref();
+            let finder = automatic.and_then(|a| a.finder.as_ref());
+            let path = FormantPath::new(ceilings.clone(), Rc::clone(formants), finder)?;
+            return self.paths.get(&settings, || Ok(path));
+        }
+        // Without an analysis, because it is known.
+        self.paths.get(&settings, || {
+            Err(Error::Analysis("There is no path.".into()))
+        })
+    }
+
+    /// The ceiling in each frame of `formants`; `None` if it is fixed.
+    pub fn ceiling_in_frames(&mut self, settings: &FormantSettings) -> Result<Option<Vec<f64>>> {
+        let Some(automatic) = &settings.automatic_ceiling else {
+            return Ok(None);
+        };
+        if automatic.finder.is_none() {
+            let axis = self.formants(settings)?.axis;
+            return formant_path::ceilings_chosen(&self.sound, settings, &axis).map(Some);
+        }
+        let path = self.path(settings)?;
+        let chosen = path.path(&automatic.choices)?;
+        let ceilings = path.ceilings();
+        Ok(Some(chosen.iter().map(|&i| ceilings[i]).collect()))
+    }
+
+    /// How well each ceiling fits a range; `from >= to` means the whole recording. With a fixed ceiling, that is
+    /// the middle one of the standard ones around it.
+    pub fn ceiling_stresses(
+        &mut self,
+        settings: &FormantSettings,
+        from: f64,
+        to: f64,
+    ) -> Result<CeilingStresses> {
+        let standard = Default::default();
+        let automatic = settings.automatic_ceiling.as_ref().unwrap_or(&standard);
+        let path = self.path_or_standard(settings)?;
+        let stresses = path.stresses(from, to, &automatic.fit)?;
+        let axis = path.candidates()[0].axis;
+        let (from, to) = if from < to {
+            (from.max(axis.xmin), to.min(axis.xmax))
+        } else {
+            (axis.xmin, axis.xmax)
+        };
+        let middle = axis.nearest_index(0.5 * (from + to)).max(0) as usize;
+        let chosen = path.path(&automatic.choices)?;
+        Ok(CeilingStresses {
+            ceilings: path.ceilings().to_vec(),
+            best: FormantPath::best(&stresses),
+            stresses: stresses.into_iter().map(|s| s.stress).collect(),
+            current: chosen.get(middle).or(chosen.last()).copied().unwrap_or(0),
+        })
+    }
+
+    fn path_or_standard(&mut self, settings: &FormantSettings) -> Result<Rc<FormantPath>> {
+        match settings.automatic_ceiling {
+            Some(_) => self.path(settings),
+            None => self.path(&ceiling_settings(settings)),
+        }
+    }
+
+    /// As `ceiling_stresses`, with more about each ceiling.
+    pub fn ceiling_fits(
+        &mut self,
+        settings: &FormantSettings,
+        from: f64,
+        to: f64,
+    ) -> Result<Vec<CandidateStress>> {
+        let standard = Default::default();
+        let automatic = settings.automatic_ceiling.as_ref().unwrap_or(&standard);
+        let path = self.path_or_standard(settings)?;
+        path.stresses(from, to, &automatic.fit)
     }
 
     pub fn intensity(&mut self, settings: &IntensitySettings) -> Result<Rc<Intensity>> {
@@ -178,6 +349,30 @@ impl Analyses {
     pub fn harmonicity(&mut self, settings: &HarmonicitySettings) -> Result<Rc<Harmonicity>> {
         self.harmonicity
             .get(settings, || harmonicity::analyse(&self.sound, settings))
+    }
+
+    pub fn lpc(&mut self, settings: &LpcSettings) -> Result<Rc<Lpc>> {
+        self.lpc
+            .get(settings, || lpc::analyse(&self.sound, settings))
+    }
+
+    /// The recording without its formants, at the sample rate of the linear prediction.
+    pub fn voice_source(&mut self, settings: &LpcSettings) -> Result<Sound> {
+        let resampled = lpc::resampled(&self.sound, settings)?;
+        self.lpc(settings)?.filter_inverse(&resampled)
+    }
+
+    /// What the linear prediction says about the frame nearest to `time`.
+    pub fn vocal_tract(&mut self, settings: &LpcSettings, time: f64) -> Result<TractAt> {
+        let lpc = self.lpc(settings)?;
+        let spectrum = lpc.spectrum_at(time, &SliceSettings::default())?;
+        let frame = lpc.axis.nearest_index(time).max(0) as usize;
+        Ok(TractAt {
+            time: lpc.axis.x(frame.min(lpc.axis.nx.saturating_sub(1))),
+            formants: lpc.formants_at(time, SAFETY_MARGIN)?.formants,
+            tract: lpc.vocal_tract(time, TRACT_LENGTH)?,
+            spectrum,
+        })
     }
 
     /// Smoothed cepstral peak prominence of part of the recording.
@@ -279,8 +474,15 @@ impl Analyses {
                 PitchMeasurements::default()
             }
         };
+        let mut formant_count = None;
         let formants = match self.formants(&settings.formant) {
-            Ok(formant) => std::array::from_fn(|i| FormantMeasurement::new(&formant, i + 1, span)),
+            Ok(formant) => {
+                if !span.is_cursor() {
+                    let count = formant.number_of_formants(from, to);
+                    formant_count = count.map(|(minimum, maximum)| Count { minimum, maximum });
+                }
+                std::array::from_fn(|i| FormantMeasurement::new(&formant, i + 1, span))
+            }
             Err(e) => {
                 note(&mut problems.formants, e);
                 Default::default()
@@ -337,6 +539,7 @@ impl Analyses {
             to,
             pitch,
             formants,
+            formant_count,
             intensity,
             harmonicity,
             voice,
@@ -361,12 +564,15 @@ impl Span {
 
 /// Fractions are 0..1. At a cursor, means are the values at that time, and the rest is undefined.
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Measurements {
     pub from: f64,
     pub to: f64,
     pub pitch: PitchMeasurements,
     /// F1 to F5.
     pub formants: [FormantMeasurement; 5],
+    /// Formants in a frame.
+    pub formant_count: Option<Count>,
     pub intensity: IntensityMeasurement,
     pub harmonicity: Option<f64>,
     pub voice: Option<VoiceReport>,
@@ -374,6 +580,12 @@ pub struct Measurements {
     pub problems: Problems,
     /// Not measured yet; see [`Analyses::measure_quickly`].
     pub pending: Vec<Quantity>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct Count {
+    pub minimum: usize,
+    pub maximum: usize,
 }
 
 /// The quantities that take long.
@@ -455,6 +667,12 @@ pub struct FormantMeasurement {
     pub bandwidth: Option<f64>,
     pub median: Option<f64>,
     pub standard_deviation: Option<f64>,
+    pub minimum: Option<f64>,
+    pub time_of_minimum: Option<f64>,
+    pub maximum: Option<f64>,
+    pub time_of_maximum: Option<f64>,
+    /// Hz/s, from the start to the end of the range.
+    pub slope: Option<f64>,
 }
 
 impl FormantMeasurement {
@@ -467,15 +685,19 @@ impl FormantMeasurement {
                 ..Default::default()
             };
         }
-        let bandwidth = Track {
-            axis: &formant.axis,
-            value: |i: usize| formant.frames[i].formants.get(n - 1).map(|f| f.bandwidth),
-        };
+        let (minimum, maximum) = (formant.minimum(n, from, to), formant.maximum(n, from, to));
+        // Too few frames with this formant is no problem of the analysis.
+        let slope = formant.slope(n, from, to).ok().flatten();
         FormantMeasurement {
             frequency: formant.mean(n, from, to),
-            bandwidth: bandwidth.quantile(from, to, 0.5),
+            bandwidth: formant.quantile_of_bandwidth(n, from, to, 0.5),
             median: formant.quantile(n, from, to, 0.5),
             standard_deviation: formant.standard_deviation(n, from, to),
+            time_of_minimum: minimum.map(|m| m.0),
+            minimum: minimum.map(|m| m.1),
+            time_of_maximum: maximum.map(|m| m.0),
+            maximum: maximum.map(|m| m.1),
+            slope: slope.map(|s| s.average),
         }
     }
 }

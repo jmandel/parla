@@ -1,5 +1,6 @@
 //! `Sound_resample` and `Sound_upsample` (fon/Sound.cpp) and `NUM_interpolate_sinc` (melder/NUMinterpol.cpp), by Paul Boersma.
 use crate::{
+    elementary::{cos, sin, sin_cos},
     fftpack::Fftpack,
     interpolate::value_at,
     long_fft::{filter, reserve, Filtered},
@@ -73,8 +74,11 @@ pub fn resample(sound: &Sound, sample_rate: f64, precision: usize) -> Result<Sou
     })
 }
 
-/// Not for a rate that is the same or twice as high, for which `resample` has other ways.
-fn resampled_axis(axis: &Sampled, sample_rate: f64) -> Sampled {
+/// Of what `resample` gives, except for a rate twice as high.
+pub(crate) fn resampled_axis(axis: &Sampled, sample_rate: f64) -> Sampled {
+    if (sample_rate * axis.dx - 1.0).abs() < 1e-6 {
+        return *axis;
+    }
     let wanted = ((axis.xmax - axis.xmin) * sample_rate + 0.5).floor();
     let sensible = sample_rate > 0.0 && axis.nx > 0 && (1.0..=MAX_SAMPLES).contains(&wanted);
     let nx = if sensible { wanted as usize } else { 0 };
@@ -96,8 +100,9 @@ pub(crate) fn is_job(sound: &Sound, sample_rate: f64) -> bool {
     factor < 1.0 - 1e-6 && resampled_axis(&sound.axis, sample_rate).nx > 0
 }
 
-/// A job is the new rate, the axis of the recording, and the samples of some of the channels.
-pub(crate) fn job(sound: &Sound, sample_rate: f64, channels: Range<usize>) -> Result<Vec<f64>> {
+/// Some of the channels at each of several rates: a job has the new rate, the axis of the recording and the samples,
+/// for each channel in `range`, which counts the channels at the first rate, then those at the second, ...
+pub(crate) fn job(sound: &Sound, sample_rates: &[f64], range: Range<usize>) -> Result<Vec<f64>> {
     let Sampled {
         xmin,
         xmax,
@@ -105,11 +110,14 @@ pub(crate) fn job(sound: &Sound, sample_rate: f64, channels: Range<usize>) -> Re
         dx,
         x1,
     } = sound.axis;
-    let channels = sound.channels.get(channels);
-    let channels = channels.ok_or_else(JobReader::malformed)?;
-    let mut job = reserve(6 + nx * channels.len())?;
-    job.extend([sample_rate, xmin, xmax, nx as f64, dx, x1]);
-    for channel in channels {
+    let mut job = reserve((6 + nx) * range.len())?;
+    let mut all = sample_rates
+        .iter()
+        .flat_map(|rate| sound.channels.iter().map(move |channel| (rate, channel)))
+        .skip(range.start);
+    for _ in range {
+        let (&rate, channel) = all.next().ok_or_else(JobReader::malformed)?;
+        job.extend([rate, xmin, xmax, nx as f64, dx, x1]);
         job.extend_from_slice(channel);
     }
     Ok(job)
@@ -118,34 +126,53 @@ pub(crate) fn job(sound: &Sound, sample_rate: f64, channels: Range<usize>) -> Re
 /// The new samples of the channels in a job, one channel after the other.
 pub(crate) fn compute(job: &[f64]) -> Result<Vec<f64>> {
     let mut job = JobReader(job);
-    let sample_rate = job.number()?;
-    let axis = Sampled {
-        xmin: job.number()?,
-        xmax: job.number()?,
-        nx: job.count()?,
-        dx: job.number()?,
-        x1: job.number()?,
-    };
-    if axis.nx == 0 || !job.0.len().is_multiple_of(axis.nx) {
-        return Err(JobReader::malformed());
+    let mut samples = Vec::new();
+    while !job.0.is_empty() {
+        let sample_rate = job.number()?;
+        let axis = Sampled {
+            xmin: job.number()?,
+            xmax: job.number()?,
+            nx: job.count()?,
+            dx: job.number()?,
+            x1: job.number()?,
+        };
+        if axis.nx == 0 {
+            return Err(JobReader::malformed());
+        }
+        let channels = vec![job.numbers(axis.nx)?.to_vec()];
+        let result = resample(&Sound { axis, channels }, sample_rate, PRECISION)?;
+        samples.extend(result.channels.into_iter().flatten());
     }
-    let channels = job.0.chunks(axis.nx).map(<[f64]>::to_vec).collect();
-    let result = resample(&Sound { axis, channels }, sample_rate, PRECISION)?;
-    Ok(result.channels.concat())
+    Ok(samples)
 }
 
-/// The recording after resampling, from what `compute` gave for all channels.
-pub(crate) fn finish(sound: &Sound, sample_rate: f64, parts: &[Vec<f64>]) -> Result<Sound> {
-    let axis = resampled_axis(&sound.axis, sample_rate);
-    let samples: usize = parts.iter().map(Vec::len).sum();
-    if axis.nx == 0 || samples != axis.nx * sound.channels.len() {
-        return Err(JobReader::malformed());
-    }
-    let channels = parts.iter().flat_map(|p| p.chunks(axis.nx));
-    Ok(Sound {
-        axis,
-        channels: channels.map(<[f64]>::to_vec).collect(),
-    })
+/// The recording at each of the rates, none of them higher than its own, from what `compute` gave for all channels.
+pub(crate) fn finish(
+    sound: &Sound,
+    sample_rates: &[f64],
+    parts: &[Vec<f64>],
+) -> Result<Vec<Sound>> {
+    let mut parts = parts.iter();
+    let mut part: &[f64] = &[];
+    let at_rate = |&rate: &f64| {
+        let axis = resampled_axis(&sound.axis, rate);
+        let channel = |_: &Vec<f64>| {
+            if axis.nx == 0 {
+                return Ok(Vec::new());
+            }
+            if part.is_empty() {
+                part = parts.next().ok_or_else(JobReader::malformed)?;
+            }
+            let (channel, rest) = part
+                .split_at_checked(axis.nx)
+                .ok_or_else(JobReader::malformed)?;
+            part = rest;
+            Ok(channel.to_vec())
+        };
+        let channels = sound.channels.iter().map(channel).collect::<Result<_>>()?;
+        Ok(Sound { axis, channels })
+    };
+    sample_rates.iter().map(at_rate).collect()
 }
 
 /// Outputs that are interpolated from one copy of a part of the filtered samples.
@@ -331,11 +358,11 @@ impl SincTable {
 /// weights in `NUM_interpolate_sinc`, with its rounding.
 fn sinc_weights(distances: [f64; 2], depth: usize) -> impl Iterator<Item = [f64; 2]> {
     let width = depth as f64 + 0.5;
-    let (step_sin, step_cos) = (PI / width).sin_cos();
+    let (step_sin, step_cos) = sin_cos(PI / width);
     let mut phase = distances.map(|d| PI * d);
-    let mut half_sin = phase.map(|p| 0.5 * p.sin());
-    let mut sin = phase.map(|p| (p / width).sin());
-    let mut cos = phase.map(|p| (p / width).cos());
+    let mut half_sin = phase.map(|p| 0.5 * sin(p));
+    let mut sin = phase.map(|p| sin(p / width));
+    let mut cos = phase.map(|p| cos(p / width));
     (0..depth).map(move |_| {
         std::array::from_fn(|side| {
             let weight = half_sin[side] / phase[side] * (1.0 + cos[side]);

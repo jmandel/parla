@@ -376,6 +376,73 @@ export function drawTier(
   });
 }
 
+/** From this distance in pixels on, each point of a formant is drawn; closer ones look like a line and are dragged like one. */
+const APART = 9;
+/** Closer than this, they are not joined. */
+const LINE = 0.8;
+
+/** Whether the points in view are far enough apart to be joined, and to be dragged. */
+export const joined = (points: readonly TierPoint[], view: View, plot: Plot) =>
+  points.filter((p) => p.time >= view.from && p.time <= view.to).length * LINE <= plot.width;
+
+/** A formant that can be edited, over the spectrogram; `original` is where it was. */
+export function drawFormantLine(
+  g: Context2D,
+  points: readonly TierPoint[],
+  active: number | null,
+  scale: Scale,
+  view: View,
+  plot: Plot,
+  height: number,
+  theme: Theme,
+  original = false,
+): void {
+  const at = (p: TierPoint): [number, number] => [timeToX(view, plot, p.time), yOf(scale, height, p.value)];
+  let from = points.findIndex((p) => p.time >= view.from);
+  if (from < 0) from = points.length;
+  let to = points.findIndex((p) => p.time > view.to);
+  if (to < 0) to = points.length;
+  const each = plot.width / Math.max(1, to - from);
+  if (each < LINE) {
+    // Joined, so many points would fill the picture; it shows dots, as the analysis does, and not all of them.
+    clipped(g, plot, height, () => {
+      for (const [half, colour] of [[1.6, theme.halo], [0.9, original ? theme.muted : theme.formant]] as const) {
+        g.fillStyle = colour;
+        for (let i = from; i < to; i += Math.ceil(LINE / each)) {
+          const [x, y] = at(points[i]!);
+          g.fillRect(x - half, y - half, 2 * half, 2 * half);
+        }
+      }
+    });
+    return;
+  }
+  const visible = points.slice(Math.max(0, from - 1), to + 1);
+  if (!visible.length) return;
+  clipped(g, plot, height, () => {
+    const path = new Path2D();
+    path.moveTo(plot.left, at(visible[0]!)[1]);
+    for (const p of visible) path.lineTo(...at(p));
+    path.lineTo(plot.left + plot.width, at(visible.at(-1)!)[1]);
+    if (original) return haloed(g, path, theme.muted, theme.halo, 1, [4, 3]);
+    haloed(g, path, theme.formant, theme.halo, 1.5);
+    // Of most points: a formant that is often missing has its few points close together.
+    const gaps = points.slice(from + 1, to).map((p, i) => p.time - points[from + i]!.time).sort((a, b) => a - b);
+    const gap = gaps.length ? (gaps[gaps.length >> 1]! / span(view)) * plot.width : Infinity;
+    points.slice(from, to).forEach((p, i) => {
+      const chosen = from + i === active;
+      if (gap < APART && !chosen) return;
+      const [x, y] = at(p);
+      g.beginPath();
+      g.arc(x, y, chosen ? 5 : 3.5, 0, 2 * Math.PI);
+      g.fillStyle = chosen ? theme.formant : theme.bg;
+      g.fill();
+      g.strokeStyle = chosen ? theme.bg : theme.formant;
+      g.lineWidth = 1.5;
+      g.stroke();
+    });
+  });
+}
+
 /** Points that can be dragged, joined by lines and constant outside them. */
 export function drawPoints(
   g: Context2D,

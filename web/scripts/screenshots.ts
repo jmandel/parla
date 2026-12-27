@@ -46,6 +46,39 @@ const demos: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole("button", { name: /^Record/ }).first().click();
     await page.waitForTimeout(3200);
   },
+  "prediction app.html#sample=woman&prediction": async (page) => {
+    await page.waitForSelector('.measurements:not([aria-busy="true"]) .values');
+    const phones = (await page.locator(".tier-body").nth(1).boundingBox())!;
+    await page.mouse.click(phones.x + phones.width * 0.61, phones.y + phones.height / 2);
+    await page.locator(".tract").waitFor();
+    await page.getByRole("button", { name: "Play voice source" }).evaluate((e) => e.scrollIntoView({ block: "end" }));
+    await page.waitForTimeout(700);
+  },
+  "vowels app.html#sample=batch&vowels": async (page) => {
+    await page.waitForFunction(() => document.querySelectorAll(".vowel-table tbody tr").length === 14);
+    const box = (await page.locator(".vowel-plane").boundingBox())!;
+    const at = (x: number, y: number): [number, number] => [box.x + box.width * x, box.y + box.height * y];
+    // The diphthong of "I", as the instructions say.
+    await page.mouse.move(...at(0.63, 0.72));
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i++) await page.mouse.move(...at(0.63 - 0.03 * i, 0.72 - 0.3 * Math.sin((i / 12) * (Math.PI / 2)))).then(() => page.waitForTimeout(20));
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+  },
+  "formants app.html#sample=woman&formants": async (page) => {
+    await page.waitForFunction(() => document.querySelectorAll(".formant-medians input").length === 5);
+    const phones = (await page.locator(".tier-body").nth(1).boundingBox())!;
+    await page.mouse.click(phones.x + phones.width * 0.83, phones.y + phones.height / 2);
+    for (const [name, hz] of [["New F1, Hz", "330"], ["New F2, Hz", "2850"]] as const) {
+      await page.getByLabel(name).fill(hz);
+      await page.getByLabel(name).press("Enter");
+      await page.waitForTimeout(400);
+    }
+    await page.getByRole("button", { name: "Play result" }).click();
+    await page.waitForFunction(() => document.querySelector(".measured")?.textContent !== "" && !document.querySelector(".playhead"));
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.waitForTimeout(500);
+  },
   "edit app.html#sample=man&edit": async (page) => {
     await page.getByRole("button", { name: "Shift pitch" }).click();
     await page.waitForTimeout(1000);

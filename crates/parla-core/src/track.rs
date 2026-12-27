@@ -61,19 +61,6 @@ impl<F: Fn(usize) -> Option<f64>> Track<'_, F> {
         (self.value)(i)
     }
 
-    /// `None` if the range is empty or outside the domain.
-    fn range(&self, from: f64, to: f64) -> Option<(f64, f64)> {
-        let Sampled { xmin, xmax, .. } = *self.axis;
-        if from.is_nan() || to.is_nan() {
-            return None;
-        }
-        if from >= to {
-            return (xmin < xmax).then_some((xmin, xmax));
-        }
-        let (from, to) = (from.max(xmin), to.min(xmax));
-        (from < to).then_some((from, to))
-    }
-
     /// First and last sample centres in the range; first > last if there are none.
     fn samples(&self, from: f64, to: f64) -> (isize, isize) {
         let first = self.axis.index(from).ceil().max(0.0) as isize;
@@ -111,7 +98,7 @@ impl<F: Fn(usize) -> Option<f64>> Track<'_, F> {
 
     /// Defined values at sample centres in the range, in ascending order.
     pub fn sorted(&self, from: f64, to: f64) -> Vec<f64> {
-        let Some((from, to)) = self.range(from, to) else {
+        let Some((from, to)) = self.axis.part(from, to) else {
             return Vec::new();
         };
         let (first, last) = self.samples(from, to);
@@ -154,7 +141,7 @@ impl<F: Fn(usize) -> Option<f64>> Track<'_, F> {
             width.add(w);
             sum.add(w * v);
         };
-        if let Some((from, to)) = self.range(from, to) {
+        if let Some((from, to)) = self.axis.part(from, to) {
             if interpolate {
                 self.add_interpolated(from, to, get, &mut add);
             } else {
@@ -254,35 +241,52 @@ impl<F: Fn(usize) -> Option<f64>> Track<'_, F> {
     }
 
     pub fn minimum(&self, from: f64, to: f64, interpolate: bool) -> Option<f64> {
-        self.extremum(from, to, interpolate, -1.0)
+        Some(self.extremum(from, to, interpolate, -1.0)?.1)
     }
 
     pub fn maximum(&self, from: f64, to: f64, interpolate: bool) -> Option<f64> {
+        Some(self.extremum(from, to, interpolate, 1.0)?.1)
+    }
+
+    /// Where the maximum is, and its value.
+    pub fn highest(&self, from: f64, to: f64, interpolate: bool) -> Option<(f64, f64)> {
         self.extremum(from, to, interpolate, 1.0)
     }
 
+    pub fn lowest(&self, from: f64, to: f64, interpolate: bool) -> Option<(f64, f64)> {
+        self.extremum(from, to, interpolate, -1.0)
+    }
+
     /// With `interpolate`, a peak may lie between samples: it is taken from the parabola through the three around it.
-    fn extremum(&self, from: f64, to: f64, interpolate: bool, sign: f64) -> Option<f64> {
-        let (from, to) = self.range(from, to)?;
+    /// Of equal ones, the first.
+    fn extremum(&self, from: f64, to: f64, interpolate: bool, sign: f64) -> Option<(f64, f64)> {
+        let (from, to) = self.axis.part(from, to)?;
         let (first, last) = self.samples(from, to);
         let get = |i: isize| self.sample(i).map(|v| sign * v);
+        let place = |i: isize, phase: f64| {
+            let x = self.axis.x1 + (i as f64 + phase) * self.axis.dx;
+            x.max(from).min(to)
+        };
         let peaks = (first..=last).filter_map(|i| {
             let mid = get(i)?;
             let neighbours = get(i - 1).zip(get(i + 1)).filter(|_| interpolate);
             let Some((left, right)) = neighbours else {
-                return Some(mid);
+                return Some((place(i, 0.0), mid));
             };
             (mid > left && mid >= right).then(|| {
                 let dy = 0.5 * (right - left);
                 let d2y = (mid - left) + (mid - right);
-                mid + 0.5 * dy * dy / d2y
+                (place(i, dy / d2y), mid + 0.5 * dy * dy / d2y)
             })
         });
         let edges = [from, to]
             .into_iter()
             .filter(|_| interpolate || first > last)
-            .filter_map(|x| Some(sign * self.value_at(x, interpolate)?));
-        peaks.chain(edges).reduce(f64::max).map(|v| sign * v)
+            .filter_map(|x| Some((x, sign * self.value_at(x, interpolate)?)));
+        let (x, value) = peaks
+            .chain(edges)
+            .reduce(|best, next| if next.1 > best.1 { next } else { best })?;
+        Some((x, sign * value))
     }
 }
 

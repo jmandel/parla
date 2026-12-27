@@ -1,7 +1,7 @@
 // The real engine in a real worker. Needs web/scripts/build-wasm.sh to have run.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { Client } from "./client";
-import { type DefaultSettings, type Measurements, type Settings, SupersededError } from "./types";
+import { type DefaultSettings, type FormantGrid, type Measurements, type Settings, SupersededError } from "./types";
 
 const engine = new Client();
 const file = (name: string) => Bun.file(new URL(`../../../parity/${name}`, import.meta.url)).arrayBuffer();
@@ -183,6 +183,13 @@ test("measures a range, a cursor and an impossible recording", async () => {
   const range = await engine.measure(id, settings, 0, duration);
   expect(range.problems).toEqual({});
   expect(range.formants).toHaveLength(5);
+  const f1 = range.formants[0]!;
+  expect(f1.minimum!).toBeLessThan(f1.median!);
+  expect(f1.maximum!).toBeGreaterThan(f1.median!);
+  expect(f1.timeOfMinimum!).toBeWithin(0, duration);
+  expect(f1.timeOfMaximum!).toBeWithin(0, duration);
+  expect(Number.isFinite(f1.slope)).toBe(true);
+  expect(range.formantCount!.minimum).toBeLessThanOrEqual(range.formantCount!.maximum);
   expect(range.pitch.hertz.mean).toBeGreaterThan(50);
   expect(range.voice!.jitterLocal).toBeGreaterThan(0);
   expect(range.cpps).toBeGreaterThan(0);
@@ -192,6 +199,8 @@ test("measures a range, a cursor and an impossible recording", async () => {
   expect(cursor.pitch.hertz.mean).toBeGreaterThan(50);
   expect(cursor.pitch.hertz.median).toBeNull();
   expect(cursor.voice).toBeNull();
+  expect(cursor.formantCount).toBeNull();
+  expect(cursor.formants[0]!.slope).toBeNull();
   const short = await engine.openSamples([new Float32Array(10)], 16000);
   const nothing = await engine.measure(short.id, settings, 0, 1);
   expect(nothing.pitch.hertz.mean).toBeNull();
@@ -274,6 +283,175 @@ test("resynthesis, points and WAV", async () => {
   expect(clipped).toBeGreaterThanOrEqual(0);
   const again = await engine.open(bytes.buffer as ArrayBuffer);
   expect(again.duration).toBeCloseTo(result.duration, 3);
+});
+
+test("vowels of intervals, their means and ellipses, and scales", async () => {
+  const { id } = await engine.open(await file("audio/sentence_male.wav"));
+  const intervals = [
+    { start: 0.4, end: 0.6 },
+    { start: 1, end: 1.2 },
+    { start: 2, end: 2 },
+  ];
+  const vowels = await engine.vowels(id, settings.formant, intervals, "middleHalf");
+  expect(vowels.map((v) => v.start)).toEqual([0.4, 1, 2]);
+  expect(vowels[0]!.duration).toBeCloseTo(0.2, 12);
+  const measured = await engine.measure(id, settings, 0.45, 0.55);
+  expect(vowels[0]!.formants).toEqual(measured.formants.slice(0, 4).map((f) => f.median));
+  expect(vowels[2]!.formants).toEqual([null, null, null, null]);
+
+  const marks = [
+    { label: "a", f1: 700, f2: 1300 },
+    { label: "a", f1: 750, f2: 1200 },
+    { label: "a", f1: 800, f2: 1350 },
+    { label: "i", f1: 300, f2: 2300 },
+  ];
+  const [a, i] = await engine.summariseVowels(marks, "bark", { sigmas: 2 });
+  const [x, y] = await engine.toScale(Float64Array.of(a!.f2, a!.f1), "bark");
+  expect(a).toMatchObject({ label: "a", count: 3, f1: expect.any(Number), covariance: { xx: expect.any(Number) } });
+  expect(a!.mean.x).toBeCloseTo(x!, 9);
+  expect(a!.mean.y).toBeCloseTo(y!, 9);
+  expect(a!.ellipse).toHaveLength(202);
+  expect(i).toMatchObject({ count: 1, covariance: null, ellipse: null });
+  const [f] = await engine.fromScale(Float64Array.of(x!), "bark");
+  expect(f).toBeCloseTo(a!.f2, 9);
+});
+
+test("vowels sound at once, also while an analysis runs", async () => {
+  const path = [
+    { time: 0, f1: 700, f2: 1300 },
+    { time: 0.5, f1: 300, f2: 2300 },
+  ];
+  const { id, duration } = await engine.open(await file("audio/sentence_male.wav"));
+  const analysis = engine.measure(id, settings, 0, duration);
+  const times: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    const start = performance.now();
+    const { samples, sampleRate } = await engine.vowelSound(standard.vowelSound, path, 0.2);
+    times.push(performance.now() - start);
+    expect(samples.length / sampleRate).toBeCloseTo(0.5, 3);
+  }
+  console.log(`a vowel of 0.5 s after ${times.map((t) => t.toFixed(0)).join(", ")} ms`);
+  expect(Math.max(...times)).toBeLessThan(50);
+  await analysis;
+
+  const recording = await engine.vowelRecording(standard.vowelSound, path, 0.2);
+  expect(recording).toMatchObject({ sampleRate: 44100, channels: 1, duration: 0.5 });
+  const { formants } = await engine.measure(recording.id, settings, 0, 0.03);
+  expect(formants[0]!.median).toBeWithin(600, 750);
+  const back = await engine.changeVowelPath(path, "reverse");
+  expect(back.map((p) => p.f1)).toEqual([300, 700]);
+  const longer = await engine.changeVowelPath(path, { extend: { f1: 5000, f2: 1000, seconds: 0.1 } });
+  expect(longer.at(-1)).toMatchObject({ f1: standard.vowelLimits.f1Maximum, f2: 1000 });
+  expect((await engine.changeVowelPath(path, { duration: 1 })).at(-1)!.time).toBe(1);
+  expect(await reason(engine.vowelSound(standard.vowelSound, [], 0.2))).toMatch(/Choose a place/);
+});
+
+test("a formant grid has the points of the analysis", async () => {
+  const { id, duration } = await engine.open(await file("audio/sentence_male.wav"));
+  const grid = await engine.formantGrid(id, settings.formant);
+  const { axis, hz, perFrame } = await engine.formants(id, settings.formant);
+  expect(grid).toMatchObject({ xmin: 0, xmax: duration });
+  const f1 = [...hz].filter((f, i) => i % perFrame === 0 && !Number.isNaN(f));
+  expect(grid.formants[0]!.frequency.map((p) => p.value)).toEqual(f1);
+  expect(grid.formants[0]!.frequency[0]!.time).toBeGreaterThanOrEqual(axis.x1);
+
+  const raised = await engine.shiftFormant(grid, 0, { factor: 1.33 }, 1, 1.2);
+  const near = ({ formants }: FormantGrid) => formants[0]!.frequency.find((p) => p.time > 1.1)!.value;
+  expect(near(raised)).toBeCloseTo(1.33 * near(grid), 6);
+  expect(raised.formants[1]).toEqual(grid.formants[1]!);
+  const changed = await engine.changeFormants(id, grid, raised);
+  expect(changed).toMatchObject({ sampleRate: 44100, channels: 1, duration });
+  const moved = await engine.movedFormants(id, changed.id, raised, settings.formant, 1, 1.2);
+  expect(moved).toHaveLength(3);
+  expect(moved[0]!.asked! / moved[0]!.before!).toBeCloseTo(1.33, 2);
+  // It is what `measure` finds in the new recording, without the 25 ms at the ends.
+  const inside = await engine.measure(changed.id, settings, 1.025, 1.175);
+  expect(moved[0]!.measured!).toBeCloseTo(inside.formants[0]!.median!, 6);
+  expect(Math.abs(moved[1]!.measured! / moved[1]!.before! - 1)).toBeLessThan(0.1);
+  const [before, after] = await Promise.all([id, changed.id].map((i) => engine.samples(i, 0, duration)));
+  const difference = (from: number, to: number) => {
+    const part = (s: Float32Array[]) => s[0]!.slice(from * 44100, to * 44100);
+    return part(before!).reduce((most, x, i) => Math.max(most, Math.abs(x - part(after!)[i]!)), 0);
+  };
+  expect(difference(0, 0.95)).toBe(0);
+  expect(difference(1, 1.2)).toBeGreaterThan(0.01);
+  // The resonances have died out.
+  expect(difference(1.5, 4)).toBeLessThan(1e-6);
+});
+
+test("a ceiling for each frame, how well each fits a range, and a person's choice", async () => {
+  const { id } = await engine.open(await file("audio/sentence_female.wav"));
+  const automatic = { ...settings.formant, automaticCeiling: standard.automaticCeiling };
+  expect((await engine.formants(id, settings.formant)).ceiling).toBeNull();
+  const found = await engine.formants(id, automatic);
+  expect(found.ceiling!.length).toBe(found.axis.nx);
+  expect(new Set(found.ceiling!).size).toBeGreaterThan(1);
+
+  const fits = await engine.ceilings(id, automatic, 0.6, 0.9);
+  expect(fits.ceilings.length).toBe(9);
+  expect(fits.ceilings[4]).toBe(settings.formant.ceiling);
+  expect(fits.stresses[fits.best!]).toBe(Math.min(...fits.stresses.map((s) => s ?? Infinity)));
+  // Without an automatic ceiling, those around the fixed one.
+  const around = await engine.ceilings(id, settings.formant, 0.6, 0.9);
+  expect(around).toEqual({ ...fits, current: 4 });
+
+  const choices = [{ from: 0.6, to: 0.9, candidate: 0 }];
+  const chosen = { ...automatic, automaticCeiling: { ...automatic.automaticCeiling, choices } };
+  expect((await engine.ceilings(id, chosen, 0.6, 0.9)).current).toBe(0);
+  const { axis, ceiling } = await engine.formants(id, chosen);
+  const expected = found.ceiling!.map((c, i) => {
+    const time = axis.x1 + i * axis.dx;
+    return time >= 0.6 && time < 0.9 ? fits.ceilings[0]! : c;
+  });
+  expect([...ceiling!]).toEqual([...expected]);
+
+  // Without a path finder nothing changes outside the chosen range, and in it are the formants with that ceiling.
+  const corrected = { ...chosen, automaticCeiling: { ...chosen.automaticCeiling, finder: null } };
+  const fixed = await engine.formants(id, settings.formant);
+  const other = await engine.formants(id, { ...settings.formant, ceiling: fits.ceilings[0]! });
+  const mixed = await engine.formants(id, corrected);
+  expect(mixed.axis).toEqual(fixed.axis);
+  const f1 = ({ hz, perFrame }: typeof fixed, i: number) => hz[i * perFrame]!;
+  for (let i = 0; i < fixed.axis.nx; i++) {
+    const time = fixed.axis.x1 + i * fixed.axis.dx;
+    expect(f1(mixed, i)).toBe(f1(time >= 0.6 && time < 0.9 ? other : fixed, i));
+  }
+  expect((await engine.ceilings(id, corrected, 0.6, 0.9)).current).toBe(0);
+
+  const tooHigh = { ...automatic, ceiling: 21000 };
+  expect(await reason(engine.formants(id, tooHigh))).toMatch(/highest ceiling would be/);
+});
+
+test("the voice source is a new recording without the formants", async () => {
+  const { id, duration } = await engine.open(await file("audio/voice_low.wav"));
+  const source = await engine.voiceSource(id, standard.lpc);
+  expect(source.sampleRate).toBeCloseTo(11000, 6);
+  expect(source.duration).toBeCloseTo(duration, 6);
+  // The resonances were wide peaks; in the source, F1 of 0.5 to 0.7 s is no longer one.
+  const level = async (id: number, from: number, to: number) => {
+    const { axis, db } = await engine.spectrum(id, 0.5, 0.7);
+    return Math.max(...db.filter((_, i) => axis.x1 + i * axis.dx >= from && axis.x1 + i * axis.dx < to));
+  };
+  const f1 = (await engine.measure(id, settings, 0.5, 0.7)).formants[0]!.median!;
+  const drop = async (id: number) => (await level(id, f1 - 80, f1 + 80)) - (await level(id, f1 + 300, f1 + 500));
+  expect(await drop(source.id)).toBeLessThan((await drop(id)) - 5);
+});
+
+test("one frame of linear prediction: spectrum, resonances and vocal tract", async () => {
+  const { id } = await engine.open(await file("audio/voice_low.wav"));
+  const { time, spectrum, formants, tract } = await engine.vocalTract(id, standard.lpc, 0.6);
+  expect(Math.abs(time - 0.6)).toBeLessThanOrEqual(standard.lpc.timeStep / 2 + 1e-9);
+  expect(spectrum.db.length).toBe(spectrum.axis.nx);
+  expect(spectrum.axis.xmax).toBeCloseTo(5500, 6);
+  expect(tract.area.length).toBe(standard.lpc.order);
+  expect(tract.axis.xmax).toBeCloseTo(0.17, 9);
+  expect(Math.min(...tract.area)).toBeGreaterThan(0);
+  // The first resonance is that of the formant analysis, and the spectrum is higher there than beside it.
+  const f1 = formants[0]!.frequency;
+  const measured = (await engine.measure(id, settings, time, time)).formants[0]!.frequency!;
+  expect(Math.abs(f1 / measured - 1)).toBeLessThan(0.1);
+  const at = (hz: number) => spectrum.db[Math.round((hz - spectrum.axis.x1) / spectrum.axis.dx)]!;
+  expect(at(f1)).toBeGreaterThan(at(f1 + 300));
 });
 
 test("TextGrids go both ways", async () => {

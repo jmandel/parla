@@ -146,6 +146,8 @@ export class Pool {
 
   /** Frames in the next range: smaller towards the end, so that all workers are ready at about the same time. */
   #length(running: Running): number {
+    // A channel takes long, and sending it takes memory.
+    if (running.work.kind === "resample") return 1;
     const left = this.#left(running);
     const takers = this.#workers.length + (running.work.local ? 1 : 0);
     const cost = this.#cost.get(running.work.cost);

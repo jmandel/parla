@@ -1,10 +1,10 @@
 // The Export menu of each mode.
-import { notify, result } from "../actions";
+import { notify, result, voiceSource } from "../actions";
 import { combined } from "../draw/canvas";
 import { engine } from "../engine-instance";
 import { COLUMN_GROUPS, measurementsCsv } from "../export/columns";
 import { praatScript } from "../export/praatScript";
-import { formantCsv, intensityCsv, pitchCsv, spectrumCsv } from "../export/tracks";
+import { formantCsv, intensityCsv, pitchCsv, spectrumCsv, tractCsv } from "../export/tracks";
 import { type State, store } from "../store";
 import type { Range } from "../view/timeline";
 import type { MenuGroup } from "./controls";
@@ -65,6 +65,13 @@ export const saveResult = () =>
     await saveWav(info.id, { from: 0, to: info.duration }, `${stem(store.get().recording!.name)} edited.wav`);
   });
 
+export const saveSource = () =>
+  attempt(async () => {
+    const { id, duration } = await voiceSource();
+    const s = store.get();
+    await saveWav(id, part(s) ?? { from: 0, to: duration }, `${base(s)} voice source.wav`);
+  });
+
 export function exportGroups(s: State): MenuGroup[] {
   const r = part(s);
   const name = s.recording!.name;
@@ -83,10 +90,12 @@ export function exportGroups(s: State): MenuGroup[] {
         ...track("Intensity track (CSV)", !!s.intensity.value, () => s.intensity.value && intensityCsv(s.intensity.value, r), "intensity"),
         ...track("Spectrum (CSV)", !!s.spectrum.value, () => s.spectrum.value && spectrumCsv(s.spectrum.value), "spectrum"),
         ...track("Long-term average spectrum (CSV)", !!s.ltas.value, () => s.ltas.value && spectrumCsv(s.ltas.value), "ltas"),
+        ...track("Linear prediction (CSV)", !!s.tract.value, () => s.tract.value && spectrumCsv(s.tract.value.spectrum), "linear prediction"),
+        ...track("Vocal tract (CSV)", !!s.tract.value, () => s.tract.value && tractCsv(s.tract.value), "vocal tract"),
         { label: "Sound (WAV)", onSelect: () => attempt(() => saveWav(s.recording!.info.id, r ?? { from: 0, to: s.recording!.info.duration }, `${base(s)}.wav`)) },
         {
           label: "Praat script",
-          onSelect: () => attempt(() => save(praatScript(name, s.history!.present.settings, s.defaults!.pitch.rawCc, s.selection, s.spectrumOpen && s.average ? s.history!.present.ltasBandwidth : null), "text/plain;charset=utf-8", `${stem(name)}.praat`)),
+          onSelect: () => attempt(() => save(praatScript(name, s.history!.present.settings, s.defaults!.pitch.rawCc, s.selection, s.spectrumOpen && s.spectrumType === "average" ? s.history!.present.ltasBandwidth : null), "text/plain;charset=utf-8", `${stem(name)}.praat`)),
         },
       ],
     },

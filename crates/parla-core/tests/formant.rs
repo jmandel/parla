@@ -1,6 +1,6 @@
 //! Formants against Praat: `parity/scripts/measure_formant.praat`.
 mod common;
-use common::{expected, read_wav, recordings, Arbitrary, Check};
+use common::{expected, read_wav, recordings, Check};
 use parla_core::formant::{
     analyse, analyse_orders, compute, FormantFrame, FormantSettings, Plan, Tracking,
 };
@@ -16,9 +16,7 @@ fn agrees_with_praat() {
     let mut frequency_at_time = Check::new("frequency at a time", 1e-6);
     let mut bandwidth_at_time = Check::new("bandwidth at a time", 1e-5);
     let mut tracks = Check::new("tracked frequency, relative", 1e-6);
-    let mut arbitrary = Arbitrary::new("formant", 2);
     for name in recordings() {
-        arbitrary.open(&name);
         let sound = read_wav(&name);
         let lines = expected("formant", &name);
         let mut number = 0;
@@ -33,6 +31,7 @@ fn agrees_with_praat() {
                 window_length: v[3],
                 pre_emphasis_from: v[4],
                 tracking: None,
+                ..Default::default()
             };
             let ours = analyse(&sound, &settings).unwrap();
             assert_eq!(ours.axis.nx, part[0].index(5), "{}", place());
@@ -44,7 +43,7 @@ fn agrees_with_praat() {
                 let v = &line.values;
                 match line.key.as_str() {
                     "frame" => {
-                        let (ours, i) = (&ours.frames[frame], frame);
+                        let ours = &ours.frames[frame];
                         frame += 1;
                         let place = || format!("{}, frame {frame}", place());
                         // Printed with 17 decimals, so the smallest have few digits.
@@ -52,9 +51,6 @@ fn agrees_with_praat() {
                             intensity.relative(ours.intensity, v[0], place);
                         } else {
                             intensity.absolute(ours.intensity, v[0], place);
-                        }
-                        if arbitrary.frame(number, i) {
-                            continue;
                         }
                         let praat = v[1..].chunks(2);
                         count.absolute(ours.formants.len() as f64, praat.len() as f64, place);
@@ -65,9 +61,6 @@ fn agrees_with_praat() {
                     }
                     "range" => {
                         let (n, from, to) = (line.index(0), v[1], v[2]);
-                        if arbitrary.range(number, &ours.axis, from, to) {
-                            continue;
-                        }
                         let place = || format!("{}, F{n} from {from} to {to}", place());
                         for (ours, &praat) in [
                             ours.mean(n, from, to),
@@ -80,14 +73,11 @@ fn agrees_with_praat() {
                             statistics.optional(ours, praat, place);
                         }
                         let deviation = ours.standard_deviation(n, from, to);
-                        statistics.deviation(deviation, v[4], v[3], place);
+                        statistics.optional(deviation, v[4], place);
                     }
                     "time" => {
                         let (n, time) = (line.index(0), v[1]);
                         // Between two frames; an empty range would mean the whole recording.
-                        if arbitrary.range(number, &ours.axis, time, time.next_up()) {
-                            continue;
-                        }
                         let place = || format!("{}, F{n} at {time}", place());
                         frequency_at_time.optional(ours.value_at_time(n, time), v[2], place);
                         bandwidth_at_time.optional(ours.bandwidth_at_time(n, time), v[3], place);
@@ -104,9 +94,7 @@ fn agrees_with_praat() {
                         assert_eq!(ours.clone().count(), v.len() - 1);
                         for (i, (ours, &praat)) in ours.zip(&v[1..]).enumerate() {
                             let place = || format!("{}, {n} tracks, value {i}", place());
-                            if !arbitrary.frame(number, i / n) {
-                                tracks.relative(ours.frequency, praat, place);
-                            }
+                            tracks.relative(ours.frequency, praat, place);
                         }
                     }
                     other => panic!("unexpected line {other}"),
@@ -133,7 +121,7 @@ fn agrees_with_praat() {
 fn several_orders_at_once_equal_single_analyses() {
     let standard = FormantSettings::default();
     let settings = [
-        standard,
+        standard.clone(),
         FormantSettings {
             window_length: 0.036,
             time_step: Some(0.003),
@@ -153,16 +141,16 @@ fn several_orders_at_once_equal_single_analyses() {
     ] {
         let sound = read_wav(name);
         let middle = 0.4 * sound.axis.xmax..0.6 * sound.axis.xmax;
-        for settings in settings {
+        for settings in &settings {
             // Not in order, and with a repeat.
             let poles: Vec<usize> = (7..=20).rev().chain([9]).collect();
-            let all = analyse_orders(&sound, &settings, &poles, &|_| true).unwrap();
-            let some = analyse_orders(&sound, &settings, &poles, &|t| middle.contains(&t)).unwrap();
+            let all = analyse_orders(&sound, settings, &poles, &|_| true).unwrap();
+            let some = analyse_orders(&sound, settings, &poles, &|t| middle.contains(&t)).unwrap();
             assert_eq!((all.len(), some.len()), (poles.len(), poles.len()));
             for ((n, all), some) in poles.iter().zip(all).zip(some) {
                 let settings = FormantSettings {
                     max_formants: *n as f64 / 2.0,
-                    ..settings
+                    ..settings.clone()
                 };
                 let mut single = analyse(&sound, &settings).unwrap();
                 assert_eq!(all, single, "{name}, {n} poles");
@@ -189,7 +177,7 @@ fn orders_are_refused_as_in_a_single_analysis() {
             &sound,
             &FormantSettings {
                 max_formants: n as f64 / 2.0,
-                ..settings
+                ..settings.clone()
             },
         );
         let several = analyse_orders(&sound, &settings, &[3, n], &|_| true);
@@ -208,7 +196,7 @@ fn jobs_give_the_same_bits_however_the_frames_are_divided() {
         max_formants: 5.5,
         ceiling: 5000.0,
         time_step: Some(0.0021),
-        ..standard
+        ..standard.clone()
     };
     for name in [
         "sentence_female",
@@ -218,9 +206,9 @@ fn jobs_give_the_same_bits_however_the_frames_are_divided() {
         "noise_burst",
     ] {
         let sound = read_wav(name);
-        for settings in [standard, odd] {
-            let whole = analyse(&sound, &settings).unwrap();
-            let plan = Plan::new(&sound, &settings).unwrap();
+        for settings in [&standard, &odd] {
+            let whole = analyse(&sound, settings).unwrap();
+            let plan = Plan::new(&sound, settings).unwrap();
             assert_eq!(plan.axis, whole.axis);
             let nx = plan.axis.nx;
             for longest in [1, 3, 7, 64, nx] {

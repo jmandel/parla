@@ -1,0 +1,90 @@
+interval	1	0.015	0.0025	4500	6500	11	4	4	1	1.5	0.2	0.22
+stress	4500	--undefined--
+stress	4700	--undefined--
+stress	4900	--undefined--
+stress	5100	--undefined--
+stress	5300	--undefined--
+stress	5500	--undefined--
+stress	5700	--undefined--
+stress	5900	--undefined--
+stress	6100	--undefined--
+stress	6300	--undefined--
+stress	6500	--undefined--
+interval	1	0.015	0.0025	4500	6500	11	4	4	1	1.5	0.3	0.36
+stress	4500	--undefined--
+stress	4700	--undefined--
+stress	4900	--undefined--
+stress	5100	--undefined--
+stress	5300	--undefined--
+stress	5500	--undefined--
+stress	5700	--undefined--
+stress	5900	--undefined--
+stress	6100	--undefined--
+stress	6300	--undefined--
+stress	6500	--undefined--
+interval	1	0.015	0.0025	4500	6500	11	4	4	1	1.5	0	0.045
+stress	4500	--undefined--
+stress	4700	--undefined--
+stress	4900	--undefined--
+stress	5100	--undefined--
+stress	5300	--undefined--
+stress	5500	--undefined--
+stress	5700	--undefined--
+stress	5900	--undefined--
+stress	6100	--undefined--
+stress	6300	--undefined--
+stress	6500	--undefined--
+interval	2	0.025	0.005	4000	7000	5	3	3	1.5	1.25	0.2	0.22
+stress	4000	--undefined--
+stress	4750	--undefined--
+stress	5500	--undefined--
+stress	6250	--undefined--
+stress	7000	--undefined--
+interval	2	0.025	0.005	4000	7000	5	3	3	1.5	1.25	0.3	0.36
+stress	4000	--undefined--
+stress	4750	--undefined--
+stress	5500	--undefined--
+stress	6250	--undefined--
+stress	7000	--undefined--
+interval	2	0.025	0.005	4000	7000	5	3	3	1.5	1.25	0	0.045
+stress	4000	--undefined--
+stress	4750	--undefined--
+stress	5500	--undefined--
+stress	6250	--undefined--
+stress	7000	--undefined--
+interval	3	0.015	0.0025	4500	6500	11	4	4	1	1.5	0.2	0.22
+stress	4500	--undefined--
+stress	4700	--undefined--
+stress	4900	--undefined--
+stress	5100	--undefined--
+stress	5300	--undefined--
+stress	5500	--undefined--
+stress	5700	--undefined--
+stress	5900	--undefined--
+stress	6100	--undefined--
+stress	6300	--undefined--
+stress	6500	--undefined--
+interval	3	0.015	0.0025	4500	6500	11	4	4	1	1.5	0.3	0.36
+stress	4500	--undefined--
+stress	4700	--undefined--
+stress	4900	--undefined--
+stress	5100	--undefined--
+stress	5300	--undefined--
+stress	5500	--undefined--
+stress	5700	--undefined--
+stress	5900	--undefined--
+stress	6100	--undefined--
+stress	6300	--undefined--
+stress	6500	--undefined--
+interval	3	0.015	0.0025	4500	6500	11	4	4	1	1.5	0	0.045
+stress	4500	--undefined--
+stress	4700	--undefined--
+stress	4900	--undefined--
+stress	5100	--undefined--
+stress	5300	--undefined--
+stress	5500	--undefined--
+stress	5700	--undefined--
+stress	5900	--undefined--
+stress	6100	--undefined--
+stress	6300	--undefined--
+stress	6500	--undefined--

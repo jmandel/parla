@@ -10,13 +10,21 @@ https://github.com/praat/praat
 Copyright (C) 1992-2026 Paul Boersma and David Weenink, and contributors named in the files.
 Licence: GNU General Public License, version 3 or later. Each source file names the files of Praat it comes from.
 
-Praat contains code of others that has been translated with it:
+Code of others, translated too. Most of it is part of Praat:
 
 Fourier transform (crates/parla-core/src/fftpack.rs): FFTPACK by Paul N. Swarztrauber, National Center for Atmospheric
 Research, in the C version by Monty for OggSquish, adapted by David Weenink. Public domain.
 
 Minimisation (crates/parla-core/src/interpolate.rs): Brent's method, after the C version by Oleg Keselyov in
 Netlib, https://www.netlib.org/c/brent.shar
+
+Exponential, sine and cosine outside Linux (crates/parla-core/src/elementary.rs and elementary/tables.rs): the GNU C
+Library 2.40, https://sourceware.org/glibc/, files e_exp.c, e_exp_data.c, s_sin.c and sincostab.c in
+sysdeps/ieee754/dbl-64. Not part of Praat, which calls them.
+Copyright (C) 2001-2024 Free Software Foundation, Inc. Sine and cosine are from the IBM Accurate Mathematical Library,
+written by International Business Machines Corp.; the exponential is from ARM's optimized routines.
+Licence: GNU Lesser General Public License, version 2.1 or later; used here under the GNU General Public License,
+version 3 or later, as section 3 of the former allows. They come without any warranty.
 
 Eigenvalues (crates/parla-core/src/roots.rs): LAPACK, https://www.netlib.org/lapack/
 

@@ -47,6 +47,8 @@ fn every_command_gives_csv_and_the_same_in_json() {
         ("harmonicity", "hnr", "hnr"),
         ("spectrum", "level", "level"),
         ("ltas", "level", "level"),
+        ("lpc", "a2", "a2"),
+        ("ceiling", "stress", "stress"),
         ("voice", "jitter_local", "jitterLocal"),
         ("cpps", "cpps", "cpps"),
         ("measure", "hnr_mean", "harmonicity"),
@@ -106,6 +108,80 @@ fn settings_have_an_effect_and_wrong_ones_are_refused() {
     let wrong = parla(&["cpps", &file, "--fit", "theil"]);
     assert_eq!(wrong.status.code(), Some(2));
     assert!(stderr(&wrong).contains("robust-slow"), "{}", stderr(&wrong));
+}
+
+/// The sample recordings of the app, with labelled vowels.
+fn samples() -> Vec<String> {
+    ["clb_land", "slt_land", "clb_old", "slt_old"]
+        .map(|name| parity(&format!("../web/samples/batch/{name}.wav")))
+        .to_vec()
+}
+
+#[test]
+fn vowels_and_their_summary() {
+    let files = samples();
+    let run = |options: &[&str]| {
+        let files = files.iter().map(String::as_str);
+        let all: Vec<&str> = ["vowels"]
+            .into_iter()
+            .chain(files)
+            .chain(options.iter().copied())
+            .collect();
+        parla(&all)
+    };
+    let single = run(&["--tier", "vowels"]);
+    assert!(single.status.success(), "{}", stderr(&single));
+    let rows = table(&single);
+    assert_eq!(rows[0].join(","), "file,label,from,to,duration,f1,f2,f3,f4");
+    assert!(rows.len() > 15);
+    let value = |row: &[&str], i: usize| row[i].parse::<f64>().unwrap();
+    for row in &rows[1..] {
+        assert!((value(row, 3) - value(row, 2) - value(row, 4)).abs() < 1e-9);
+        assert!((200.0..1300.0).contains(&value(row, 5)), "{row:?}");
+    }
+    let middle = run(&["--tier", "vowels", "--part", "middle"]);
+    assert_ne!(single.stdout, middle.stdout);
+
+    // The summary is that of the single vowels.
+    let summary = run(&["--tier", "vowels", "--summary", "--sigmas", "2"]);
+    let groups = table(&summary);
+    let labels: std::collections::BTreeSet<&str> = rows[1..].iter().map(|r| r[1]).collect();
+    assert_eq!(
+        groups[1..].iter().map(|g| g[0]).collect::<Vec<_>>(),
+        labels.into_iter().collect::<Vec<_>>()
+    );
+    for group in &groups[1..] {
+        let f1: Vec<f64> = rows[1..]
+            .iter()
+            .filter(|r| r[1] == group[0])
+            .map(|r| value(r, 5))
+            .collect();
+        assert_eq!(value(group, 1) as usize, f1.len());
+        let mean = f1.iter().sum::<f64>() / f1.len() as f64;
+        assert!((value(group, 2) - mean).abs() < 1e-9);
+        assert_eq!(group[2], group[4], "in hertz");
+        assert_eq!(group[9].is_empty(), f1.len() < 2);
+    }
+    let bark = run(&[
+        "--tier",
+        "vowels",
+        "--summary",
+        "--scale",
+        "bark",
+        "--format",
+        "json",
+    ]);
+    let bark: Value = serde_json::from_str(stdout(&bark)).unwrap();
+    assert_eq!(bark.as_array().unwrap().len(), groups.len() - 1);
+    assert!(bark[0]["mean"]["y"].as_f64().unwrap() < 15.0);
+
+    for wrong in [
+        &["--tier", "words", "--summary", "--confidence", "1.5"][..],
+        &["--tier", "words", "--sigmas", "2"],
+        &[],
+    ] {
+        assert_eq!(run(wrong).status.code(), Some(2), "{wrong:?}");
+    }
 }
 
 #[test]
@@ -324,4 +400,361 @@ fn tracking_that_is_not_possible_is_refused() {
     let cell = |name| rows[1][rows[0].iter().position(|&c| c == name).unwrap()];
     assert!(cell("f2").parse::<f64>().is_ok());
     assert_eq!(cell("f3"), "");
+}
+
+/// Median of the measured F1 and F2, with the program itself.
+fn medians(file: &str) -> (f64, f64) {
+    let out = parla(&["measure", file]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    let rows = table(&out);
+    let at = |name: &str| {
+        let i = rows[0].iter().position(|&c| c == name).unwrap();
+        rows[1][i].parse::<f64>().unwrap()
+    };
+    (at("f1_median"), at("f2_median"))
+}
+
+#[test]
+fn vowel_and_filter_write_sounds_with_the_formants_asked_for() {
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    let path = |name: &str| folder.join(name).to_str().unwrap().to_owned();
+    let (vowel, klatt, moved) = (path("vowel.wav"), path("klatt.wav"), path("moved.wav"));
+    let make = |arguments: &[&str]| {
+        let out = parla(arguments);
+        assert!(out.status.success(), "{arguments:?}: {}", stderr(&out));
+        assert!(out.stdout.is_empty());
+    };
+    let near = |(f1, f2): (f64, f64), e1: f64, e2: f64| {
+        assert!(
+            (f1 - e1).abs() < 0.08 * e1 && (f2 - e2).abs() < 0.08 * e2,
+            "{f1} {f2}"
+        );
+    };
+    let place = ["--f1", "700", "--f2", "1700"];
+    make(&[&["vowel"], &place[..], &["-o", &vowel]].concat());
+    near(medians(&vowel), 700.0, 1700.0);
+    make(&[&["vowel", "--klatt"], &place[..], &["-o", &klatt]].concat());
+    // Its voice falls off towards high frequencies, where five formants then find one too many.
+    assert!((medians(&klatt).0 - 700.0).abs() < 50.0);
+    assert_ne!(
+        std::fs::read(&vowel).unwrap(),
+        std::fs::read(&klatt).unwrap()
+    );
+    make(&[
+        "filter",
+        "--move-f1",
+        "-200",
+        "--move-f2",
+        "-10%",
+        &vowel,
+        "-o",
+        &moved,
+    ]);
+    let (f1, f2) = medians(&moved);
+    assert!(f1 < 600.0 && f2 < 1600.0, "{f1} {f2}");
+
+    make(&[
+        "filter",
+        "--as-praat",
+        "--move-f1",
+        "-200",
+        &vowel,
+        "-o",
+        &moved,
+    ]);
+    let f1 = medians(&moved).0;
+    assert!(f1 < 600.0, "{f1}");
+
+    // Nothing before the range changes.
+    make(&[
+        "filter",
+        "--move-f1",
+        "-200",
+        "--from",
+        "0.2",
+        &vowel,
+        "-o",
+        &moved,
+    ]);
+    let (before, after) = (
+        std::fs::read(&vowel).unwrap(),
+        std::fs::read(&moved).unwrap(),
+    );
+    assert_eq!(before.len(), after.len());
+    let first = before.iter().zip(&after).position(|(a, b)| a != b).unwrap();
+    assert!((first - 44) / 2 > 44100 * 18 / 100, "{first}");
+
+    let out = parla(&[&["vowel"], &place[..], &["-o", "-"]].concat());
+    assert_eq!(out.stdout, before);
+    for wrong in [
+        &["filter", &vowel, "-o", &moved][..],
+        &["filter", "--move-f1", "much", &vowel, "-o", &moved],
+        &["filter", "--move-f1", "-9000", &vowel, "-o", &moved],
+        &["filter", "--formant", "1000", &vowel, "-o", &moved],
+        &["vowel", "--f1", "-5", "--f2", "1000", "-o", &moved],
+        &[
+            "vowel", "--f1", "500", "--f2", "1000", "--higher", "9", "-o", &moved,
+        ],
+    ] {
+        let out = parla(wrong);
+        assert!(!out.status.success(), "{wrong:?}");
+        assert!(stderr(&out).starts_with("parla: "), "{}", stderr(&out));
+    }
+}
+
+/// Whether a printed number is Praat's, within 0.001 %.
+fn same(ours: &str, praat: &str) -> bool {
+    let (ours, praat): (f64, f64) = (ours.parse().unwrap(), praat.parse().unwrap());
+    (ours - praat).abs() <= 1e-5 * praat.abs()
+}
+
+#[test]
+fn automatic_ceilings_are_those_of_praat() {
+    // Setting 1 of parity/scripts/measure_formant_path.praat has the standard values.
+    let file = parity("audio/sentence_female.wav");
+    let expected = praat("formant_path", "sentence_female");
+    let expected: Vec<_> = expected.split(|line| line[0] == "setting").collect();
+    let expected = expected[1];
+    let find = |key: &str| expected.iter().find(|line| line[0] == key).unwrap();
+
+    let output = parla(&["ceiling", &file]);
+    let rows = table(&output);
+    let start = [
+        "file",
+        "from",
+        "to",
+        "ceiling",
+        "best",
+        "stress",
+        "stress_f1",
+    ];
+    assert_eq!(rows[0][..7], start);
+    assert_eq!(rows.len(), 1 + 9);
+    let (ceilings, stress) = (find("ceilings"), find("stress"));
+    let best = &find("stresses")[4];
+    for (i, row) in rows[1..].iter().enumerate() {
+        assert!(same(row[3], &ceilings[i + 1]) && same(row[5], &stress[i + 1]));
+        assert_eq!(row[4] == "1", same(row[3], best), "{row:?}");
+    }
+    let output = parla(&["ceiling", &file, "--best", "--from", "0.5", "--to", "0.8"]);
+    assert_eq!(table(&output).len(), 2);
+
+    let frames = expected.iter().filter(|line| line[0] == "frame");
+    let frames: Vec<_> = frames.collect();
+    for ceiling in [&["--ceiling", "auto"][..], &["--ceiling-steps", "4"]] {
+        let output = parla(&[&["formants", &file], ceiling].concat());
+        let rows = table(&output);
+        assert_eq!(rows[0].last(), Some(&"ceiling"));
+        assert_eq!(rows.len() - 1, frames.len());
+        for (row, frame) in rows[1..].iter().zip(&frames) {
+            for (ours, praat) in row[2..].iter().zip(&frame[2..]) {
+                assert!(same(ours, praat), "{row:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn best_ceilings_of_labelled_intervals() {
+    let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("ceiling");
+    std::fs::create_dir_all(&folder).unwrap();
+    let grid = r#""ooTextFile" "TextGrid" 0 1.6 <exists> 1
+        "IntervalTier" "vowels" 0 1.6 3  0 0.5 "a"  0.5 0.7 " "  0.7 1.6 "e""#;
+    std::fs::write(folder.join("voice_low.TextGrid"), grid).unwrap();
+    let recording = folder.join("voice_low.wav");
+    std::fs::copy(parity(VOICE), &recording).unwrap();
+    let recording = recording.to_str().unwrap();
+    for method in [
+        &["--coefficients", "3,2"][..],
+        &["--interval"],
+        &[
+            "--interval",
+            "--constrained",
+            "--method",
+            "robust",
+            "--highest",
+            "6000",
+        ],
+    ] {
+        let arguments = [&["ceiling", recording, "--tier", "vowels"], method].concat();
+        let output = parla(&arguments);
+        assert!(output.status.success(), "{}", stderr(&output));
+        let rows = table(&output);
+        for label in ["a", "e"] {
+            let rows = rows.iter().filter(|r| r[1] == label);
+            let stress = |r: &&Vec<&str>| r[6].parse::<f64>().unwrap();
+            let best = rows.clone().min_by(|a, b| stress(a).total_cmp(&stress(b)));
+            let marked: Vec<_> = rows.filter(|r| r[5] == "1").collect();
+            assert_eq!(marked, [best.unwrap()]);
+        }
+        let output = parla(&[&arguments[..], &["--best", "--format", "json"]].concat());
+        let json: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert!(json[1]["best"].as_f64().unwrap() >= 4500.0);
+    }
+    for wrong in [
+        &["--interval", "--ceiling", "5000"][..],
+        &["--highest", "6000"],
+        &["--interval", "--method", "split-levinson"],
+        &["--ceiling", "20000"],
+    ] {
+        let output = parla(&[&["ceiling", recording], wrong].concat());
+        assert!(!output.status.success() && !stderr(&output).is_empty());
+    }
+}
+
+/// Praat's numbers as the settings of flags.
+fn flags<'a>(names: &[&'a str], values: &[&'a str]) -> Vec<&'a str> {
+    let pairs = names
+        .iter()
+        .zip(values)
+        .filter(|(name, _)| !name.is_empty());
+    pairs.flat_map(|(name, value)| [*name, *value]).collect()
+}
+
+#[test]
+fn linear_prediction_is_that_of_praat() {
+    let names = [
+        "--method",
+        "--order",
+        "",
+        "--window-length",
+        "--time-step",
+        "--pre-emphasis-from",
+        "--tolerance1",
+        "--tolerance2",
+        "--robust-deviations",
+        "--robust-max-iterations",
+        "--robust-tolerance",
+    ];
+    let methods = ["autocorrelation", "covariance", "burg", "marple", "robust"];
+    for name in ["voice_low", "short"] {
+        let file = parity(&format!("audio/{name}.wav"));
+        let expected = praat("lpc", name);
+        for part in expected.chunk_by(|_, next| next[0] != "analysis") {
+            let mut values: Vec<&str> = part[0][1..].iter().map(String::as_str).collect();
+            values[0] = methods[values[0].parse::<usize>().unwrap() - 1];
+            let rate: f64 = values[2].parse().unwrap();
+            let highest = match rate {
+                0.0 => "auto".to_owned(),
+                rate => (rate / 2.0).to_string(),
+            };
+            let mut arguments = vec!["lpc", &file, "--max-frequency", &highest];
+            arguments.extend(flags(&names, &values));
+            let output = parla(&arguments);
+            assert!(output.status.success(), "{}", stderr(&output));
+            let rows = table(&output);
+            let frames: Vec<_> = part.iter().filter(|line| line[0] == "frame").collect();
+            assert_eq!(rows.len() - 1, frames.len(), "{arguments:?}");
+            for (row, frame) in rows[1..].iter().zip(frames) {
+                let ours = row[2..].iter().filter(|cell| !cell.is_empty());
+                assert_eq!(ours.clone().count(), frame.len() - 1);
+                let mut pairs = ours.zip(&frame[1..]);
+                assert!(pairs.all(|(a, b)| same(a, b)), "{arguments:?}: {row:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn slices_and_formant_filters_are_those_of_praat() {
+    let name = "voice_low";
+    let file = parity(&format!("audio/{name}.wav"));
+    // Setting 1, with Burg's method.
+    let common = ["lpc", &file, "--time-step", "0.027", "--time"];
+    let slices = praat("lpc_slice", name);
+    let slices = slices.iter().filter(|l| l[1] == "1" && l[2] == "3");
+    let mut compared = 0;
+    for line in slices {
+        let time = line[3].as_str();
+        let show = |more: &[&str]| {
+            let output = parla(&[&common[..], &[time], more].concat());
+            assert!(output.status.success(), "{}", stderr(&output));
+            let rows = table(&output);
+            rows[1..]
+                .iter()
+                .map(|r| r.last().unwrap().to_string())
+                .collect::<Vec<_>>()
+        };
+        let (ours, praat): (Vec<String>, Vec<&String>) = match line[0].as_str() {
+            "tract" => (
+                show(&["--show", "tract", "--tract-length", &line[4]]),
+                line[5..].iter().collect(),
+            ),
+            // With the standard damping.
+            "special" if line[4..7] == ["0.1", "1", "1"] => (
+                show(&["--show", "tract", "--tract-length", "auto"]),
+                line[8..].iter().collect(),
+            ),
+            "spectrum" => {
+                let arguments = flags(
+                    &[
+                        "--resolution",
+                        "--bandwidth-reduction",
+                        "--de-emphasis-from",
+                    ],
+                    &[&line[4], &line[5], &line[6]],
+                );
+                let all = show(&[&["--show", "spectrum"], &arguments[..]].concat());
+                let some = line[9..].chunks(4);
+                some.map(|bin| (all[bin[0].parse::<usize>().unwrap()].clone(), &bin[3]))
+                    .unzip()
+            }
+            _ => continue,
+        };
+        assert_eq!(ours.len(), praat.len(), "{line:?}");
+        assert!(ours.iter().zip(praat).all(|(a, b)| same(a, b)), "{line:?}");
+        compared += 1;
+    }
+    assert!(compared > 15, "{compared}");
+
+    let expected = praat("formant_filter", name);
+    let names = [
+        "--window-length",
+        "--time-step",
+        "--first-frequency",
+        "--frequency-step",
+        "--max-frequency",
+        "--relative-bandwidth",
+        "--pitch-floor",
+        "--pitch-ceiling",
+    ];
+    let filters = expected.iter().filter(|line| line[0] != "tier").cloned();
+    let filters: Vec<_> = filters.collect();
+    for part in filters.chunk_by(|_, next| next[0] == "cell") {
+        let values: Vec<&str> = part[0][1..9].iter().map(String::as_str).collect();
+        let output = parla(&[&["formant-filter", &file], &flags(&names, &values)[..]].concat());
+        assert!(output.status.success(), "{}", stderr(&output));
+        let rows = table(&output);
+        for cell in &part[1..] {
+            let [frame, band] = [1, 2].map(|i| cell[i].parse::<usize>().unwrap());
+            assert!(same(rows[frame + 1][band + 2], &cell[3]), "{cell:?}");
+        }
+    }
+}
+
+#[test]
+fn voice_source_and_more_formant_columns() {
+    let name = "voice_low";
+    let file = parity(&format!("audio/{name}.wav"));
+    let method = parla(&["formants", &file, "--method", "robust", "--levels"]);
+    assert_eq!(table(&method)[0][2..5], ["f1", "b1", "l1"]);
+    let keep_all = parla(&["formants", &file, "--method", "burg-keep-all"]);
+    assert_eq!(table(&keep_all)[0].len(), 22); // up to 10 formants
+    let output = parla(&["filter", "--voice-source", &file, "-o", "-"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let samples: Vec<f64> = output.stdout[44..]
+        .as_chunks()
+        .0
+        .iter()
+        .map(|&b| i16::from_le_bytes(b) as f64 / 32768.0)
+        .collect();
+    let sound = parla_core::audio::decode(&std::fs::read(&file).unwrap()).unwrap();
+    let settings = parla_core::lpc::LpcSettings::default();
+    let resampled = parla_core::lpc::resampled(&sound, &settings).unwrap();
+    let lpc = parla_core::lpc::analyse(&sound, &settings).unwrap();
+    let source = lpc.filter_inverse(&resampled).unwrap();
+    assert_eq!(samples.len(), source.axis.nx);
+    for (ours, exact) in samples.iter().zip(&source.channels[0]) {
+        assert!((ours - exact).abs() <= 1.0 / 32768.0);
+    }
 }

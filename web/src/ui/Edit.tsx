@@ -1,123 +1,24 @@
-// Pitch and duration editing: points over the original contour, resynthesised by overlap-add.
+// Editing: points for pitch and duration, resynthesised by overlap-add, or for formants, moved by filtering.
 import { useCallback, useMemo, useRef, useState } from "react";
-import { dismiss, edit, finishGesture, pitchPointsNow, report } from "../actions";
-import {
-  DURATION_LIMITS, PITCH_LIMITS, addPoint, movePoint, multiply, scaleRange, semitones, setRange, toOriginalTime, valueAt, within,
-} from "../doc/points";
-import { type Draw, type Layout, Canvas, LayoutContext, layoutFor, plotOf, useLayout } from "../draw/canvas";
+import { dismiss, edit, finishGesture, focusItem, pitchPointsNow, report } from "../actions";
+import { DURATION_LIMITS, PITCH_LIMITS, multiply, scaleRange, semitones, setRange, toOriginalTime, valueAt, within } from "../doc/points";
+import { itemAt } from "../doc/tiers";
+import { type Draw, Canvas, LayoutContext, layoutFor, plotOf, useLayout } from "../draw/canvas";
 import { useTheme } from "../draw/theme";
-import { type Scale, drawAxis, drawPoints, drawTitle, scaleAround, yOf } from "../draw/tracks";
+import { type Scale, drawAxis, drawPoints, drawTier, drawTitle, joined, scaleAround, yOf } from "../draw/tracks";
 import { engine } from "../engine-instance";
-import type { PitchData, RecordingInfo, TierPoint } from "../engine/types";
+import type { AnnotationTier, PitchData, RecordingInfo, TierPoint } from "../engine/types";
 import { fixed } from "../format";
-import { type PointFocus, store, useApp, useDoc } from "../store";
-import { type Range, type View, timeToX } from "../view/timeline";
-import { Button, Field, NumberInput } from "./controls";
+import { type PointFocus, type PointKind, store, useApp, useDoc } from "../store";
+import { timeToX } from "../view/timeline";
+import { FormantPanel, FormantTrack, formantKey, formantTop } from "./EditFormants";
+import { Button, Field, NumberInput, Operation } from "./controls";
 import { TimeRange } from "./Measurements";
-import { type Drag, type Point, reach, selectionDrag, useTimeGestures } from "./pointer";
+import { type Point, reach, selectionDrag, useTimeGestures } from "./pointer";
+import { add, addAtCursor, formantKinds, nearestPoint, nudge, pointDrag, pointsOf, range, removable, remove, setActive, setPoints } from "./points";
 import { Overview, Playhead, Selection, TimeAxis, Wave, timeKeys, useTrackLayout } from "./tracks";
 
-type Kind = PointFocus["kind"];
-const LIMITS = { pitch: PITCH_LIMITS, duration: DURATION_LIMITS };
 const DURATION_SCALE: Scale = { lo: 0, hi: 3 };
-
-const range = (s: Range | null): Range | null => (s && s.to > s.from ? s : null);
-
-const setPoints = (kind: Kind, points: TierPoint[], gesture: string | null = null) =>
-  edit((d) => (kind === "pitch" ? { ...d, pitchPoints: points } : { ...d, durationPoints: points }), gesture);
-
-const pointsOf = (kind: Kind): TierPoint[] | null => {
-  const s = store.get();
-  const d = s.history!.present;
-  return kind === "duration" ? d.durationPoints : (d.pitchPoints ?? s.points.value);
-};
-
-function nearestPoint(points: TierPoint[], p: { x: number; y: number }, view: View, layout: Layout, scale: Scale, height: number, r: number): number {
-  let best = -1;
-  let distance = r;
-  points.forEach((q, i) => {
-    const d = Math.hypot(timeToX(view, plotOf(layout), q.time) - p.x, yOf(scale, height, q.value) - p.y);
-    if (d <= distance) [best, distance] = [i, d];
-  });
-  return best;
-}
-
-const setActive = (point: PointFocus | null) => store.set({ point });
-
-function add(kind: Kind, time: number, value: number): void {
-  const next = addPoint(pointsOf(kind) ?? [], time, value, LIMITS[kind]);
-  setPoints(kind, next);
-  setActive({ kind, index: next.findIndex((p) => p.time === time) });
-}
-
-/** A point at the cursor that leaves the contour as it is, ready to be dragged. */
-function addAtCursor(kind: Kind): void {
-  const { selection } = store.get();
-  if (selection) add(kind, selection.from, valueAt(pointsOf(kind) ?? [], selection.from, kind === "pitch" ? 100 : 1));
-}
-
-/** Which points Remove takes: the one clicked last, or those in the selection. */
-function removable(kind: Kind, points: TierPoint[] | null, active: PointFocus | null, selection: Range | null): TierPoint[] {
-  if (!points) return [];
-  if (active?.kind === kind && points[active.index]) return [points[active.index]!];
-  const r = range(selection);
-  return r ? points.filter((p) => within(p, r)) : [];
-}
-
-function remove(kind: Kind): void {
-  const { point, selection } = store.get();
-  const points = pointsOf(kind);
-  const gone = removable(kind, points, point, selection);
-  if (!gone.length) return;
-  setPoints(kind, points!.filter((p) => !gone.includes(p)));
-  setActive(null);
-}
-
-/** Up and down keys: by a semitone, or by 5%. */
-function nudge(steps: number): void {
-  const { point, selection } = store.get();
-  const kind = point?.kind ?? "pitch";
-  const list = pointsOf(kind);
-  if (!list) return;
-  const factor = kind === "pitch" ? semitones(steps) : 1.05 ** steps;
-  const only = point && list[point.index];
-  const { min, max } = LIMITS[kind];
-  setPoints(
-    kind,
-    only
-      ? list.map((p) => (p === only ? { ...p, value: Math.min(Math.max(p.value * factor, min), max) } : p))
-      : multiply(list, range(selection), factor, LIMITS[kind]),
-  );
-}
-
-/** Dragging a point; if it lies in the selection, all selected points go up or down with it. */
-function pointDrag(start: Point, y: (p: Point) => number, kind: Kind, index: number, scale: Scale, height: number): Drag {
-  const points = pointsOf(kind)!;
-  const s = store.get();
-  const selected = range(s.selection);
-  const point = points[index]!;
-  const group = selected && within(point, selected);
-  const gesture = `point ${performance.now()}`;
-  const offset = yOf(scale, height, point.value) - y(start);
-  const shift = start.time - point.time;
-  return {
-    move: (p) => {
-      const value = Math.max(1e-3, scale.hi - ((y(p) + offset) / height) * (scale.hi - scale.lo));
-      setPoints(
-        kind,
-        group
-          ? multiply(points, selected, value / point.value, LIMITS[kind])
-          : movePoint(points, index, p.time - shift, value, LIMITS[kind], s.recording!.info.duration),
-        gesture,
-      );
-    },
-    end: () => finishGesture(),
-    cancel: () => {
-      setPoints(kind, points, gesture);
-      finishGesture();
-    },
-  };
-}
 
 function PitchTrack({ original, points, scale, active }: { original: PitchData | null; points: TierPoint[] | null; scale: Scale; active: PointFocus | null }) {
   const layout = useLayout();
@@ -183,11 +84,38 @@ function DurationTrack({ points, active }: { points: TierPoint[]; active: PointF
   return <Canvas draw={draw} className="duration-track" />;
 }
 
+/** The labels, to select by; they are changed in Analyze. */
+function LabelRow({ tier, index }: { tier: AnnotationTier; index: number }) {
+  const layout = useLayout();
+  const theme = useTheme();
+  const view = useApp((s) => s.view);
+  const focus = useApp((s) => s.focus);
+  const mine = focus?.tier === index ? focus : null;
+  const draw = useCallback<Draw>((g, size) => drawTier(g, tier, mine, view, layout, size, theme), [tier, mine, view, layout, theme]);
+  return (
+    <div className={`tier${layout.left ? "" : " stacked"}`} data-tier={index}>
+      <div className="tier-head" style={layout.left ? { width: layout.left } : undefined}>
+        <div className="tier-name"><span className="text">{tier.name}</span></div>
+      </div>
+      <Canvas draw={draw} className={`tier-body ${tier.type}`} caption={tier.name} />
+    </div>
+  );
+}
+
+interface Track {
+  kinds: PointKind[];
+  scale: Scale;
+  box: DOMRect;
+  /** Of the pointer, from the top of the track. */
+  y: number;
+}
+
 export function Edit({ info }: { info: RecordingInfo }) {
   const stage = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState<HTMLDivElement | null>(null);
   const layout = useTrackLayout(stage, layoutFor);
   const doc = useDoc();
+  const editing = useApp((s) => s.editing);
   const pitch = useApp((s) => s.pitch);
   const derived = useApp((s) => s.points);
   const playing = useApp((s) => s.playing);
@@ -206,31 +134,51 @@ export function Edit({ info }: { info: RecordingInfo }) {
     return last.current;
   }, [pitch.value, points, resting]);
 
-  const track = (p: Point): { kind: Kind; box: DOMRect; y: number } | null => {
+  const trackAt = (p: Point): Track | null => {
     const top = area!.getBoundingClientRect().top;
-    for (const kind of ["pitch", "duration"] as const) {
-      const box = area!.querySelector(`.${kind}-track`)!.getBoundingClientRect();
+    const tracks: [string, PointKind[], Scale][] =
+      editing === "formants"
+        ? [["formant", formantKinds(), { lo: 0, hi: formantTop(doc, info) }]]
+        : [["pitch", ["pitch"], scale], ["duration", ["duration"], DURATION_SCALE]];
+    for (const [name, kinds, scale] of tracks) {
+      const box = area!.querySelector(`.${name}-track`)!.getBoundingClientRect();
       const y = p.y + top - box.top;
-      if (y >= 0 && y < box.height) return { kind, box, y };
+      if (y >= 0 && y < box.height) return { kinds, scale, box, y };
     }
     return null;
   };
-  const scaleOf = (kind: Kind) => (kind === "pitch" ? scale : DURATION_SCALE);
+  const pointAt = ({ kinds, scale, box, y }: Track, x: number, reach: number): PointFocus | null => {
+    let best: (PointFocus & { distance: number }) | null = null;
+    for (const kind of kinds) {
+      const points = pointsOf(kind) ?? [];
+      // Zoomed out, there would be a point under the pointer everywhere, and nothing could be selected.
+      if (typeof kind === "number" && !joined(points, store.get().view, plotOf(layout!))) continue;
+      const near = nearestPoint(points, { x, y }, store.get().view, layout!, scale, box.height, reach);
+      if (near && near.distance < (best?.distance ?? Infinity)) best = { kind, ...near };
+    }
+    return best && { kind: best.kind, index: best.index };
+  };
 
   useTimeGestures(area, layout, (p) => {
     dismiss();
-    const t = track(p);
-    const list = t && pointsOf(t.kind);
-    if (t && list) {
-      const i = nearestPoint(list, { x: p.x, y: t.y }, store.get().view, layout!, scaleOf(t.kind), t.box.height, reach(p.touch) + 5);
-      if (i >= 0) {
-        setActive({ kind: t.kind, index: i });
-        const top = t.box.top - area!.getBoundingClientRect().top;
-        return pointDrag(p, (q) => q.y - top, t.kind, i, scaleOf(t.kind), t.box.height);
-      }
-    }
     setActive(null);
-    return selectionDrag(p, layout!, []);
+    const top = area!.getBoundingClientRect().top;
+    const row = [...area!.querySelectorAll<HTMLElement>("[data-tier]")].find((el) => {
+      const r = el.getBoundingClientRect();
+      return p.y + top >= r.top && p.y + top < r.bottom;
+    });
+    if (row) {
+      const index = Number(row.dataset.tier);
+      const item = itemAt(doc.tiers[index]!, p.time);
+      if (item >= 0) focusItem(index, item);
+      return null;
+    }
+    const t = trackAt(p);
+    const point = t && pointAt(t, p.x, reach(p.touch) + 5);
+    if (!point) return selectionDrag(p, layout!, []);
+    setActive(point);
+    const from = t.box.top - top;
+    return pointDrag(p, (q) => q.y - from, point.kind, point.index, t.scale, t.box.height);
   });
 
   const error = pitch.error ?? derived.error;
@@ -246,22 +194,25 @@ export function Edit({ info }: { info: RecordingInfo }) {
             tabIndex={0}
             role="application"
             aria-roledescription="signal"
-            aria-label="Waveform, pitch points over the original pitch in grey, and duration points"
+            aria-label={editing === "formants" ? "Waveform, and formant points over the spectrogram" : "Waveform, pitch points over the original pitch in grey, and duration points"}
             aria-describedby="position"
             onDoubleClick={(e) => {
               const box = area!.getBoundingClientRect();
               const p = { x: e.clientX - box.left, y: e.clientY - box.top } as Point;
-              const t = track(p);
+              const t = trackAt(p);
               if (!t) return;
-              const s = scaleOf(t.kind);
               const v = store.get().view;
               const time = v.from + ((p.x - layout.left) / plotOf(layout).width) * (v.to - v.from);
-              if (time < v.from || time > v.to) return;
-              if (nearestPoint(pointsOf(t.kind) ?? [], { x: p.x, y: t.y }, v, layout, s, t.box.height, 6) >= 0) return;
-              add(t.kind, time, s.hi - (t.y / t.box.height) * (s.hi - s.lo));
+              if (time < v.from || time > v.to || pointAt(t, p.x, 6)) return;
+              const value = t.scale.hi - (t.y / t.box.height) * (t.scale.hi - t.scale.lo);
+              // Of several formants, the one that passes nearest gets the point.
+              const away = (kind: PointKind) => Math.abs(valueAt(pointsOf(kind) ?? [], time, value) - value);
+              const kind = t.kinds.reduce<PointKind | null>((a, b) => (a === null || away(b) < away(a) ? b : a), null);
+              if (kind !== null) add(kind, time, value);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Delete" || e.key === "Backspace") remove(active?.kind ?? "pitch");
+              if (editing === "formants" && formantKey(e)) return e.preventDefault();
+              if (e.key === "Delete" || e.key === "Backspace") remove([active?.kind ?? "pitch"]);
               else if (e.key === "Enter") addAtCursor(active?.kind ?? "pitch");
               else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
                 e.preventDefault();
@@ -273,11 +224,16 @@ export function Edit({ info }: { info: RecordingInfo }) {
             }}
           >
             <Wave info={info} marks={NONE} className="wave" />
-            <div className="edit-track">
-              <PitchTrack original={pitch.value} points={points} scale={scale} active={active} />
-              {error && <div className="track-error" role="alert"><p>{error}</p></div>}
-            </div>
-            <DurationTrack points={doc.durationPoints} active={active} />
+            {editing === "formants" ? <FormantTrack info={info} /> : (
+              <>
+                <div className="edit-track">
+                  <PitchTrack original={pitch.value} points={points} scale={scale} active={active} />
+                  {error && <div className="track-error" role="alert"><p>{error}</p></div>}
+                </div>
+                <DurationTrack points={doc.durationPoints} active={active} />
+              </>
+            )}
+            {doc.tiers.length > 0 && <div className="tiers">{doc.tiers.map((t, i) => <LabelRow key={i} tier={t} index={i} />)}</div>}
             <Selection />
             <Playhead toView={playing?.what === "result" ? (t) => toOriginalTime(doc.durationPoints, t, info.duration) : undefined} />
           </div>
@@ -293,26 +249,7 @@ export function Edit({ info }: { info: RecordingInfo }) {
 
 const NONE: number[] = [];
 
-/** A value and the button that applies it. */
-function Operation({ unit, initial, min, max, action, apply }: {
-  unit: string;
-  initial: number;
-  min?: number;
-  max?: number;
-  action: string;
-  apply: (v: number) => void;
-}) {
-  const [value, setValue] = useState(initial);
-  return (
-    <div className="operation">
-      <NumberInput label={`${action}, ${unit === "st" ? "semitones" : "factor"}`} value={value} min={min} max={max} onChange={(v) => setValue(v!)} />
-      <span className="unit">{unit}</span>
-      <Button label={action} onClick={() => apply(value)} />
-    </div>
-  );
-}
-
-function PointButtons({ kind, points }: { kind: Kind; points: TierPoint[] | null }) {
+function PointButtons({ kind, points }: { kind: "pitch" | "duration"; points: TierPoint[] | null }) {
   const selection = useApp((s) => s.selection);
   const active = useApp((s) => s.point);
   const gone = removable(kind, points, active, selection).length;
@@ -321,13 +258,15 @@ function PointButtons({ kind, points }: { kind: Kind; points: TierPoint[] | null
   return (
     <div className="point-buttons">
       <Button label="Add point" name={`Add ${kind} point`} disabled={!selection || range(selection) !== null} onClick={() => addAtCursor(kind)} />
-      <Button label={gone > 1 ? "Remove points" : "Remove point"} name={`Remove ${kind} point${gone > 1 ? "s" : ""}`} disabled={!gone} onClick={() => remove(kind)} />
+      <Button label={gone > 1 ? "Remove points" : "Remove point"} name={`Remove ${kind} point${gone > 1 ? "s" : ""}`} disabled={!gone} onClick={() => remove([kind])} />
       <Button label={`Reset ${kind}`} disabled={!edited} onClick={() => edit((d) => (kind === "pitch" ? { ...d, pitchPoints: null } : { ...d, durationPoints: [] }))} />
     </div>
   );
 }
 
-export function EditPanel() {
+export const EditPanel = () => (useApp((s) => s.editing) === "formants" ? <FormantPanel /> : <PitchPanel />);
+
+function PitchPanel() {
   const doc = useDoc();
   const derived = useApp((s) => s.points.value);
   const r = range(useApp((s) => s.selection));

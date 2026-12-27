@@ -54,7 +54,9 @@
       <ul>
         <li><b>Analyze:</b> waveform and spectrogram with pitch, formants and intensity; measurements of a selection, including
           harmonics-to-noise ratio, jitter, shimmer, CPPS and spectral moments; interval and point tiers, read and written as TextGrid.</li>
-        <li><b>Edit pitch &amp; duration:</b> move, add and remove pitch and duration points, and hear and save the result.</li>
+        <li><b>Vowels:</b> the vowels of a recording or of many files on the plane of F1 and F2, with means, ellipses and published
+          vowels; hear them, and synthetic vowels and glides.</li>
+        <li><b>Edit:</b> move points of pitch, duration and formants, and hear and save the result.</li>
         <li><b>Batch:</b> measure many recordings, whole or by labelled intervals of a tier, into one table.</li>
       </ul>
       <p>
@@ -73,27 +75,25 @@
           <tbody>
           <!-- comparison.ts -->
           <tr><th scope="row">Voiced or voiceless</th><td>30,110</td><td>none</td><td>none</td></tr>
-          <tr><th scope="row">Pitch</th><td>81,379</td><td>0.00007 %</td><td>0.00003 %</td></tr>
-          <tr><th scope="row">Formant frequency</th><td>45,459</td><td>0.00009 %</td><td>&lt; 0.000001 %</td></tr>
-          <tr><th scope="row">Formant bandwidth</th><td>45,459</td><td>0.0010 %</td><td>&lt; 0.000001 %</td></tr>
+          <tr><th scope="row">Pitch</th><td>81,379</td><td>0.00003 %</td><td>0.00003 %</td></tr>
+          <tr><th scope="row">Formant frequency</th><td>45,459</td><td>&lt; 0.000001 %</td><td>&lt; 0.000001 %</td></tr>
+          <tr><th scope="row">Formant bandwidth</th><td>45,459</td><td>&lt; 0.000001 %</td><td>&lt; 0.000001 %</td></tr>
           <tr><th scope="row">Intensity</th><td>33,786</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Harmonicity (HNR)</th><td>9,789</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Spectrogram</th><td>51,865</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Spectrum</th><td>9,645</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Long-term average spectrum</th><td>13,988</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Times of glottal pulses</th><td>9,824</td><td>&lt; 0.000001 ms</td><td>&lt; 0.000001 ms</td></tr>
-          <tr><th scope="row">Jitter, shimmer, H1−H2</th><td>5,005</td><td>0.000002 %</td><td>&lt; 0.000001 %</td></tr>
-          <tr><th scope="row">CPPS</th><td>7,150</td><td>0.00008 dB</td><td>&lt; 0.000001 dB</td></tr>
+          <tr><th scope="row">Jitter, shimmer, H1−H2</th><td>5,005</td><td>&lt; 0.000001 %</td><td>&lt; 0.000001 %</td></tr>
+          <tr><th scope="row">CPPS</th><td>7,150</td><td>&lt; 0.000001 dB</td><td>&lt; 0.000001 dB</td></tr>
           <tr><th scope="row">Samples after changing pitch and duration</th><td>52,956</td><td>&lt; 0.000001 % of full scale</td><td>none</td></tr>
           <!-- end -->
           </tbody>
         </table>
       </div>
       <p>
-        In the browser, a few frames next to digital silence are left out. What remains there is only rounding errors, and
-        Praat’s own answer changes when the recording is made louder or softer.
-        Praat itself was compiled
-        from its source for this. The official download for newer processors rounds differently and gives other formants in some nearly silent frames, 48 dB
+        Nothing is left out, in the browser either: the few nearly silent frames in which rounding decides are compared like the others.
+        Praat itself was compiled from its source for this. The official download for newer processors rounds differently and gives other formants in some nearly silent frames, 48 dB
         or more below the loudest, so that averages over long pauses can differ from it slightly. Two of the recordings come with Praat; the others are synthetic. None is of a disordered voice.
         <a href="https://github.com/jmandel/parla/tree/main/parity">The recordings, Praat’s answers and the tests</a> are in the source code.
       </p>
@@ -109,6 +109,13 @@
           values that Praat repeats for single frames. Praat’s three other fit methods, “Robust”, “Least squares” and “Robust (Siegel)”, always give
           the same value, and so does this page: choose one under Settings, CPPS, to compare. “Robust” is the method that
           had this name up to Praat 6.4.38. From 6.4.39, says Praat’s source code, the name stood for a time for what is now “Robust (Siegel)”.</li>
+        <li><b>Moving the formants of a recording</b>, on the command line with <code>parla filter</code>, is a method of Parla, not of Praat. The procedure in Praat’s manual changes the voice even where no
+          formant is moved: with unmoved formants, run in Praat, its result differed from the recording by only 1 to 15 dB less than the
+          recording itself in eight of our ten recordings with sound, and by more than the recording in two. Parla undoes the filter of the measured
+          formants and applies that of the moved ones, so parts that are not moved stay as they are. Where Praat itself had made the sound with known
+          formants, the result is the one that Praat makes with the new ones. In 54 vowels of natural speech, F1 moved by 100 Hz
+          was then measured within 27 Hz of its target in half of them, and within 73 Hz in nine out of ten. Most of this is the measurement, which is
+          drawn towards the harmonics of the voice: synthetic vowels showed the same differences while their true F1 was 10 to 15 Hz from the target.</li>
         <li><b>Undefined values</b> are shown as “–”.</li>
         <li><b>MP3, OGG and M4A</b> are read by other software than in Praat. Samples from MP3 differ by up to a millionth of full scale.</li>
       </ul>
@@ -146,8 +153,15 @@
             <tr><td><kbd>Shift</kbd> and drag</td><td>Move aligned boundaries in all tiers together</td></tr>
           </tbody>
           <tbody>
-            <tr><th scope="rowgroup" colspan="2"><b>Editing pitch and duration</b></th></tr>
-            <tr><td><kbd>Enter</kbd></td><td>Add a point at the cursor</td></tr>
+            <tr><th scope="rowgroup" colspan="2"><b>In the vowel plane</b></th></tr>
+            <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move the cross; with <kbd>Alt</kbd>, in small steps</td></tr>
+            <tr><td><kbd>Space</kbd></td><td>Play what is there; without a cross, what sounded last</td></tr>
+            <tr><td><kbd>Shift</kbd> <kbd>Space</kbd>, <kbd>Shift</kbd> and click</td><td>Let the synthetic vowel glide on to this place</td></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Open the vowel in its recording; also double-click</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="rowgroup" colspan="2"><b>Editing</b></th></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Add a point at the cursor; for formants, one on each</td></tr>
             <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Raise or lower the point, or those in the selection</td></tr>
             <tr><td><kbd>Delete</kbd></td><td>Remove them</td></tr>
           </tbody>

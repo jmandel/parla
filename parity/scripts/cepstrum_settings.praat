@@ -1,4 +1,4 @@
-# Included by measure_cepstrum.praat and measure_arbitrary_cepstrum.praat.
+# Included by measure_cepstrum.praat.
 cepstrumSets$# = { "standard", "fine" }
 floors# = { 60, 100 }
 cepstrumSteps# = { 0.002, 0.005 }

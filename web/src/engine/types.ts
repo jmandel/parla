@@ -43,8 +43,108 @@ export interface FormantSettings {
   ceiling: number;
   windowLength: number;
   preEmphasisFrom: number;
+  method: FormantMethod;
+  /** For the robust method. */
+  robust: RobustSettings;
+  /** null = the ceiling is fixed. Standard values are in DefaultSettings.automaticCeiling. */
+  automaticCeiling: AutomaticCeiling | null;
   /** null = as found: the formants of each frame are numbered from low to high. */
   tracking: FormantTracking | null;
+}
+
+/** Praat: "burg", "keep all" (Burg with formants within 50 Hz of 0 and of the ceiling as well), "sl" and "robust". */
+export type FormantMethod = "burg" | "burgKeepAll" | "splitLevinson" | "robust";
+
+export interface RobustSettings {
+  /** Samples whose prediction error is beyond this many standard deviations get less weight. */
+  deviations: number;
+  maxIterations: number;
+  tolerance: number;
+}
+
+/**
+ * Praat's FormantPath: the analysis is made with the ceilings `ceiling * exp(k * step)`, k from -steps to steps, and
+ * in each frame one of them is chosen. What is drawn and measured is then the result of this, before any tracking.
+ */
+export interface AutomaticCeiling {
+  step: number;
+  steps: number;
+  /** For the stress of a range and the best ceiling there (`Engine.ceilings`). */
+  fit: TrackFit;
+  /**
+   * null = the ceiling stays fixed wherever a person did not choose, and the frames there are exactly those without
+   * `automaticCeiling`. In a chosen range they are those of the analysis with that ceiling as the fixed one.
+   */
+  finder: PathFinder | null;
+  /** Made by a person for ranges; they overrule the path finder, a later one an earlier one. */
+  choices: CeilingChoice[];
+}
+
+/** Polynomials through the tracks; their misfit is the "stress". */
+export interface TrackFit {
+  /** Number of coefficients for F1, F2, ... Formants beyond the end of the list do not count. */
+  coefficients: number[];
+  power: number;
+}
+
+/** Weights are from 0 to 1. */
+export interface PathFinder {
+  qWeight: number;
+  frequencyChangeWeight: number;
+  stressWeight: number;
+  ceilingChangeWeight: number;
+  /** dB */
+  intensityModulationStep: number;
+  windowLength: number;
+  fit: TrackFit;
+}
+
+export interface CeilingChoice {
+  from: number;
+  to: number;
+  /** Index in `CeilingCandidates.ceilings`, from 0 for the lowest. */
+  candidate: number;
+}
+
+export type LpcMethod = "autocorrelation" | "covariance" | "burg" | "marple" | "robust";
+
+/** Linear prediction for the spectrum behind the formants, the vocal tract and the voice source. */
+export interface LpcSettings {
+  method: LpcMethod;
+  order: number;
+  windowLength: number;
+  timeStep: number;
+  preEmphasisFrom: number;
+  /** The recording is resampled to twice this first, as Praat's manual advises; null = as it is. */
+  maxFrequency: number | null;
+  /** For Marple's method. */
+  tolerance1: number;
+  tolerance2: number;
+  robust: RobustSettings;
+}
+
+/** Hz */
+export interface VowelLimits {
+  f1Minimum: number;
+  f1Maximum: number;
+  f2Minimum: number;
+  f2Maximum: number;
+}
+
+/** The sound of a vowel: Praat's VowelEditor. */
+export interface VowelSoundSettings {
+  sampleRate: number;
+  /** Hz at the start. */
+  pitch: number;
+  /** Octaves per second. */
+  pitchSlope: number;
+  pitchMinimum: number;
+  pitchMaximum: number;
+  /** Bandwidths of F1 and F2 are the frequency divided by these. */
+  q1: number;
+  q2: number;
+  /** F3 and higher. */
+  higher: { frequency: number; bandwidth: number }[];
 }
 
 /**
@@ -136,6 +236,12 @@ interface OtherSettings {
 
 /** Praat's standard settings; pitch has one set for each method. */
 export interface DefaultSettings extends OtherSettings {
+  /** For FormantSettings.automaticCeiling when a person switches it on. */
+  automaticCeiling: AutomaticCeiling;
+  lpc: LpcSettings;
+  vowelSound: VowelSoundSettings;
+  /** The part of the plane for new places, as in Praat. */
+  vowelLimits: VowelLimits;
   pitch: Record<PitchMethod, PitchSettings>;
   /** For when tracking is turned on; `formant.tracking` itself is null. */
   tracking: FormantTracking;
@@ -173,6 +279,8 @@ export interface PitchData {
 
 export interface FormantData {
   axis: Axis;
+  /** The ceiling that was chosen in each frame; null if it is fixed. */
+  ceiling: Float64Array | null;
   /** Slots per frame: formant n (from 1) of frame i is at i * perFrame + n - 1. */
   perFrame: number;
   /** NaN = absent. */
@@ -224,9 +332,16 @@ export interface FormantMeasurement {
   frequency: number | null;
   /** Median over the range (as Praat's "Get quantile of bandwidth"), or the value at the cursor. */
   bandwidth: number | null;
-  /** Of the frequency; null at a cursor. */
+  /** Of the frequency; null at a cursor, as all that follow. */
   median: number | null;
   standardDeviation: number | null;
+  /** Between frames by a parabola, as Praat does. */
+  minimum: number | null;
+  timeOfMinimum: number | null;
+  maximum: number | null;
+  timeOfMaximum: number | null;
+  /** Hz/s from the start to the end of the range, of a parabola through its frames: Praat's "List formant slope". */
+  slope: number | null;
 }
 
 export interface IntensityMeasurement {
@@ -277,6 +392,8 @@ export interface Measurements {
   pitch: Record<PitchUnit, PitchStatistics>;
   /** Always five: F1 to F5. */
   formants: FormantMeasurement[];
+  /** Fewest and most formants in a frame of the range; null at a cursor. */
+  formantCount: { minimum: number; maximum: number } | null;
   intensity: IntensityMeasurement;
   /** Mean harmonics-to-noise ratio in dB, or the value at the cursor. */
   harmonicity: number | null;
@@ -288,6 +405,100 @@ export interface Measurements {
   problems: Partial<Record<MeasuredQuantity, string>>;
   /** Still being computed and null for now. Only in the early result that `measure` can give. */
   pending: MeasuredQuantity[];
+}
+
+// ---- Vowels and formants, docs/VOWELS.md ----
+
+/** For a range. All lists are in order of ceiling. */
+export interface CeilingCandidates {
+  ceilings: number[];
+  /** Misfit of smooth curves through the formants in the range; null where it cannot be computed. */
+  stresses: (number | null)[];
+  /** Index of the lowest stress, the best ceiling for this range. */
+  best: number | null;
+  /** Index of the ceiling that the path has in the middle of the range. */
+  current: number;
+}
+
+/** Linear prediction in the frame nearest to a time. */
+export interface VocalTract {
+  /** Of the frame. */
+  time: number;
+  /** dB/Hz, to be drawn over the spectrum. */
+  spectrum: { axis: Axis; db: Float64Array };
+  /** Resonances with bandwidths. */
+  formants: { frequency: number; bandwidth: number }[];
+  /** Areas in m² of equally long tubes; x in m from the glottis to the lips. */
+  tract: { axis: Axis; area: Float64Array };
+}
+
+/** Frequencies and bandwidths over time. Between points they are interpolated linearly. */
+export interface FormantGrid {
+  xmin: number;
+  xmax: number;
+  /** F1, F2, ... */
+  formants: { frequency: TierPoint[]; bandwidth: TierPoint[] }[];
+}
+
+/** Hz; null where the formant was not found. */
+export interface MovedFormant {
+  before: number | null;
+  asked: number | null;
+  measured: number | null;
+}
+
+/** One place of a glide through the vowel plane; a single one is a steady vowel. */
+export interface VowelPlace {
+  /** Seconds from the start. */
+  time: number;
+  f1: number;
+  f2: number;
+}
+
+/** What Praat's VowelEditor does with a trajectory. `shift` is in semitones; `extend` goes on to another place. */
+export type VowelPathChange =
+  | "reverse"
+  | { shift: { f1: number; f2: number } }
+  | { extend: { f1: number; f2: number; seconds: number } }
+  | { duration: number };
+
+/** Where in an interval a vowel is measured: median over the middle half, or the value at the middle. */
+export type VowelPart = "middleHalf" | "middle";
+
+/** Hz; null where the analysis has no such formant. */
+export interface VowelMeasurement {
+  start: number;
+  end: number;
+  duration: number;
+  /** F1 to F4. */
+  formants: (number | null)[];
+}
+
+/** Praat's formulas. The logarithm is to base 10. */
+export type FrequencyScale = "hertz" | "bark" | "mel" | "erb" | "logarithmic";
+
+/** Size of an ellipse: a number of standard deviations, or the share of a normal distribution that it holds. */
+export type EllipseSize = { sigmas: number } | { confidence: number };
+
+/** A mark in the plane, in Hz. */
+export interface VowelMark {
+  label: string;
+  f1: number;
+  f2: number;
+}
+
+/** One vowel of `summariseVowels`. x is F2 and y is F1, in the chosen scale. */
+export interface VowelGroup {
+  label: string;
+  count: number;
+  /** In Hz: the mean in the chosen scale, converted back. */
+  f1: number;
+  f2: number;
+  mean: { x: number; y: number };
+  /** With fewer than 2 marks null. */
+  covariance: { xx: number; xy: number; yy: number } | null;
+  /** Outline, x and y alternating, closed; null if Praat would draw none. */
+  ellipse: Float64Array | null;
 }
 
 export interface TierPoint {
@@ -388,6 +599,70 @@ export interface Engine {
   simplifyPoints(points: TierPoint[], semitones: number): Promise<TierPoint[]>;
   /** 16-bit WAV; `clipped` is the number of samples that did not fit. */
   encodeWav(id: number, from: number, to: number): Promise<{ bytes: Uint8Array; clipped: number }>;
+
+  // ---- Vowels and formants, docs/VOWELS.md ----
+
+  /** How well each ceiling fits a range; `from = to` means the whole recording. With `automaticCeiling` null, the standard ones around the fixed ceiling, which is then `current`. */
+  ceilings(id: number, settings: FormantSettings, from: number, to: number, view?: string): Promise<CeilingCandidates>;
+  /** What linear prediction says about the frame nearest to `time`: for a selection, its middle. */
+  vocalTract(id: number, settings: LpcSettings, time: number, view?: string): Promise<VocalTract>;
+  /** The sound without its formants, by inverse filtering: a new recording; close it when it is no longer needed. */
+  voiceSource(id: number, settings: LpcSettings, view?: string): Promise<RecordingInfo>;
+  /** F1 to F5 of the analysis as a grid that can be edited. */
+  formantGrid(id: number, settings: FormantSettings, view?: string): Promise<FormantGrid>;
+  /**
+   * The grid with a formant (0 = F1) moved between two times: "raise F1 by 100 Hz here". The change grows and fades
+   * over 25 ms inside the stretch, because a sudden one is heard as a jump of the level.
+   */
+  shiftFormant(
+    grid: FormantGrid,
+    formant: number,
+    shift: { hertz: number } | { factor: number },
+    from: number,
+    to: number,
+  ): Promise<FormantGrid>;
+  /**
+   * A new recording: this one with its formants moved from one grid, that of `formantGrid`, to an edited one. It is
+   * computed on the recording itself, at its own rate and in all channels: before the first changed point, and after
+   * the last one when the resonances have died out, every sample stays, and so does all sound above the formants.
+   * The level may rise above 1, so `encodeWav` may clip. Praat has only a chain of steps that changes the whole sound.
+   */
+  changeFormants(id: number, before: FormantGrid, after: FormantGrid, view?: string): Promise<RecordingInfo>;
+  /**
+   * What became of F1 to F3 in a stretch, to say "asked 600, measured 596 Hz": medians in `id`, in the grid `after`, and
+   * in `changed`, the result of `changeFormants`. The analysis of `changed` is the one that `formants` draws.
+   */
+  movedFormants(
+    id: number,
+    changed: number,
+    after: FormantGrid,
+    settings: FormantSettings,
+    from: number,
+    to: number,
+    view?: string,
+  ): Promise<MovedFormant[]>;
+
+  /** One result for each interval, in order. */
+  vowels(
+    id: number,
+    settings: FormantSettings,
+    intervals: { start: number; end: number }[],
+    part: VowelPart,
+    view?: string,
+  ): Promise<VowelMeasurement[]>;
+  /** Means and ellipses for each label, in alphabetical order, as Praat's scatter plot with ellipses. */
+  summariseVowels(marks: VowelMark[], scale: FrequencyScale, size: EllipseSize): Promise<VowelGroup[]>;
+  /** Hz to a scale, for axes and marks. */
+  toScale(hertz: Float64Array, scale: FrequencyScale): Promise<Float64Array>;
+  fromScale(values: Float64Array, scale: FrequencyScale): Promise<Float64Array>;
+
+  /** To play at once: it never waits for an analysis. The last place gives the duration; a single one has `duration`. */
+  vowelSound(settings: VowelSoundSettings, path: VowelPlace[], duration: number): Promise<{ samples: Float32Array; sampleRate: number }>;
+  /** The same as a new recording, to save or analyse. */
+  vowelRecording(settings: VowelSoundSettings, path: VowelPlace[], duration: number): Promise<RecordingInfo>;
+
+  changeVowelPath(path: VowelPlace[], change: VowelPathChange): Promise<VowelPlace[]>;
+
   parseTextGrid(bytes: ArrayBuffer): Promise<TextGrid>;
   writeTextGrid(grid: TextGrid): Promise<string>;
 }

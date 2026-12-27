@@ -1,7 +1,17 @@
 //! Spectra against Praat: `parity/scripts/measure_spectrum.praat`.
 mod common;
 use common::{expected, read_wav, recordings, Check};
-use parla_core::{spectrum, Sound};
+use parla_core::{
+    spectrum::{self, Spectrum},
+    Result, Sound,
+};
+
+fn of(sound: &Sound, fast: bool) -> Result<Spectrum> {
+    match fast {
+        true => spectrum::from_sound(sound),
+        false => spectrum::exact(sound),
+    }
+}
 
 #[test]
 fn agrees_with_praat() {
@@ -19,7 +29,7 @@ fn agrees_with_praat() {
         let lines = expected("spectrum", &name);
         for part in lines.split_inclusive(|l| l.key == "end") {
             let fast = part[0].index(0) == 1;
-            let s = spectrum::from_sound(&sound, fast).unwrap();
+            let s = of(&sound, fast).unwrap();
             let place = || format!("{name}, fast {fast}");
             assert_eq!(s.axis.nx, part[0].index(1));
             axes.relative(s.axis.dx, part[0].values[2], place);
@@ -70,11 +80,11 @@ fn agrees_with_praat() {
 
 #[test]
 fn degenerate_sounds() {
-    assert!(spectrum::from_sound(&Sound::new(8000.0, vec![vec![]]), true).is_err());
+    assert!(spectrum::from_sound(&Sound::new(8000.0, vec![vec![]])).is_err());
     for n in 1..6 {
         let x: Vec<f64> = (0..n).map(|i| 0.3 + i as f64).collect();
         for fast in [false, true] {
-            let s = spectrum::from_sound(&Sound::new(8000.0, vec![x.clone()]), fast).unwrap();
+            let s = of(&Sound::new(8000.0, vec![x.clone()]), fast).unwrap();
             let back = s.to_sound();
             for (a, b) in x.iter().zip(&back.channels[0]) {
                 assert!((a - b).abs() < 1e-12);
@@ -94,7 +104,7 @@ fn energy_equals_that_of_the_samples() {
         let sound = read_wav(&name).to_mono();
         let energy = sound.channels[0].iter().map(|x| x * x).sum::<f64>() * sound.axis.dx;
         for fast in [false, true] {
-            let s = spectrum::from_sound(&sound, fast).unwrap();
+            let s = of(&sound, fast).unwrap();
             assert!((s.band_energy(0.0, 0.0) - energy).abs() <= 1e-13 * energy);
         }
     }

@@ -1,4 +1,4 @@
-# Included by measure_candidates.praat and measure_arbitrary_candidates.praat.
+# Included by measure_candidates.praat.
 procedure everyAnalysis
     for method from 0 to 3
         if method = 0 or method = 2

@@ -1,0 +1,2835 @@
+result source five	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled five	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording five	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant five	0.05	0.1	11	0
+frame	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	4	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	5	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	8	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	10	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant five	0.0125	0.3	41	0
+frame	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	12	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	15	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	18	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	21	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	24	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	27	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	30	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	33	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	36	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	39	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+result source five moved	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled five moved	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording five moved	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant five moved	0.05	0.1	11	0
+frame	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	4	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	5	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	8	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	10	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant five moved	0.0125	0.3	41	0
+frame	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	12	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	15	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	18	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	21	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	24	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	27	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	30	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	33	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	36	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	39	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+result source five edited	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled five edited	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording five edited	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant five edited	0.05	0.1	11	0
+frame	0	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	1	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	2	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	4	--undefined--	--undefined--	1200.0000000000002	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	5	--undefined--	--undefined--	1800	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	7	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	8	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	10	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant five edited	0.0125	0.3	41	0
+frame	0	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	12	--undefined--	--undefined--	900	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	15	--undefined--	--undefined--	1050	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	18	--undefined--	--undefined--	1500	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	21	--undefined--	--undefined--	1950	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	24	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	27	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	30	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	33	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	36	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	39	--undefined--	--undefined--	2100	90	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+result source three	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled three	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording three	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant three	0.05	0.1	11	0
+frame	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	4	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	5	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	8	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	10	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant three	0.0125	0.3	41	0
+frame	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	12	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	15	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	18	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	21	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	24	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	27	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	30	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	33	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	36	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	39	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+result source three moved	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled three moved	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording three moved	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant three moved	0.05	0.1	11	0
+frame	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	1	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	2	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	4	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	5	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	8	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	10	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+formant three moved	0.0125	0.3	41	0
+frame	0	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	12	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	15	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	18	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	21	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	24	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	27	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	30	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	33	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	36	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	39	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+result source three edited	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled three edited	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording three edited	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant three edited	0.05	0.1	11	0
+frame	0	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	1	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	2	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	4	--undefined--	--undefined--	1200.0000000000002	90	--undefined--	--undefined--
+frame	5	--undefined--	--undefined--	1800	90	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	7	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	8	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	10	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+formant three edited	0.0125	0.3	41	0
+frame	0	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	3	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	6	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	9	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	12	--undefined--	--undefined--	900	90	--undefined--	--undefined--
+frame	15	--undefined--	--undefined--	1050	90	--undefined--	--undefined--
+frame	18	--undefined--	--undefined--	1500	90	--undefined--	--undefined--
+frame	21	--undefined--	--undefined--	1950	90	--undefined--	--undefined--
+frame	24	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	27	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	30	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	33	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	36	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+frame	39	--undefined--	--undefined--	2100	90	--undefined--	--undefined--
+result source schwa	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled schwa	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording schwa	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant schwa	0.05	0.1	11	0
+frame	0	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	1	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	2	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	3	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	4	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	5	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	6	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	7	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	8	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	9	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	10	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+formant schwa	0.0125	0.3	41	0
+frame	0	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	3	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	6	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	9	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	12	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	15	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	18	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	21	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	24	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	27	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	30	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	33	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	36	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+frame	39	550	60	1650	110	2750	160	3850	210	4950	260	6050	310	7150	360	8250	410	9350	460	10450	510
+result source narrow	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled narrow	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording narrow	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant narrow	0.05	0.1	11	0
+frame	0	400	30	1300	50	2200	70	3100	90
+frame	1	400	30	1300	50	2200	70	3100	90
+frame	2	400	30	1300	50	2200	70	3100	90
+frame	3	400	30	1300	50	2200	70	3100	90
+frame	4	400	30	1300	50	2200	70	3100	90
+frame	5	400	30	1300	50	2200	70	3100	90
+frame	6	400	30	1300	50	2200	70	3100	90
+frame	7	400	30	1300	50	2200	70	3100	90
+frame	8	400	30	1300	50	2200	70	3100	90
+frame	9	400	30	1300	50	2200	70	3100	90
+frame	10	400	30	1300	50	2200	70	3100	90
+formant narrow	0.0125	0.3	41	0
+frame	0	400	30	1300	50	2200	70	3100	90
+frame	3	400	30	1300	50	2200	70	3100	90
+frame	6	400	30	1300	50	2200	70	3100	90
+frame	9	400	30	1300	50	2200	70	3100	90
+frame	12	400	30	1300	50	2200	70	3100	90
+frame	15	400	30	1300	50	2200	70	3100	90
+frame	18	400	30	1300	50	2200	70	3100	90
+frame	21	400	30	1300	50	2200	70	3100	90
+frame	24	400	30	1300	50	2200	70	3100	90
+frame	27	400	30	1300	50	2200	70	3100	90
+frame	30	400	30	1300	50	2200	70	3100	90
+frame	33	400	30	1300	50	2200	70	3100	90
+frame	36	400	30	1300	50	2200	70	3100	90
+frame	39	400	30	1300	50	2200	70	3100	90
+result source edge	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result unscaled edge	1	22051	0.5	0	0
+block	0	0	1103	0	0
+block	0	1103	2206	0	0
+block	0	2206	3309	0	0
+block	0	3309	4412	0	0
+block	0	4412	5515	0	0
+block	0	5515	6618	0	0
+block	0	6618	7721	0	0
+block	0	7721	8824	0	0
+block	0	8824	9927	0	0
+block	0	9927	11030	0	0
+block	0	11030	12133	0	0
+block	0	12133	13236	0	0
+block	0	13236	14339	0	0
+block	0	14339	15442	0	0
+block	0	15442	16545	0	0
+block	0	16545	17648	0	0
+block	0	17648	18751	0	0
+block	0	18751	19854	0	0
+block	0	19854	20957	0	0
+block	0	20957	22051	0	0
+sample	0	122	0
+sample	0	489	0
+sample	0	856	0
+sample	0	1223	0
+sample	0	1590	0
+sample	0	1957	0
+sample	0	2324	0
+sample	0	2691	0
+sample	0	3058	0
+sample	0	3425	0
+sample	0	3792	0
+sample	0	4159	0
+sample	0	4526	0
+sample	0	4893	0
+sample	0	5260	0
+sample	0	5627	0
+sample	0	5994	0
+sample	0	6361	0
+sample	0	6728	0
+sample	0	7095	0
+sample	0	7462	0
+sample	0	7829	0
+sample	0	8196	0
+sample	0	8563	0
+sample	0	8930	0
+sample	0	9297	0
+sample	0	9664	0
+sample	0	10031	0
+sample	0	10398	0
+sample	0	10765	0
+sample	0	11132	0
+sample	0	11499	0
+sample	0	11866	0
+sample	0	12233	0
+sample	0	12600	0
+sample	0	12967	0
+sample	0	13334	0
+sample	0	13701	0
+sample	0	14068	0
+sample	0	14435	0
+sample	0	14802	0
+sample	0	15169	0
+sample	0	15536	0
+sample	0	15903	0
+sample	0	16270	0
+sample	0	16637	0
+sample	0	17004	0
+sample	0	17371	0
+sample	0	17738	0
+sample	0	18105	0
+sample	0	18472	0
+sample	0	18839	0
+sample	0	19206	0
+sample	0	19573	0
+sample	0	19940	0
+sample	0	20307	0
+sample	0	20674	0
+sample	0	21041	0
+sample	0	21408	0
+sample	0	21775	0
+result recording edge	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+formant edge	0.05	0.1	11	0
+frame	0	8000	200	9000	300
+frame	1	8000	200	9000	300
+frame	2	8000	200	9000	300
+frame	3	8000	200	9000	300
+frame	4	8000	200	9000	300
+frame	5	8000	200	9000	300
+frame	6	8000	200	9000	300
+frame	7	8000	200	9000	300
+frame	8	8000	200	9000	300
+frame	9	8000	200	9000	300
+frame	10	8000	200	9000	300
+formant edge	0.0125	0.3	41	0
+frame	0	8000	200	9000	300
+frame	3	8000	200	9000	300
+frame	6	8000	200	9000	300
+frame	9	8000	200	9000	300
+frame	12	8000	200	9000	300
+frame	15	8000	200	9000	300
+frame	18	8000	200	9000	300
+frame	21	8000	200	9000	300
+frame	24	8000	200	9000	300
+frame	27	8000	200	9000	300
+frame	30	8000	200	9000	300
+frame	33	8000	200	9000	300
+frame	36	8000	200	9000	300
+frame	39	8000	200	9000	300
+result one formant 1000 100	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+result one formant 500 50	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+result one formant 3000 400	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+result one formant 0 30	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0
+result one formant 1500 80	1	8000	0.5	3.125e-05	0
+block	0	0	400	0	0
+block	0	400	800	0	0
+block	0	800	1200	0	0
+block	0	1200	1600	0	0
+block	0	1600	2000	0	0
+block	0	2000	2400	0	0
+block	0	2400	2800	0	0
+block	0	2800	3200	0	0
+block	0	3200	3600	0	0
+block	0	3600	4000	0	0
+block	0	4000	4400	0	0
+block	0	4400	4800	0	0
+block	0	4800	5200	0	0
+block	0	5200	5600	0	0
+block	0	5600	6000	0	0
+block	0	6000	6400	0	0
+block	0	6400	6800	0	0
+block	0	6800	7200	0	0
+block	0	7200	7600	0	0
+block	0	7600	8000	0	0
+sample	0	44	0
+sample	0	177	0
+sample	0	310	0
+sample	0	443	0
+sample	0	576	0
+sample	0	709	0
+sample	0	842	0
+sample	0	975	0
+sample	0	1108	0
+sample	0	1241	0
+sample	0	1374	0
+sample	0	1507	0
+sample	0	1640	0
+sample	0	1773	0
+sample	0	1906	0
+sample	0	2039	0
+sample	0	2172	0
+sample	0	2305	0
+sample	0	2438	0
+sample	0	2571	0
+sample	0	2704	0
+sample	0	2837	0
+sample	0	2970	0
+sample	0	3103	0
+sample	0	3236	0
+sample	0	3369	0
+sample	0	3502	0
+sample	0	3635	0
+sample	0	3768	0
+sample	0	3901	0
+sample	0	4034	0
+sample	0	4167	0
+sample	0	4300	0
+sample	0	4433	0
+sample	0	4566	0
+sample	0	4699	0
+sample	0	4832	0
+sample	0	4965	0
+sample	0	5098	0
+sample	0	5231	0
+sample	0	5364	0
+sample	0	5497	0
+sample	0	5630	0
+sample	0	5763	0
+sample	0	5896	0
+sample	0	6029	0
+sample	0	6162	0
+sample	0	6295	0
+sample	0	6428	0
+sample	0	6561	0
+sample	0	6694	0
+sample	0	6827	0
+sample	0	6960	0
+sample	0	7093	0
+sample	0	7226	0
+sample	0	7359	0
+sample	0	7492	0
+sample	0	7625	0
+sample	0	7758	0
+sample	0	7891	0

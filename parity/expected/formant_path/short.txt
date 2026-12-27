@@ -1,0 +1,453 @@
+setting	1	0.005	5	5500	0.025	50	0.05	4
+ceilings	4503.0191419289	4733.893870337818	4976.605799197778	5231.761834753927	5500	5781.991030068132	6078.440049416063	6390.0883350055565	6717.715169880934
+fit	3	3	3
+stresses	0	0	1.25	6717.715169880934
+stress	57.80626698813517	307.5386050642311	419.70942007916807	61.57941321563423	26.989873600739017	24.067025156909903	56.0363596533333	24.663057909369687	11.732873062579277
+each	0.031835877640	0.026303625041	337.641118239366	0.020547409918	57.806266988135
+each	0.058772311630	0.043675183091	1824.969201535533	0.036204014004	307.538605064231
+each	0.105174109467	0.069056506978	2491.403429683694	0.061787124854	419.709420079168
+each	0.020219290255	0.001359645586	366.794690234611	0.009601218657	61.579413215634
+each	0.033497391169	0.002322894480	160.295442326444	0.015953146628	26.989873600739
+each	0.024356307688	0.007834948613	143.290604798620	0.012315360207	24.067025156910
+each	0.362062960403	0.055560919135	326.542505964688	0.175373712127	56.036359653333
+each	0.007808391405	0.023920848876	146.904082632437	0.013076614827	24.663057909370
+each	0.271941209711	0.168746302522	62.826460519735	0.157659809510	11.732873062579
+fit	4	3	2	1
+stresses	0	0	1.5	6717.715169880934
+stress	66.63469983155456	1459.5141142425716	1109.8503691439405	554.8483940731442	42.44051716002111	68.15587818329311	117.99286574436454	153.08481558910634	30.020976943021836
+each	--undefined--	0.058010943242	294.542048707070	18.900916626985	1.076242328173	64.873487634265	66.634699831555
+each	--undefined--	0.093647083191	1994.377461041257	453.491742290886	1.759861421346	435.086360624218	1459.514114242572
+each	--undefined--	0.153046571751	1758.189084989794	454.346680868561	2.843140199591	385.457603893915	1109.850369143940
+each	--undefined--	0.003311793505	4254.865747693865	201.980298854080	0.059830053295	976.559352933874	554.848394073144
+each	--undefined--	0.006004595566	262.500959698745	17.794120863103	0.108642478816	65.386926387470	42.440517160021
+each	--undefined--	0.021562810513	418.134830886261	17.780271650742	0.395006264875	119.109276837302	68.155878183293
+each	--undefined--	0.160523794065	285.789446956372	45.332793294948	2.861413979669	91.882493959918	117.992865744365
+each	--undefined--	0.072304336469	160.037935515193	51.231679390813	1.284099036866	59.055010113113	153.084815589106
+each	--undefined--	0.584460978730	47.620506149196	7.257247494535	10.292400574156	24.924531777423	30.020976943022
+fit	2
+stresses	0	0	1	4503.0191419289
+stress	0.0022161366893301117	0.007235084047303623	0.006977819884701015	0.0038688939620380703	0.011446280089024478	0.019654357218127756	0.02574064896065351	0.014528871138629707	0.012322394272336107
+each	0.002216136689
+each	0.007235084047
+each	0.006977819885
+each	0.003868893962
+each	0.011446280089
+each	0.019654357218
+each	0.025740648961
+each	0.014528871139
+each	0.012322394272
+fit	3	3	3
+stresses	0.0217	0.0504	1.25	6717.715169880934
+stress	6.596948522246905	34.8874130743289	47.94806673107417	7.057902751310897	3.082939223555883	2.762876502560924	6.413880517451893	2.8245767183201016	1.3427155332327947
+each	0.003646105385	0.003012534020	38.532171018791	0.002353267326	6.596948522247
+each	0.006745274789	0.005012746406	207.025874116877	0.004155181175	34.887413074329
+each	0.012089383528	0.007938298663	284.620652773703	0.007102409740	47.948066731074
+each	0.002320360614	0.000156037231	42.040041402221	0.001101848335	7.057902751311
+each	0.003838850522	0.000266217204	18.309863619426	0.001828285760	3.082939223556
+each	0.002779405952	0.000894022870	16.449680227565	0.001405318464	2.762876502561
+each	0.041470009963	0.006364019173	37.375804123912	0.020087231640	6.413880517452
+each	0.000896179333	0.002745635762	16.824405487404	0.001500873157	2.824576718320
+each	0.031124228542	0.019313688989	7.189888767895	0.018044632267	1.342715533233
+fit	4	3	2	1
+stresses	0.0217	0.0504	1.5	6717.715169880934
+stress	19.314865772092496	427.6039684421278	326.82886492781483	161.62037354708366	11.47208901836803	15.933810605356491	24.653269531686345	27.888986590748274	3.995951096459344
+each	--undefined--	0.004307343957	84.460577335878	18.900916626985	0.016356473226	18.285455984662	19.314865772092
+each	--undefined--	0.006971134388	574.702415320071	453.491742290886	0.026812406551	124.078694188031	427.603968442128
+each	--undefined--	0.011414345094	505.271741881563	454.346680868561	0.043476286823	109.137814210664	326.828864927815
+each	--undefined--	0.000246505306	1221.652186043845	201.980298854080	0.000912345079	263.939505107527	161.620373547084
+each	--undefined--	0.000446202218	75.561794459126	17.794120863103	0.001653597252	16.355484733948	11.472089018368
+each	--undefined--	0.001593970713	120.160532673408	17.780271650742	0.005977337637	26.099437212490	15.933810605356
+each	--undefined--	0.011920483894	82.225291936050	45.332793294948	0.043481977616	17.929255077996	24.653269531686
+each	--undefined--	0.005382746754	46.017737150130	51.231679390813	0.019615919818	10.084947840456	27.888986590748
+each	--undefined--	0.043362337231	13.691100732124	7.257247494535	0.156689886892	3.086318091035	3.995951096459
+fit	2
+stresses	0.0217	0.0504	1	4503.0191419289
+stress	0.0009654951124823317	0.0031580488379086575	0.0030439035427235225	0.0016830846359627534	0.004982489729359873	0.008565764853135014	0.011200632644924177	0.006329302075273384	0.005367047593127814
+each	0.000965495112
+each	0.003158048838
+each	0.003043903543
+each	0.001683084636
+each	0.004982489729
+each	0.008565764853
+each	0.011200632645
+each	0.006329302075
+each	0.005367047593
+fit	3	3	3
+stresses	0.0329	0.0829	1.25	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.0329	0.0829	1.5	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	24.511255676909	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	721.274473536057	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	251.759246970539	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	396.432544425647	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	31.233955506868	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	12.992488556999	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	50.712805990230	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	49.228531338942	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	16.896821934991	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.0329	0.0829	1	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.042	0.054000000000000006	1.25	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.042	0.054000000000000006	1.5	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.042	0.054000000000000006	1	4503.0191419289
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+path1	0.039999999999999994	5	0.07	3
+frame	0.00000003229094318	181.77897938632	4.63664163310	225.61551308680	4.25364035318	2933.90016869789	556.42309909950	4109.63431431860	550.25196012250
+frame	0.00000003195481115	181.77311907397	4.59292961057	225.61326055293	4.21240172260	2927.49581704907	571.39498194046	4105.48665189379	575.22443088663
+frame	0.00000003184412853	181.77166774695	4.57767283586	225.61312500067	4.19808974907	2929.39171749096	569.70011875763	4105.87979280965	579.46530792306
+frame	0.00000003438845112	181.56511390022	2.61452379292	225.50058718870	2.37343811122	2516.22945411613	978.40280333763	3479.09399978994	762.01998951926	4616.24939360816	823.72790682269
+path2	0.039999999999999994	1	0.07	3
+path3	0.07	9
+set	0.028000000000000004	5	0.042	4733.893870337818	0.07	3
+set	0.007000000000000001	5	0.03150000000000001	4503.0191419289	0.035	4733.893870337818	0.049	5231.761834753927	0.07	3
+best	1	0.027500000000	4	181.530847033	2.453135167	225.532664638	2.224719654	2415.799838513	927.799241746	3382.702929865	562.771521792	4503.0
+best	2	0.032500000000	4	181.532511255	2.463212387	225.534011018	2.233983764	2410.267072560	900.524311961	3386.125710559	545.220278229	4503.0
+best	3	0.037500000000	4	181.536735838	2.486058852	225.537538335	2.254944269	2414.594515533	881.015060900	3385.833165168	525.077897610	4503.0
+setting	2	0.01	5.5	4800	0.02	70	0.1	2
+ceilings	3929.9076147743126	4343.219606572606	4800	5304.820406763109	5862.733239168815
+fit	3	3	3
+stresses	0	0	1.25	4800
+stress	1.0463907559801597	0.7842370838097391	0.2479522309508225	54.094308114812485	9.708156793818546
+each	0.010553393900	0.008658197698	5.797183716124	0.006789982109	1.046390755980
+each	0.031245751137	0.026583755426	3.471800453046	0.020450789946	0.784237083810
+each	0.002590524204	0.001130779708	1.245910425212	0.001356920567	0.247952230951
+each	0.020314473422	0.014327013976	312.979838410973	0.012236788630	54.094308114812
+each	0.003526631419	0.002194855487	57.375438119784	0.002027742379	9.708156793819
+fit	4	3	2	1
+stresses	0	0	1.5	4343.219606572606
+stress	48.24775561261707	8.895349116297176	69.59795094392632	283.78559522566655	120.2177568667857
+each	--undefined--	0.015270293273	115.365483383258	195.244429204359	0.085765712403	25.723255606242	48.247755612617
+each	--undefined--	0.054147473511	31.758988245959	12.198451139653	0.295017400992	7.640668920150	8.895349116297
+each	--undefined--	0.002235646497	279.362945082155	78.879900881411	0.012555036504	61.105647281278	69.597950943926
+each	--undefined--	0.024342275351	995.811179704811	93.396343743989	0.135942179499	215.366751085954	283.785595225667
+each	--undefined--	0.003781910522	1163.836801241150	4.128827806310	0.021425313536	251.309161929005	120.217756866786
+fit	2
+stresses	0	0	1	5862.733239168815
+stress	0.019113123083121304	0.024150016556336754	0.045488319225063294	0.0065904823716427365	0.005774498118907096
+each	0.019113123083
+each	0.024150016556
+each	0.045488319225
+each	0.006590482372
+each	0.005774498119
+fit	3	3	3
+stresses	0.0217	0.0504	1.25	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.0217	0.0504	1.5	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	36.493463617541	292.739884971112	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	14.153780018538	15.363551136747	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	101.130262663488	96.440680342474	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	727.571359080733	126.659667055308	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	491.817734952153	3.821974932198	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.0217	0.0504	1	5862.733239168815
+stress	0.0064021121487677765	0.014319720419997644	0.01886529368654201	0.005699547327781419	0.0018465779629556489
+each	0.006402112149
+each	0.014319720420
+each	0.018865293687
+each	0.005699547328
+each	0.001846577963
+fit	3	3	3
+stresses	0.0329	0.0829	1.25	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.0329	0.0829	1.5	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	456.497186983275	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	27.384937517827	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	162.842348513679	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	222.192869648544	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	7.101272718273	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.0329	0.0829	1	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.042	0.054000000000000006	1.25	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.042	0.054000000000000006	1.5	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.042	0.054000000000000006	1	3929.9076147743126
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+path1	0.07	4
+frame	0.00000003322743309	177.97992336683	3.47817735647	232.92654166798	3.07898304392	2024.74495321336	2055.24831300251	3112.76058498795	656.17601386197	4168.17250748525	455.12886558650
+frame	0.00000003287510753	177.98755500407	3.47678374653	232.93002599263	3.07959930042	2056.65126859017	1963.78601823779	3127.90386976031	699.98693162761	4178.50966349558	485.48491110316
+frame	0.00000003257455218	177.99230216915	3.50692738053	232.93375225051	3.10660484551	2079.56345511149	2006.17107551859	3128.78455701231	721.78990959462	4182.84033570838	505.19732814625
+frame	0.00000003169048730	178.01344863749	3.61686551191	232.95174022638	3.20505226528	2151.20910624598	2320.66515643348	3109.33227747444	759.65134567590	4187.39770981047	552.34458947007
+path2	0.045000000000000005	2	0.07	5
+frame	0.00000002760238592	183.96993660810	7.16902050635	238.24657991349	6.47594669905	2195.15485357098	218.54246816761	3222.31292493365	208.51715727274
+frame	0.00000002659884268	183.99284418994	7.10341458748	238.26749242057	6.42075469461	2192.93379596202	217.61121599117	3218.62102930249	210.36709764393
+frame	0.00000002651065671	183.99947431473	7.09204851272	238.27342870394	6.41046950299	2192.52967276722	217.33774500744	3217.87481807047	210.63905723724
+frame	0.00000002713686720	178.05865504515	3.70782632076	232.94683074928	3.28709927562	2700.07036920111	1455.70517701147	3378.23238342055	1006.71872146005	4409.40663467598	439.85077230584
+path3	0.07	3
+costs1	-0.9999016927570954	-2.9946380470596186	-4.992060170739114	-6.980545846156593
+costs1	-0.9998889487782768	-2.9991963740750767	-4.998969729820524	-6.998167677100865
+costs1	-0.9999183311560772	-2.993130847973157	-4.992977436087845	-6.98616298365672
+costs1	-0.9999054708985821	-2.9564351384460306	-4.928601201646167	-6.8313810125415815
+costs1	-0.9998872995545681	-2.9778096512089207	-4.974689372416201	-6.950262742140598
+costs2	-0.49999989528306205	-1.3995435183958032	-2.3168901283408543	-3.386792011625702
+costs2	-0.4999998716913762	-1.4714374024168368	-2.4431198299474253	-3.4427731925946965
+costs2	-0.4999999231241849	-1.2564898900244104	-2.1303130113931674	-3.3383528576334323
+costs2	-0.4999999019048444	-0.8581187159149172	-1.7248266795479927	-3.325242369762451
+costs2	-0.4999998684994636	-0.8767821379354979	-1.5487052385253124	-3.1299265312422415
+quality	31.75656531559931	31.30147828022607	31.576481339509257	32.560479798586655
+quality	21.987311143982936	22.097076196482366	22.119685107861116	22.01348109999233
+quality	20.292310030792375	20.064899580390612	20.062436716695387	20.303551190344283
+quality	33.13747069543726	33.08636018308341	32.77649913375464	31.730087842790763
+quality	31.0175057694691	30.69570482188436	30.655386080367737	31.024969644732746
+around	--undefined--	16.585571214642325	16.626072446201466	--undefined--
+around	--undefined--	4.711008325313405	4.710574179063141	--undefined--
+around	--undefined--	39.91557746399334	39.9152581570767	--undefined--
+around	--undefined--	140.2476524492741	142.6903730865594	--undefined--
+around	--undefined--	165.64603700355048	165.64308161235576	--undefined--
+set	0.028000000000000004	4	0.042	4343.219606572606	0.07	4
+set	0.007000000000000001	4	0.03150000000000001	3929.9076147743126	0.035	4343.219606572606	0.049	5304.820406763109	0.07	4
+best	2	0.030000000000	4	185.019735269	4.132740603	239.163527343	3.722891767	2110.007609282	229.320703002	3101.134798300	443.386619073	3929.9
+setting	3	0.01	5	5000	0.025	50	0.07	3
+ceilings	4052.9212298509356	4346.791176994029	4661.9690995297415	5000	5362.540906271082	5751.3689942861365	6168.390299783716
+fit	3	3	3
+stresses	0	0	1.25	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0	0	1.5	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	56.753426197847	41.009550729580	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	15.601775955166	28.534253244351	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	788.164436972616	91.559192924754	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	4415.921872781825	783.035235454319	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	54829.233137614254	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	264.933054569972	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	1540.796241738289	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0	0	1	6168.390299783716
+stress	3.6930928621850962	2.6117555774694274	1.6893488509408547	1.436333551338567	3.3549177836056496	0.5718134333871131	0.0029213237838539366
+each	3.693092862185
+each	2.611755577469
+each	1.689348850941
+each	1.436333551339
+each	3.354917783606
+each	0.571813433387
+each	0.002921323784
+fit	3	3	3
+stresses	0.0217	0.0504	1.25	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.0217	0.0504	1.5	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	17.735977032205	41.009550729580	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	4.880332944437	28.534253244351	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	244.592091713003	91.559192924754	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	1376.877331690660	783.035235454319	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	16901.266124761001	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	83.071154346817	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	478.432963173865	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.0217	0.0504	1	6168.390299783716
+stress	1.7127720006010452	1.1869852223334274	0.7864407224176645	0.6447118301401216	1.6177042951719776	0.26596522244293114	0.00133070762083517
+each	1.712772000601
+each	1.186985222333
+each	0.786440722418
+each	0.644711830140
+each	1.617704295172
+each	0.265965222443
+each	0.001330707621
+fit	3	3	3
+stresses	0.0329	0.0829	1.25	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.0329	0.0829	1.5	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	8.483189666591	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	39.654257803549	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	173.806675353819	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	1187.396865567087	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.0329	0.0829	1	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+fit	3	3	3
+stresses	0.042	0.054000000000000006	1.25	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	4	3	2	1
+stresses	0.042	0.054000000000000006	1.5	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+fit	2
+stresses	0.042	0.054000000000000006	1	4052.9212298509356
+stress	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+each	--undefined--
+path1	0.04000000000000001	1	0.07	4
+frame	0.00000003353327145	180.21554246144	3.91154213793	223.93019867162	5.78538150946	2123.30550348929	160.41186615833	3105.52096023021	208.45893949761
+frame	0.00000002872162511	183.99416329904	4.43838292984	224.91638449238	6.38362106554	2119.54524224379	160.93580078559	3093.12384984553	179.83128235114
+frame	0.00000003483684905	190.50101692893	196.70167479615	205.36581781415	12.03761470819	2712.16717709424	547.14533458253	3614.54415084504	551.06178311346	4838.72420068598	615.21313062009
+path2	0.04000000000000001	1	0.07	4
+frame	0.00000003353327145	180.21554246144	3.91154213793	223.93019867162	5.78538150946	2123.30550348929	160.41186615833	3105.52096023021	208.45893949761
+frame	0.00000002872162511	183.99416329904	4.43838292984	224.91638449238	6.38362106554	2119.54524224379	160.93580078559	3093.12384984553	179.83128235114
+frame	0.00000003483684905	190.50101692893	196.70167479615	205.36581781415	12.03761470819	2712.16717709424	547.14533458253	3614.54415084504	551.06178311346	4838.72420068598	615.21313062009
+path3	0.04000000000000001	6	0.07	5
+costs1	-0.9999190442440047	-2.9983609143892154	-4.998013186395838
+costs1	-0.7094998290521325	-2.3798978076166954	-4.469661658526708
+costs1	-0.4093762390541454	-1.5071718776938088	-3.450106599134343
+costs1	-0.3766228542478722	-1.0946821707638037	-3.1348182956079427
+costs1	-0.8909542680239767	-1.5697287345427662	-4.448504516995
+costs1	-0.999911840289423	-2.9937459967575517	-4.989909781471186
+costs1	-0.9999044093143096	-2.988209520715124	-4.975167458306098
+costs2	-0.4999999242397452	-1.4994692186422536	-2.4993080374461827
+costs2	-0.30965037101529924	-1.1428002503835981	-2.200489732707952
+costs2	-0.15227380446788025	-0.7243255322696298	-1.6987715331631499
+costs2	-0.1980365147058937	-0.6334601799835026	-1.6935394608440768
+costs2	-0.44551321977651126	-0.8684402565297212	-2.256928543592939
+costs2	-0.499999912672572	-1.4951406296221126	-2.4921423327676298
+costs2	-0.4999999000617501	-1.4907210408686753	-2.4803637716766254
+quality	28.228269076899156	26.76471299645972	27.404660699315095
+quality	14.191107776315832	15.35547067995736	16.269554009352007
+quality	8.188146407402948	8.473331077088902	7.982051273733496
+quality	7.533046473115396	6.664417171831868	7.386248791341553
+quality	17.82053150206094	11.749570874974998	17.07855012644591
+quality	28.57746484892295	24.622102123417214	22.845062218238017
+quality	29.44840040547343	33.44508246583985	28.8427858877007
+around	--undefined--	--undefined--	--undefined--
+around	--undefined--	--undefined--	--undefined--
+around	--undefined--	--undefined--	--undefined--
+around	--undefined--	--undefined--	--undefined--
+around	--undefined--	--undefined--	--undefined--
+around	--undefined--	--undefined--	--undefined--
+around	--undefined--	--undefined--	--undefined--
+set	0.028000000000000004	1	0.042	4346.791176994029	0.07	4
+set	0.007000000000000001	1	0.03150000000000001	4052.9212298509356	0.035	4346.791176994029	0.049	5000	0.07	4
+best	1	0.025000000000	4	180.215542461	3.911542138	223.930198672	5.785381509	2123.305503489	160.411866158	3105.520960230	208.458939498	4052.9
+best	2	0.035000000000	4	183.994163299	4.438382930	224.916384492	6.383621066	2119.545242244	160.935800786	3093.123849846	179.831282351	4052.9

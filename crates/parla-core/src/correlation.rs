@@ -3,6 +3,7 @@
 //! The bins are never put in order, which saves sorting them twice, and the transform of the correlation is formed
 //! directly from transforms of half the length. This takes less than half the time of a general transform.
 //! Being plain arithmetic, it gives the same results in every build and in the browser.
+use crate::elementary::sin_cos;
 use crate::fft::C64;
 use crate::pair::Pair;
 use std::ops::{Add, AddAssign, Mul, Range, Sub};
@@ -118,7 +119,10 @@ impl Correlation {
     pub fn new(n: usize) -> Self {
         assert!(n.is_power_of_two() && n >= 8);
         let half = n / 2;
-        let turn = |k: usize, of: usize| C64::cis(-std::f64::consts::TAU * k as f64 / of as f64);
+        let turn = |k: usize, of: usize| {
+            let (sin, cos) = sin_cos(-std::f64::consts::TAU * k as f64 / of as f64);
+            C64::new(cos, sin)
+        };
         let two_turns = |k: [usize; 2], of: usize| Two::new(turn(k[0], of), turn(k[1], of));
         let lengths = std::iter::successors(Some(half), |len| Some(len / 4));
         let passes = lengths

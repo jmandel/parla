@@ -1,5 +1,5 @@
 // What the user can change, undo and get back after a reload.
-import type { AnnotationTier, DefaultSettings, PitchMethod, PitchSettings, Settings, TierPoint } from "../engine/types";
+import type { AnnotationTier, AutomaticCeiling, CeilingChoice, DefaultSettings, FormantSettings, LpcSettings, PitchMethod, PitchSettings, Settings, TierPoint } from "../engine/types";
 
 export interface Doc {
   settings: Settings;
@@ -10,11 +10,21 @@ export interface Doc {
   tiers: AnnotationTier[];
   /** Width of the bands of the long-term average spectrum, in Hz. */
   ltasBandwidth: number;
+  /** Linear prediction for the spectrum, the vocal tract and the voice source. */
+  lpc: LpcSettings;
   /** The pitch analysis for editing; Praat's Manipulation uses raw autocorrelation from 75 to 600 Hz. */
   manipulation: PitchSettings;
   /** null until pitch is first edited. */
   pitchPoints: TierPoint[] | null;
   durationPoints: TierPoint[];
+  formantEdit: FormantEdit | null;
+}
+
+/** The points belong to one analysis, so its settings are kept with them. */
+export interface FormantEdit {
+  settings: FormantSettings;
+  /** F1, F2, ...; null for those that are as analysed. */
+  lines: (TierPoint[] | null)[];
 }
 
 export const DYNAMIC_RANGE = 70;
@@ -29,11 +39,16 @@ export function newDoc(defaults: DefaultSettings): Doc {
     dynamicRange: DYNAMIC_RANGE,
     tiers: [],
     ltasBandwidth: defaults.ltasBandwidth,
+    lpc: defaults.lpc,
     manipulation: defaults.pitch.rawAc,
     pitchPoints: null,
     durationPoints: [],
+    formantEdit: null,
   };
 }
+
+/** The analysis whose formants are edited. */
+export const editedFormants = (d: Doc): FormantSettings => d.formantEdit?.settings ?? d.settings.formant;
 
 /** Saved work, with standard values for settings that did not exist yet when it was saved. */
 export function complete(saved: Doc, fresh: Doc): Doc {
@@ -53,16 +68,46 @@ export const SPEAKERS: { id: Speaker; label: string; ceiling: number }[] = [
   { id: "child", label: "Child", ceiling: 8000 },
 ];
 
+/** A fixed ceiling, or the middle one of an automatic choice. Those that were chosen by hand were relative to the old one. */
+export const withCeiling = (doc: Doc, ceiling: number): Doc => ({
+  ...withSetting(withoutCeilingChoices(doc), "formant", { ceiling }),
+  lpc: { ...doc.lpc, maxFrequency: ceiling },
+});
+
 export const withSpeaker = (doc: Doc, speaker: Speaker): Doc => ({
-  ...withSetting(doc, "formant", { ceiling: ceilingOf(speaker) }),
+  ...withSetting(withCeiling(doc, ceilingOf(speaker)), "formant", { automaticCeiling: null }),
   speakerChosen: true,
 });
+
+/** The ceiling is chosen for each moment, around the one that is set; what was chosen by hand stays. */
+export const withAutomaticCeiling = (doc: Doc, standard: AutomaticCeiling): Doc => ({
+  ...withSetting(doc, "formant", { automaticCeiling: { ...standard, choices: doc.settings.formant.automaticCeiling?.choices ?? [] } }),
+  speakerChosen: true,
+});
+
+/** Another ceiling for one stretch only. */
+export const withCeilingChoice = (doc: Doc, choice: CeilingChoice, standard: AutomaticCeiling): Doc => {
+  const automatic = doc.settings.formant.automaticCeiling ?? { ...standard, finder: null };
+  // Those inside the new stretch no longer count.
+  const kept = automatic.choices.filter((c) => c.from < choice.from || c.to > choice.to);
+  return withSetting(doc, "formant", { automaticCeiling: { ...automatic, choices: [...kept, choice] } });
+};
+
+export const withoutCeilingChoices = (doc: Doc): Doc => {
+  const { automaticCeiling } = doc.settings.formant;
+  return automaticCeiling ? withSetting(doc, "formant", { automaticCeiling: automaticCeiling.finder ? { ...automaticCeiling, choices: [] } : null }) : doc;
+};
+
+export const isAutomatic = (f: FormantSettings): boolean => !!f.automaticCeiling?.finder;
+
+/** The highest ceiling that an analysis with these settings can use. */
+export const highestCeiling = ({ ceiling, automaticCeiling: a }: FormantSettings): number => (a ? ceiling * Math.exp(a.step * a.steps) : ceiling);
 
 /** Below this median pitch, in Hz, a voice is hardly that of a woman or child. */
 const LOW_VOICE = 140;
 /** Whether to ask about the speaker: a low voice, and settings for a woman that nobody chose. */
 export const asksForMale = (doc: Doc, medianPitch: number | null): boolean =>
-  medianPitch !== null && medianPitch < LOW_VOICE && !doc.speakerChosen && speakerFor(doc.settings.formant.ceiling) === "female";
+  medianPitch !== null && medianPitch < LOW_VOICE && !doc.speakerChosen && !isAutomatic(doc.settings.formant) && speakerFor(doc.settings.formant.ceiling) === "female";
 
 /** The speaker setting is another name for these formant ceilings, so the two cannot disagree. */
 export const speakerFor = (ceiling: number) => SPEAKERS.find((s) => s.ceiling === ceiling)?.id ?? null;

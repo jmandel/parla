@@ -1,14 +1,14 @@
 // One external store, so that canvases can redraw while scrolling without re-rendering the whole tree.
 import { useSyncExternalStore } from "react";
 import type {
-  DefaultSettings, FormantData, IntensityData, LtasData, Measurements, PitchData, PitchUnit, RecordingInfo, SpectrumData, TierPoint,
+  CeilingCandidates, DefaultSettings, FormantData, FormantGrid, IntensityData, LtasData, Measurements, PitchData, PitchUnit, RecordingInfo, SpectrumData, TierPoint, VocalTract,
 } from "./engine/types";
-import type { Doc } from "./doc/doc";
+import type { Doc, FormantEdit } from "./doc/doc";
 import type { History } from "./doc/history";
 import type { Range, View } from "./view/timeline";
 import { wholeView } from "./view/timeline";
 
-export type Mode = "analyze" | "edit" | "batch";
+export type Mode = "analyze" | "vowels" | "edit" | "batch";
 export type Layer = "spectrogram" | "pitch" | "formants" | "intensity";
 
 export interface Recording {
@@ -61,9 +61,12 @@ export interface TierFocus {
   mark: number | null;
 }
 
-/** The pitch or duration point that was clicked last. */
+/** What the points of a line stand for; a number is a formant, 0 = F1. */
+export type PointKind = "pitch" | "duration" | number;
+
+/** The point that was clicked last. */
 export interface PointFocus {
-  kind: "pitch" | "duration";
+  kind: PointKind;
   index: number;
 }
 
@@ -75,7 +78,8 @@ export interface Recent {
 }
 
 export interface Playing {
-  what: "original" | "result";
+  /** "vowel": a token or a synthetic vowel, in Vowels; "source": the voice without its formants. */
+  what: "original" | "result" | "vowel" | "source";
   /** Start in the time of the thing that plays. */
   from: number;
 }
@@ -83,6 +87,8 @@ export interface Playing {
 export interface State {
   defaults: DefaultSettings | null;
   mode: Mode;
+  /** What the Edit mode shows. */
+  editing: "pitch" | "formants";
   recording: Recording | null;
   history: History<Doc> | null;
   view: View;
@@ -94,8 +100,11 @@ export interface State {
   layers: Record<Layer, boolean>;
   unit: PitchUnit;
   spectrumOpen: boolean;
-  /** The Spectrum section shows the long-term average. */
-  average: boolean;
+  spectrumType: "spectrum" | "average" | "prediction";
+  /** The minimum, maximum and slope of the formants are shown. */
+  moreFormants: boolean;
+  /** The ceilings for the selection are shown. */
+  ceilingsOpen: boolean;
   /** All rows of the voice report, not only the common ones. */
   moreVoice: boolean;
   settingsOpen: boolean;
@@ -120,13 +129,24 @@ export interface State {
   measurements: Result<Measurements>;
   spectrum: Result<SpectrumData>;
   ltas: Result<LtasData>;
+  /** Linear prediction at the cursor or in the middle of the selection. */
+  tract: Result<VocalTract>;
+  /** How well each formant ceiling fits the selection. */
+  ceilings: Result<CeilingCandidates>;
   /** Pitch points of the unedited recording, for the Edit mode. */
   points: Result<TierPoint[]>;
+  /** Formants of the unedited recording, for the Edit mode. */
+  grid: Result<FormantGrid>;
+  /** The recording made with the edited formants, once somebody asked for the result. */
+  changed: { id: number; edit: FormantEdit } | null;
+  /** The formants measured there, with the settings of the points. */
+  changedGrid: Result<FormantGrid>;
 }
 
 export const initialState: State = {
   defaults: null,
   mode: "analyze",
+  editing: "pitch",
   recording: null,
   history: null,
   view: wholeView(1),
@@ -137,7 +157,9 @@ export const initialState: State = {
   layers: { spectrogram: true, pitch: true, formants: true, intensity: false },
   unit: "hertz",
   spectrumOpen: false,
-  average: false,
+  spectrumType: "spectrum",
+  moreFormants: false,
+  ceilingsOpen: false,
   moreVoice: false,
   settingsOpen: false,
   input: null,
@@ -157,7 +179,12 @@ export const initialState: State = {
   measurements: nothing,
   spectrum: nothing,
   ltas: nothing,
+  tract: nothing,
+  ceilings: nothing,
   points: nothing,
+  grid: nothing,
+  changed: null,
+  changedGrid: nothing,
 };
 
 export class Store<T extends object> {

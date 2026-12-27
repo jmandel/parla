@@ -309,7 +309,7 @@ describe("menus", () => {
 describe("edit pitch and duration", () => {
   test("shift, stretch, save and undo", async () => {
     const { page, problems } = await opened("voice_low.wav");
-    await page.getByRole("button", { name: "Edit pitch" }).click();
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByRole("button", { name: "Simplify" }).click();
     await page.getByLabel("Shift pitch, semitones").fill("12");
     await page.getByRole("button", { name: "Shift pitch" }).click();
@@ -335,10 +335,205 @@ describe("edit pitch and duration", () => {
   }, 40_000);
 });
 
+describe("formant ceilings and linear prediction", () => {
+  const frames = async (page: Page) => {
+    const { bytes } = await download(page, async () => {
+      await page.getByRole("button", { name: "Export" }).click();
+      await page.getByRole("menuitem", { name: "Formant tracks" }).click();
+    });
+    return new TextDecoder().decode(bytes).trim().split("\r\n").map((l) => l.split(","));
+  };
+  test("the automatic ceiling, a choice by hand, and back", async () => {
+    const { page, problems } = await opened("sentence_female.wav");
+    await page.getByLabel("Speaker").selectOption("automatic");
+    await page.getByText(/^Ceilings \d+ to \d+ Hz$/).waitFor({ timeout: 10_000 });
+    await settled(page);
+    const found = await frames(page);
+    expect(found[0]!.at(-1)).toBe("ceiling_hz");
+    expect(new Set(found.slice(1).map((r) => r.at(-1))).size).toBeGreaterThan(2);
+    for (const [label, v] of [["End", "0.9"], ["Start", "0.6"]] as const) {
+      await page.getByLabel(label, { exact: true }).fill(v);
+      await page.getByLabel(label, { exact: true }).press("Enter");
+    }
+    await page.getByRole("button", { name: "Ceiling for this selection" }).click();
+    await page.locator(".ceilings label", { hasText: "6390" }).click();
+    await page.getByText("Ceiling 6390 Hz").waitFor();
+    // A speaker is a fixed ceiling, and takes back what was chosen relative to another one.
+    await page.getByLabel("Speaker").selectOption("male");
+    expect(await page.getByText("chosen by hand").count()).toBe(0);
+    await page.getByRole("button", { name: "Undo" }).first().click();
+    await page.getByText("chosen by hand").waitFor();
+    await page.getByRole("button", { name: "Undo all" }).click();
+    expect(await page.getByLabel("Speaker").inputValue()).toBe("automatic");
+    await page.waitForFunction(() => !document.querySelector(".measurements")!.textContent!.includes("Ceiling 6390 Hz"));
+    expect(problems).toEqual([]);
+  }, 40_000);
+
+  test("linear prediction at a cursor, its order, its files and the voice source", async () => {
+    const { page, problems } = await opened("sentence_male.wav");
+    await page.locator(".measurements summary", { hasText: "Spectrum" }).click();
+    await page.getByLabel("Type", { exact: true }).selectOption("prediction");
+    await page.getByText("Select a part, or place the cursor").waitFor();
+    await page.locator("#tracks").click({ position: { x: 400, y: 60 } });
+    await page.locator(".tract").waitFor();
+    const rows = page.locator(".measurements details tbody tr");
+    const five = await rows.count();
+    expect(five).toBeGreaterThan(2);
+    await page.getByLabel("Prediction order").fill("16");
+    await page.getByLabel("Prediction order").press("Enter");
+    await page.waitForFunction((n) => document.querySelectorAll(".measurements details tbody tr").length > n, five);
+    const wav = await download(page, () => page.getByRole("button", { name: "Save voice source as WAV" }).click());
+    expect(wav.name).toBe("sentence_male voice source.wav");
+    expect(new TextDecoder().decode(wav.bytes.slice(0, 4))).toBe("RIFF");
+    expect(problems).toEqual([]);
+  }, 40_000);
+});
+
+describe("edit formants", () => {
+  const medians = (page: Page) => page.locator(".formant-medians input").evaluateAll((all) => all.map((e) => Number((e as HTMLInputElement).value)));
+  const originals = (page: Page) => page.locator(".formant-medians .original").allInnerTexts().then((all) => all.map(Number));
+  const labelled = async () => {
+    const s = await open(browser, `${site.app}#sample=woman&formants`);
+    await s.page.waitForFunction(() => document.querySelectorAll(".formant-medians input").length === 5);
+    const row = (await s.page.locator(".tier-body").nth(1).boundingBox())!;
+    // "ey" of "lake", 1.7745 to 1.9245 s.
+    const plot = await s.page.evaluate(() => [5.4, 4].map((x) => x * 0.75 * parseFloat(getComputedStyle(document.documentElement).fontSize))) as [number, number];
+    const x = (t: number) => row.x + plot[0] + ((row.width - plot[0] - plot[1]) * t) / 2.1351;
+    await s.page.mouse.click(x(1.85), row.y + row.height / 2);
+    await s.page.waitForFunction(() => document.querySelector(".measurements h2")?.textContent === "Selection");
+    return { ...s, x };
+  };
+  const type = async (page: Page, n: number, hz: number) => {
+    await page.getByLabel(`New F${n}, Hz`).fill(String(hz));
+    await page.getByLabel(`New F${n}, Hz`).press("Enter");
+    await page.waitForFunction(([n, hz]) => document.querySelector<HTMLInputElement>(`.formant-medians tr:nth-child(${n}) input`)?.value === String(hz), [n, hz] as const);
+  };
+
+  test("a label selects a vowel; typed formants are reached; undo, simplify and reset", async () => {
+    const { page, problems } = await labelled();
+    const before = await originals(page);
+    expect(await medians(page)).toEqual(before);
+    await type(page, 1, 330);
+    await type(page, 2, 2850);
+    expect(await medians(page)).toEqual([330, 2850, ...before.slice(2)]);
+    expect(await originals(page)).toEqual(before);
+    await page.getByRole("button", { name: "Undo" }).click();
+    expect(await medians(page)).toEqual([330, ...before.slice(1)]);
+    // The settings of the analysis belong to the points.
+    expect(await page.getByLabel("Speaker").count()).toBe(0);
+    await page.getByRole("button", { name: "Simplify" }).click();
+    await page.getByRole("button", { name: "Play result" }).click();
+    await page.waitForSelector(".playhead:not([hidden])");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Reset formants" }).click();
+    expect(await medians(page)).toEqual(before);
+    expect(await page.getByLabel("Speaker").inputValue()).toBe("female");
+    expect(problems).toEqual([]);
+  }, 40_000);
+
+  test("what the result measures is shown once it is made, for the points and the selection that it is about", async () => {
+    const { page, problems, x } = await labelled();
+    const measured = () => page.locator(".formant-medians .measured").allInnerTexts();
+    const nothing = ["", "", "", "", ""];
+    await type(page, 1, 330);
+    expect(await measured()).toEqual(nothing);
+    await page.getByRole("button", { name: "Play result" }).click();
+    await page.waitForFunction(() => document.querySelector(".measured")?.textContent !== "");
+    const first = await measured();
+    expect(Math.abs(Number(first[0]) - 330)).toBeLessThan(75);
+    expect(first.slice(1).every((v) => Number(v) > 1000)).toBe(true);
+    // Another edit: this result is no longer the one on the screen.
+    await type(page, 2, 2850);
+    expect(await measured()).toEqual(nothing);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await page.getByRole("button", { name: "Play result" }).click();
+    await page.waitForFunction((v) => document.querySelector(".measured")?.textContent === v, first[0]!);
+    // Another selection of the same result, "ey" with half of the voiceless "k".
+    expect(await page.getByText("to move its formants").count()).toBe(0);
+    const row = (await page.locator(".tier-body").nth(1).boundingBox())!;
+    await page.mouse.click(x(2), row.y + row.height / 2);
+    await page.getByText("Voiceless: select a vowel to move its formants.").waitFor();
+    await page.waitForFunction((v) => !["", v].includes(document.querySelector(".measured")!.textContent!), first[0]!);
+    expect(problems).toEqual([]);
+  }, 40_000);
+
+  test("a formant dragged in the selection moves there only, in one step; keys do the same", async () => {
+    const { page, x } = await labelled();
+    const before = await originals(page);
+    const box = (await page.locator(".formant-track").boundingBox())!;
+    // Near its middle F1 is close to its median.
+    await page.mouse.move(x(1.85), box.y + box.height * (1 - before[0]! / 5500));
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(x(1.85), box.y + box.height * (1 - (before[0]! + 20 * i) / 5500));
+    await page.mouse.up();
+    await page.waitForFunction((least) => Number(document.querySelector<HTMLInputElement>(".formant-medians input")!.value) > least, before[0]! + 100);
+    const raised = await medians(page);
+    expect(raised.slice(1)).toEqual(before.slice(1));
+    await page.locator("#tracks").focus();
+    await page.keyboard.press("ArrowDown");
+    await page.waitForFunction((most) => Number(document.querySelector<HTMLInputElement>(".formant-medians input")!.value) < most, raised[0]!);
+    expect((await medians(page))[0]! / raised[0]!).toBeWithin(0.94, 0.97);
+    await page.getByRole("button", { name: "Undo" }).click();
+    expect(await medians(page)).toEqual(raised);
+    await page.getByRole("button", { name: "Undo" }).click();
+    expect(await medians(page)).toEqual(before);
+  }, 40_000);
+
+  test("a result that is too loud is announced; zoomed out, a drag selects and moves nothing", async () => {
+    // The sentence at full scale, nine times.
+    const source = Buffer.from(await Bun.file(`${import.meta.dir}/../samples/sentence_woman.wav`).arrayBuffer());
+    const data = source.indexOf("data") + 8;
+    const sound = new Int16Array(source.buffer.slice(source.byteOffset + data, source.byteOffset + data + 2 * 34160));
+    const peak = sound.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
+    const all = Buffer.from(Int16Array.from({ length: 9 * sound.length }, (_, i) => (sound[i % sound.length]! * 32000) / peak).buffer);
+    const head = Buffer.from(source.subarray(0, data));
+    head.writeUInt32LE(all.length + data - 8, 4);
+    head.writeUInt32LE(all.length, data - 4);
+    const path = `${import.meta.dir}/loud.wav`;
+    await Bun.write(path, Buffer.concat([head, all]));
+    const { page } = await open(browser, site.app);
+    await openFiles(page, path);
+    await Bun.file(path).delete();
+    await settled(page);
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByLabel("Edit", { exact: true }).selectOption("formants");
+    await page.waitForFunction(() => document.querySelectorAll(".formant-medians input").length === 5);
+    const box = (await page.locator(".formant-track").boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.9);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.7, { steps: 5 });
+    await page.mouse.up();
+    expect(await page.locator(".measurements h2").innerText()).toBe("Selection");
+    expect(await page.getByRole("button", { name: "Undo" }).isDisabled()).toBe(true);
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Scale all, factor").fill("1.2");
+    await page.getByRole("button", { name: "Scale all" }).click();
+    await page.getByRole("button", { name: "Play result" }).click();
+    await page.getByText(/The result is \d+\.\d dB louder than a WAV file can hold/).waitFor();
+  }, 40_000);
+
+  test("the work is there again after a reload, with the settings of its analysis", async () => {
+    const { page } = await labelled();
+    await type(page, 1, 330);
+    await page.waitForTimeout(800);
+    await page.goto(site.app);
+    await settled(page);
+    await page.getByLabel("Speaker").selectOption("male");
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByLabel("Edit", { exact: true }).selectOption("formants");
+    await page.getByLabel("Start").fill("1.7745");
+    await page.getByLabel("Start").press("Enter");
+    await page.getByLabel("End").fill("1.9245");
+    await page.getByLabel("End").press("Enter");
+    await page.waitForFunction(() => document.querySelector<HTMLInputElement>(".formant-medians input")?.value === "330");
+    expect(await page.locator(".measurements").innerText()).toContain("a ceiling of 5500 Hz");
+  }, 40_000);
+});
+
 describe("dragging points", () => {
   test("a point moves alone; selected points move together; one gesture is one undo step", async () => {
     const { page } = await opened("sentence_male.wav");
-    await page.getByRole("button", { name: "Edit pitch" }).click();
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByRole("button", { name: "Simplify" }).click();
     await page.waitForTimeout(300);
     const stored = (): Promise<{ time: number; value: number }[]> =>
@@ -654,6 +849,130 @@ describe("speaker", () => {
   }, 40_000);
 });
 
+describe("vowels", () => {
+  const rows = (page: Page) => page.locator(".vowel-table tbody tr:not(.token)");
+  const counts = async (page: Page) => (await rows(page).locator("td:nth-child(2)").allInnerTexts()).map(Number);
+  const line = (page: Page) => page.locator("#vowel-line").innerText();
+  const plane = async (page: Page) => (await page.locator(".vowel-plane").boundingBox())!;
+
+  test("with nothing open, the sample is there and named: see its vowels, play one, open it in Analyze", async () => {
+    const { page, problems } = await open(browser, site.app);
+    await page.getByRole("button", { name: "Vowels", exact: true }).click();
+    await page.waitForFunction(() => document.querySelectorAll(".vowel-table tbody tr").length === 14);
+    expect(await page.getByLabel("Vowels of").evaluate((s: HTMLSelectElement) => s.selectedOptions[0]!.text)).toStartWith("Sample: ");
+    expect((await counts(page)).reduce((a, b) => a + b, 0)).toBe(54);
+    expect(await page.getByLabel("Published").inputValue()).toBe("hillenbrand-1995/women");
+    await page.getByRole("button", { name: "iy", exact: true }).click();
+    const tokens = page.locator(".vowel-table .token button");
+    expect(await tokens.count()).toBe(8);
+    await tokens.nth(1).click();
+    await page.getByRole("button", { name: "Stop" }).waitFor();
+    expect(await line(page)).toMatch(/^iy, clb_hate\.wav, 0\.73–0\.96 s, 230 ms: F1 \d+, F2 \d+ Hz$/);
+    await page.getByRole("button", { name: "Open in Analyze" }).click();
+    await settled(page);
+    expect(await field(page, "Start").inputValue()).toBe("0.7320");
+    expect(await page.locator("#position").innerText()).toContain("label iy");
+    // The same vowels are there on coming back, not only those of the opened file.
+    await page.getByRole("button", { name: "Vowels", exact: true }).click();
+    await page.waitForFunction(() => document.querySelectorAll(".vowel-table tbody tr:not(.token)").length === 14);
+    expect(problems).toEqual([]);
+  }, 40_000);
+
+  test("press to hear a vowel, draw to hear a glide with the timing of the hand, and keep it", async () => {
+    const { page, problems } = await open(browser, `${site.app}#sample=batch&vowels`);
+    await page.waitForFunction(() => document.querySelectorAll(".vowel-table tbody tr").length === 14);
+    const box = await plane(page);
+    // Between the clouds.
+    const [x, y] = [box.x + box.width * 0.45, box.y + box.height * 0.62];
+    await page.mouse.click(x, y);
+    await page.getByRole("button", { name: "Stop" }).waitFor();
+    await page.getByRole("button", { name: "Play vowel" }).waitFor();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) {
+      await page.mouse.move(x - i * 20, y - i * 15);
+      await page.waitForTimeout(40);
+    }
+    await page.mouse.up();
+    await page.getByRole("button", { name: "Play glide" }).waitFor();
+    const seconds = Number(await page.getByLabel("Duration", { exact: true }).inputValue());
+    expect(seconds).toBeGreaterThan(0.3);
+    expect(seconds).toBeLessThan(1.5);
+    await page.mouse.move(2, 2);
+    const glide = await line(page);
+    await page.getByRole("button", { name: "Reverse" }).click();
+    await page.waitForFunction((g) => document.querySelector("#vowel-line")!.textContent !== g, glide);
+    const [a, b] = glide.replace("Glide from ", "").split(" to ");
+    expect(await line(page)).toBe(`Glide from ${b} to ${a}`);
+    const wav = await download(page, () => page.getByRole("button", { name: "Save WAV" }).click());
+    expect(wav.name).toBe("glide.wav");
+    expect(new DataView(wav.bytes.buffer).getUint32(40, true) / 2 / 44100).toBeCloseTo(seconds, 1);
+    await page.getByRole("button", { name: "Analyze the synthetic vowel" }).click();
+    await settled(page);
+    expect(await page.locator(".file-name").innerText()).toBe("glide.wav");
+    expect(problems).toEqual([]);
+  }, 40_000);
+
+  test("a person's own labels: vowels are found among phones, and no published ones are assumed", async () => {
+    const { page } = await open(browser, `${site.app}#sample=woman`);
+    await settled(page);
+    await page.getByRole("button", { name: "Vowels", exact: true }).click();
+    await rows(page).first().waitFor();
+    expect(await page.getByLabel("Tier").inputValue()).toBe("phones");
+    expect(await page.getByLabel("Published").inputValue()).toBe("none");
+    expect(await page.locator(".vowel-table").first().locator("tbody button").allInnerTexts()).toEqual(["aa", "ah", "ao", "ax", "er", "ey", "ih", "ow"]);
+    // Another label can be added, and a vowel left out.
+    await page.locator("summary", { hasText: "Other labels" }).click();
+    await page.getByLabel("Show w", { exact: true }).check();
+    await page.getByLabel("Show aa", { exact: true }).uncheck();
+    const csv = text((await exportItem(page, "Vowels (CSV)")).bytes);
+    expect(csv).toContain("sentence_woman.wav,w,w,");
+    expect(csv).not.toContain(",aa,aa,");
+    await page.locator(".panel .settings .more").click();
+    await page.getByLabel("Shortest vowel").fill("60");
+    await page.getByLabel("Shortest vowel").press("Enter");
+    await page.getByText(/^\d+ shorter than 60 ms left out\.$/).waitFor();
+  }, 40_000);
+
+  test("without labels: the selection is a cross among the published vowels, and other people's vowels are not loaded", async () => {
+    const { page } = await opened("voice_low.wav");
+    await drag(page, 0.2, 0.4);
+    await page.getByRole("button", { name: "Vowels", exact: true }).click();
+    await page.getByText("This recording has no labelled vowels").waitFor();
+    expect(await rows(page).count()).toBe(0);
+    expect(await page.getByLabel("Published").inputValue()).toBe("hillenbrand-1995/women");
+    // By keyboard: to the cross and beyond, and hear what is there.
+    await page.locator(".vowel-plane").focus();
+    for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+    const here = await line(page);
+    expect(here).toMatch(/^F1 \d+, F2 \d+ Hz\./);
+    await page.keyboard.press("Space");
+    await page.getByRole("button", { name: "Stop" }).waitFor();
+    await page.getByRole("button", { name: "vowels of the sample" }).click();
+    await page.waitForFunction(() => document.querySelectorAll(".vowel-table tbody tr").length === 14);
+  }, 40_000);
+
+  test("means and ellipses follow the scale; the means are those of the exported vowels", async () => {
+    const { page } = await open(browser, `${site.app}#sample=batch&vowels`);
+    await page.waitForFunction(() => document.querySelectorAll(".vowel-table tbody tr").length === 14);
+    const table = async (item: string) => text((await exportItem(page, item)).bytes).replace("\uFEFF", "").trim().split("\r\n").map((l) => l.split(","));
+    const tokens = (await table("Vowels (CSV)")).slice(1);
+    const [head, ...means] = await table("Means (CSV)");
+    expect(head).toEqual(["vowel", "count", "f1_hz", "f2_hz", "f1_sd_hertz", "f2_sd_hertz"]);
+    for (const [vowel, count, f1] of means) {
+      const own = tokens.filter((t) => t[2] === vowel).map((t) => Number(t[6]));
+      expect(own.length).toBe(Number(count));
+      expect(Number(f1)).toBeCloseTo(own.reduce((a, b) => a + b, 0) / own.length, 6);
+    }
+    await page.getByLabel("Scale").selectOption("bark");
+    await page.waitForTimeout(300);
+    const bark = (await table("Means (CSV)")).slice(1);
+    expect(bark.length).toBe(means.length);
+    expect(Number(bark[0]![3])).not.toBe(Number(means[0]![3]));
+    expect(Math.abs(Number(bark[0]![3]) - Number(means[0]![3]))).toBeLessThan(40);
+  }, 40_000);
+});
+
 describe("what the panel and the bar say", () => {
   test("voiceless parts are pointed out where formants are measured, vowels are not", async () => {
     const { page } = await open(browser, `${site.app}#sample=woman`);
@@ -908,7 +1227,7 @@ describe("small screens", () => {
     const wide = () =>
       page.evaluate(() =>
         [...document.querySelectorAll("button, input, select, h2, h3, th, td, label, .file-name")]
-          .filter((e) => !e.closest(".table-scroll, .hidden"))
+          .filter((e) => !e.closest(".table-scroll, .sideways, .hidden"))
           .map((e) => ({ name: e.textContent || e.getAttribute("aria-label"), right: e.getBoundingClientRect().right, left: e.getBoundingClientRect().left }))
           .filter((r) => r.right > innerWidth + 0.5 || r.left < -0.5),
       );
@@ -929,17 +1248,46 @@ describe("small screens", () => {
     await page.getByLabel("Tracks").selectOption("5");
     await page.locator(".settings summary", { hasText: "Spectrogram" }).tap();
     await page.locator(".measurements summary", { hasText: "Spectrum" }).tap();
-    await page.getByLabel("Type", { exact: true }).selectOption("average");
+    for (const type of ["average", "prediction"]) {
+      await page.getByLabel("Type", { exact: true }).selectOption(type);
+      await page.waitForTimeout(500);
+      expect(await wide()).toEqual([]);
+    }
+    // Everything about formants, for a selection.
+    await page.getByLabel("Tracks").selectOption("0");
+    for (const [label, v] of [["End", "1.4"], ["Start", "1.2"]] as const) {
+      await page.getByLabel(label, { exact: true }).fill(v);
+      await page.getByLabel(label, { exact: true }).press("Enter");
+    }
+    await page.getByRole("button", { name: "More formant values" }).tap();
+    await page.getByRole("button", { name: "Ceiling for this selection" }).tap();
+    await page.locator(".ceilings label").first().tap();
+    await page.locator(".tract").waitFor();
+    await page.locator(".settings details", { has: page.locator("summary", { hasText: "Formants" }) }).getByLabel("Method").selectOption("robust");
     await page.waitForTimeout(500);
     expect(await wide()).toEqual([]);
-    await page.getByLabel("Tracks").selectOption("0");
     await page.locator(".content").evaluate((e) => e.scrollTo(0, 0));
     await page.locator("#tracks").tap();
     await page.getByRole("button", { name: "Add tier" }).tap();
     await page.getByRole("menuitem", { name: "Interval tier" }).tap();
     expect(await wide()).toEqual([]);
+    await page.getByLabel("Mode").selectOption("vowels");
+    await page.waitForTimeout(500);
+    expect(await wide()).toEqual([]);
+    await page.getByLabel("Vowels of").selectOption("sample");
+    await page.waitForFunction(() => document.querySelectorAll(".vowel-table tbody tr").length === 14);
+    await page.getByRole("button", { name: "iy", exact: true }).tap();
+    await page.locator(".token button").first().tap();
+    for (const group of ["Synthetic vowel", "Published vowels"]) await page.locator(".settings summary", { hasText: group }).tap();
+    expect(await wide()).toEqual([]);
     await page.getByLabel("Mode").selectOption("edit");
     await page.waitForTimeout(500);
+    expect(await wide()).toEqual([]);
+    await page.getByLabel("Edit", { exact: true }).selectOption("formants");
+    await page.waitForFunction(() => document.querySelectorAll(".formant-medians input").length === 5);
+    await page.getByRole("button", { name: "Scale all" }).tap();
+    await page.getByRole("button", { name: "Play result" }).tap();
+    await page.waitForFunction(() => document.querySelector(".measured")?.textContent !== "");
     expect(await wide()).toEqual([]);
     await page.getByLabel("Mode").selectOption("batch");
     expect(await wide()).toEqual([]);

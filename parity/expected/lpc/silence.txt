@@ -1,0 +1,210 @@
+analysis	1	10	11000	0.025	0.027	50	1e-06	1e-06	1.5	5	1e-06	17	0.027	0.03399999999999996	9.09090909090909e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+analysis	2	10	11000	0.025	0.027	50	1e-06	1e-06	1.5	5	1e-06	17	0.027	0.03399999999999996	9.09090909090909e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+analysis	3	10	11000	0.025	0.027	50	1e-06	1e-06	1.5	5	1e-06	17	0.027	0.03399999999999996	9.09090909090909e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+analysis	4	10	11000	0.025	0.027	50	1e-06	1e-06	1.5	5	1e-06	17	0.027	0.03399999999999996	9.09090909090909e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+analysis	5	10	11000	0.025	0.027	50	1e-06	1e-06	1.5	5	1e-06	17	0.027	0.03399999999999996	9.09090909090909e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+analysis	1	16	0	0.02	0.05	0	0.0001	0.001	1	3	0.01	10	0.05	0.025	6.25e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0
+analysis	2	16	0	0.02	0.05	0	0.0001	0.001	1	3	0.01	10	0.05	0.025	6.25e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0
+analysis	3	16	0	0.02	0.05	0	0.0001	0.001	1	3	0.01	10	0.05	0.025	6.25e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0
+analysis	4	16	0	0.02	0.05	0	0.0001	0.001	1	3	0.01	10	0.05	0.025	6.25e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0
+analysis	5	16	0	0.02	0.05	0	0.0001	0.001	1	3	0.01	10	0.05	0.025	6.25e-05
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0	0	0	0	0
+all	0	0	0	0	0	0	0	0	0	0
+analysis	1	7	8000	0.03	0.075	200	1e-09	1e-09	2.5	20	1e-10	6	0.075	0.06250000000000003	0.000125
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0
+all	0	0	0	0	0	0
+analysis	2	7	8000	0.03	0.075	200	1e-09	1e-09	2.5	20	1e-10	6	0.075	0.06250000000000003	0.000125
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0
+all	0	0	0	0	0	0
+analysis	3	7	8000	0.03	0.075	200	1e-09	1e-09	2.5	20	1e-10	6	0.075	0.06250000000000003	0.000125
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0
+all	0	0	0	0	0	0
+analysis	4	7	8000	0.03	0.075	200	1e-09	1e-09	2.5	20	1e-10	6	0.075	0.06250000000000003	0.000125
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0
+all	0	0	0	0	0	0
+analysis	5	7	8000	0.03	0.075	200	1e-09	1e-09	2.5	20	1e-10	6	0.075	0.06250000000000003	0.000125
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+frame	0
+formants	0	0	0	0	0	0
+all	0	0	0	0	0	0

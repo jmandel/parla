@@ -29,7 +29,7 @@ export function BatchView({ narrow }: { narrow: boolean }) {
   useEffect(prepare, [defaults]);
 
   const unit = useApp((s) => s.unit);
-  const columns = useMemo(() => columnsFor(groups, unit, tier !== null), [groups, unit, tier]);
+  const columns = useMemo(() => columnsFor(groups, unit, tier !== null).filter((c) => !c.file), [groups, unit, tier]);
   const rows = useMemo(
     () => files.flatMap((f) => (f.parts ?? [null]).map((part, i) => ({ f, part, first: i === 0 }))),
     [files],

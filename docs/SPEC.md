@@ -117,15 +117,16 @@ Standard deviation of pitch is compared with 1e-6 of the pitch, since that is th
 
 Natively every frame of the recordings in `parity/audio` is compared, without exceptions. A review with 51 other recordings and some
 12 million values (`parity/review`) found one kind beyond the tolerance: 3 of 25,212 frames of the "very accurate" filtered
-cross-correlation, by up to 3e-6, in which Praat's own value changes with the loudness. **In WebAssembly**, sin, cos and exp differ from the C library that
-Praat uses in the last digit of some values, and a few nearly silent frames consist of rounding errors, so that their formants
-or pitch are arbitrary. Praat itself shows which: they change when the recording is only made louder or softer (for
-cepstral peaks and trend lines: the values at any two of six loudnesses differ beyond the tolerance). A script lists
-those frames from Praat's own output, never from ours. The WebAssembly comparison, and only that one, leaves out the
-frequencies and bandwidths of listed frames, and statistics over ranges that contain one. Voicing is still compared, and so is the strength of the pitch unless Praat's own strength changes too.
-The same rule and the same script serve cepstrograms: a cell is left out only if Praat's own value changes beyond the tolerance when
-the recording is made louder or softer. A standard deviation inherits the error of the values it is made of, so in WebAssembly that
-of formants, like that of pitch, is compared with 1e-6 of the mean, not of itself. Natively both are compared strictly.
+cross-correlation, by up to 3e-6, in which Praat's own value changes with the loudness.
+
+**In WebAssembly** the same comparisons run with the same tolerances, and nothing is left out there either. That needs the same sin, cos and
+exp as Praat: a few frames next to digital silence, and some of the robust method and of the covariance method in louder frames, amplify the
+last digit until it is visible. WebAssembly's own functions differ from the C library that Praat uses in the last digit of 3 to 10% of the values,
+and even functions that always give the nearest number differ from it in 0.1%, which was too much: with them, 1100 of 70,000 formants of
+the methods beside Burg still differed. So `crates/parla-core/src/elementary.rs` has the functions of that library itself (glibc 2.40, with a
+single rounding of `a * b + c` as on processors with that instruction), and a test compares 2.4 million of their values bit for bit. Rust uses
+the library directly on Linux; everywhere else these take its place. On a processor without that instruction (before 2013), Praat itself gives
+the other values.
 
 The comparisons must also pass without AVX instructions, since browsers do not have them.
 
@@ -142,7 +143,7 @@ Known differences, besides those on purpose:
 
 ## Web app
 
-One window with three modes: **Analyze**, **Edit pitch & duration**, **Batch**.
+One window with four modes: **Analyze**, **Vowels** ([VOWELS.md](VOWELS.md)), **Edit**, **Batch**.
 
 **Analyze.** From top to bottom: overview strip of the whole recording with the visible part marked;
 waveform; spectrogram with pitch, formants and intensity drawn over it; annotation tiers; time axis.
@@ -153,15 +154,20 @@ then the settings of the visible layers, collapsed.
 - Space plays the selection, or from the cursor; Escape stops. Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z.
   Ctrl/Cmd+wheel or pinch zooms at the pointer; wheel scrolls. Ctrl/Cmd+O, Ctrl/Cmd+S.
 - Speaker setting (adult male, adult female, child) sets the formant ceiling: 5000, 5500, 8000 Hz. It is in the heading of
-  the formants. A line there says when more than a fifth of the measured frames are voiceless.
+  the formants, with an automatic ceiling as the fourth choice ([VOWELS.md](VOWELS.md)). A ceiling chosen for a selection changes the
+  formants of that stretch and no others. A line there says when more than a fifth of the measured frames are voiceless.
 - Formant dots are hidden in frames more than 30 dB below the loudest frame of the whole recording (Praat's
   "dynamic range", but independent of the zoom). This affects drawing only, not measurements or exports.
 - Annotating: Enter adds a boundary at the cursor or around the selection; double-click edits a
   label; drag a boundary (Shift moves aligned boundaries in all tiers); Tab goes to the next interval.
 - Export: measurements CSV, tracks CSV, TextGrid, selection as WAV, view as PNG, Praat script.
 
-**Edit pitch & duration.** Pitch points over the waveform: drag, add, delete, shift or scale a selection,
+**Edit, Pitch and duration.** Pitch points over the waveform: drag, add, delete, shift or scale a selection,
 simplify; a duration track beneath. Play the original or the result; save the result as WAV.
+
+**Edit, Formants.** F1 to F5 as lines over the spectrogram, with the same gestures. A selection moves as a whole; its
+medians can be typed. The points keep the settings of the analysis that they come from. Pitch, duration and formants give one
+result; when only formants were moved, there is no overlap-add, and the sound outside the edit stays as it was.
 
 **Batch.** Add many recordings and optional TextGrids with matching names; choose measurements and
 whether to measure whole files or labelled intervals of a tier; one table; export CSV. Files that
@@ -219,7 +225,9 @@ A target that proves out of reach is reported with the profile that shows why.
 Sample positions come from the whole axis and the original frame number, so every division gives bit-identical results, and a
 test shows it. `compute` checks its input and never panics. `analyse()` runs the same inner loop, natively on
 `std::thread::scope` threads and on borrowed samples. An analysis in which frames depend on each other (smoothing in CPPS)
-has more than one such stage, or jobs with overlapping frames.
+has more than one such stage, or jobs with overlapping frames. The automatic formant ceiling has three: the recording is resampled for
+each ceiling (one job for each), then come the formants with each ceiling, then how smooth they are around each frame, for the path
+finder. Of a long recording, a few ceilings are done at a time. A person's choice for a range needs none of them again.
 
 In the browser a pool of workers runs jobs and holds no recordings. Resampling for formants and CPPS is a job too,
 beside the filter for pitch in the analysis worker; recordings over 6 minutes are prepared one after the other to save memory. This needs no shared memory, so the app runs on any static

@@ -1,6 +1,6 @@
 //! Shared by the comparisons with Praat's output in `parity/`.
 #![allow(dead_code)]
-use parla_core::{Sampled, Sound};
+use parla_core::Sound;
 use std::path::PathBuf;
 
 /// Access to files and output. In WebAssembly `parity/wasm-test.mjs` provides them; the standard library cannot.
@@ -135,73 +135,6 @@ pub fn expected(area: &str, name: &str) -> Vec<Line> {
         .collect()
 }
 
-/// Frames that a comparison leaves out because Praat contradicts itself there: `parity/scripts/arbitrary_frames.praat`.
-/// Only in WebAssembly, for the reason given in docs/SPEC.md; natively it is always empty.
-pub struct Arbitrary {
-    area: &'static str,
-    /// Limit, over all recordings, for frames less than 50 dB below the loudest, so that no real difference can hide.
-    allowed_loud: usize,
-    loud: usize,
-    lines: Vec<Line>,
-}
-
-impl Arbitrary {
-    pub fn new(area: &'static str, allowed_loud: usize) -> Self {
-        Arbitrary {
-            area,
-            allowed_loud,
-            loud: 0,
-            lines: Vec::new(),
-        }
-    }
-
-    pub fn open(&mut self, name: &str) {
-        if cfg!(target_family = "wasm") {
-            self.lines = expected(&format!("arbitrary_{}", self.area), name);
-            if !self.lines.is_empty() {
-                let n = self.lines.len();
-                host::print(&format!(
-                    "{name}: {n} frames or cells left out as arbitrary in Praat"
-                ));
-            }
-            self.loud += self.lines.iter().filter(|l| l.values[2] > -50.0).count();
-            assert!(self.loud <= self.allowed_loud, "{} loud frames", self.loud);
-        }
-    }
-
-    fn line(&self, analysis: usize, frame: usize) -> Option<&Line> {
-        let mut lines = self.lines.iter();
-        lines.find(|l| (l.index(0), l.index(1)) == (analysis, frame + 1))
-    }
-
-    /// `analysis` counts from 1, `frame` from 0.
-    pub fn frame(&self, analysis: usize, frame: usize) -> bool {
-        self.line(analysis, frame).is_some()
-    }
-
-    pub fn strength(&self, analysis: usize, frame: usize) -> bool {
-        self.line(analysis, frame)
-            .is_some_and(|l| l.values[3] == 1.0)
-    }
-
-    /// Whether one cell of a cepstrogram is listed; `bin` counts from 0.
-    pub fn cell(&self, analysis: usize, frame: usize, bin: usize) -> bool {
-        self.lines.iter().any(|l| {
-            (l.index(0), l.index(1), l.values.get(4)) == (analysis, frame + 1, Some(&(bin as f64)))
-        })
-    }
-
-    /// Whether statistics over a range use such a frame: one inside, or the next one on either side.
-    pub fn range(&self, analysis: usize, axis: &Sampled, from: f64, to: f64) -> bool {
-        let all = from >= to;
-        self.lines.iter().any(|l| {
-            let frame = l.values[1] - 1.0;
-            l.index(0) == analysis
-                && (all || frame > axis.index(from) - 1.0 && frame < axis.index(to) + 1.0)
-        })
-    }
-}
-
 /// Collects differences for one quantity over all recordings and reports the largest.
 pub struct Check {
     quantity: &'static str,
@@ -243,23 +176,6 @@ impl Check {
         }
     }
 
-    /// A standard deviation of formants. In WebAssembly it is compared with the tolerance relative to the mean, since
-    /// it inherits the absolute errors of the values; natively like any other value. See docs/SPEC.md.
-    pub fn deviation(
-        &mut self,
-        ours: Option<f64>,
-        praat: f64,
-        mean: f64,
-        place: impl FnOnce() -> String,
-    ) {
-        match ours {
-            Some(ours) if cfg!(target_family = "wasm") => {
-                self.difference((ours - praat).abs() / mean, ours, praat, place);
-            }
-            ours => self.optional(ours, praat, place),
-        }
-    }
-
     fn difference(&mut self, d: f64, ours: f64, praat: f64, place: impl FnOnce() -> String) {
         self.count += 1;
         self.worst = self.worst.max(d);
@@ -298,5 +214,90 @@ impl Check {
             }
         }
         assert!(problems.is_empty(), "\n{problems}");
+    }
+}
+
+/// Compares sounds with the lines that `parity/scripts/write_sound.praat` wrote. Samples are measured in parts of
+/// the peak of Praat's sound if that is above 1.
+pub struct Sounds {
+    size: Check,
+    time: Check,
+    peak: Check,
+    sample: Check,
+    mean: Check,
+    power: Check,
+    current: Option<Sound>,
+    label: String,
+    scale: f64,
+}
+
+impl Sounds {
+    pub fn new() -> Self {
+        Sounds {
+            size: Check::new("channels and samples", 0.0),
+            time: Check::new("start and end (s)", 1e-9),
+            peak: Check::new("peak (relative)", 1e-6),
+            sample: Check::new("samples (of full scale)", 1e-6),
+            // A block has many samples, so its mean agrees much better than one sample need do.
+            mean: Check::new("mean of a block", 1e-8),
+            power: Check::new("mean square of a block", 1e-8),
+            current: None,
+            label: String::new(),
+            scale: 1.0,
+        }
+    }
+
+    /// Whether this line describes a sound. `make` is called with the label at the start of each.
+    pub fn line(&mut self, name: &str, line: &Line, make: impl FnOnce(&str) -> Sound) -> bool {
+        if let Some(label) = line.key.strip_prefix("result ") {
+            let sound = make(label);
+            self.label = format!("{name}: {label}");
+            let place = || self.label.clone();
+            let v = &line.values;
+            self.size.absolute(sound.channels.len() as f64, v[0], place);
+            self.size.absolute(sound.axis.nx as f64, v[1], place);
+            self.time.absolute(sound.axis.xmax, v[2], place);
+            self.time.absolute(sound.axis.x1, v[3], place);
+            self.peak.relative(sound.peak(), v[4], place);
+            self.scale = v[4].max(1.0);
+            self.current = Some(sound);
+            return true;
+        }
+        let place = || format!("{} {:?}", self.label, line.values);
+        let channel = |c: usize| {
+            let sound = self.current.as_ref().unwrap();
+            sound.channels.get(c).map_or(&[][..], Vec::as_slice)
+        };
+        let v = &line.values;
+        match line.key.as_str() {
+            "block" => {
+                let (from, to) = (line.index(1), line.index(2));
+                let block = channel(line.index(0)).get(from..to).unwrap_or_default();
+                let n = (to - from) as f64;
+                let sum: f64 = block.iter().sum();
+                let squares: f64 = block.iter().map(|x| x * x).sum();
+                let (n, square) = (n * self.scale, n * self.scale * self.scale);
+                self.mean.absolute(sum / n, v[3] / n, place);
+                self.power.absolute(squares / square, v[4] / square, place);
+            }
+            "sample" => {
+                let ours = channel(line.index(0)).get(line.index(1));
+                let ours = ours.map_or(f64::NAN, |x| x / self.scale);
+                self.sample.absolute(ours, v[2] / self.scale, place);
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    pub fn finish(self) -> [Check; 6] {
+        [
+            self.size,
+            self.time,
+            self.peak,
+            self.sample,
+            self.mean,
+            self.power,
+        ]
     }
 }

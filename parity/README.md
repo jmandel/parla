@@ -22,11 +22,8 @@ others in its file.
     CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER="node $PWD/parity/wasm-test.mjs" \
       cargo test -p parla-core --target wasm32-unknown-unknown --no-fail-fast
 
-WebAssembly brings its own sin, cos and exp, which differ from those of the C library that Praat used here in the last
-digit of 3 to 10% of the values. In a few frames next to digital silence that decides the formants or the pitch. Praat
-contradicts itself there too, and `expected/arbitrary_*` lists those frames from Praat's output alone
-(`scripts/arbitrary_frames.praat`). Only the comparisons in WebAssembly read the lists; they print how many frames they
-leave out.
+Both compare everything, with the same tolerances (docs/SPEC.md, "Agreement with Praat"). For that, sin, cos and exp in
+WebAssembly are those of the C library that Praat used here (`crates/parla-core/src/elementary.rs`).
 
 To regenerate, build Praat 7.0.04 without a GUI and run it:
 

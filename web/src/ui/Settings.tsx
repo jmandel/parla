@@ -1,10 +1,11 @@
 // The settings of each analysis, with the names Praat uses. Defaults come from the engine.
 import { useId } from "react";
 import { edit, finishGesture } from "../actions";
-import type { FormantTracking, PitchMethod, Settings } from "../engine/types";
+import type { AutomaticCeiling, FormantMethod, FormantTracking, LpcMethod, LpcSettings, PathFinder, PitchMethod, RobustSettings, Settings } from "../engine/types";
 import { FITS } from "../export/praatScript";
 import {
-  type Doc, DYNAMIC_RANGE, SPEAKERS, type SettingsGroup, type Speaker, isStandard, speakerFor, standardFor, withSetting, withSpeaker,
+  type Doc, DYNAMIC_RANGE, SPEAKERS, type SettingsGroup, type Speaker, isAutomatic, isStandard, speakerFor, standardFor, withAutomaticCeiling, withCeiling,
+  withSetting, withSpeaker,
 } from "../doc/doc";
 import { store, useApp } from "../store";
 import { Field, NumberInput } from "./controls";
@@ -54,7 +55,7 @@ function fields(group: SettingsGroup, settings: Settings): FieldSpec[] {
     }
     case "formant":
       return [
-        { key: "ceiling", label: "Formant ceiling", unit: Hz, positive: true },
+        { key: "ceiling", label: isAutomatic(settings.formant) ? "Middle ceiling" : "Formant ceiling", unit: Hz, positive: true },
         { key: "maxFormants", label: "Number of formants", min: 1, max: 10 },
         { key: "windowLength", label: "Window length", unit: s, positive: true },
         { key: "timeStep", label: "Time step", unit: s, positive: true, auto: true },
@@ -176,12 +177,126 @@ function Tracking({ doc, standard, change, finish }: { doc: Doc; standard: Forma
   );
 }
 
+const FORMANT_METHODS: Record<FormantMethod, string> = {
+  burg: "Burg",
+  burgKeepAll: "Burg, keep all",
+  splitLevinson: "Split Levinson",
+  robust: "Robust",
+};
+
+interface NumberRowProps {
+  label: string;
+  unit?: string;
+  value: number;
+  finish: () => void;
+  onChange: (v: number) => void;
+  min?: number;
+  max?: number;
+  positive?: boolean;
+  integer?: boolean;
+}
+const NumberRow = ({ label, unit, finish, onChange, ...rest }: NumberRowProps) => (
+  <Field label={label} unit={unit}>{(id) => <NumberInput id={id} {...rest} onDone={finish} onChange={(v) => onChange(v!)} />}</Field>
+);
+
+/** Weighted linear prediction: samples far from what is predicted count less. */
+function Robust({ value, finish, set }: { value: RobustSettings; finish: () => void; set: (patch: Partial<RobustSettings>, key: string) => void }) {
+  return (
+    <>
+      <NumberRow label="Standard deviations" value={value.deviations} positive finish={finish} onChange={(deviations) => set({ deviations }, "deviations")} />
+      <NumberRow label="Maximum iterations" value={value.maxIterations} min={1} max={100} integer finish={finish} onChange={(maxIterations) => set({ maxIterations }, "maxIterations")} />
+      <NumberRow label="Tolerance" value={value.tolerance} positive finish={finish} onChange={(tolerance) => set({ tolerance }, "tolerance")} />
+    </>
+  );
+}
+
+const WEIGHTS: [key: keyof PathFinder, label: string][] = [
+  ["qWeight", "Q weight"],
+  ["frequencyChangeWeight", "Frequency change weight"],
+  ["stressWeight", "Stress weight"],
+  ["ceilingChangeWeight", "Ceiling change weight"],
+];
+
+/** The ceilings that are tried, and what decides between them, with Praat's names. */
+function Ceilings({ value, finish, set }: { value: AutomaticCeiling; finish: () => void; set: (patch: Partial<AutomaticCeiling>, key: string) => void }) {
+  const { finder } = value;
+  const find = (patch: Partial<PathFinder>, key: string) => set({ finder: { ...finder!, ...patch } }, key);
+  return (
+    <>
+      <NumberRow label="Ceiling step fraction" value={value.step} positive max={0.5} finish={finish} onChange={(step) => set({ step, choices: [] }, "step")} />
+      <NumberRow label="Steps up and down" value={value.steps} min={1} max={20} integer finish={finish} onChange={(steps) => set({ steps, choices: [] }, "steps")} />
+      {finder && (
+        <>
+          {WEIGHTS.map(([key, label]) => (
+            <NumberRow key={key} label={label} value={finder[key] as number} min={0} max={1} finish={finish} onChange={(v) => find({ [key]: v }, key)} />
+          ))}
+          <NumberRow label="Intensity modulation step" unit="dB" value={finder.intensityModulationStep} positive finish={finish}
+            onChange={(intensityModulationStep) => find({ intensityModulationStep }, "intensityModulationStep")} />
+          <NumberRow label="Path window length" unit={s} value={finder.windowLength} positive finish={finish} onChange={(windowLength) => find({ windowLength }, "windowLength")} />
+        </>
+      )}
+    </>
+  );
+}
+
+const LPC_METHODS: Record<LpcMethod, string> = {
+  burg: "Burg",
+  autocorrelation: "Autocorrelation",
+  covariance: "Covariance",
+  marple: "Marple",
+  robust: "Robust",
+};
+
+/** For the third type of Spectrum, where the order is. */
+function LinearPrediction({ doc, change, finish }: { doc: Doc; change: Change; finish: () => void }) {
+  const standard = useApp((x) => x.defaults?.lpc);
+  const { lpc } = doc;
+  if (!standard) return null;
+  const same = isStandard({ ...lpc, maxFrequency: 0, order: 0 }, { ...standard, maxFrequency: 0, order: 0 }) && lpc.maxFrequency === doc.settings.formant.ceiling;
+  const set = (patch: Partial<LpcSettings>, key: string) => change((d) => ({ ...d, lpc: { ...d.lpc, ...patch } }), `lpc.${key}`);
+  return (
+    <details className="group">
+      <summary>
+        Linear prediction
+        {!same && <span className="detail">changed</span>}
+      </summary>
+      <Field label="Method">
+        {(id) => (
+          <select id={id} value={lpc.method} onChange={(e) => set({ method: e.target.value as LpcMethod }, "method")}>
+            {Object.entries(LPC_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        )}
+      </Field>
+      <NumberRow label="Window length" unit={s} value={lpc.windowLength} positive finish={finish} onChange={(windowLength) => set({ windowLength }, "windowLength")} />
+      <NumberRow label="Time step" unit={s} value={lpc.timeStep} positive finish={finish} onChange={(timeStep) => set({ timeStep }, "timeStep")} />
+      <NumberRow label="Pre-emphasis from" unit={Hz} value={lpc.preEmphasisFrom} positive finish={finish} onChange={(preEmphasisFrom) => set({ preEmphasisFrom }, "preEmphasisFrom")} />
+      <Field label="Highest frequency" unit={Hz}>
+        {(id) => <NumberInput id={id} value={lpc.maxFrequency} positive empty="all" onDone={finish} onChange={(maxFrequency) => set({ maxFrequency }, "maxFrequency")} />}
+      </Field>
+      {lpc.method === "marple" && (
+        <>
+          <NumberRow label="Tolerance 1" value={lpc.tolerance1} positive finish={finish} onChange={(tolerance1) => set({ tolerance1 }, "tolerance1")} />
+          <NumberRow label="Tolerance 2" value={lpc.tolerance2} positive finish={finish} onChange={(tolerance2) => set({ tolerance2 }, "tolerance2")} />
+        </>
+      )}
+      {lpc.method === "robust" && <Robust value={lpc.robust} finish={finish} set={(patch, key) => set({ robust: { ...lpc.robust, ...patch } }, key)} />}
+      {!same && (
+        <button type="button" className="link" onClick={() => change((d) => ({ ...d, lpc: { ...standard, order: d.lpc.order, maxFrequency: d.settings.formant.ceiling } }))}>Standard settings</button>
+      )}
+    </details>
+  );
+}
+
 function Group({ group, label, doc, change, finish }: { group: SettingsGroup; label: string; doc: Doc; change: Change; finish: () => void }) {
   const defaults = useApp((x) => x.defaults);
   if (!defaults) return null;
   const { settings } = doc;
   const values = settings[group] as unknown as Record<string, number | null | boolean | string>;
-  const set = (key: string, v: unknown) => change((d) => withSetting(d, group, { [key]: v }), `${group}.${key}`);
+  const nested = (name: "robust" | "automaticCeiling", key: string, patch: object) =>
+    change((d) => withSetting(d, "formant", { [name]: { ...d.settings.formant[name], ...patch } }), `${group}.${name}.${key}`);
+  const set = (key: string, v: unknown) =>
+    change((d) => (group === "formant" && key === "ceiling" ? withCeiling(d, v as number) : withSetting(d, group, { [key]: v })), `${group}.${key}`);
+  const { automaticCeiling, method, robust } = settings.formant;
   const standard =
     isStandard(values, standardFor(defaults, settings, group)) && (group !== "spectrogram" || doc.dynamicRange === DYNAMIC_RANGE);
   return (
@@ -204,6 +319,15 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
               {Object.entries(METHODS).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
+            </select>
+          )}
+        </Field>
+      )}
+      {group === "formant" && (
+        <Field label="Method">
+          {(id) => (
+            <select id={id} value={method} onChange={(e) => set("method", e.target.value)}>
+              {Object.entries(FORMANT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           )}
         </Field>
@@ -238,6 +362,8 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
           }}
         </Field>
       ))}
+      {group === "formant" && method === "robust" && <Robust value={robust} finish={finish} set={(patch, key) => nested("robust", key, patch)} />}
+      {group === "formant" && automaticCeiling && <Ceilings value={automaticCeiling} finish={finish} set={(patch, key) => nested("automaticCeiling", key, patch)} />}
       {group === "formant" && <Tracking doc={doc} standard={defaults.tracking} change={change} finish={finish} />}
       {group === "spectrogram" && (
         <Field label="Dynamic range" unit="dB">
@@ -267,25 +393,28 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
 
 /** The speaker, which is the formant ceiling by another name; the ceiling is shown with it. */
 export function SpeakerSelect({ doc, change = edit, id }: { doc: Doc; change?: Change; id?: string }) {
+  const standard = useApp((s) => s.defaults?.automaticCeiling);
   const { ceiling } = doc.settings.formant;
   const speaker = speakerFor(ceiling);
+  const automatic = isAutomatic(doc.settings.formant);
   return (
     <select
       id={id}
       aria-label={id ? undefined : "Speaker"}
       title="Sets the formant ceiling"
-      value={speaker ?? ""}
-      onChange={(e) => change((d) => withSpeaker(d, e.target.value as Speaker))}
+      value={automatic ? "automatic" : (speaker ?? "")}
+      onChange={(e) => change((d) => (e.target.value === "automatic" ? withAutomaticCeiling(d, standard!) : withSpeaker(d, e.target.value as Speaker)))}
     >
       {!speaker && <option value="" disabled>{ceiling} Hz</option>}
       {SPEAKERS.map((x) => (
         <option key={x.id} value={x.id}>{x.label}, {x.ceiling} Hz</option>
       ))}
+      {standard && <option value="automatic">Automatic ceiling</option>}
     </select>
   );
 }
 
-export function SettingsList({ doc, change = edit, finish = finishGesture, picture = true, speaker = false }: {
+export function SettingsList({ doc, change = edit, finish = finishGesture, picture = true, speaker = false, prediction = false }: {
   doc: Doc;
   change?: Change;
   finish?: () => void;
@@ -293,6 +422,8 @@ export function SettingsList({ doc, change = edit, finish = finishGesture, pictu
   picture?: boolean;
   /** Include the speaker, where there is no heading for the formants. */
   speaker?: boolean;
+  /** Include those of linear prediction. */
+  prediction?: boolean;
 }) {
   const open = useApp((s) => s.settingsOpen);
   const id = useId();
@@ -307,6 +438,7 @@ export function SettingsList({ doc, change = edit, finish = finishGesture, pictu
       {speaker && <Field label="Speaker">{(field) => <SpeakerSelect id={field} doc={doc} change={change} />}</Field>}
       <div id={id} hidden={!open}>
         {open && groups.map((g) => <Group key={g.group} {...g} doc={doc} change={change} finish={finish} />)}
+        {open && prediction && <LinearPrediction doc={doc} change={change} finish={finish} />}
       </div>
     </section>
   );

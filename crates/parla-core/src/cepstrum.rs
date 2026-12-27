@@ -1,5 +1,6 @@
 //! Smoothed cepstral peak prominence: `Sound_to_PowerCepstrogram.cpp`, `PowerCepstrogram.cpp`,
 //! `PowerCepstrum.cpp`, `SoundFrames.cpp`, `SlopeSelector.cpp` (David Weenink, Paul Boersma).
+use crate::elementary::exp;
 use crate::{
     fftpack::Fftpack,
     interpolate::{improve_maximum_fast, PeakInterpolation},
@@ -262,7 +263,7 @@ impl Plan {
     /// As `new`, from the recording at the rate that `sample_rate` says.
     pub(crate) fn from_resampled(mut input: Sound, s: &CppsSettings) -> Result<Self> {
         let domain = (input.axis.xmin, input.axis.xmax);
-        let emphasis = (-TAU * s.pre_emphasis_from * input.axis.dx).exp();
+        let emphasis = exp(-TAU * s.pre_emphasis_from * input.axis.dx);
         for channel in &mut input.channels {
             let mut previous = 0.0;
             for x in channel {
@@ -618,13 +619,13 @@ fn precise_sum(values: &[f64]) -> f64 {
 
 /// Praat's "Gaussian2": zero at the edges.
 fn gaussian_window(size: usize) -> Vec<f64> {
-    let edge = (-12.0_f64).exp();
+    let edge = exp(-12.0);
     let scale = 1.0 / (1.0 - edge);
     let middle = 0.5 * (size + 1) as f64;
     (1..=size)
         .map(|i| {
             let phase = (i as f64 - middle) / size as f64;
-            ((-48.0 * phase * phase).exp() - edge) * scale
+            (exp(-48.0 * phase * phase) - edge) * scale
         })
         .collect()
 }

@@ -1,9 +1,10 @@
 // Everything the user can do. Components call these; nothing else changes the store.
 import { engine, messageOf } from "./engine-instance";
-import type { AnnotationTier, RecordingInfo, TierPoint } from "./engine/types";
+import { type AnnotationTier, type FormantSettings, type RecordingInfo, SupersededError, type TierPoint } from "./engine/types";
 import { claim } from "./claim";
 import { type Doc, complete, newDoc } from "./doc/doc";
 import { change, endGesture, redo as redoHistory, startHistory, undo as undoHistory } from "./doc/history";
+import { editedGrid } from "./doc/formants";
 import { toResultTime } from "./doc/points";
 import * as tiers from "./doc/tiers";
 import { lastCrash, opened, opening } from "./opening";
@@ -155,6 +156,20 @@ export async function showSample({ id, natural, source, licence }: SampleEntry, 
   await openAudio({ type: "file", bytes: await file.arrayBuffer() }, file.name, { sample: id, natural, source, licence }, prepare);
 }
 
+/** A recording that the app made itself. */
+export const openSamples = (channels: Float32Array[], sampleRate: number, name: string): Promise<void> =>
+  openAudio({ type: "samples", channels, sampleRate }, name);
+
+/** A file with labels and settings that are known already. If it was open before, that work comes back instead. */
+export async function openLabelled(file: File, tierList: AnnotationTier[], formant: FormantSettings | null): Promise<void> {
+  await openAudio({ type: "file", bytes: await file.arrayBuffer() }, file.name, undefined, (d, duration) => ({
+    ...d,
+    tiers: tiers.fitTiers({ xmin: 0, xmax: duration, tiers: tierList }, duration).tiers,
+    settings: { ...d.settings, formant: formant ?? d.settings.formant },
+    speakerChosen: formant !== null,
+  }));
+}
+
 export async function openMicrophone(samples: Float32Array, sampleRate: number): Promise<void> {
   try {
     if (!samples.length) throw new Error("Nothing was recorded.");
@@ -225,7 +240,7 @@ function autosave(): void {
   addEventListener("pagehide", () => timer !== undefined && save());
 }
 
-const PREFERENCES = ["layers", "unit", "spectrumOpen", "average", "moreVoice", "settingsOpen", "input"] as const;
+const PREFERENCES = ["layers", "unit", "spectrumOpen", "spectrumType", "moreFormants", "moreVoice", "settingsOpen", "input"] as const;
 
 function preferences(): void {
   try {
@@ -253,16 +268,16 @@ export async function start(): Promise<void> {
   const samples = await import("./samples");
   void samples.loadSamples().then((list) => set({ samples: list }), () => {});
   const linked = samples.linkedSample();
-  const edit = samples.linkedToEdit();
+  const place = samples.linkedPlace();
   addEventListener("hashchange", () => {
     const id = samples.linkedSample();
-    if (id && id !== get().recording?.origin?.sample) void samples.openSample(id, samples.linkedToEdit());
+    if (id && id !== get().recording?.origin?.sample) void samples.openSample(id, samples.linkedPlace());
   });
   const crashedWith = recents.find((r) => r.key === lastCrash());
   if (crashedWith) {
     clearLink();
     set({ crashedWith });
-  } else if (linked) await samples.openSample(linked, edit);
+  } else if (linked) await samples.openSample(linked, place);
   else if (recents[0]) await openRecent(recents[0].key);
   await defaults.catch(report);
 }
@@ -272,6 +287,10 @@ export async function start(): Promise<void> {
 export const setMode = (mode: Mode) => {
   stopPlaying();
   set({ mode, editingLabel: false, point: null });
+};
+export const setEditing = (editing: State["editing"]) => {
+  stopPlaying();
+  set({ editing, point: null });
 };
 export const setView = (view: View) => set({ view });
 export const zoom = (factor: number, at?: number) =>
@@ -397,7 +416,9 @@ export function stopPlaying(): void {
   if (get().playing) set({ playing: null });
 }
 
-async function playSamples(info: RecordingInfo, r: Range, what: "original" | "result"): Promise<void> {
+type Played = "original" | "result" | "source";
+
+async function playSamples(info: RecordingInfo, r: Range, what: Played): Promise<void> {
   const channels = await engine.samples(info.id, r.from, r.to);
   set({ playing: { what, from: r.from } });
   await player.play(channels, info.sampleRate, () => set({ playing: null }));
@@ -412,17 +433,19 @@ function playRange(): Range {
   return { from: selection.from < end ? selection.from : 0, to: end };
 }
 
-export async function play(what: "original" | "result" = "original"): Promise<void> {
+export async function play(what: Played = "original"): Promise<void> {
   if (!get().recording) return;
   stopPlaying();
   try {
     const r = playRange();
-    if (what === "original") return await playSamples(get().recording!.info, r, what);
+    if (what !== "result") return await playSamples(what === "source" ? await voiceSource() : get().recording!.info, r, what);
     const { durationPoints } = get().history!.present;
     const info = await result();
+    if (get().history!.present.formantEdit) await warnIfLoud(info);
     const [from, to] = [toResultTime(durationPoints, r.from), toResultTime(durationPoints, r.to)];
     await playSamples(info, { from, to: Math.min(to, info.duration) }, what);
   } catch (e) {
+    if (e instanceof SupersededError) return;
     set({ playing: null });
     report(e);
   }
@@ -437,23 +460,54 @@ export async function pitchPointsNow(): Promise<TierPoint[]> {
   return engine.pitchPoints(recording!.info.id, manipulation, null, "playback");
 }
 
-let made: { on: unknown[]; info: Promise<RecordingInfo> } | null = null;
-
-/** The recording with the edited pitch and duration; made again only after a change. */
-export async function result(): Promise<RecordingInfo> {
-  const { recording, history } = get();
-  const { manipulation, durationPoints } = history!.present;
-  const pitchPoints = await pitchPointsNow();
-  const on = [recording!.info.id, manipulation, pitchPoints, durationPoints];
-  if (made && made.on.every((x, i) => x === on[i])) return made.info;
-  const old = made;
-  const mine = { on, info: engine.resynthesise(recording!.info.id, manipulation, pitchPoints, durationPoints) };
-  made = mine;
-  void old?.info.then((i) => engine.close(i.id)).catch(() => {});
-  try {
-    return await mine.info;
-  } catch (e) {
-    if (made === mine) made = null;
-    throw e;
+/** A recording computed from others, made again only when something it depends on has changed. */
+class Made {
+  private latest: { on: unknown[]; info: Promise<RecordingInfo> } | null = null;
+  async get(on: unknown[], make: () => Promise<RecordingInfo>): Promise<RecordingInfo> {
+    const old = this.latest;
+    if (old?.on.every((x, i) => x === on[i])) return old.info;
+    const mine = { on, info: make() };
+    this.latest = mine;
+    void old?.info.then((i) => engine.close(i.id)).catch(() => {});
+    try {
+      return await mine.info;
+    } catch (e) {
+      if (this.latest === mine) this.latest = null;
+      throw e;
+    }
   }
+}
+const source = new Made();
+/** The recording without its formants. */
+export const voiceSource = (): Promise<RecordingInfo> => {
+  const { recording, history } = get();
+  const { lpc } = history!.present;
+  return source.get([recording!.info.id, lpc], () => engine.voiceSource(recording!.info.id, lpc, "source"));
+};
+
+const withFormants = new Made();
+const withPitch = new Made();
+
+/** The recording with the edited formants, pitch and duration. */
+export async function result(): Promise<RecordingInfo> {
+  const { recording, history, editing } = get();
+  const { info } = recording!;
+  const { manipulation, pitchPoints, durationPoints, formantEdit } = history!.present;
+  // Resynthesis by overlap-add changes the whole sound a little, so it is left out when only formants were moved.
+  const overlap = pitchPoints !== null || durationPoints.length > 0 || (!formantEdit && editing === "pitch");
+  const points = overlap ? await pitchPointsNow() : null;
+  const base = !formantEdit ? info : await withFormants.get([info.id, formantEdit], async () => {
+    const grid = await engine.formantGrid(info.id, formantEdit.settings, "playback");
+    return engine.changeFormants(info.id, grid, editedGrid(grid, formantEdit));
+  });
+  if (formantEdit) set({ changed: { id: base.id, edit: formantEdit } });
+  if (!points) return base;
+  return withPitch.get([base.id, manipulation, points, durationPoints], () => engine.resynthesise(base.id, manipulation, points, durationPoints));
+}
+
+/** Moving formants can make a sound louder than full scale, where the loudspeaker and a WAV file cut it off. */
+async function warnIfLoud(info: RecordingInfo): Promise<void> {
+  const channels = await Promise.all(Array.from({ length: info.channels }, (_, c) => engine.peaks(info.id, c, 0, info.duration, 1, `loud ${c}`)));
+  const peak = Math.max(...channels.flatMap((p) => [...p].map(Math.abs)));
+  if (peak > 1) notify(`The result is ${(20 * Math.log10(peak)).toFixed(1)} dB louder than a WAV file can hold, so its peaks are cut off.`);
 }

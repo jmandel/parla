@@ -1,11 +1,11 @@
 //! `Analyses::measure`: from a recording to every number in the measurements panel, compared with
 //! Praat's analyses and queries (parity/scripts/measure_analyses.praat).
 mod common;
-use common::{expected, read_wav, recordings, Arbitrary, Check, Line};
+use common::{expected, read_wav, recordings, Check, Line};
 use parla_core::{
     analyses::{compute, Analyses, Measurements, PitchDefaults, Request, Settings},
     cepstrum,
-    formant::FormantSettings,
+    formant::{self, AutomaticCeiling, CeilingChoice, FormantMethod, FormantSettings},
     harmonicity::HarmonicitySettings,
     intensity::IntensitySettings,
     manipulation,
@@ -34,6 +34,7 @@ fn settings(set: usize) -> Settings {
                 window_length: 0.03,
                 pre_emphasis_from: 60.0,
                 tracking: None,
+                ..Default::default()
             },
             intensity: IntensitySettings {
                 floor: 75.0,
@@ -66,6 +67,7 @@ fn settings(set: usize) -> Settings {
                 window_length: 0.02,
                 pre_emphasis_from: 100.0,
                 tracking: None,
+                ..Default::default()
             },
             intensity: IntensitySettings {
                 floor: 150.0,
@@ -94,13 +96,10 @@ struct Checks {
 }
 
 impl Checks {
-    fn compare(&mut self, m: &Measurements, lines: &[Line], place: &str, formants: bool) {
+    fn compare(&mut self, m: &Measurements, lines: &[Line], place: &str) {
         let units = [m.pitch.hertz, m.pitch.mel, m.pitch.semitones, m.pitch.erb];
         let (mut unit, mut formant) = (units.iter(), m.formants.iter());
         for line in lines {
-            if !formants && line.key.starts_with("formant") {
-                continue;
-            }
             let at = || format!("{place}, {} {:?}", line.key, line.values);
             let (check, ours) = match line.key.as_str() {
                 "pitch" => {
@@ -136,10 +135,6 @@ impl Checks {
                     self.pitch_sd.absolute(sd / mean, praat / mean, at);
                     continue;
                 }
-                if (line.key.as_str(), i) == ("formant", 2) {
-                    check.deviation(ours, praat, line.values[0], at);
-                    continue;
-                }
                 match (ours, line.key.as_str()) {
                     // These tolerances are in dB.
                     (
@@ -164,9 +159,7 @@ fn every_measurement_agrees_with_praat() {
         harmonicity: Check::new("harmonicity", 1e-5),
         voice: Check::new("jitter and shimmer", 1e-5),
     };
-    let mut arbitrary = Arbitrary::new("analyses", 1);
     for name in recordings() {
-        arbitrary.open(&name);
         let mut analyses = Analyses::new(read_wav(&name));
         let lines = expected("analyses", &name);
         for set in lines.split(|l| l.key == "set").skip(1).zip(1..) {
@@ -186,10 +179,7 @@ fn every_measurement_agrees_with_praat() {
                 let (from, to) = (lines[start].values[0], *lines[start].values.last().unwrap());
                 let m = analyses.measure(&settings, from, to);
                 let place = format!("{name}, set {set}, {from} to {to}");
-                let axis = analyses.formants(&settings.formant).unwrap().axis;
-                let end_of_range = if to > from { to } else { from.next_up() };
-                let formants = !arbitrary.range(set, &axis, from, end_of_range);
-                checks.compare(&m, &lines[start + 1..end], &place, formants);
+                checks.compare(&m, &lines[start + 1..end], &place);
             }
         }
     }
@@ -254,40 +244,235 @@ fn resynthesis_starts_from_praats_manipulation() {
     }
 }
 
+fn automatic(choices: Vec<CeilingChoice>) -> FormantSettings {
+    FormantSettings {
+        automatic_ceiling: Some(AutomaticCeiling {
+            choices,
+            ..Default::default()
+        }),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn what_a_person_chooses_needs_no_new_analysis() {
+    let mut analyses = Analyses::new(read_wav("sentence_female"));
+    let found = automatic(vec![]);
+    let request = Request::Formants(found.clone());
+    assert_eq!(carry_out(&mut analyses, &request, true, 500), 3);
+    let before = analyses.ceiling_in_frames(&found).unwrap().unwrap();
+    assert!(before.iter().any(|&c| c != before[0]), "there is a choice");
+
+    let chosen = automatic(vec![CeilingChoice {
+        from: 0.5,
+        to: 1.0,
+        candidate: 8,
+    }]);
+    let request = Request::Formants(chosen.clone());
+    assert!(analyses.start(&request, true).unwrap().is_none());
+    let formants = analyses.formants(&chosen).unwrap();
+    assert_eq!(
+        *formants,
+        formant::analyse(analyses.sound(), &chosen).unwrap()
+    );
+    let after = analyses.ceiling_in_frames(&chosen).unwrap().unwrap();
+    for (i, (before, after)) in before.iter().zip(&after).enumerate() {
+        let inside = (0.5..1.0).contains(&formants.axis.x(i));
+        let expected = if inside {
+            5500.0 * f64::exp(0.2)
+        } else {
+            *before
+        };
+        assert_eq!(*after, expected, "frame {i}");
+    }
+
+    // Another path finder takes the same formants.
+    let mut other = found.clone();
+    let ceiling = other.automatic_ceiling.as_mut().unwrap();
+    ceiling.finder.as_mut().unwrap().q_weight = 0.3;
+    let request = Request::Formants(other.clone());
+    assert_eq!(carry_out(&mut analyses, &request, true, 500), 1);
+
+    let stresses = analyses.ceiling_stresses(&chosen, 0.6, 0.9).unwrap();
+    assert_eq!((stresses.ceilings.len(), stresses.current), (9, 8));
+    // It is the middle of the range that counts.
+    assert_ne!(
+        before[formants.axis.nearest_index(0.3) as usize],
+        after[formants.axis.nearest_index(0.7) as usize]
+    );
+    assert_eq!(
+        analyses
+            .ceiling_stresses(&chosen, 0.3, 1.0)
+            .unwrap()
+            .current,
+        8
+    );
+    let least = stresses
+        .stresses
+        .iter()
+        .flatten()
+        .copied()
+        .fold(f64::MAX, f64::min);
+    assert_eq!(stresses.stresses[stresses.best.unwrap()], Some(least));
+    // Those around a fixed ceiling are the same.
+    let fixed = analyses
+        .ceiling_stresses(&Default::default(), 0.6, 0.9)
+        .unwrap();
+    assert_eq!(fixed.stresses, stresses.stresses);
+    assert_eq!(fixed.current, 4);
+    let request = Request::Ceilings(Default::default());
+    assert!(analyses.start(&request, true).unwrap().is_none());
+}
+
+/// Without a path finder, a person corrects an analysis with a fixed ceiling: nothing else changes.
+#[test]
+fn a_chosen_ceiling_changes_only_its_range() {
+    let sound = read_wav("sentence_female");
+    let fixed = |ceiling| FormantSettings {
+        ceiling,
+        method: FormantMethod::SplitLevinson,
+        ..Default::default()
+    };
+    let choice = |from, to, candidate| CeilingChoice {
+        from,
+        to,
+        candidate,
+    };
+    // The second overlaps the first, and the last takes part of it back.
+    let choices = vec![
+        choice(0.5, 1.0, 8),
+        choice(0.9, 1.2, 1),
+        choice(0.6, 0.7, 4),
+    ];
+    let settings = FormantSettings {
+        automatic_ceiling: Some(AutomaticCeiling {
+            finder: None,
+            choices: choices.clone(),
+            ..Default::default()
+        }),
+        ..fixed(5500.0)
+    };
+    let mut analyses = Analyses::new(sound.clone());
+    let request = Request::Formants(settings.clone());
+    // Each of the three is resampled first.
+    assert_eq!(carry_out(&mut analyses, &request, true, 100), 6);
+    assert!(analyses.start(&request, true).unwrap().is_none());
+    let formant = analyses.formants(&settings).unwrap();
+    assert_eq!(*formant, formant::analyse(&sound, &settings).unwrap());
+
+    let candidates = [1, 4, 8].map(|k| (k, 5500.0 * (0.05 * (k as f64 - 4.0)).exp()));
+    let analysis = |(k, ceiling)| {
+        (
+            k,
+            ceiling,
+            formant::analyse(&sound, &fixed(ceiling)).unwrap(),
+        )
+    };
+    let of_ceiling = candidates.map(analysis);
+    assert_eq!(formant.axis, of_ceiling[1].2.axis);
+    let ceilings = analyses.ceiling_in_frames(&settings).unwrap().unwrap();
+    assert_eq!(ceilings.len(), formant.frames.len());
+    let mut counts = [0; 3];
+    for (i, frame) in formant.frames.iter().enumerate() {
+        let t = formant.axis.x(i);
+        let inside = choices.iter().rev().find(|c| c.from <= t && t < c.to);
+        let k = inside.map_or(4, |c| c.candidate);
+        let which = of_ceiling.iter().position(|c| c.0 == k).unwrap();
+        counts[which] += 1;
+        assert_eq!(*frame, of_ceiling[which].2.frames[i], "frame {i}");
+        assert!((ceilings[i] / of_ceiling[which].1 - 1.0).abs() < 1e-12);
+    }
+    assert!(counts.iter().all(|&n| n > 10));
+
+    let mut wrong = settings;
+    wrong.automatic_ceiling.as_mut().unwrap().choices[0].candidate = 9;
+    assert!(analyses
+        .start(&Request::Formants(wrong.clone()), true)
+        .is_err());
+    assert!(analyses.formants(&wrong).is_err());
+}
+
+/// Of a long recording, some of the ceilings at a time.
+#[test]
+fn long_recordings_with_an_automatic_ceiling() {
+    let mut x = 1u32;
+    let mut noise = || {
+        x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        f64::from(x >> 8) / f64::from(1 << 24) - 0.5
+    };
+    let samples: Vec<f64> = (0..170 * 14_000).map(|_| noise()).collect();
+    let mut settings = automatic(vec![]);
+    settings.time_step = Some(0.1);
+    let ceiling = settings.automatic_ceiling.as_mut().unwrap();
+    ceiling.finder.as_mut().unwrap().window_length = 0.5;
+    let expected = formant::analyse(&Sound::new(14_000.0, vec![samples.clone()]), &settings);
+    for elsewhere in [true, false] {
+        let mut analyses = Analyses::new(Sound::new(14_000.0, vec![samples.clone()]));
+        let request = Request::Formants(settings.clone());
+        let stages = carry_out(&mut analyses, &request, elsewhere, 1000);
+        assert_eq!(stages, if elsewhere { 5 } else { 3 });
+        assert_eq!(
+            analyses.formants(&settings).unwrap().as_ref(),
+            expected.as_ref().unwrap()
+        );
+    }
+}
+
+/// Returns the number of stages.
+fn carry_out(
+    analyses: &mut Analyses,
+    request: &Request,
+    resample_elsewhere: bool,
+    longest: usize,
+) -> usize {
+    let mut stages = 0;
+    let mut next = analyses.start(request, resample_elsewhere).unwrap();
+    while let Some(task) = next {
+        stages += 1;
+        let n = task.frames();
+        let parts: Vec<Vec<f64>> = (0..n)
+            .step_by(longest)
+            .map(|a| task.job(analyses, a..n.min(a + longest)).unwrap())
+            .map(|job| compute(task.kind(), &job).unwrap())
+            .collect();
+        next = analyses.finish(task, &parts).unwrap();
+    }
+    stages
+}
+
 /// However the frames are divided, the results are those of the whole analyses.
 #[test]
 fn tasks_give_the_same_results() {
     let s = <Settings>::default();
+    let automatic = automatic(vec![]);
     let end = read_wav("sentence_female").axis.xmax;
     let requests = [
         Request::Pitch(s.pitch),
-        Request::Formants(s.formant),
+        Request::Formants(s.formant.clone()),
         Request::Intensity(s.intensity),
         Request::Harmonicity(s.harmonicity),
         Request::Voice(s.voice),
         Request::Cpps(s.cpps, 0.0, end),
+        Request::Lpc(Default::default()),
         Request::Manipulation(s.pitch),
+        Request::Formants(automatic.clone()),
     ];
     let mut whole = Analyses::new(read_wav("sentence_female"));
     let expected = whole.measure(&s, 0.0, end);
     for (longest, resample_elsewhere) in [(1, true), (7, false), (1000, true)] {
         let mut analyses = Analyses::new(read_wav("sentence_female"));
         for request in &requests {
-            let mut next = analyses.start(request, resample_elsewhere).unwrap();
-            while let Some(task) = next {
-                let n = task.frames();
-                let parts: Vec<Vec<f64>> = (0..n)
-                    .step_by(longest)
-                    .map(|a| task.job(&analyses, a..n.min(a + longest)).unwrap())
-                    .map(|job| compute(task.kind(), &job).unwrap())
-                    .collect();
-                next = analyses.finish(task, &parts).unwrap();
-            }
+            carry_out(&mut analyses, request, resample_elsewhere, longest);
             assert!(
                 analyses.start(request, true).unwrap().is_none(),
                 "remembered"
             );
         }
+        assert_eq!(
+            analyses.lpc(&Default::default()),
+            whole.lpc(&Default::default())
+        );
+        assert_eq!(analyses.formants(&automatic), whole.formants(&automatic));
         let quick = analyses.measure_quickly(&s, 0.0, end);
         assert!(quick.pending.is_empty());
         assert_eq!(quick, expected, "ranges of {longest}");

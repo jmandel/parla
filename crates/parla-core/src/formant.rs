@@ -1,77 +1,27 @@
-//! Formant analysis by linear prediction: fon/Sound_to_Formant.cpp, fon/Formant.cpp and `NUM_viterbi_multi`
-//! (melder/NUMinterpol.cpp), by Paul Boersma; `VECburg` (dwsys/NUM2.cpp), by David Weenink.
+//! Formant analysis by linear prediction: fon/Sound_to_Formant.cpp, by Paul Boersma, and `VECburg`
+//! (dwsys/NUM2.cpp), by David Weenink. The robust method is in `lpc.rs`.
 use crate::{
-    fft::C64,
+    elementary::exp,
+    formant_path,
     longdouble::LongSums,
+    lpc,
     parallel::{map_ranges, JobReader},
     resample::{resample, PRECISION},
     roots::RootFinder,
-    track::{Accumulator, Track},
     Error, Result, Sampled, Sound,
 };
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::{f64::consts::PI, ops::Range};
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct FormantSettings {
-    /// Seconds; `None` = automatic (a quarter of the window length).
-    pub time_step: Option<f64>,
-    /// Multiple of 0.5; half formants give an odd number of poles.
-    pub max_formants: f64,
-    /// Hz; the sound is resampled to twice this. 0 = the recording's own Nyquist frequency.
-    pub ceiling: f64,
-    /// Effective length; the Gaussian window itself is twice as long.
-    pub window_length: f64,
-    pub pre_emphasis_from: f64,
-    /// `None` = the formants of each frame are numbered from low to high.
-    #[serde(default)]
-    pub tracking: Option<Tracking>,
-}
-
-/// Praat's "Track": the formants that together stay closest to the reference frequencies, are narrow, and change
-/// little from frame to frame.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Tracking {
-    /// 1 to 5.
-    pub tracks: usize,
-    /// Hz; the first `tracks` are used.
-    pub references: [f64; MAX_TRACKS],
-    /// Per kHz from the reference.
-    pub frequency_cost: f64,
-    /// Times bandwidth / frequency.
-    pub bandwidth_cost: f64,
-    /// Per octave from the previous frame.
-    pub transition_cost: f64,
-}
-
-pub const MAX_TRACKS: usize = 5;
-
-impl Default for Tracking {
-    fn default() -> Self {
-        Tracking {
-            tracks: 3,
-            references: [550.0, 1650.0, 2750.0, 3850.0, 4950.0],
-            frequency_cost: 1.0,
-            bandwidth_cost: 1.0,
-            transition_cost: 1.0,
-        }
-    }
-}
-
-impl Default for FormantSettings {
-    fn default() -> Self {
-        FormantSettings {
-            time_step: None,
-            max_formants: 5.0,
-            ceiling: 5500.0,
-            window_length: 0.025,
-            pre_emphasis_from: 50.0,
-            tracking: None,
-        }
-    }
-}
+mod intensity;
+mod queries;
+mod settings;
+mod slope;
+mod split_levinson;
+mod tracking;
+pub use settings::*;
+pub use slope::{FormantSlope, SlopeCurve};
+pub use tracking::{Tracking, MAX_TRACKS};
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct FormantPoint {
@@ -81,7 +31,8 @@ pub struct FormantPoint {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct FormantFrame {
-    /// Largest squared sample in the frame, after resampling and pre-emphasis.
+    /// Largest squared sample in the frame, after resampling and pre-emphasis; in the robust method, the energy of
+    /// the prediction error.
     pub intensity: f64,
     /// In order of frequency. Their number varies from frame to frame.
     pub formants: Vec<FormantPoint>,
@@ -94,27 +45,37 @@ pub struct Formant {
 }
 
 /// Resonances closer than this (Hz) to 0 or to the ceiling are not formants.
-const SAFETY_MARGIN: f64 = 50.0;
+pub const SAFETY_MARGIN: f64 = 50.0;
 
 /// More would take very long and has no use; Praat has no limit.
 const MAX_POLES: usize = 200;
 
 /// Protects against exhausting memory with a tiny time step.
-const MAX_FRAMES: f64 = 1e7;
+pub(crate) const MAX_FRAMES: f64 = 1e7;
 
 /// 2 GB of results.
-const MAX_VALUES: usize = 1 << 28;
+pub(crate) const MAX_VALUES: usize = 1 << 28;
 
 /// Frames done by a thread at a time, about 5 ms.
 const FRAMES_PER_PIECE: usize = 128;
 
-/// Burg's method.
 pub fn analyse(sound: &Sound, settings: &FormantSettings) -> Result<Formant> {
+    if settings.automatic_ceiling.is_some() {
+        return formant_path::analyse(sound, settings);
+    }
     let plan = Plan::new(sound, settings)?;
-    let frames = plan.all_frames(|_| true)?.pop();
+    let frames = match &plan.source {
+        Source::Direct { .. } => plan.all_frames(|_| true)?.pop().unwrap_or_default(),
+        Source::Robust(_) => {
+            let parts = map_ranges(plan.axis.nx, FRAMES_PER_PIECE, |range| {
+                compute(&plan.job(range)?)
+            })?;
+            return plan.finish(&parts);
+        }
+    };
     plan.tracked(Formant {
         axis: plan.axis,
-        frames: frames.unwrap_or_default(),
+        frames,
     })
 }
 
@@ -123,6 +84,11 @@ pub fn analyse(sound: &Sound, settings: &FormantSettings) -> Result<Formant> {
 /// with NaN for those that the frame does not have.
 pub fn compute(job: &[f64]) -> Result<Vec<f64>> {
     let mut job = JobReader(job);
+    let method = match METHODS.get(job.count()?) {
+        Some(FormantMethod::Robust) => return lpc::compute_formants(job.0, SAFETY_MARGIN),
+        Some(&method) => method,
+        None => return Err(JobReader::malformed()),
+    };
     let axis = |job: &mut JobReader| -> Result<Sampled> {
         Ok(Sampled {
             xmin: 0.0, // not needed
@@ -139,11 +105,12 @@ pub fn compute(job: &[f64]) -> Result<Vec<f64>> {
         half_window: job.count()?,
         window_samples: job.count()?,
         poles: vec![job.count()?],
+        method,
     };
     let first_sample = job.count()?;
     let samples = job.0;
     let poles = frames.poles[0];
-    let most = poles.div_ceil(2);
+    let most = method.most_formants(poles);
     let possible = range.start <= range.end
         && range.end <= frames.axis.nx
         && (1..=MAX_POLES).contains(&poles)
@@ -155,15 +122,43 @@ pub fn compute(job: &[f64]) -> Result<Vec<f64>> {
     let results = frames.compute(range, samples, first_sample, &|_| true)?;
     let mut values = Vec::new();
     for frame in results.iter().flatten() {
-        values.push(frame.intensity);
-        let formants = frame.formants.iter().map(|f| [f.frequency, f.bandwidth]);
-        let absent = std::iter::repeat([f64::NAN; 2]);
-        values.extend(formants.chain(absent).take(most).flatten());
+        frame.write(most, &mut values);
     }
     Ok(values)
 }
 
-/// The analysis with several numbers of poles, for about the price of the root finding: element `k` equals `analyse`
+impl FormantFrame {
+    /// The numbers that `compute` gives for a frame.
+    pub(crate) fn write(&self, most: usize, values: &mut Vec<f64>) {
+        values.push(self.intensity);
+        let formants = self.formants.iter().map(|f| [f.frequency, f.bandwidth]);
+        let absent = std::iter::repeat([f64::NAN; 2]);
+        values.extend(formants.chain(absent).take(most).flatten());
+    }
+}
+
+const METHODS: [FormantMethod; 4] = [
+    FormantMethod::Burg,
+    FormantMethod::BurgKeepAll,
+    FormantMethod::SplitLevinson,
+    FormantMethod::Robust,
+];
+
+impl FormantMethod {
+    /// Resonances closer than this (Hz) to 0 or to the ceiling are not formants.
+    fn margin(self) -> f64 {
+        match self {
+            FormantMethod::BurgKeepAll => 0.0,
+            _ => SAFETY_MARGIN,
+        }
+    }
+
+    fn most_formants(self, poles: usize) -> usize {
+        lpc::most_formants(poles, self.margin())
+    }
+}
+
+/// The analysis with several numbers of poles; with Burg's method, for about the price of the root finding. Element `k` equals `analyse`
 /// with `max_formants` = `poles[k] / 2`, whatever `settings.max_formants` is. Frames at times that are not `wanted`
 /// are left empty, with intensity 0. An order that `analyse` refuses gives the same error. Without tracking.
 pub fn analyse_orders(
@@ -175,11 +170,36 @@ pub fn analyse_orders(
     for &n in poles {
         number_of_poles(&FormantSettings {
             max_formants: n as f64 / 2.0,
-            ..*settings
+            ..settings.clone()
         })?;
     }
     if poles.is_empty() {
         return Ok(Vec::new());
+    }
+    if !matches!(
+        settings.method,
+        FormantMethod::Burg | FormantMethod::BurgKeepAll
+    ) {
+        return poles
+            .iter()
+            .map(|&n| {
+                let settings = FormantSettings {
+                    max_formants: n as f64 / 2.0,
+                    tracking: None,
+                    ..settings.clone()
+                };
+                let mut formant = analyse(sound, &settings)?;
+                for (i, frame) in formant.frames.iter_mut().enumerate() {
+                    if !wanted(formant.axis.x(i)) {
+                        *frame = FormantFrame {
+                            intensity: 0.0,
+                            formants: Vec::new(),
+                        };
+                    }
+                }
+                Ok(formant)
+            })
+            .collect();
     }
     let mut orders = poles.to_vec();
     orders.sort_unstable();
@@ -200,10 +220,19 @@ pub fn analyse_orders(
 pub struct Plan {
     /// Of all frames.
     pub axis: Sampled,
-    frames: Frames,
-    /// Resampled, pre-emphasised, and averaged over the channels.
-    samples: Vec<f64>,
+    /// The most formants that a frame can have.
+    most: usize,
+    source: Source,
     tracking: Option<Tracking>,
+}
+
+enum Source {
+    Direct {
+        frames: Frames,
+        /// Resampled, pre-emphasised, and averaged over the channels.
+        samples: Vec<f64>,
+    },
+    Robust(lpc::Plan),
 }
 
 impl Plan {
@@ -240,6 +269,9 @@ impl Plan {
         settings: &FormantSettings,
         poles: &[usize],
     ) -> Result<Plan> {
+        let most = settings
+            .method
+            .most_formants(poles.last().copied().unwrap_or(0));
         let samples_axis = sound.axis;
         let Sampled { nx, dx, x1, .. } = samples_axis;
         if nx == 0 {
@@ -253,6 +285,27 @@ impl Plan {
             .time_step
             .filter(|&t| t > 0.0)
             .unwrap_or(settings.window_length / 4.0);
+        if settings.method == FormantMethod::Robust {
+            let plan = lpc::Plan::new(
+                &sound,
+                &lpc::LpcSettings {
+                    method: lpc::LpcMethod::Robust,
+                    order: poles.last().copied().unwrap_or(0),
+                    window_length: settings.window_length,
+                    time_step: step,
+                    pre_emphasis_from: settings.pre_emphasis_from,
+                    max_frequency: None,
+                    robust: settings.robust,
+                    ..Default::default()
+                },
+            )?;
+            return Ok(Plan {
+                axis: plan.axis,
+                most,
+                source: Source::Robust(plan),
+                tracking: settings.tracking,
+            });
+        }
         let window_duration = 2.0 * settings.window_length;
         let mut window_samples = (window_duration / dx).floor() as usize;
         if let Some(poles) = poles.iter().find(|&&n| window_samples < n + 1) {
@@ -275,9 +328,7 @@ impl Plan {
             (frames as usize, first)
         };
 
-        for channel in &mut sound.channels {
-            pre_emphasise(channel, settings.pre_emphasis_from, dx);
-        }
+        sound.pre_emphasise(settings.pre_emphasis_from);
         if sound.channels.len() > 1 {
             sound = sound.to_mono();
         }
@@ -289,25 +340,29 @@ impl Plan {
         };
         Ok(Plan {
             axis,
-            frames: Frames {
-                axis,
-                samples_axis,
-                half_window,
-                window_samples,
-                poles: poles.to_vec(),
+            most,
+            source: Source::Direct {
+                frames: Frames {
+                    axis,
+                    samples_axis,
+                    half_window,
+                    window_samples,
+                    poles: poles.to_vec(),
+                    method: settings.method,
+                },
+                samples: sound.channels.swap_remove(0),
             },
-            samples: sound.channels.swap_remove(0),
             tracking: settings.tracking,
         })
     }
 
     /// The most formants that a frame can have.
     pub fn formants_per_frame(&self) -> usize {
-        self.frames.poles.last().map_or(0, |n| n.div_ceil(2))
+        self.most
     }
 
-    /// Everything that [`compute`] needs for these frames: the numbers of the first frame and of the one after the
-    /// last; number, first position and step of all frames, and of all samples; the fields of `Frames`; the number of
+    /// Everything that [`compute`] needs for these frames: the method; the numbers of the first frame and of the one
+    /// after the last; number, first position and step of all frames, and of all samples; the fields of `Frames`; the number of
     /// the first sample here; and the samples.
     pub fn job(&self, range: Range<usize>) -> Result<Vec<f64>> {
         if range.start > range.end || range.end > self.axis.nx {
@@ -316,13 +371,24 @@ impl Plan {
                 self.axis.nx
             )));
         }
-        let frames = &self.frames;
+        let (frames, all_samples) = match &self.source {
+            Source::Direct { frames, samples } => (frames, samples),
+            Source::Robust(plan) => {
+                let mut job = plan.job(range)?;
+                job.insert(0, method_number(FormantMethod::Robust));
+                return Ok(job);
+            }
+        };
         let samples = if range.is_empty() {
             0..0
         } else {
             frames.window(range.start).start..frames.window(range.end - 1).end
         };
-        let mut job = vec![range.start as f64, range.end as f64];
+        let mut job = vec![
+            method_number(frames.method),
+            range.start as f64,
+            range.end as f64,
+        ];
         for axis in [&frames.axis, &frames.samples_axis] {
             job.extend([axis.nx as f64, axis.x1, axis.dx]);
         }
@@ -334,7 +400,7 @@ impl Plan {
             samples.start,
         ];
         job.extend(counts.map(|n| n as f64));
-        job.extend_from_slice(&self.samples[samples]);
+        job.extend_from_slice(&all_samples[samples]);
         Ok(job)
     }
 
@@ -374,10 +440,13 @@ impl Plan {
 
     /// For each number of poles, all frames.
     fn all_frames(&self, wanted: impl Fn(usize) -> bool + Sync) -> Result<Vec<Vec<FormantFrame>>> {
+        let Source::Direct { frames, samples } = &self.source else {
+            return Ok(Vec::new());
+        };
         let parts = map_ranges(self.axis.nx, FRAMES_PER_PIECE, |range| {
-            self.frames.compute(range, &self.samples, 0, &wanted)
+            frames.compute(range, samples, 0, &wanted)
         })?;
-        let mut all = vec![Vec::with_capacity(self.axis.nx); self.frames.poles.len()];
+        let mut all = vec![Vec::with_capacity(self.axis.nx); frames.poles.len()];
         for part in parts {
             for (all, part) in all.iter_mut().zip(part) {
                 all.extend(part);
@@ -397,6 +466,11 @@ struct Frames {
     window_samples: usize,
     /// Ascending.
     poles: Vec<usize>,
+    method: FormantMethod,
+}
+
+fn method_number(method: FormantMethod) -> f64 {
+    METHODS.iter().position(|&m| m == method).unwrap_or(0) as f64
 }
 
 impl Frames {
@@ -410,7 +484,8 @@ impl Frames {
     ) -> Result<Vec<Vec<FormantFrame>>> {
         let window = gaussian_window(self.window_samples);
         let mut results = vec![Vec::with_capacity(range.len()); self.poles.len()];
-        let mut batch = Batch::new(&self.poles, 0.5 / self.samples_axis.dx);
+        let nyquist = 0.5 / self.samples_axis.dx;
+        let mut batch = Batch::new(&self.poles, nyquist, self.method.margin());
         for (place, frame) in range.enumerate() {
             let part = if wanted(frame) {
                 let part = self.window(frame);
@@ -428,7 +503,12 @@ impl Frames {
                     formants: Vec::new(),
                 });
             }
-            if intensity > 0.0 {
+            if intensity > 0.0 && self.method == FormantMethod::SplitLevinson {
+                let samples: Vec<f64> = part.iter().zip(&window).map(|(a, b)| a * b).collect();
+                for (frames, &poles) in results.iter_mut().zip(&self.poles) {
+                    frames[place].formants = split_levinson::formants(&samples, poles, nyquist);
+                }
+            } else if intensity > 0.0 {
                 if !batch.has_room_for(part.len()) {
                     batch.finish(&mut results);
                 }
@@ -465,6 +545,11 @@ fn number_of_poles(settings: &FormantSettings) -> Result<usize> {
             )))
         }
     };
+    if settings.automatic_ceiling.is_some() {
+        return Err(Error::Setting(
+            "An automatic ceiling takes several analyses.".into(),
+        ));
+    }
     positive(settings.max_formants, "number of formants")?;
     positive(settings.window_length, "window length")?;
     positive(settings.pre_emphasis_from, "pre-emphasis frequency")?;
@@ -479,29 +564,33 @@ fn number_of_poles(settings: &FormantSettings) -> Result<usize> {
             "The formant ceiling should be at most 200000 Hz.".into(),
         ));
     }
-    let poles = (2.0 * settings.max_formants + 0.5).floor();
+    let rounding = match settings.method {
+        FormantMethod::Robust => 0.0,
+        _ => 0.5,
+    };
+    let poles = (2.0 * settings.max_formants + rounding).floor();
     if !(1.0..=MAX_POLES as f64).contains(&poles) {
         return Err(Error::Setting(
             "The number of formants should be between 0.5 and 100.".into(),
         ));
     }
-    Ok(poles as usize)
-}
-
-fn pre_emphasise(samples: &mut [f64], from: f64, dx: f64) {
-    let factor = (-2.0 * PI * from * dx).exp();
-    for i in (1..samples.len()).rev() {
-        samples[i] -= factor * samples[i - 1];
+    let poles = poles as usize;
+    if settings.method == FormantMethod::SplitLevinson && poles > split_levinson::MOST_POLES {
+        return Err(Error::Setting(format!(
+            "The split Levinson method finds at most {} formants.",
+            split_levinson::MOST_POLES as f64 / 2.0
+        )));
     }
+    Ok(poles)
 }
 
 /// Reaches zero one sample beyond both ends.
 fn gaussian_window(n: usize) -> Vec<f64> {
-    let (middle, width, edge) = (0.5 * (n + 1) as f64, (n + 1) as f64, (-12f64).exp());
+    let (middle, width, edge) = (0.5 * (n + 1) as f64, (n + 1) as f64, exp(-12.0));
     (1..=n)
         .map(|i| {
             let x = i as f64 - middle;
-            ((-48.0 * x * x / width / width).exp() - edge) / (1.0 - edge)
+            (exp(-48.0 * x * x / width / width) - edge) / (1.0 - edge)
         })
         .collect()
 }
@@ -512,6 +601,7 @@ const LANES: usize = 4;
 /// Up to `LANES` frames of equal length, and workspace that is kept between batches.
 struct Batch {
     nyquist: f64,
+    margin: f64,
     /// Numbers of the frames.
     frames: Vec<usize>,
     /// Prediction errors, at first the samples themselves. A lane without a frame contains zeroes.
@@ -526,10 +616,11 @@ struct Batch {
 }
 
 impl Batch {
-    fn new(poles: &[usize], nyquist: f64) -> Self {
+    fn new(poles: &[usize], nyquist: f64, margin: f64) -> Self {
         let most = poles.last().copied().unwrap_or(0);
         Batch {
             nyquist,
+            margin,
             frames: Vec::with_capacity(LANES),
             forward: Vec::new(),
             backward: Vec::new(),
@@ -607,8 +698,8 @@ impl Batch {
             let coefficients = self.coefficients[..poles].iter().rev().map(|c| -c[lane]);
             self.polynomial.clear();
             self.polynomial.extend(coefficients.chain([1.0]));
-            let roots = self.roots.find(&self.polynomial);
-            results[frame].formants = formants_from_roots(roots, self.nyquist);
+            results[frame].formants =
+                formants_from_roots(&mut self.roots, &self.polynomial, self.nyquist, self.margin);
         }
     }
 }
@@ -630,7 +721,20 @@ fn reflections(a: &[[f64; LANES]], b: &[[f64; LANES]]) -> [f64; LANES] {
     })
 }
 
-fn formants_from_roots(roots: &[C64], nyquist: f64) -> Vec<FormantPoint> {
+/// The resonances of the filter with this polynomial, constant term first, that are at least `margin` away from 0 and
+/// from the highest frequency.
+pub(crate) fn formants_from_roots(
+    finder: &mut RootFinder,
+    polynomial: &[f64],
+    nyquist: f64,
+    margin: f64,
+) -> Vec<FormantPoint> {
+    let roots = if margin > 0.0 {
+        finder.find(polynomial)
+    } else {
+        // Real roots are resonances too, at 0 or the highest frequency.
+        finder.find_with_real(polynomial)
+    };
     let mut formants: Vec<FormantPoint> = roots
         .iter()
         .map(|&root| {
@@ -645,203 +749,28 @@ fn formants_from_roots(roots: &[C64], nyquist: f64) -> Vec<FormantPoint> {
                 bandwidth: -root.norm_sqr().ln() * nyquist / PI,
             }
         })
-        .filter(|f| (SAFETY_MARGIN..=nyquist - SAFETY_MARGIN).contains(&f.frequency))
+        .filter(|f| (margin..=nyquist - margin).contains(&f.frequency))
         .collect();
-    formants.sort_by(|a, b| a.frequency.total_cmp(&b.frequency));
+    sort(&mut formants);
     formants
 }
 
-/// `n` is the formant number, from 1. In range queries, `from >= to` means the whole recording.
-impl Formant {
-    fn frequencies(&self, n: usize) -> Track<'_, impl Fn(usize) -> Option<f64> + '_> {
-        self.curve(n, |f| f.frequency)
-    }
-
-    fn curve<'a>(
-        &'a self,
-        n: usize,
-        quantity: impl Fn(&FormantPoint) -> f64 + 'a,
-    ) -> Track<'a, impl Fn(usize) -> Option<f64> + 'a> {
-        Track {
-            axis: &self.axis,
-            value: move |frame: usize| {
-                let formants = &self.frames.get(frame)?.formants;
-                formants.get(n.checked_sub(1)?).map(&quantity)
-            },
-        }
-    }
-
-    pub fn value_at_time(&self, n: usize, t: f64) -> Option<f64> {
-        self.frequencies(n).value_at(t, true)
-    }
-
-    pub fn bandwidth_at_time(&self, n: usize, t: f64) -> Option<f64> {
-        self.curve(n, |f| f.bandwidth).value_at(t, true)
-    }
-
-    pub fn mean(&self, n: usize, from: f64, to: f64) -> Option<f64> {
-        self.frequencies(n).mean(from, to, true)
-    }
-
-    /// Of the values in the frames, but around the mean of the interpolated curve, as in Praat.
-    pub fn standard_deviation(&self, n: usize, from: f64, to: f64) -> Option<f64> {
-        let mean = self.mean(n, from, to)?;
-        let values = self.frequencies(n).sorted(from, to);
-        let sum: Accumulator = values.iter().map(|f| (f - mean) * (f - mean)).collect();
-        (values.len() > 1).then(|| (sum.value() / (values.len() - 1) as f64).sqrt())
-    }
-
-    pub fn quantile(&self, n: usize, from: f64, to: f64, q: f64) -> Option<f64> {
-        self.frequencies(n).quantile(from, to, q)
-    }
-
-    /// `Formant_tracker`. Refuses what Praat refuses, and numbers of combinations that would take minutes.
-    pub fn track(&self, tracking: &Tracking) -> Result<Formant> {
-        let Tracking {
-            tracks,
-            references,
-            frequency_cost,
-            bandwidth_cost,
-            transition_cost,
-        } = *tracking;
-        if !(1..=MAX_TRACKS).contains(&tracks) {
-            return Err(Error::Setting(format!(
-                "The number of tracks should be from 1 to {MAX_TRACKS}."
-            )));
-        }
-        let costs = [frequency_cost, bandwidth_cost, transition_cost];
-        if !references.iter().chain(&costs).all(|x| x.is_finite()) {
-            return Err(Error::Setting(
-                "The reference frequencies and the costs of tracking should be numbers.".into(),
-            ));
-        }
-        let counts = self.frames.iter().map(|f| f.formants.len());
-        let (fewest, most) = (counts.clone().min().unwrap_or(0), counts.max().unwrap_or(0));
-        if tracks > fewest {
-            return Err(Error::Analysis(format!(
-                "{tracks} formants cannot be tracked: every frame should have at least that many, but some have only {fewest}."
-            )));
-        }
-        // All pairs of choices are compared in every frame.
-        let choices = (0..tracks).fold(1.0, |n, k| n * (most - k) as f64 / (k + 1) as f64);
-        if choices * choices * self.frames.len() as f64 > 1e10 {
-            return Err(Error::Setting(format!(
-                "Tracking {tracks} of up to {most} formants would take too long: choose fewer tracks or fewer formants."
-            )));
-        }
-        let choices = combinations(most, tracks);
-        let absent = 1e30;
-        let local_cost = |frame: &FormantFrame, choice: &[usize]| -> f64 {
-            choice
-                .iter()
-                .zip(&references)
-                .map(|(&c, reference)| {
-                    frame.formants.get(c).map_or(absent, |f| {
-                        frequency_cost / 1000.0 * (f.frequency - reference).abs()
-                            + bandwidth_cost * f.bandwidth / f.frequency
-                    })
-                })
-                .sum()
-        };
-
-        // Best total (negated cost) of the paths ending in each choice, and where each path came from.
-        let mut totals: Vec<f64> = Vec::new();
-        let mut origins: Vec<Vec<usize>> = Vec::with_capacity(self.frames.len());
-        let mut step_costs = vec![0.0; most * most];
-        for (i, frame) in self.frames.iter().enumerate() {
-            let own = choices.iter().map(|c| -local_cost(frame, c));
-            if i == 0 {
-                totals = own.collect();
-                origins.push(Vec::new());
-                continue;
-            }
-            let previous = &self.frames[i - 1];
-            for a in 0..most {
-                for b in 0..most {
-                    step_costs[a * most + b] =
-                        match (previous.formants.get(a), frame.formants.get(b)) {
-                            (Some(a), Some(b)) => {
-                                transition_cost * (a.frequency / b.frequency).log2().abs()
-                            }
-                            _ => absent,
-                        };
-                }
-            }
-            let (next, origin): (Vec<f64>, Vec<usize>) = own
-                .zip(&choices)
-                .map(|(own, choice)| {
-                    let mut best = (-1e308, 0);
-                    for (j, before) in choices.iter().enumerate() {
-                        let step: f64 = before
-                            .iter()
-                            .zip(choice)
-                            .map(|(a, b)| step_costs[a * most + b])
-                            .sum();
-                        let value = totals[j] + own - step;
-                        if value > best.0 {
-                            best = (value, j);
-                        }
-                    }
-                    best
-                })
-                .unzip();
-            totals = next;
-            origins.push(origin);
-        }
-
-        let mut place = 0;
-        for (i, total) in totals.iter().enumerate() {
-            if *total > totals[place] {
-                place = i;
+/// `Formant_sort`: by frequency. Its way decides the order of formants with the same frequency.
+fn sort(formants: &mut [FormantPoint]) {
+    for i in 0..formants.len() {
+        let mut lowest = i;
+        for j in i + 1..formants.len() {
+            if formants[j].frequency < formants[lowest].frequency {
+                lowest = j;
             }
         }
-        let mut frames = Vec::with_capacity(self.frames.len());
-        for (frame, origin) in self.frames.iter().zip(&origins).rev() {
-            frames.push(FormantFrame {
-                intensity: frame.intensity,
-                formants: choices[place]
-                    .iter()
-                    .filter_map(|&c| frame.formants.get(c).copied())
-                    .collect(),
-            });
-            place = origin.get(place).copied().unwrap_or(0);
-        }
-        frames.reverse();
-        Ok(Formant {
-            axis: self.axis,
-            frames,
-        })
+        formants.swap(i, lowest);
     }
-}
-
-/// All ways to choose `k` of `0..n`, ascending and in lexicographic order (which decides ties).
-fn combinations(n: usize, k: usize) -> Vec<Vec<usize>> {
-    let mut all = vec![vec![]];
-    for chosen in 0..k {
-        all = all
-            .iter()
-            .flat_map(|c: &Vec<usize>| {
-                let from = c.last().map_or(0, |l| l + 1);
-                (from..=n + chosen - k).map(move |next| [&c[..], &[next]].concat())
-            })
-            .collect();
-    }
-    all
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn combinations_are_in_praats_order() {
-        assert_eq!(
-            combinations(4, 3),
-            [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]]
-        );
-        assert_eq!(combinations(5, 2).len(), 10);
-        assert_eq!(combinations(3, 3), [[0, 1, 2]]);
-    }
 
     #[test]
     fn unusual_input_gives_a_result_or_an_error() {

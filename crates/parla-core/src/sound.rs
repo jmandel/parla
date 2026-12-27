@@ -1,4 +1,8 @@
-use crate::Sampled;
+use crate::{elementary::exp, Error, Result, Sampled};
+use std::f64::consts::PI;
+
+/// More than half an hour at 44.1 kHz; a larger sound may not fit in memory.
+const MOST_SAMPLES: f64 = 1e8;
 
 /// Sound pressure samples, one vector per channel.
 #[derive(Debug, Clone, PartialEq)]
@@ -34,6 +38,16 @@ impl Sound {
         self.channels.iter().map(|c| c[i]).sum::<f64>() / self.channels.len() as f64
     }
 
+    /// `Sound_preEmphasize_inplace`: from this frequency on, 6 dB more per octave.
+    pub(crate) fn pre_emphasise(&mut self, from: f64) {
+        let factor = exp(-2.0 * PI * from * self.axis.dx);
+        for channel in &mut self.channels {
+            for i in (1..channel.len()).rev() {
+                channel[i] -= factor * channel[i - 1];
+            }
+        }
+    }
+
     /// The samples whose centres lie in `[from, to]`, with time starting again at 0:
     /// `Sound_extractPart` with a rectangular window, clipped to the recording. `None` if there are none.
     pub fn part(&self, from: f64, to: f64) -> Option<Sound> {
@@ -58,10 +72,83 @@ impl Sound {
         })
     }
 
+    /// The largest absolute value of a sample in any channel.
+    pub fn peak(&self) -> f64 {
+        let samples = self.channels.iter().flatten();
+        samples.fold(0.0, |m, x| m.max(x.abs()))
+    }
+
+    /// Multiplies all channels so that the largest sample gets this absolute value, which silence
+    /// cannot: `Vector_scale`.
+    pub fn scale_peak(&mut self, peak: f64) -> Result<()> {
+        self.check_finite()?;
+        let largest = self.peak();
+        if largest != 0.0 {
+            let factor = peak / largest;
+            if !factor.is_finite() {
+                return Err(out_of_range());
+            }
+            self.channels
+                .iter_mut()
+                .flatten()
+                .for_each(|x| *x *= factor);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn check_finite(&self) -> Result<()> {
+        if self.channels.iter().flatten().all(|x| x.is_finite()) {
+            Ok(())
+        } else {
+            Err(out_of_range())
+        }
+    }
+
+    /// An empty channel for `[xmin, xmax]`, with its samples centred in it.
+    pub(crate) fn silence(xmin: f64, xmax: f64, rate: f64) -> Result<Sound> {
+        Self::silence_of(xmin, xmax, rate, ((xmax - xmin) * rate).floor() + 1.0)
+    }
+
+    pub(crate) fn silence_of(xmin: f64, xmax: f64, rate: f64, samples: f64) -> Result<Sound> {
+        if !(rate > 0.0 && rate.is_finite()) {
+            return Err(Error::Setting(
+                "The sampling frequency must be a positive number.".into(),
+            ));
+        }
+        if !(samples >= 1.0 && xmax >= xmin) {
+            return Err(Error::Setting(
+                "The end of the sound must come after its start.".into(),
+            ));
+        }
+        if samples > MOST_SAMPLES {
+            return Err(Error::Setting(format!(
+                "A sound of {:.0} s at {rate:.0} Hz is too long to make.",
+                xmax - xmin
+            )));
+        }
+        let nx = samples as usize;
+        let dx = 1.0 / rate;
+        let middle = 0.5 * (xmin + xmax);
+        Ok(Sound {
+            axis: Sampled {
+                xmin,
+                xmax,
+                nx,
+                dx,
+                x1: middle - 0.5 * (samples - 1.0) * dx,
+            },
+            channels: vec![vec![0.0; nx]],
+        })
+    }
+
     pub fn to_mono(&self) -> Sound {
         Sound {
             axis: self.axis,
             channels: vec![(0..self.axis.nx).map(|i| self.mono(i)).collect()],
         }
     }
+}
+
+fn out_of_range() -> Error {
+    Error::Analysis("With these settings the samples are too large or too small to compute.".into())
 }

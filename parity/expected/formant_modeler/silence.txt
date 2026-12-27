@@ -1,0 +1,2190 @@
+model	1	0	0	3	4	0
+track	1	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--
+model	1	0	0	3	4	1
+track	1	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	1	0	0	3	4	2
+track	1	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	1	0	0	3	4	3
+track	1	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--
+model	1	0	0	3	4	4
+track	1	-3	1	72	--undefined--	--undefined--	1	--undefined--	0	1.5600000000000014
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-3	1	72	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0	0	3	4	5
+track	1	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	1.5600000000000014
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	72	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0	0	3	4	6
+track	1	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	1.5600000000000014
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	72	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0	0	3	4	7
+track	1	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	1.5600000000000014
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	72	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	72	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--
+model	1	0	0	3	4	8
+equal	0	--undefined--	-4	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+model	1	0.155	0.36	4	3	0
+track	1	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--	--undefined--
+model	1	0.155	0.36	4	3	3
+track	1	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+track	2	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--	--undefined--
+model	1	0.155	0.36	4	3	4
+track	1	-2	1	33	--undefined--	--undefined--	1	--undefined--	0	3.804878048780491
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-2	1	33	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-2
+chi	2	2	-0	--undefined--	-2
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.155	0.36	4	3	5
+track	1	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	3.804878048780491
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-3	0	33	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.155	0.36	4	3	6
+track	1	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	3.804878048780491
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-3	0	33	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.155	0.36	4	3	7
+track	1	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	3.804878048780491
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	33	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	33	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--	--undefined--
+model	1	0.155	0.36	4	3	8
+equal	0	--undefined--	-3	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+model	1	0.235	0.285	3	4	0
+track	1	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+model	1	0.235	0.285	3	4	1
+track	1	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	1	0.235	0.285	3	4	2
+track	1	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	1	0.235	0.285	3	4	3
+track	1	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+model	1	0.235	0.285	3	4	4
+track	1	-3	1	8	--undefined--	--undefined--	1	--undefined--	3.33066907387547e-14	15.600000000000051
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-3	1	8	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.235	0.285	3	4	5
+track	1	-4	0	8	--undefined--	--undefined--	1	--undefined--	3.33066907387547e-14	15.600000000000051
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	8	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.235	0.285	3	4	6
+track	1	-4	0	8	--undefined--	--undefined--	1	--undefined--	3.33066907387547e-14	15.600000000000051
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	8	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.235	0.285	3	4	7
+track	1	-4	0	8	--undefined--	--undefined--	1	--undefined--	3.33066907387547e-14	15.600000000000051
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	8	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	8	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+model	1	0.235	0.285	3	4	8
+equal	0	--undefined--	-4	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+model	1	0.2875	0.3125	4	3	0
+track	1	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+model	1	0.2875	0.3125	4	3	1
+track	1	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	1	0.2875	0.3125	4	3	2
+track	1	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+track	2	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	1	0.2875	0.3125	4	3	3
+track	1	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+track	2	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+model	1	0.2875	0.3125	4	3	4
+track	1	-2	1	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-2	1	4	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-2
+chi	2	2	-0	--undefined--	-2
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.2875	0.3125	4	3	5
+track	1	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-3	0	4	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.2875	0.3125	4	3	6
+track	1	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-3	0	4	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.2875	0.3125	4	3	7
+track	1	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	4	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	4	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+model	1	0.2875	0.3125	4	3	8
+equal	0	--undefined--	-3	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+model	1	0.344	0.356	3	4	0
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+model	1	0.344	0.356	3	4	1
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	1	0.344	0.356	3	4	2
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	1	0.344	0.356	3	4	3
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+model	1	0.344	0.356	3	4	4
+track	1	-3	1	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-3	1	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.344	0.356	3	4	5
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.344	0.356	3	4	6
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	1	0.344	0.356	3	4	7
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+model	1	0.344	0.356	3	4	8
+equal	0	--undefined--	-4	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+model	2	0	0	3	4	0
+track	1	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--
+model	2	0	0	3	4	1
+track	1	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	2	0	0	3	4	2
+track	1	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	2	0	0	3	4	3
+track	1	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--
+model	2	0	0	3	4	4
+track	1	-3	1	46	--undefined--	--undefined--	1	--undefined--	0	1.5600000000000014
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-3	1	46	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0	0	3	4	5
+track	1	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	1.5600000000000014
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	46	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0	0	3	4	6
+track	1	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	1.5600000000000014
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	46	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0	0	3	4	7
+track	1	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	1.5600000000000014
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	46	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	46	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--
+model	2	0	0	3	4	8
+equal	0	--undefined--	-4	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+model	2	0.155	0.36	4	3	0
+track	1	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--	--undefined--
+model	2	0.155	0.36	4	3	3
+track	1	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+track	2	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--	--undefined--
+model	2	0.155	0.36	4	3	4
+track	1	-2	1	21	--undefined--	--undefined--	1	--undefined--	0	3.804878048780491
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-2	1	21	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-2
+chi	2	2	-0	--undefined--	-2
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.155	0.36	4	3	5
+track	1	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	3.804878048780491
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-3	0	21	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.155	0.36	4	3	6
+track	1	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	3.804878048780491
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-3	0	21	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.155	0.36	4	3	7
+track	1	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	3.804878048780491
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	21	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	21	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--	--undefined--
+scores	7	--undefined--	--undefined--	--undefined--	--undefined--
+scores	8	--undefined--	--undefined--	--undefined--	--undefined--
+scores	9	--undefined--	--undefined--	--undefined--	--undefined--
+scores	10	--undefined--	--undefined--	--undefined--	--undefined--
+scores	11	--undefined--	--undefined--	--undefined--	--undefined--
+scores	12	--undefined--	--undefined--	--undefined--	--undefined--
+scores	13	--undefined--	--undefined--	--undefined--	--undefined--
+scores	14	--undefined--	--undefined--	--undefined--	--undefined--
+scores	15	--undefined--	--undefined--	--undefined--	--undefined--
+scores	16	--undefined--	--undefined--	--undefined--	--undefined--
+scores	17	--undefined--	--undefined--	--undefined--	--undefined--
+scores	18	--undefined--	--undefined--	--undefined--	--undefined--
+scores	19	--undefined--	--undefined--	--undefined--	--undefined--
+scores	20	--undefined--	--undefined--	--undefined--	--undefined--
+model	2	0.155	0.36	4	3	8
+equal	0	--undefined--	-3	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+model	2	0.235	0.285	3	4	0
+track	1	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+model	2	0.235	0.285	3	4	1
+track	1	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	2	0.235	0.285	3	4	2
+track	1	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	2	0.235	0.285	3	4	3
+track	1	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+model	2	0.235	0.285	3	4	4
+track	1	-3	1	6	--undefined--	--undefined--	1	--undefined--	3.33066907387547e-14	15.600000000000051
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-3	1	6	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.235	0.285	3	4	5
+track	1	-4	0	6	--undefined--	--undefined--	1	--undefined--	3.33066907387547e-14	15.600000000000051
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	6	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.235	0.285	3	4	6
+track	1	-4	0	6	--undefined--	--undefined--	1	--undefined--	3.33066907387547e-14	15.600000000000051
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	6	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.235	0.285	3	4	7
+track	1	-4	0	6	--undefined--	--undefined--	1	--undefined--	3.33066907387547e-14	15.600000000000051
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	6	--undefined--	--undefined--	1	--undefined--	1400	1400
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	6	--undefined--	--undefined--	1	--undefined--	0	0
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+scores	3	--undefined--	--undefined--	--undefined--
+scores	4	--undefined--	--undefined--	--undefined--
+scores	5	--undefined--	--undefined--	--undefined--
+scores	6	--undefined--	--undefined--	--undefined--
+model	2	0.235	0.285	3	4	8
+equal	0	--undefined--	-4	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+model	2	0.2875	0.3125	4	3	0
+track	1	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+model	2	0.2875	0.3125	4	3	1
+track	1	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	2	0.2875	0.3125	4	3	2
+track	1	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+track	2	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	2	0.2875	0.3125	4	3	3
+track	1	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+track	2	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+model	2	0.2875	0.3125	4	3	4
+track	1	-2	1	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-2	1	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-2
+chi	2	2	-0	--undefined--	-2
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.2875	0.3125	4	3	5
+track	1	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-3	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.2875	0.3125	4	3	6
+track	1	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+track	2	-3	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+track	3	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+track	4	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.2875	0.3125	4	3	7
+track	1	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+covariance	1	0	0	0	0	0	0	0	0	0
+track	2	-3	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+covariance	2	0	0	0	0	0	0	0	0	0
+track	3	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+covariance	3	0	0	0	0	0	0	0	0	0
+track	4	-3	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	4	1	0	0
+parameter	4	2	0	0
+parameter	4	3	0	0
+covariance	4	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-3
+chi	4	4	-0	--undefined--	-3
+chi	1	4	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--	--undefined--
+model	2	0.2875	0.3125	4	3	8
+equal	0	--undefined--	-3	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+model	2	0.344	0.356	3	4	0
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+model	2	0.344	0.356	3	4	1
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	2	0.344	0.356	3	4	2
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+model	2	0.344	0.356	3	4	3
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	0	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	2	1	0	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	0	389.3597308402604	56750.99207062375
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+model	2	0.344	0.356	3	4	4
+track	1	-3	1	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-3	1	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-3
+chi	2	2	-0	--undefined--	-3
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-10
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.344	0.356	3	4	5
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.344	0.356	3	4	6
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+model	2	0.344	0.356	3	4	7
+track	1	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0
+covariance	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	2	-4	0	2	--undefined--	--undefined--	1	--undefined--	1400	--undefined--
+parameter	2	1	1400	0
+parameter	2	2	0	0
+parameter	2	3	0	0
+parameter	2	4	0	0
+covariance	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+track	3	-4	0	2	--undefined--	--undefined--	1	--undefined--	0	--undefined--
+parameter	3	1	0	0
+parameter	3	2	0	0
+parameter	3	3	0	0
+parameter	3	4	0	0
+covariance	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+chi	1	1	-0	--undefined--	-4
+chi	2	2	-0	--undefined--	-4
+chi	3	3	-0	--undefined--	-4
+chi	1	3	-0	--undefined--	-12
+all	0	1	--undefined--	--undefined--
+tracks	--undefined--	1400	389.3597308402604	23872.865370541505
+scores	1	--undefined--	--undefined--	--undefined--
+scores	2	--undefined--	--undefined--	--undefined--
+model	2	0.344	0.356	3	4	8
+equal	0	--undefined--	-4	1
+parameter	1	1	0	0
+parameter	1	2	30	0
+parameter	1	3	0	0
+parameter	1	4	0	0

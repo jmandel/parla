@@ -1,4 +1,5 @@
 //! Spectrogram: fon/Sound_and_Spectrogram.cpp, by Paul Boersma.
+use crate::elementary::{cos, exp};
 use crate::{
     fftpack::Fftpack,
     parallel::{map_ranges, JobReader},
@@ -48,18 +49,18 @@ impl WindowShape {
     /// `n` values of a window that lasts `width` samples, before rounding. As in Praat, only the Gaussian one is
     /// centred on the frame; the others start half a sample early and lack up to three samples at the end.
     fn values(self, n: usize, width: f64) -> Vec<f64> {
-        let (middle, edge) = (0.5 * (n + 1) as f64, (-12f64).exp());
+        let (middle, edge) = (0.5 * (n + 1) as f64, exp(-12.0));
         let value = |i: f64| {
             let phase = i / width; // 0 .. 1
             match self {
                 WindowShape::Square => 1.0,
-                WindowShape::Hamming => 0.54 - 0.46 * (2.0 * PI * phase).cos(),
+                WindowShape::Hamming => 0.54 - 0.46 * cos(2.0 * PI * phase),
                 WindowShape::Bartlett => 1.0 - (2.0 * phase - 1.0).abs(),
                 WindowShape::Welch => 1.0 - (2.0 * phase - 1.0) * (2.0 * phase - 1.0),
-                WindowShape::Hanning => 0.5 * (1.0 - (2.0 * PI * phase).cos()),
+                WindowShape::Hanning => 0.5 * (1.0 - cos(2.0 * PI * phase)),
                 WindowShape::Gaussian => {
                     let phase = (i - middle) / width; // -0.5 .. 0.5
-                    ((-48.0 * phase * phase).exp() - edge) / (1.0 - edge)
+                    (exp(-48.0 * phase * phase) - edge) / (1.0 - edge)
                 }
             }
         };
@@ -85,6 +86,25 @@ pub struct Spectrogram {
     pub time: Sampled,
     pub frequency: Sampled,
     pub power: Vec<f64>,
+}
+
+impl Spectrogram {
+    /// Between frames and bands, interpolated linearly: `Matrix_getValueAtXY`. `None` more than half a step outside.
+    pub fn power_at(&self, time: f64, frequency: f64) -> Option<f64> {
+        // Two neighbours, and how far to go from the first to the second.
+        let neighbours = |axis: &Sampled, x: f64| {
+            let place = axis.index(x);
+            let inside = place >= -0.5 && place <= axis.nx as f64 - 0.5;
+            let low = place.floor();
+            let clip = |i: f64| i.clamp(0.0, axis.nx as f64 - 1.0) as usize;
+            (axis.nx > 0 && inside).then(|| (clip(low), clip(low + 1.0), place - low))
+        };
+        let (t1, t2, dt) = neighbours(&self.time, time)?;
+        let (f1, f2, df) = neighbours(&self.frequency, frequency)?;
+        let power = |t: usize, f: usize| self.power.get(t * self.frequency.nx + f);
+        let between = |f: usize| Some((1.0 - dt) * power(t1, f)? + dt * power(t2, f)?);
+        Some((1.0 - df) * between(f1)? + df * between(f2)?)
+    }
 }
 
 /// 2 GB of results. Praat has no limit.
