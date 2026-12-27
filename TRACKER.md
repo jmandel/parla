@@ -7,6 +7,9 @@
 - [Vowels and formants](docs/VOWELS.md): vowel charts, changing the formants of a recording, automatic ceiling, all of Praat's formant methods
 - [Trials](docs/TRIALS.md): formants of whole experimental sessions, with a simulated participant as example
 
+## Under way
+- [Words](docs/WORDS.md): aligning words and phones as Praat does, and a small speech recogniser to find the words
+
 ## Not tried yet
 - Listening with human ears to moved formants and to the voice source; so far they are only measured
 - Real microphones other than the browser's test device; Safari; screen readers
@@ -15,6 +18,7 @@
 - The folder picker of Chrome, except by hand
 
 ## Known differences and limits
+- What Praat can do and Parla cannot: [docs/GAPS.md](docs/GAPS.md)
 - "Differences on purpose" on the About page, and "Agreement with Praat" in docs/SPEC.md
 - CPPS with the fit "Robust slow" is compared with single frames of Praat, for the reason given in `parity/scripts/cepstrum_settings.praat`
 - Trials: with a strong hum in the recording, formants can sit on the hum. Such trials are listed for checking, but the recommended LPC order
@@ -23,4 +27,3 @@
 ## Ideas
 - Vowel charts normalized for the speaker (Lobanov, Nearey); a live vowel chart while recording
 - Use from JavaScript and Python
-- Forced alignment of words and phones

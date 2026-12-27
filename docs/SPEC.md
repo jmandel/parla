@@ -22,6 +22,8 @@ In the first version:
 | Modification | pitch and duration changes by overlap-add |
 | Output | CSV, TextGrid, WAV, PNG, an equivalent Praat script |
 
+What is missing beside Praat is listed in [GAPS.md](GAPS.md).
+
 Not planned: Praat's scripting language, the picture window, articulatory and full Klatt
 synthesis, listening experiments, statistics and neural networks, Optimality Theory, EEG.
 
