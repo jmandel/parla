@@ -1150,7 +1150,7 @@ describe("offline", () => {
     }
   }, 40_000);
 
-  test("a new version is used from the next visit, whole", async () => {
+  test("a new version is there at the next visit, and in a page that somebody comes back to", async () => {
     const folder = await mkdtemp(join(process.env.TMPDIR ?? "/tmp", "parla-"));
     await cp(DIST, folder, { recursive: true });
     const own = serve(folder);
@@ -1159,19 +1159,44 @@ describe("offline", () => {
       await ready(page);
       expect(await page.title()).toBe("Parla");
       const index = join(folder, "app.html");
-      await Bun.write(index, (await Bun.file(index).text()).replace("<title>Parla", "<title>Parla 2"));
-      await writeServiceWorker(folder);
+      const publish = async (from: string, to: string) => {
+        // As a build does: another title, and the script has another name.
+        const html = await Bun.file(index).text();
+        const script = /src="\.\/(chunk-[^"]+\.js)"/.exec(html)![1]!;
+        const renamed = `chunk-${to.replace(" ", "")}.js`;
+        await cp(join(folder, script), join(folder, renamed));
+        await rm(join(folder, script));
+        await Bun.write(index, html.replace(`<title>${from}`, `<title>${to}`).replaceAll(script, renamed));
+        await writeServiceWorker(folder);
+      };
+      await publish("Parla", "Parla 2");
       await page.reload();
-      expect(await page.title()).toBe("Parla");
-      await page.evaluate(async () => {
-        const r = (await navigator.serviceWorker.getRegistration())!;
-        await r.update();
-        while (!r.waiting) await new Promise((f) => setTimeout(f, 50));
-      });
-      await page.reload();
-      await page.waitForFunction(() => document.title === "Parla 2", undefined, { timeout: 5000 });
+      expect(await page.title()).toBe("Parla 2");
+      await ready(page);
+      // Nothing is open: the page changes by itself.
+      await publish("Parla 2", "Parla 3");
+      const back = () => page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
+      await page.waitForTimeout(1500);
+      await back();
+      await page.waitForFunction(() => document.title === "Parla 3", undefined, { timeout: 10_000 });
+      // With a recording it only says so.
       await page.getByRole("button", { name: /^Sentence, woman/ }).click();
       await settled(page);
+      await publish("Parla 3", "Parla 4");
+      await page.waitForTimeout(1500);
+      await back();
+      await page.getByText("A new version of Parla is there.").waitFor({ timeout: 10_000 });
+      expect(await page.title()).toBe("Parla 3");
+      await page.reload();
+      expect(await page.title()).toBe("Parla 4");
+      await settled(page);
+      // The start page is the newest one too.
+      await Bun.write(join(folder, "index.html"), "<title>Start 2</title>");
+      await page.goto(own.url);
+      expect(await page.title()).toBe("Start 2");
+      own.stop();
+      await page.goto(own.app);
+      expect(await page.title()).toBe("Parla 4");
     } finally {
       own.stop();
       await rm(folder, { recursive: true });

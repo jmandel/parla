@@ -17,5 +17,10 @@ createRoot(root, {
     root.textContent = `The page failed: ${messageOf(e)} Reload it to go on.`;
   },
 }).render(<App />);
-void startOffline();
+/** Without a recording a newer version comes at once; otherwise somebody may be in the middle of something. */
+void startOffline(() => {
+  const { recording, microphone, busy, mode } = store.get();
+  if (!recording && !microphone && !busy && mode === "analyze") location.reload();
+  else store.set({ notice: "A new version of Parla is there. Reload the page to use it; your work is kept.", offerUndo: false });
+});
 requestAnimationFrame(() => drawn("app", 0));

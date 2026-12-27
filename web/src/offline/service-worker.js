@@ -1,6 +1,7 @@
 // Keeps the whole site for use without a connection. `FILES` is filled in by the build: the hash of each file.
-// Files are kept under their hash, so an update fetches only what changed, and a page never gets files of
-// two versions: the new worker takes over when a page starts (see register.ts) or when all pages are closed.
+// Files are kept under their hash, so an update fetches only what changed. A page comes from the server if there is a
+// connection, so that a correction is there at once. It names its scripts by their content, so it never gets those of another
+// version. The files of the version before are kept too, for pages that are still open.
 const FILES = /* the build puts the list here */ {};
 
 /** Not fetched before someone uses what needs them: then the page sends them here (see src/engine/align/index.ts). */
@@ -45,7 +46,20 @@ async function activate() {
   await self.clients.claim();
 }
 
+/** A page has to appear, also where the connection is there but answers nothing, in ms. */
+const PATIENCE = 3000;
+
+/** The newest page, or undefined without a connection. */
+async function newest(request) {
+  const response = fetch(request.url, { cache: "no-cache", credentials: "same-origin" }).then((r) => (r.ok ? r : undefined), () => undefined);
+  return Promise.race([response, new Promise((r) => setTimeout(r, PATIENCE))]);
+}
+
 async function answer(request) {
+  if (request.mode === "navigate") {
+    const page = await newest(request);
+    if (page) return page;
+  }
   const url = new URL(request.url);
   const path = url.href.slice(self.registration.scope.length).replace(/[?#].*/, "") || "index.html";
   const cache = await caches.open(CACHE);
@@ -58,6 +72,8 @@ self.addEventListener("activate", (e) => e.waitUntil(activate()));
 self.addEventListener("message", (e) => {
   if (e.data === "take over") self.skipWaiting();
   else if (e.data.keep) e.waitUntil(keep(e.data.keep, e.data.content));
+  // A page asks whether it is of this version.
+  else if (e.data.has) e.ports[0].postMessage(e.data.has.every((url) => FILES[url.slice(self.registration.scope.length)]));
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method === "GET" && e.request.url.startsWith(self.registration.scope)) e.respondWith(answer(e.request));
