@@ -183,6 +183,7 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .ask-words > span { flex: 1; min-width: 0; }
 .narrow .ask-words { flex-wrap: wrap; }
 .narrow .ask-words > span { flex: 1 1 100%; }
+.close-words { margin-left: auto; }
 .unsure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7em; min-width: 0; }
 .unsure .link { text-decoration: underline dotted; min-height: 1.6rem; }
 .word-line .about-words { min-height: 1.6rem; flex-wrap: wrap; }

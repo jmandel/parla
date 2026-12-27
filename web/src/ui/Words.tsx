@@ -111,9 +111,6 @@ export function WordLine() {
             ] },
           ]}
         />
-        {!at && (
-          <button type="button" className="button bare" aria-label="Close words" onClick={closeWords}><Icon name="close" /></button>
-        )}
       </div>
       <div className="bar about-words">
         <select aria-label="Language" value={language} onChange={(e) => choose({ wordLanguage: e.target.value })}>
@@ -128,6 +125,9 @@ export function WordLine() {
             ))}
             {unsure.length > UNSURE && <span className="hint">and {unsure.length - UNSURE} more, with dots below</span>}
           </span>
+        )}
+        {!at && (
+          <button type="button" className="button bare close-words" aria-label="Close words" onClick={closeWords}><Icon name="close" /></button>
         )}
       </div>
     </div>
