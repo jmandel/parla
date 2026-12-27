@@ -109,6 +109,12 @@ Random numbers (crates/parla-core/src/manipulation.rs): Mersenne Twister MT19937
     NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+Not translated but compiled, for reading AMR recordings of phones (third_party/opencore-amr, with one file of our own, parla.cpp):
+
+opencore-amr 0.1.6, https://sourceforge.net/projects/opencore-amr/, the decoders of Android's OpenCORE for AMR narrow and wide band
+Copyright (C) 1998-2009 PacketVideo; Copyright (C) 2009 Martin Storsjo
+Licence: Apache License, version 2.0, https://www.apache.org/licenses/LICENSE-2.0; its text is in third_party/opencore-amr/LICENSE
+
 Not translated but compiled, for aligning a text with a recording (third_party/espeak-ng):
 
 eSpeak NG, https://github.com/espeak-ng/espeak-ng, in the version that is part of Praat 7.0.04

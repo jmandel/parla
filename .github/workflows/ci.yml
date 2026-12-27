@@ -55,6 +55,7 @@ jobs:
       - if: steps.wasi-sdk.outputs.cache-hit != 'true'
         run: web/scripts/get-wasi-sdk.sh ~/wasi-sdk
       - run: WASI_SDK=~/wasi-sdk web/scripts/build-align.sh
+      - run: WASI_SDK=~/wasi-sdk web/scripts/build-amr.sh
       - name: Weights of the recogniser
         uses: actions/cache@v5
         with:

@@ -1,6 +1,6 @@
 import { openFiles, report } from "../actions";
 
-export const AUDIO = "audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.m4a";
+export const AUDIO = "audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.opus,.m4a,.aac,.webm,.3gp,.amr,.awb";
 export const GRID = ".TextGrid,.textgrid";
 
 export function pick(accept: string, multiple: boolean, use: (files: File[]) => void): void {

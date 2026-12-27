@@ -1,3 +1,4 @@
+import { readAmr } from "../audio/amr";
 import { readByBrowser } from "../audio/browser-decoder";
 import { TextAligner } from "./align";
 import { Transcriber } from "./transcribe";
@@ -352,7 +353,7 @@ export class Client implements Engine {
       return await this.#add(recipe, this.#drawing.call("open", [id, bytes], { transfer: [bytes], compressed }));
     } catch (e) {
       // Phones record in formats that the engine does not know, such as Opus. The browser often does.
-      const read = compressed ? await readByBrowser(await whole.arrayBuffer()) : null;
+      const read = compressed ? ((await readAmr(await whole.arrayBuffer())) ?? (await readByBrowser(await whole.arrayBuffer()))) : null;
       if (!read) throw e;
       return this.openSamples(read.channels, read.sampleRate);
     }

@@ -8,3 +8,4 @@ web/src/trials/engine/pkg/
 web/scripts/bench/index.html
 isolate-*.log
 __pycache__/
+web/src/audio/amr/pkg/

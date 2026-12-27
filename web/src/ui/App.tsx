@@ -364,7 +364,7 @@ function Empty() {
         <Button label="Record" primary onClick={record} />
         <Button label="Open a file" onClick={openPicker} />
       </div>
-      <p>WAV, AIFF, FLAC, MP3, OGG or M4A. Recordings stay in this browser.</p>
+      <p>WAV, AIFF, FLAC, MP3, OGG, M4A and what phones record. Recordings stay in this browser.</p>
       {samples.length > 0 && (
         <section>
           <h2>Samples</h2>
