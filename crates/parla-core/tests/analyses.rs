@@ -3,14 +3,14 @@
 mod common;
 use common::{expected, read_wav, recordings, Check, Line};
 use parla_core::{
-    analyses::{compute, Analyses, Measurements, PitchDefaults, Request, Settings},
+    analyses::{compute, Analyses, Edits, Measurements, PitchDefaults, Request, Settings},
     cepstrum,
     formant::{self, AutomaticCeiling, CeilingChoice, FormantMethod, FormantSettings},
     harmonicity::HarmonicitySettings,
     intensity::IntensitySettings,
     manipulation,
-    pitch::{self, PitchMethod, PitchSettings},
-    pulses,
+    pitch::{self, Move, PitchChange, PitchEdits, PitchMethod, PitchSettings, PitchUnit, Step},
+    pulses::{self, PulseChange, PulseEdits},
     tier::Tier,
     Sound,
 };
@@ -236,9 +236,11 @@ fn resynthesis_starts_from_praats_manipulation() {
     let expected = manipulation::resynthesise(&sound, &pulses, &tier, &none).unwrap();
     let mut analyses = Analyses::new(sound);
     for settings in [raw, PitchSettings::standard(PitchMethod::FilteredAc)] {
-        assert_eq!(analyses.pitch_tier(&settings).unwrap(), tier);
+        assert_eq!(analyses.pitch_tier(&settings, None).unwrap(), tier);
         assert_eq!(
-            analyses.resynthesise(&settings, &tier, &none).unwrap(),
+            analyses
+                .resynthesise(&settings, None, &tier, &none)
+                .unwrap(),
             expected
         );
     }
@@ -473,12 +475,12 @@ fn tasks_give_the_same_results() {
             whole.lpc(&Default::default())
         );
         assert_eq!(analyses.formants(&automatic), whole.formants(&automatic));
-        let quick = analyses.measure_quickly(&s, 0.0, end);
+        let quick = analyses.measure_quickly(&s, &Default::default(), 0.0, end);
         assert!(quick.pending.is_empty());
         assert_eq!(quick, expected, "ranges of {longest}");
         assert_eq!(
-            analyses.pitch_tier(&s.pitch).unwrap(),
-            whole.pitch_tier(&s.pitch).unwrap()
+            analyses.pitch_tier(&s.pitch, None).unwrap(),
+            whole.pitch_tier(&s.pitch, None).unwrap()
         );
     }
 }
@@ -511,4 +513,80 @@ fn odd_requests_have_answers() {
             assert!(m.from <= m.to);
         }
     }
+}
+
+#[test]
+fn everything_uses_what_a_person_corrected() {
+    let sound = read_wav("sentence_female");
+    let (from, to) = (0.4, 1.9);
+    let mut analyses = Analyses::new(sound.clone());
+    let s = Settings::default();
+    let measured = analyses.pitch(&s.pitch).unwrap();
+    let change = PitchChange::Move {
+        by: Move::Unvoice,
+        from: 0.5,
+        to: 1.2,
+    };
+    let changed = measured.change(&PitchEdits::default(), change, s.pitch.octave_cost);
+    let mut pitch_edits = changed.unwrap().edits;
+    pitch_edits.steps.push(Step::Smooth { bandwidth: 10.0 });
+    let edited = measured.edited(&pitch_edits).unwrap().0;
+    let voice = analyses.voice_analysis(&s.voice).unwrap();
+    let change = PulseChange::Remove { from: 1.0, to: 1.1 };
+    let changed = voice.pulses().change(&PulseEdits::default(), change);
+    let pulse_edits = changed.unwrap().edits;
+    let edits = Edits {
+        pitch_edits: Some(pitch_edits.clone()),
+        pulse_edits: Some(pulse_edits.clone()),
+    };
+
+    let before = analyses.measure(&s, from, to);
+    let after = analyses.measure_with(&s, &edits, from, to);
+    let hertz = PitchUnit::Hertz;
+    assert_eq!(
+        after.pitch.hertz.median,
+        edited.quantile(from, to, 0.5, hertz)
+    );
+    let slopes = edited.slopes(from, to).unwrap();
+    assert_eq!(
+        after.pitch.erb.mean_absolute_slope,
+        Some(slopes.absolute[3])
+    );
+    assert_eq!(
+        after.pitch_slope_without_octave_jumps,
+        Some(slopes.without_octave_jumps)
+    );
+    assert_ne!(after.pitch, before.pitch);
+    let pulses = voice.pulses().edited(&pulse_edits).unwrap();
+    assert_eq!(
+        after.voice,
+        Some(voice.report_with(&sound, &pulses, from, to))
+    );
+    assert_ne!(after.voice, before.voice);
+    assert_eq!((after.formants, after.cpps), (before.formants, before.cpps));
+    // And the other way round, from what is remembered.
+    assert_eq!(analyses.measure(&s, from, to), before);
+
+    // As Praat's "To Manipulation" from a Sound and a Pitch.
+    let source = manipulation::source(&sound);
+    let pulses = pulses::from_sound_and_pitch(&source, &edited);
+    let tier = analyses.pitch_tier(&s.pitch, Some(&pitch_edits)).unwrap();
+    assert_eq!(tier, manipulation::pitch_tier(&edited));
+    let none = Tier {
+        points: Vec::new(),
+        ..tier.clone()
+    };
+    assert_eq!(
+        analyses.resynthesise(&s.pitch, Some(&pitch_edits), &tier, &none),
+        manipulation::resynthesise(&sound, &pulses, &tier, &none)
+    );
+
+    // Edits of another analysis are no edits of this one.
+    let other = PitchSettings {
+        floor: 60.0,
+        ..s.pitch
+    };
+    assert!(analyses.edited_pitch(&other, &pitch_edits).is_err());
+    let m = analyses.measure_with(&Settings { pitch: other, ..s }, &edits, from, to);
+    assert!(m.problems.pitch.unwrap().contains("corrections do not fit"));
 }

@@ -2,10 +2,14 @@
 //! values cannot differ from the engine's.
 use clap::{Arg, ArgMatches};
 use parla_core::{
-    analyses::{PitchDefaults, Settings},
+    analyses::{PitchDefaults, Settings, SpectrumBands},
+    auditory::{CochleagramSettings, FilterBankSettings, MfccSettings},
     formant::{AutomaticCeiling, Tracking},
     formant_filter::FormantFilterSettings,
+    gne::GneSettings,
     lpc::LpcSettings,
+    ltas::{Band, LtasMeasureSettings, VoicedLtasSettings},
+    pauses::{SilenceSettings, SpeechActivitySettings},
 };
 use serde_json::Value;
 
@@ -19,15 +23,55 @@ pub const VOICE: Group = "voice";
 pub const CPPS: Group = "cpps";
 pub const LPC: Group = "lpc";
 pub const FORMANT_FILTER: Group = "formantFilter";
+pub const SILENCES: Group = "silences";
+pub const SPEECH: Group = "speechActivity";
+pub const BANDS: Group = "bands";
+pub const LTAS: Group = "ltas";
+pub const VOICED_LTAS: Group = "voicedLtas";
+pub const GNE: Group = "gne";
+pub const BARK: Group = "bark";
+pub const MEL: Group = "mel";
+pub const COCHLEAGRAM: Group = "cochleagram";
+pub const MFCC: Group = "mfcc";
 
 /// What the flags of all commands can set.
-#[derive(serde::Serialize, serde::Deserialize, Default)]
+#[derive(serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct All {
     #[serde(flatten)]
     pub analyses: Settings,
     pub lpc: LpcSettings,
     pub formant_filter: FormantFilterSettings,
+    pub silences: SilenceSettings,
+    pub speech_activity: SpeechActivitySettings,
+    pub bands: SpectrumBands,
+    pub ltas: LtasMeasureSettings,
+    pub voiced_ltas: VoicedLtasSettings,
+    pub gne: GneSettings,
+    pub bark: FilterBankSettings,
+    pub mel: FilterBankSettings,
+    pub cochleagram: CochleagramSettings,
+    pub mfcc: MfccSettings,
+}
+
+impl Default for All {
+    fn default() -> Self {
+        All {
+            analyses: Default::default(),
+            lpc: Default::default(),
+            formant_filter: Default::default(),
+            silences: Default::default(),
+            speech_activity: Default::default(),
+            bands: Default::default(),
+            ltas: Default::default(),
+            voiced_ltas: Default::default(),
+            gne: Default::default(),
+            bark: FilterBankSettings::BARK,
+            mel: FilterBankSettings::MEL,
+            cochleagram: Default::default(),
+            mfcc: Default::default(),
+        }
+    }
 }
 
 /// What a setting means, by its name in the engine.
@@ -68,11 +112,37 @@ fn explain(group: &str, part: Option<&str>, name: &str) -> &'static str {
         ("cpps", "fit") => "robust, least-squares, robust-slow or robust-siegel; Praat's names",
         ("cpps", "interpolation") => "of the peak: none, parabolic, cubic, sinc70 or sinc700",
         ("cpps", "peakFloor" | "peakCeiling") => "Hz; where to look for the peak",
+        ("silences", "pitchFloor") => "Hz; the lowest pitch, which determines the window of the intensity",
+        ("silences", "threshold") => "dB below the loudest moment, negative: what is softer is a pause",
+        ("silences", "bandFilter") => "listens to 80 to 8000 Hz only, as Praat's command for a Sound; false = as its command for an Intensity",
+        ("speechActivity", "longTermWindow") => "s; over which the flatness of the spectrum is measured",
+        ("speechActivity", "shortTermWindow") => "s; over which the spectrum is averaged first",
+        ("speechActivity", "flatnessThreshold") => "speech is where the spectrum is less flat than this",
+        ("speechActivity", "silenceThreshold") => "dB below the loudest moment: what is softer is no speech either; at -50 or lower it does not count",
+        (_, "shortestSilence" | "shortestSounding" | "shortestNonSpeech" | "shortestSpeech") => "s; shorter ones go to their neighbours",
+        ("bands", "band") => "Hz; for the energy and the density",
+        ("bands", "low" | "high") => "Hz; for the differences between two bands",
+        ("ltas", "voiced") => "of the periods of the voice only, as \"To Ltas (pitch-corrected)\"",
+        ("ltas", "bandwidth") => "Hz; of a band, unless it is of the voice only",
+        ("ltas", "averaging") => "energy, sones or db",
+        ("ltas", "low" | "high") => "Hz; the slope is the level of the high band minus that of the low one",
+        ("ltas", "peak" | "environment") => "Hz; the peak height is the level of the peak above that of the environment beside it",
+        ("trend", "band") => "Hz",
+        ("trend", "logarithmic") => "a straight line over the logarithm of the frequency, in dB per decade",
+        ("trend", "fit") => "robust or least-squares",
+        ("voicedLtas", "shortestPeriod" | "longestPeriod") => "s",
+        ("gne", "minFrequency" | "maxFrequency") => "Hz; the middle of the lowest and of the highest band",
+        ("gne", "bandwidth" | "step") => "Hz; of the bands, and between them",
+        ("bark" | "mel" | "mfcc", "first") => "centre of the first filter, in the units of the scale",
+        ("bark" | "mel" | "mfcc", "spacing") => "between the centres of the filters",
+        ("bark" | "mel" | "mfcc", "highest") => "where the filters end; auto = half the sampling frequency",
+        ("cochleagram", "resolution") => "bark; width of a band",
+        ("cochleagram", "forwardMasking") => "s in which the ear recovers from a sound; 0 = at once",
         (_, "floor") => "Hz; the lowest pitch",
         (_, "timeStep") => "s",
         (_, "windowLength") => "s",
         (_, "maxFormants") => "number of formants up to the ceiling, a multiple of 0.5",
-        (_, "maxFrequency") => "Hz",
+        (_, "maxFrequency" | "minFrequency" | "pitchFloor" | "pitchCeiling" | "bandwidth") => "Hz",
         (_, "preEmphasisFrom") => "Hz",
         (_, "crossCorrelation") => "false = autocorrelation",
         (_, "maxPeriodFactor") => "largest ratio of neighbouring periods",
@@ -109,6 +179,8 @@ fn show(value: &Value) -> String {
         Value::String(s) => kebab(s),
         // 50, not 50.0.
         Value::Number(n) => n.as_f64().unwrap_or_default().to_string(),
+        // A band.
+        Value::Object(band) => format!("{}-{}", show(&band["from"]), show(&band["to"])),
         Value::Array(values) => values.iter().map(show).collect::<Vec<_>>().join(","),
         other => other.to_string(),
     }
@@ -161,10 +233,18 @@ const FORMANT_PARTS: &[Part] = &[
     },
 ];
 
+const LTAS_PARTS: &[Part] = &[Part {
+    name: "trend",
+    prefix: "trend-",
+    switch: None,
+    settings: &[],
+}];
+
 fn parts(group: Group) -> &'static [Part] {
     match group {
         LPC => &FORMANT_PARTS[..1],
         FORMANT => FORMANT_PARTS,
+        LTAS => LTAS_PARTS,
         _ => &[],
     }
 }
@@ -188,6 +268,8 @@ fn flags(groups: &[Group]) -> Vec<Flag> {
             for (setting, value) in values.as_object().into_iter().flatten() {
                 let wanted = match part {
                     Some(p) => p.settings.is_empty() || p.settings.contains(&setting.as_str()),
+                    // No command shows the levels of harmonics.
+                    None if group == VOICED_LTAS && setting == "harmonics" => false,
                     None => parts(group).iter().all(|p| p.name != setting),
                 };
                 if !wanted {
@@ -196,7 +278,7 @@ fn flags(groups: &[Group]) -> Vec<Flag> {
                 let prefix = part.map_or("", |p| p.prefix);
                 let name = match groups {
                     [_] => format!("{prefix}{}", kebab(setting)),
-                    _ => format!("{group}-{prefix}{}", kebab(setting)),
+                    _ => format!("{}-{prefix}{}", kebab(group), kebab(setting)),
                 };
                 let is_switch = part.is_some_and(|p| p.switch == Some(setting));
                 let shown = if is_switch {
@@ -233,6 +315,7 @@ pub fn arguments(groups: &[Group]) -> Vec<Arg> {
             .long(flag.name)
             .value_name(match flag.standard {
                 Value::Array(_) => "F1,F2,...",
+                Value::Object(_) => "FROM-TO",
                 Value::String(_) => "NAME",
                 Value::Bool(_) => "true|false",
                 _ => "NUMBER",
@@ -278,7 +361,16 @@ pub fn read(groups: &[Group], matches: &ArgMatches) -> Result<All, String> {
             ..
         } = &flag;
         let value = match (&flag.standard, text.as_str()) {
+            (Value::String(_), text) if setting.ends_with("Label") => text.into(),
             (Value::String(_), text) => Value::String(camel(text)),
+            (Value::Object(_), text) => {
+                let number = |text: &str| text.trim().parse::<f64>().ok();
+                let band = text.split_once('-');
+                match band.map(|(from, to)| (number(from), number(to))) {
+                    Some((Some(from), Some(to))) => json(&Band { from, to }),
+                    _ => Value::Null,
+                }
+            }
             (Value::Null, "auto") => Value::Null,
             (Value::Bool(_), text) => text.parse().map(Value::Bool).unwrap_or_default(),
             // Those that are not given keep their standard value.

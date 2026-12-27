@@ -758,3 +758,365 @@ fn voice_source_and_more_formant_columns() {
         assert!((ours - exact).abs() <= 1.0 / 32768.0);
     }
 }
+
+/// The numbers of one kind that Praat gave for a recording, for the first settings in the file: the standard ones.
+fn praats(area: &str, name: &str, key: &str) -> Vec<f64> {
+    let text = std::fs::read_to_string(parity(&format!("expected/{area}/{name}.txt"))).unwrap();
+    let line = text.lines().find(|l| l.split('\t').next() == Some(key));
+    let fields = line.unwrap().split('\t').skip(1);
+    fields.map(|x| x.parse().unwrap()).collect()
+}
+
+fn near(ours: &str, praat: f64) {
+    let ours: f64 = ours.parse().unwrap();
+    assert!(
+        (ours - praat).abs() <= 1e-6 * praat.abs().max(1.0),
+        "{ours} {praat}"
+    );
+}
+
+#[test]
+fn pauses_and_speech_are_those_of_praat_and_can_be_saved() {
+    let file = parity("audio/sentence_male.wav");
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("pauses");
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(&folder).unwrap();
+    let folder = folder.to_str().unwrap();
+    let out = parla(&["pauses", &file, "-o", folder]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    let rows = table(&out);
+    assert_eq!(rows[0][1..], ["start", "end", "text"]);
+    let text = std::fs::read_to_string(parity("expected/pauses/sentence_male.txt")).unwrap();
+    let praat: Vec<&str> = text
+        .lines()
+        .skip(1)
+        .take_while(|l| l.starts_with("interval"))
+        .collect();
+    assert_eq!(rows.len() - 1, praat.len());
+    for (ours, praat) in rows[1..].iter().zip(praat) {
+        let praat: Vec<&str> = praat.split('\t').collect();
+        assert_eq!(format!("interval {}", ours[3]), praat[0]);
+        near(ours[1], praat[2].parse().unwrap());
+        near(ours[2], praat[3].parse().unwrap());
+    }
+    let grid = std::fs::read_to_string(format!("{folder}/sentence_male.TextGrid")).unwrap();
+    assert!(grid.contains("\"silences\"") && grid.contains("\"sounding\""));
+    let again = parla(&["pauses", &file, "-o", folder]);
+    assert!(!again.status.success());
+    assert!(stderr(&again).contains("not replaced"));
+
+    let labels = ["--silent-label", "my-Pause", "--threshold", "-12.5"];
+    let out = parla(
+        &[
+            &["pauses", &file, "--from", "0.5", "--format", "json"],
+            &labels[..],
+        ]
+        .concat(),
+    );
+    let json: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let intervals = json[0]["intervals"].as_array().unwrap();
+    assert!(intervals.iter().any(|i| i["text"] == "my-Pause"));
+    assert!(intervals[0]["end"].as_f64().unwrap() > 0.5);
+
+    let out = parla(&["speech", &file]);
+    assert!(table(&out)[1..].iter().any(|r| r[3] == "speech"));
+}
+
+#[test]
+fn more_measurements_are_those_of_praat() {
+    let file = parity(VOICE);
+    let out = parla(&["measure", &file, "--more", "spectrum,ltas,gne"]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    let rows = table(&out);
+    let column = |name: &str| rows[1][rows[0].iter().position(|&c| c == name).unwrap()];
+    let bands = praats("spectral_measures", "voice_low", "bands");
+    near(column("band_energy"), bands[6]);
+    near(column("band_density"), bands[7]);
+    near(column("band_energy_difference"), bands[8]);
+    near(column("band_density_difference"), bands[9]);
+    let ltas = praats("spectral_measures", "voice_low", "averaging energy");
+    near(column("ltas_slope"), ltas[0]);
+    near(column("ltas_peak_height"), ltas[2]);
+    let trend = praats("spectral_measures", "voice_low", "trend 1 2");
+    near(column("ltas_trend_slope"), trend[2]);
+    near(column("ltas_trend_offset"), trend[3]);
+    near(column("gne"), praats("gne", "voice_low", "gne")[6]);
+
+    let other = [
+        "--ltas-low",
+        "130-777",
+        "--ltas-high",
+        "1500-3210",
+        "--ltas-averaging",
+        "sones",
+    ];
+    let out = parla(&[&["measure", &file, "--more", "ltas"], &other[..]].concat());
+    let rows = table(&out);
+    let at = rows[0].iter().position(|&c| c == "ltas_slope").unwrap();
+    near(
+        rows[1][at],
+        praats("spectral_measures", "voice_low", "averaging sones")[1],
+    );
+    assert!(!rows[0].contains(&"gne"));
+    for wrong in [
+        ["--more", "all"],
+        ["--ltas-low", "1000"],
+        ["--gne-step", "x"],
+    ] {
+        assert!(!parla(&[&["measure", &file], &wrong[..]].concat())
+            .status
+            .success());
+    }
+}
+
+#[test]
+fn spectrograms_of_hearing_are_those_of_praat() {
+    let file = parity(VOICE);
+    for (command, key, settings) in [
+        ("bark", "Bark", 5),
+        ("mel", "Mel", 5),
+        ("cochleagram", "Cochleagram", 4),
+        ("mfcc", "MFCC", 6),
+    ] {
+        let out = parla(&[command, &file]);
+        assert!(out.status.success(), "{command}: {}", stderr(&out));
+        let rows = table(&out);
+        let praat = praats("auditory", "voice_low", key);
+        assert_eq!(rows.len() - 1, praat[settings] as usize, "{command}");
+        near(rows[1][1], praat[settings + 2]);
+        let energy = usize::from(command == "mfcc");
+        assert_eq!(rows[0].len() - 2 - energy, praat[settings + 1] as usize);
+    }
+}
+
+#[test]
+fn contours_are_changed_as_praat_does() {
+    for name in RECORDINGS {
+        let file = parity(&format!("audio/{name}.wav"));
+        // The first analysis of parity/scripts/measure_pitch_edits.praat has the standard settings.
+        let expected = praat("pitch_edits", name);
+        let expected = expected.split(|line| line[0] == "analysis").nth(1).unwrap();
+        let expected = |number: &str, key: &str| {
+            let done = |line: &&Vec<String>| line[0] == "do" && line[1] == number;
+            let from = expected.iter().position(|l| done(&l)).unwrap();
+            let line = expected[from..].iter().find(|l| l[0] == key).unwrap();
+            line[1..].to_vec()
+        };
+        let raw = ["--method", "raw-ac"];
+        for (number, options) in [
+            ("0", &[][..]),
+            ("11", &["--kill-octave-jumps"]),
+            ("12", &["--interpolate"]),
+            ("13", &["--smooth", "10"]),
+        ] {
+            let output = parla(&[&["pitch", &file], &raw[..], options].concat());
+            assert!(output.status.success(), "{}", stderr(&output));
+            let rows = table(&output);
+            let contour = expected(number, "f");
+            assert_eq!(rows.len() - 1, contour.len());
+            for (row, praat) in rows[1..].iter().zip(&contour) {
+                let ours = if row[2].is_empty() { "0" } else { row[2] };
+                assert!(
+                    same(ours, praat),
+                    "{name}, {options:?}: {row:?} but {praat}"
+                );
+            }
+            // The slopes in Hz, of all but the steady tone of "short".
+            if name != "short" {
+                let output =
+                    parla(&[&["measure", &file, "--pitch-method", "raw-ac"], options].concat());
+                let rows = table(&output);
+                let at = rows[0].iter().position(|&c| c == "pitch_slope_hz").unwrap();
+                assert!(same(rows[1][at], &expected(number, "slopes")[0]), "{name}");
+            }
+        }
+        // To a Pitch file and back.
+        let written = parla(&[&["pitch", &file, "--format", "praat"], &raw[..]].concat());
+        let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+        let path = folder.join(format!("{name}.Pitch"));
+        std::fs::write(&path, &written.stdout).unwrap();
+        let path = path.to_str().unwrap();
+        let columns = |output: &Output| -> Vec<Vec<String>> {
+            let rows = table(output).into_iter();
+            rows.map(|r| r[1..].iter().map(|&c| c.to_owned()).collect())
+                .collect()
+        };
+        for options in [&[][..], &["--smooth", "5"]] {
+            let read = parla(&[&["pitch", path], options].concat());
+            let direct = parla(&[&["pitch", &file], &raw[..], options].concat());
+            assert_eq!(columns(&read), columns(&direct));
+        }
+    }
+    let file = parity(VOICE);
+    for wrong in [
+        &["pitch", &file, "--smooth", "-3"][..],
+        &["pitch", &file, &file, "--format", "praat"],
+        &["pitch", &file, "--format", "praat", "--from", "0.2"],
+        &["pitch", &parity("textgrids/large_chronological.TextGrid")],
+        &["intensity", &file, "--smooth", "3"],
+    ] {
+        let output = parla(wrong);
+        assert!(
+            !output.status.success() && !stderr(&output).is_empty(),
+            "{wrong:?}"
+        );
+    }
+}
+
+#[test]
+fn edits_and_what_follows() {
+    let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("edit");
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = |name: &str| folder.join(name).to_str().unwrap().to_owned();
+    let samples = parity("../web/samples/sentence_woman.wav");
+    let grid = parity("../web/samples/sentence_woman.TextGrid");
+    let (moved, all) = (path("moved.wav"), path("all.wav"));
+    let sound = |path: &str| parla_core::audio::decode(&std::fs::read(path).unwrap()).unwrap();
+    let edit = |arguments: &[&str]| {
+        let output = parla(&[&["edit"], arguments].concat());
+        assert!(output.status.success(), "{}", stderr(&output));
+        stderr(&output).to_owned()
+    };
+
+    // A cut and a paste elsewhere, with the annotation.
+    let told = edit(&[
+        &samples,
+        "cut 0.4 0.6",
+        "paste 0.1",
+        "--textgrid",
+        &grid,
+        "-o",
+        &moved,
+    ]);
+    let (before, after) = (sound(&samples), sound(&moved));
+    assert_eq!(before.axis.nx, after.axis.nx);
+    let rate = before.sample_rate();
+    let at = |t: f64| (t * rate).round() as usize;
+    assert_eq!(
+        after.channels[0][at(0.1)..at(0.3)],
+        before.channels[0][at(0.4)..at(0.6)]
+    );
+    let parse = |path: &str| parla_core::textgrid::parse(&std::fs::read(path).unwrap()).unwrap();
+    let labels = parse(&path("moved.TextGrid"));
+    assert_eq!(labels.tiers.len(), parse(&grid).tiers.len());
+    assert!((labels.xmax - after.axis.xmax).abs() < 1e-4);
+    assert!(told.contains("labels removed") || told.is_empty());
+
+    // Everything else, one after the other; each is a step that the app has too.
+    let other = parity("audio/stereo_offset.wav");
+    let insert = format!("insert 0.2 {other}");
+    let (append, prepend) = (format!("append {other} 0.01"), format!("prepend {other}"));
+    let (replace, channels) = (
+        format!("replace 0.3 0.4 {other}"),
+        format!("add-channels {other}"),
+    );
+    let steps = [
+        &insert,
+        &append,
+        &prepend,
+        &replace,
+        "keep 0.1 3",
+        "copy 0.2 0.3",
+        "insert-silence 0.5 0.1",
+        "silence 0.7 0.8",
+        "reverse 0.7 0.9",
+        "reverse",
+        "fade-in 0 0.02",
+        "fade-out 1.5 2",
+        "level 0 1 -3",
+        "level 2",
+        "multiply 0.5",
+        "pass-band 100 5000 100",
+        "stop-band 0.2 0.6 1000 2000 100",
+        "one-formant 1000 200 intensity",
+        "pre-emphasis 50",
+        "de-emphasis 0.1 0.5 50 none",
+        "reduce-noise -10",
+        "subtract-mean",
+        "resample 22050",
+        "paste 0",
+        "lengthen 1.2",
+        &channels,
+        "channel 1",
+        "scale-intensity 65",
+        "scale-peak 0.5",
+    ];
+    edit(&[&[samples.as_str()], &steps[..], &["-o", &all]].concat());
+    let result = sound(&all);
+    assert_eq!((result.channels.len(), result.sample_rate()), (1, 22_050.0));
+    assert!((result.peak() - 0.5).abs() < 1e-4);
+
+    // Cuts at zero crossings.
+    edit(&[&samples, "cut 0.4 0.6", "--zero-crossings", "-o", &moved]);
+    let cut = sound(&moved);
+    let place = before.nearest_zero_crossing(0, 0.4).unwrap();
+    let i = after.axis.low_index(place) as usize;
+    assert_eq!(cut.channels[0][i], before.channels[0][i]);
+    assert_ne!(cut.channels[0][i + 1], before.channels[0][i + 1]);
+
+    for wrong in [
+        &["cut 0.4"][..],
+        &["cut 0 99"],
+        &["paste 0.3"],
+        &["insert 0.3 nothing.wav"],
+        &["level -3 intensity"],
+        &["dance 1 2"],
+        &[""],
+        &["channel 2"],
+    ] {
+        let output = parla(&[&["edit", samples.as_str()], wrong, &["-o", &moved]].concat());
+        assert!(
+            !output.status.success() && !stderr(&output).is_empty(),
+            "{wrong:?}"
+        );
+    }
+
+    // The parts of a tier, each with its annotation.
+    let parts = path("parts");
+    let output = parla(&["split", "--tier", "words", "--folder", &parts, &samples]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let rows = table(&output);
+    assert_eq!(rows[0], ["file", "label", "from", "to", "part"]);
+    assert!(rows.len() > 3);
+    for row in &rows[1..] {
+        let (from, to): (f64, f64) = (row[2].parse().unwrap(), row[3].parse().unwrap());
+        let (part, expected) = (sound(row[4]), before.part(from, to).unwrap());
+        assert_eq!(part.channels, expected.channels);
+        let labels = parse(&row[4].replace(".wav", ".TextGrid"));
+        assert!((labels.xmax - (to - from)).abs() < 1e-9);
+    }
+    let one = parla(&[
+        "split", "--tier", "words", "--label", rows[1][1], "--folder", &parts, &samples,
+    ]);
+    assert!(table(&one)[1..].iter().all(|r| r[1] == rows[1][1]));
+    assert!(
+        !parla(&["split", "--tier", "none", "--folder", &parts, &samples])
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn one_channel_is_analysed_as_if_it_were_alone() {
+    let file = parity("audio/stereo_offset.wav");
+    let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let alone = folder.join("right.wav");
+    let alone = alone.to_str().unwrap();
+    assert!(parla(&["edit", &file, "channel 2", "-o", alone])
+        .status
+        .success());
+    for command in ["pitch", "formants", "intensity", "harmonicity", "ltas"] {
+        // Without the names of the files.
+        let numbers = |arguments: &[&str]| -> Vec<Vec<String>> {
+            let output = parla(arguments);
+            let rows = table(&output).into_iter();
+            rows.map(|r| r[1..].iter().map(|&c| c.to_owned()).collect())
+                .collect()
+        };
+        let chosen = numbers(&[command, "--channel", "2", &file]);
+        assert!(chosen == numbers(&[command, alone]), "{command}");
+        assert!(chosen != numbers(&[command, &file]), "{command}");
+    }
+    let missing = parla(&["pitch", "--channel", "3", &file]);
+    assert!(stderr(&missing).contains("no channel 3"));
+}

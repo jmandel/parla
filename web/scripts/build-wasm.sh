@@ -19,6 +19,11 @@ for crate in parla-wasm parla-decode; do
   wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir $pkg \
     "$target/wasm32-unknown-unknown/release/${crate/-/_}.wasm"
 done
+# 90 kB that nothing in the app needs: see `exact` in crates/parla-core/src/spectrum.rs.
+if grep -q FftPlanner "$target/wasm32-unknown-unknown/release/parla_wasm.wasm"; then
+  echo "The engine has the general Fourier transform again. Which call brought it in?" >&2
+  exit 1
+fi
 bun build web/src/engine/worker.ts --target browser --minify --outfile $pkg/worker.bundle.js
 for wasm in $pkg/*_bg.wasm; do
   echo "$(basename $wasm): $(gzip -9c $wasm | wc -c) bytes gzipped"

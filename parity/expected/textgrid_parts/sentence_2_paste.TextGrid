@@ -1,0 +1,164 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = -0 
+xmax = 2.0150625 
+tiers? <exists> 
+size = 2 
+item []: 
+    item [1]:
+        class = "IntervalTier" 
+        name = "words" 
+        xmin = -0 
+        xmax = 2.0150625 
+        intervals: size = 13 
+        intervals [1]:
+            xmin = -0 
+            xmax = 0.16825 
+            text = "" 
+        intervals [2]:
+            xmin = 0.16825 
+            xmax = 0.287 
+            text = "They" 
+        intervals [3]:
+            xmin = 0.287 
+            xmax = 0.44325 
+            text = "were" 
+        intervals [4]:
+            xmin = 0.44325 
+            xmax = 0.71 
+            text = "following" 
+        intervals [5]:
+            xmin = 0.71 
+            xmax = 0.8282499999999999 
+            text = "" 
+        intervals [6]:
+            xmin = 0.8282499999999999 
+            xmax = 0.8699999999999999 
+            text = "They" 
+        intervals [7]:
+            xmin = 0.8699999999999999 
+            xmax = 0.8857499999999998 
+            text = "following" 
+        intervals [8]:
+            xmin = 0.8857499999999998 
+            xmax = 0.9357499999999999 
+            text = "the" 
+        intervals [9]:
+            xmin = 0.9357499999999999 
+            xmax = 1.3857499999999998 
+            text = "shore" 
+        intervals [10]:
+            xmin = 1.3857499999999998 
+            xmax = 1.5107499999999998 
+            text = "of" 
+        intervals [11]:
+            xmin = 1.5107499999999998 
+            xmax = 1.5294999999999999 
+            text = "a" 
+        intervals [12]:
+            xmin = 1.5294999999999999 
+            xmax = 1.9794999999999998 
+            text = "lake" 
+        intervals [13]:
+            xmin = 1.9794999999999998 
+            xmax = 2.0150625 
+            text = "" 
+    item [2]:
+        class = "IntervalTier" 
+        name = "phones" 
+        xmin = -0 
+        xmax = 2.0150625 
+        intervals: size = 23 
+        intervals [1]:
+            xmin = -0 
+            xmax = 0.16825 
+            text = "" 
+        intervals [2]:
+            xmin = 0.16825 
+            xmax = 0.2245 
+            text = "dh" 
+        intervals [3]:
+            xmin = 0.2245 
+            xmax = 0.287 
+            text = "ey" 
+        intervals [4]:
+            xmin = 0.287 
+            xmax = 0.3745 
+            text = "w" 
+        intervals [5]:
+            xmin = 0.3745 
+            xmax = 0.44325 
+            text = "er" 
+        intervals [6]:
+            xmin = 0.44325 
+            xmax = 0.55575 
+            text = "f" 
+        intervals [7]:
+            xmin = 0.55575 
+            xmax = 0.64325 
+            text = "aa" 
+        intervals [8]:
+            xmin = 0.64325 
+            xmax = 0.71 
+            text = "l" 
+        intervals [9]:
+            xmin = 0.71 
+            xmax = 0.8282499999999999 
+            text = "" 
+        intervals [10]:
+            xmin = 0.8282499999999999 
+            xmax = 0.8699999999999999 
+            text = "dh" 
+        intervals [11]:
+            xmin = 0.8699999999999999 
+            xmax = 0.8857499999999998 
+            text = "ng" 
+        intervals [12]:
+            xmin = 0.8857499999999998 
+            xmax = 0.91075 
+            text = "dh" 
+        intervals [13]:
+            xmin = 0.91075 
+            xmax = 0.9357499999999999 
+            text = "ax" 
+        intervals [14]:
+            xmin = 0.9357499999999999 
+            xmax = 1.1044999999999998 
+            text = "sh" 
+        intervals [15]:
+            xmin = 1.1044999999999998 
+            xmax = 1.267 
+            text = "ao" 
+        intervals [16]:
+            xmin = 1.267 
+            xmax = 1.3857499999999998 
+            text = "r" 
+        intervals [17]:
+            xmin = 1.3857499999999998 
+            xmax = 1.442 
+            text = "ah" 
+        intervals [18]:
+            xmin = 1.442 
+            xmax = 1.5107499999999998 
+            text = "v" 
+        intervals [19]:
+            xmin = 1.5107499999999998 
+            xmax = 1.5294999999999999 
+            text = "ax" 
+        intervals [20]:
+            xmin = 1.5294999999999999 
+            xmax = 1.6544999999999999 
+            text = "l" 
+        intervals [21]:
+            xmin = 1.6544999999999999 
+            xmax = 1.8045 
+            text = "ey" 
+        intervals [22]:
+            xmin = 1.8045 
+            xmax = 1.9794999999999998 
+            text = "k" 
+        intervals [23]:
+            xmin = 1.9794999999999998 
+            xmax = 2.0150625 
+            text = "" 

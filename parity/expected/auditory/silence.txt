@@ -1,0 +1,110 @@
+Bark	0.015	0.005	1	1	0	94	21	0.017499999999999984	1	22.435125707352334
+frame	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	11	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	23	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	34	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	46	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	58	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	69	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	81	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	93	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Bark	0.03	0.013	2.5	0.37	17	34	39	0.0355	2.5	17
+frame	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	4	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	8	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	12	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	16	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	20	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	24	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	28	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	33	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Bark	0.006	0.002	0.5	2	40	245	11	0.0060000000000000045	0.5	22.435125707352334
+frame	0	1	0	0	0	0	0	0	0	0	0	0	0
+frame	30	1	0	0	0	0	0	0	0	0	0	0	0
+frame	61	1	0	0	0	0	0	0	0	0	0	0	0
+frame	91	1	0	0	0	0	0	0	0	0	0	0	0
+frame	122	1	0	0	0	0	0	0	0	0	0	0	0
+frame	152	1	0	0	0	0	0	0	0	0	0	0	0
+frame	183	1	0	0	0	0	0	0	0	0	0	0	0
+frame	213	1	0	0	0	0	0	0	0	0	0	0	0
+frame	244	1	0	0	0	0	0	0	0	0	0	0	0
+Mel	0.015	0.005	100	100	0	94	27	0.017499999999999984	100	2840.023046708319
+frame	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	11	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	23	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	34	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	46	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	58	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	69	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	81	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	93	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Mel	0.025	0.01	150	57.3	2400	46	39	0.02499999999999999	150	2400
+frame	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	5	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	11	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	16	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	22	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	28	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	33	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	39	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	45	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Mel	0.007	0.003	300	100	250	163	27	0.0070000000000000045	150.48910240709708	2840.023046708319
+frame	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	20	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	40	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	60	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	81	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	101	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	121	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	141	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+frame	162	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+MFCC	12	0.015	0.005	100	100	0	94	12	0.017499999999999984
+frame	0	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+frame	11	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+frame	23	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+frame	34	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+frame	46	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+frame	58	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+frame	69	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+frame	81	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+frame	93	1	-8100	-2.2226664952995634e-13	1.6653345369377348e-13	2.112754415861673e-13	4.892752869523065e-13	6.242784067467255e-13	-5.995204332975845e-13	1.0112188864042082e-12	1.1469991623158649e-12	-3.3181790648484366e-13	-2.2773449792623524e-12	-1.6589507545461402e-12	-5.329070518200751e-13
+MFCC	24	0.025	0.01	60	73	2500	46	24	0.02499999999999999
+frame	0	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+frame	5	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+frame	11	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+frame	16	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+frame	22	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+frame	28	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+frame	33	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+frame	39	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+frame	45	1	-9900	-4.847233725513433e-13	4.122258090433206e-13	-5.218048215738236e-15	4.4547698863084406e-13	3.744782262060653e-13	-1.199040866595169e-12	1.7436052601738083e-13	-1.2281842209915794e-13	-1.749766997960478e-12	4.662936703425657e-13	-2.833261403267784e-12	1.1074474670635936e-12	1.7221224446473116e-12	1.579986141919676e-12	-4.6387060859132134e-12	-8.743006318923108e-14	-8.368583603868274e-13	-4.6129766673175254e-12	3.134298376394895e-12	1.879746358568468e-12	-1.7292278720049126e-12	5.112577028398846e-12	1.334279908782321e-12	-3.2057689836051395e-12
+Cochleagram	0.01	0.1	0.03	0.03	47	256	0.01999999999999998	0.05	25.6
+frame	0	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	5	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	11	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	17	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	23	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	28	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	34	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	40	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	46	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+Cochleagram	0.005	0.5	0.02	0	97	51	0.009999999999999998	0.25	25.5
+frame	0	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	12	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	24	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	36	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	48	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	60	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	72	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	84	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	96	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+Cochleagram	0.02	0.23	0.045	0.1	23	111	0.02999999999999999	0.115	25.53
+frame	0	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	2	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	5	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	8	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	11	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	13	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	16	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	19	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--
+frame	22	7	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--	--undefined--

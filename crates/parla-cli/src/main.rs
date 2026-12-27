@@ -1,5 +1,6 @@
 //! `parla`: the analyses on the command line, with CSV or JSON output.
 use clap::{Arg, ArgAction, ArgMatches, Command};
+use contour::Source;
 use output::{number, text, Format, Output, Part, Row};
 use parla_core::{
     analyses::{Analyses, Count, Measurements, PitchStatistics, CPPS_REMEMBERED},
@@ -15,7 +16,8 @@ use parla_core::{
 };
 use serde_json::{json, Value};
 use settings::{
-    All, Group, CPPS, FORMANT, FORMANT_FILTER, HARMONICITY, INTENSITY, LPC, PITCH, VOICE,
+    All, Group, BANDS, BARK, COCHLEAGRAM, CPPS, FORMANT, FORMANT_FILTER, GNE, HARMONICITY,
+    INTENSITY, LPC, LTAS, MEL, MFCC, PITCH, SILENCES, SPEECH, VOICE, VOICED_LTAS,
 };
 use std::collections::BTreeMap;
 use std::io::{self, BufWriter, Write};
@@ -27,8 +29,11 @@ use std::sync::{
 };
 
 mod ceiling;
+mod contour;
+mod edit;
 mod lpc;
 mod make;
+mod more;
 mod output;
 mod settings;
 
@@ -40,7 +45,9 @@ const COMMANDS: &[Definition] = &[
         "pitch",
         &[PITCH],
         "Pitch of every frame, in Hz",
-        "Columns: time (s), frequency (Hz, empty = voiceless), strength (0 to 1).",
+        "Columns: time (s), frequency (Hz, empty = voiceless), strength (0 to 1).\n\
+         With --format praat the whole contour with all its candidates, as a Pitch file that Praat reads. Such a file can\n\
+         also be given instead of a sound, for example after corrections in Praat or in the app.",
     ),
     (
         "formants",
@@ -124,8 +131,44 @@ const COMMANDS: &[Definition] = &[
         "Columns: frequency (Hz, the centre of each band), level (dB/Hz re 20 µPa).",
     ),
     (
+        "pauses",
+        &[SILENCES],
+        "Pauses and what lies between them, by loudness",
+        "Columns: start and end (s) and text of each interval. For recordings with noise see \"speech\".",
+    ),
+    (
+        "speech",
+        &[SPEECH],
+        "Where there is speech, by the shape of the spectrum: for recordings with noise",
+        "Columns: start and end (s) and text of each interval. The method is Praat's \"speech activity, LTSF\".",
+    ),
+    (
+        "bark",
+        &[BARK],
+        "Bark spectrogram, in dB",
+        "Columns: time (s), and the level of each band (dB re 20 µPa), named by its centre in Hz. Of the first channel.",
+    ),
+    (
+        "mel",
+        &[MEL],
+        "Mel spectrogram, in dB",
+        "Columns: time (s), and the level of each band (dB re 20 µPa), named by its centre in Hz. Of the first channel.",
+    ),
+    (
+        "cochleagram",
+        &[COCHLEAGRAM],
+        "Excitation of the inner ear, in phon",
+        "Columns: time (s), and the excitation in each band (phon), named by its centre in Hz.",
+    ),
+    (
+        "mfcc",
+        &[MFCC],
+        "Mel-frequency cepstral coefficients",
+        "Columns: time (s), c0 (the energy), and the coefficients c1, c2 and so on. Of the first channel.",
+    ),
+    (
         "measure",
-        &[PITCH, FORMANT, INTENSITY, HARMONICITY, VOICE, CPPS],
+        &[PITCH, FORMANT, INTENSITY, HARMONICITY, VOICE, CPPS, BANDS, LTAS, VOICED_LTAS, GNE],
         "Everything at once: one row for each file or labelled interval",
         "Means and other statistics over the range. At one time (--from equal to --to, or a point of a tier),\n\
          the columns for means hold the value at that time and the other columns are empty.",
@@ -153,7 +196,7 @@ fn cli() -> Command {
         .about(
             "Speech analysis with Praat's algorithms.\n\
              Reads WAV, AIFF, FLAC, MP3, OGG and M4A; writes CSV or JSON to standard output.\n\
-             \"vowel\" and \"filter\" write a WAV file.",
+             \"vowel\", \"filter\" and \"edit\" write a WAV file, \"split\" one for each labelled part.",
         )
         .after_help(
             "Examples:\n  \
@@ -184,6 +227,13 @@ fn cli() -> Command {
                     .value_parser(clap::value_parser!(usize))
                     .help("Threads to use; fewer need less memory [standard: number of cores]"),
             )
+            .arg(
+                Arg::new("channel")
+                    .long("channel")
+                    .value_name("NUMBER")
+                    .value_parser(clap::value_parser!(usize))
+                    .help("Analyse this channel, 1 or 2 [standard: the mean of all, as Praat]"),
+            )
             .arg(time("from", "Start of the range [standard: start of the file]"))
             .arg(time("to", "End of the range [standard: end of the file]"))
             .arg(
@@ -204,6 +254,12 @@ fn cli() -> Command {
                     .help_heading("Range"),
             )
             .args(settings::arguments(groups));
+        if name == "pitch" {
+            command = command.mut_arg("format", |a| a.value_parser(["csv", "json", "praat"]));
+        }
+        if matches!(name, "pitch" | "measure") {
+            command = command.args(contour::arguments());
+        }
         if name == "spectrum" {
             command = command.arg(
                 Arg::new("moments")
@@ -211,6 +267,12 @@ fn cli() -> Command {
                     .action(ArgAction::SetTrue)
                     .help("Centre of gravity, standard deviation, skewness and kurtosis"),
             );
+        }
+        if name == "measure" {
+            command = command.args(more::measure_arguments());
+        }
+        if name == "pauses" || name == "speech" {
+            command = command.args(more::pauses_arguments());
         }
         if name == "ceiling" {
             command = command.args(ceiling::arguments());
@@ -280,6 +342,7 @@ fn cli() -> Command {
         cli = cli.subcommand(command);
     }
     cli.subcommands(make::commands())
+        .subcommands(edit::commands())
 }
 
 fn main() -> ExitCode {
@@ -287,7 +350,7 @@ fn main() -> ExitCode {
     let Some((name, matches)) = matches.subcommand() else {
         return ExitCode::from(2);
     };
-    if let Some(result) = make::run(name, matches) {
+    if let Some(result) = make::run(name, matches).or_else(|| edit::run(name, matches)) {
         return match result {
             Ok(()) => ExitCode::SUCCESS,
             Err(message) => {
@@ -307,6 +370,22 @@ fn main() -> ExitCode {
         }
     };
     let format = match matches.get_one::<String>("format").map(String::as_str) {
+        Some("praat") => {
+            return match contour::as_praat(&settings.analyses.pitch, matches) {
+                Ok(text) => match io::stdout().write_all(text.as_bytes()) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(e) if e.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
+                    Err(e) => {
+                        eprintln!("parla: cannot write: {e}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Err(message) => {
+                    eprintln!("parla: {message}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
         Some("json") => Format::Json,
         _ => Format::Csv,
     };
@@ -471,14 +550,35 @@ impl Job<'_> {
 
     fn run(&self, file: &Path, report: &mut Report) -> Result<(), String> {
         let bytes = read(file)?;
-        let mut analyses = Analyses::new(audio::decode(&bytes).map_err(|e| e.to_string())?);
-        let axis = analyses.sound().axis;
+        let mut source = match self.command {
+            "pitch" => contour::open(&bytes)?,
+            _ => {
+                let sound = audio::decode(&bytes).map_err(|e| e.to_string())?;
+                Source::Sound(Box::new(Analyses::new(sound)))
+            }
+        };
+        if let (Source::Sound(analyses), Some(&number)) =
+            (&mut source, self.matches.get_one::<usize>("channel"))
+        {
+            let sound = analyses.sound().one_channel(number.wrapping_sub(1));
+            let sound = sound.ok_or_else(|| format!("there is no channel {number}"))?;
+            **analyses = Analyses::new(sound);
+        }
+        let axis = match &source {
+            Source::Sound(analyses) => analyses.sound().axis,
+            Source::Pitch(pitch) => pitch.axis,
+        };
         let ranges = self.ranges(file, &axis)?;
+        if let (Source::Sound(analyses), "pauses" | "speech") = (&mut source, self.command) {
+            more::save(analyses, self.command, &self.settings, self.matches, file)?;
+        }
         for (i, range) in ranges.iter().enumerate() {
             if i % CPPS_REMEMBERED == 0 && matches!(self.command, "cpps" | "measure") {
                 let some = &ranges[i..ranges.len().min(i + CPPS_REMEMBERED)];
                 let some: Vec<(f64, f64)> = some.iter().map(|r| (r.from, r.to)).collect();
-                analyses.prepare_cpps(&self.settings.analyses.cpps, &some);
+                if let Source::Sound(analyses) = &mut source {
+                    analyses.prepare_cpps(&self.settings.analyses.cpps, &some);
+                }
             }
             let Report {
                 part,
@@ -490,9 +590,15 @@ impl Job<'_> {
                 Some(label) => format!("\"{label}\" at {} s: ", range.from),
                 None => String::new(),
             };
-            let (rows, value) = match self.analyse(&mut analyses, range, &mut |problem| {
-                complain(&format!("{place}{problem}"))
-            }) {
+            let result = match &mut source {
+                Source::Sound(analyses) if self.command != "pitch" => {
+                    self.analyse(analyses, range, &mut |problem| {
+                        complain(&format!("{place}{problem}"))
+                    })
+                }
+                source => self.contour(source, range),
+            };
+            let (rows, value) = match result {
                 Ok(result) => result,
                 Err(e) => {
                     complain(&format!("{place}{e}"));
@@ -650,6 +756,17 @@ impl Job<'_> {
             .collect())
     }
 
+    fn contour(&self, source: &mut Source, range: &Range) -> parla_core::Result<(Vec<Row>, Value)> {
+        let pitch = source.pitch(&self.settings.analyses.pitch, self.matches)?;
+        Ok(frames(&pitch.axis, range, |i| {
+            let strength = pitch.frames[i].candidates.first().map(|c| c.strength);
+            vec![
+                number("frequency", pitch.hertz(i)),
+                number("strength", strength),
+            ]
+        }))
+    }
+
     /// The rows for CSV and the same as a JSON object.
     fn analyse(
         &self,
@@ -660,16 +777,6 @@ impl Job<'_> {
         let Range { from, to, .. } = *range;
         let s = &self.settings.analyses;
         let result = match self.command {
-            "pitch" => {
-                let pitch = analyses.pitch(&s.pitch)?;
-                frames(&pitch.axis, range, |i| {
-                    let strength = pitch.frames[i].candidates.first().map(|c| c.strength);
-                    vec![
-                        number("frequency", pitch.hertz(i)),
-                        number("strength", strength),
-                    ]
-                })
-            }
             "formants" => {
                 let formants = analyses.formants(&s.formant)?;
                 let most = match &s.formant.tracking {
@@ -712,6 +819,11 @@ impl Job<'_> {
                     points.chain(ceiling).collect()
                 })
             }
+            "pauses" | "speech" => more::pauses(analyses, self.command, &self.settings, range)?,
+            "bark" | "mel" | "cochleagram" => {
+                more::auditory(analyses, self.command, &self.settings, range)?
+            }
+            "mfcc" => more::mfcc(analyses, &self.settings, range)?,
             "lpc" => lpc::analyse(analyses, &self.settings.lpc, self.matches, range)?,
             "formant-filter" => {
                 lpc::formant_filter(analyses, &self.settings.formant_filter, self.matches, range)?
@@ -760,7 +872,8 @@ impl Job<'_> {
                 levels(&ltas.axis, |i| Some(ltas.db[i]))
             }
             _ => {
-                let m = analyses.measure(s, from, to);
+                let edits = contour::all_edits(self.matches);
+                let m = analyses.measure_with(s, &edits, from, to);
                 let p = &m.problems;
                 for (what, problem) in [
                     ("pitch", &p.pitch),
@@ -774,7 +887,15 @@ impl Job<'_> {
                         complain(&format!("{what}: {problem}"));
                     }
                 }
-                (vec![measurement_row(&m)], json!(m))
+                let (mut row, mut value) = (measurement_row(&m), json!(m));
+                let settings = &self.settings;
+                if let Some((more, values)) =
+                    more::measure(analyses, settings, self.matches, range, complain)
+                {
+                    row.extend(more);
+                    value["more"] = values;
+                }
+                (vec![row], value)
             }
         };
         Ok(result)
@@ -922,11 +1043,17 @@ fn measurement_row(m: &Measurements) -> Row {
         row.push(number(format!("pitch_sd_{unit}"), s.standard_deviation));
         row.push(number(format!("pitch_min_{unit}"), s.minimum));
         row.push(number(format!("pitch_max_{unit}"), s.maximum));
+        // Per second.
+        row.push(number(format!("pitch_slope_{unit}"), s.mean_absolute_slope));
     };
     pitch("hz", &m.pitch.hertz);
     pitch("mel", &m.pitch.mel);
     pitch("st", &m.pitch.semitones);
     pitch("erb", &m.pitch.erb);
+    row.push(number(
+        "pitch_slope_without_octave_jumps_st",
+        m.pitch_slope_without_octave_jumps,
+    ));
     for (i, f) in m.formants.iter().enumerate() {
         let n = i + 1;
         row.push(number(format!("f{n}"), f.frequency));

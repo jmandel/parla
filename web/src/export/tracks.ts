@@ -1,5 +1,5 @@
 // One row per analysis frame, with the exact frame times.
-import type { Axis, FormantData, IntensityData, LtasData, PitchData, VocalTract } from "../engine/types";
+import type { AuditoryData, Axis, FormantData, IntensityData, LtasData, MfccData, PitchData, VocalTract } from "../engine/types";
 import type { Range } from "../view/timeline";
 import { csv } from "./columns";
 
@@ -12,8 +12,12 @@ function rows(axis: Axis, range: Range | null, row: (i: number) => (number | nul
   return out;
 }
 
-export const pitchCsv = (d: PitchData, r: Range | null) =>
-  csv([["time_s", "pitch_hz", "strength"], ...rows(d.axis, r, (i) => [d.hz[i]!, d.strength[i]!])]);
+/** Corrected frames: 1 = chosen by a person, 2 = changed by a command for the whole contour. */
+export const pitchCsv = (d: PitchData & { edited?: Uint8Array }, r: Range | null) =>
+  csv([
+    ["time_s", "pitch_hz", "strength", ...(d.edited ? ["corrected"] : [])],
+    ...rows(d.axis, r, (i) => [d.hz[i]!, d.strength[i]!, ...(d.edited ? [d.edited[i]!] : [])]),
+  ]);
 
 /** Spectra: one row for each component or band. */
 export const spectrumCsv = ({ axis, db }: LtasData) =>
@@ -29,6 +33,20 @@ export function formantCsv(d: FormantData, r: Range | null): string {
     ...rows(d.axis, r, (i) => [...slots.flatMap((n) => [d.hz[i * d.perFrame + n]!, d.bandwidth[i * d.perFrame + n]!]), ...(d.ceiling ? [d.ceiling[i]!] : [])]),
   ]);
 }
+
+/** A column for each band, named by its place on the scale. */
+export const auditoryCsv = ({ time, bands, scale, unit, values }: AuditoryData) =>
+  csv([
+    ["time_s", ...Array.from({ length: bands.nx }, (_, b) => `${scale}_${Number((bands.x1 + b * bands.dx).toFixed(3))}_${unit.toLowerCase()}`)],
+    ...rows(time, null, (i) => [...values.subarray(i * bands.nx, (i + 1) * bands.nx)]),
+  ]);
+
+/** c0 is the energy. */
+export const mfccCsv = ({ axis, coefficients, values }: MfccData, r: Range | null) =>
+  csv([
+    ["time_s", ...Array.from({ length: coefficients + 1 }, (_, k) => `c${k}`)],
+    ...rows(axis, r, (i) => [...values.subarray(i * (coefficients + 1), (i + 1) * (coefficients + 1))]),
+  ]);
 
 /** One row for each tube, from the glottis to the lips. */
 export const tractCsv = ({ tract: { axis, area } }: VocalTract) =>

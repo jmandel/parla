@@ -1,12 +1,12 @@
-//! Exponential, sine and cosine with the same bits as in Praat, also in WebAssembly.
+//! Exponential, logarithm, sine and cosine with the same bits as in Praat, also in WebAssembly.
 //!
 //! Praat uses the functions of the GNU C Library, and so does Rust on Linux. Those in WebAssembly often differ in the
 //! last digit, and some methods amplify that until it is visible in a formant. A more precise function does not help
 //! either, because the library itself does not always give the nearest number. So these are the functions of the GNU C
 //! Library 2.40 (LGPL-2.1-or-later): sysdeps/ieee754/dbl-64/e_exp.c, from ARM's optimized routines, and s_sin.c, from
 //! the IBM Accurate Mathematical Library, with a single rounding of `a * b + c` wherever its version for processors
-//! with that instruction has it.
-use std::f64::consts::{FRAC_2_PI, FRAC_PI_2};
+//! with that instruction has it. The logarithm is from e_log.c and e_log10.c.
+use std::f64::consts::{FRAC_2_PI, FRAC_PI_2, LOG10_E};
 
 mod tables;
 
@@ -48,6 +48,27 @@ pub(crate) fn sin_cos(x: f64) -> (f64, f64) {
             (own_sin(x), own_cos(x))
         }
     }
+}
+
+/// To base 10.
+pub(crate) fn log10(x: f64) -> f64 {
+    if IS_LIBRARY {
+        x.log10()
+    } else {
+        own_log10(x)
+    }
+}
+
+/// `NUMmelToHertz2`: Hz. The power is that of the library for whole multiples of 100 mel; others may differ in the last
+/// digit.
+pub(crate) fn mel_to_hertz(mel: f64) -> f64 {
+    let hundreds = mel / 100.0;
+    let known = tables::MEL.get(hundreds as usize);
+    let power = match known {
+        Some(&bits) if hundreds.fract() == 0.0 && hundreds >= 0.0 => f64::from_bits(bits),
+        _ => 10f64.powf(mel / 2595.0),
+    };
+    700.0 * (power - 1.0)
 }
 
 /// The functions end with the addition of a small number to a large one, and only that decides about the last digit.
@@ -331,6 +352,76 @@ fn own_cos(x: f64) -> f64 {
     }
 }
 
+fn own_log10(x: f64) -> f64 {
+    if !(f64::MIN_POSITIVE..=f64::MAX).contains(&x) {
+        return x.log10();
+    }
+    let bits = x.to_bits();
+    let exponent = (bits >> 52) as i64 - 1023;
+    // Below 1, from 1/2 to 1; otherwise from 1 to 2.
+    let below = (exponent < 0) as i64;
+    let y = (exponent + below) as f64;
+    let x = f64::from_bits(bits & ((1 << 52) - 1) | ((0x3ff - below) as u64) << 52);
+    let z = y * 3.694_239_077_158_931e-13 + LOG10_E * log_near_1(x);
+    z + y * 3.010_299_956_636_117_7e-1
+}
+
+/// The natural logarithm of a number from 1/2 to 2.
+fn log_near_1(x: f64) -> f64 {
+    if x == 1.0 {
+        return 0.0;
+    }
+    if (1.0 - 0.0625..1.0 + f64::from_bits(0x3fb0_9000_0000_0000)).contains(&x) {
+        const B: [f64; 11] = [
+            -0.5,
+            f64::from_bits(0x3fd5_5555_5555_5577),
+            f64::from_bits(0xbfcf_ffff_ffff_fdcb),
+            f64::from_bits(0x3fc9_9999_9995_dd0c),
+            f64::from_bits(0xbfc5_5555_5567_45a7),
+            f64::from_bits(0x3fc2_4924_a344_de30),
+            f64::from_bits(0xbfbf_ffff_a442_3d65),
+            f64::from_bits(0x3fbc_7184_282a_d6ca),
+            f64::from_bits(0xbfb9_99eb_43b0_68ff),
+            f64::from_bits(0x3fb7_8182_f7af_d085),
+            f64::from_bits(0xbfb5_5213_75d1_45cd),
+        ];
+        let r = x - 1.0;
+        let square = r * r;
+        let cube = r * square;
+        let part = |i: usize| fma(square, B[i + 2], fma(r, B[i + 1], B[i]));
+        let sum = fma(cube, B[10], part(7));
+        let sum = fma(sum, cube, part(4));
+        let sum = fma(sum, cube, part(1));
+        const SPLIT: f64 = (1u64 << 27) as f64;
+        let high = fma(-SPLIT, r, fma(r, SPLIT, r));
+        let low = r - high;
+        let large = fma(high * high, B[0], r);
+        let rest = fma(high * high, B[0], r - large);
+        let rest = fma(B[0] * low, r + high, rest);
+        return large + fma(sum, cube, rest);
+    }
+    const A: [f64; 5] = [
+        f64::from_bits(0xbfe0_0000_0000_0001),
+        f64::from_bits(0x3fd5_5555_5551_305b),
+        f64::from_bits(0xbfcf_ffff_ffeb_4590),
+        f64::from_bits(0x3fc9_99b3_24f1_0111),
+        f64::from_bits(0xbfc5_5575_e506_c89f),
+    ];
+    // x = 2^k z, where z is near some c for which the table has 1 / c and the logarithm.
+    let bits = x.to_bits();
+    let place = bits.wrapping_sub(0x3fe6_0000_0000_0000);
+    let [inverse, log] = tables::LOG[(place >> 45) as usize % 128].map(f64::from_bits);
+    let k = (place as i64 >> 52) as f64;
+    let z = f64::from_bits(bits.wrapping_sub(place & 0xfff << 52));
+    let r = fma(z, inverse, -1.0);
+    let w = fma(k, f64::from_bits(0x3fe6_2e42_fefa_3800), log);
+    let large = r + w;
+    let rest = fma(k, f64::from_bits(0x3d2e_f357_93c7_6730), (w - large) + r);
+    let square = r * r;
+    let sum = fma(fma(r, A[4], A[3]), square, fma(r, A[2], A[1]));
+    fma(r * square, sum, fma(square, A[0], rest)) + large
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -347,14 +438,16 @@ mod tests {
     #[test]
     fn same_bits_as_the_gnu_c_library() {
         type Function = (&'static str, fn(f64) -> f64, fn(f64) -> f64);
-        let functions: [Function; 3] = [
+        let functions: [Function; 4] = [
+            ("log10", own_log10, f64::log10),
             ("exp", own_exp, f64::exp),
             ("sin", own_sin, f64::sin),
             ("cos", own_cos, f64::cos),
         ];
         let known = KNOWN.iter();
         for ((name, own, library), known) in functions.into_iter().zip(known) {
-            for ((from, to), known) in RANGES.iter().zip(known) {
+            let ranges = if name == "log10" { POSITIVE } else { RANGES };
+            for ((from, to), known) in ranges.iter().zip(known) {
                 let digest = digest(&own, *from, *to);
                 println!("{name} {from} to {to}: {digest:#x}");
                 assert_eq!(digest, *known, "{name} from {from} to {to}");
@@ -381,9 +474,25 @@ mod tests {
         }
     }
 
+    #[test]
+    fn known_powers_are_those_of_the_library() {
+        for (k, &bits) in tables::MEL.iter().enumerate() {
+            let power = 10f64.powf(k as f64 * 100.0 / 2595.0);
+            assert!((f64::from_bits(bits) - power).abs() <= f64::EPSILON * power);
+            assert!(!IS_LIBRARY || power.to_bits() == bits, "{k}");
+        }
+    }
+
     const RANGES: [(f64, f64); 4] = [(-1e-6, 1e-6), (-0.9, 0.9), (-12.0, 7.0), (-400.0, 400.0)];
+    const POSITIVE: [(f64, f64); 4] = [(1e-20, 1e-6), (0.0, 1.0), (0.9, 1.1), (1.0, 1e9)];
     /// From glibc.
-    const KNOWN: [[u64; 4]; 3] = [
+    const KNOWN: [[u64; 4]; 4] = [
+        [
+            0x2616_53a4_7482_ebf6,
+            0xea2b_d54f_2046_5609,
+            0xb5f6_3c78_b121_2416,
+            0x3396_1d7e_a3da_bdf3,
+        ],
         [
             0xa882_b971_ffab_ba7b,
             0xf011_bd8d_cc10_d41b,

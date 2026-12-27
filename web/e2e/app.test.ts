@@ -37,7 +37,7 @@ async function download(page: Page, act: () => Promise<void>): Promise<{ name: s
 const exportItem = (page: Page, name: string | RegExp) =>
   download(page, async () => {
     await page.getByRole("button", { name: "Export" }).click();
-    await page.getByRole("menuitem", { name }).click();
+    await page.getByRole("menuitem", { name }).first().click();
   });
 const text = (b: Uint8Array) => new TextDecoder().decode(b);
 
@@ -424,7 +424,8 @@ describe("edit formants", () => {
     await page.getByRole("button", { name: "Simplify" }).click();
     await page.getByRole("button", { name: "Play result" }).click();
     await page.waitForSelector(".playhead:not([hidden])");
-    await page.keyboard.press("Escape");
+    // Escape would also deselect if this short sound had ended before.
+    await page.waitForSelector(".playhead", { state: "detached" });
     await page.getByRole("button", { name: "Reset formants" }).click();
     expect(await medians(page)).toEqual(before);
     expect(await page.getByLabel("Speaker").inputValue()).toBe("female");

@@ -30,7 +30,7 @@ pub fn pitch(file: &str) -> Pitch {
         x1: next(),
     };
     let ceiling = next();
-    let _max_candidates = next();
+    let max_candidates = next() as usize;
     let frames = (0..axis.nx)
         .map(|_| PitchFrame {
             intensity: next(),
@@ -45,6 +45,7 @@ pub fn pitch(file: &str) -> Pitch {
     Pitch {
         axis,
         ceiling,
+        max_candidates,
         frames,
     }
 }

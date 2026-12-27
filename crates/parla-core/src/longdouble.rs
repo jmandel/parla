@@ -310,6 +310,12 @@ impl<const N: usize> LongSums<N> {
         }
     }
 
+    /// The totals rounded to `f64`, which must be finite.
+    #[inline(always)]
+    pub fn values(&self) -> [f64; N] {
+        std::array::from_fn(|i| self.high[i] + self.low[i])
+    }
+
     /// Unlike `total`, also for sums that are not finite: then NaN.
     pub fn rounded(&self, i: usize) -> f64 {
         if self.high[i].is_finite() {
@@ -391,6 +397,7 @@ mod tests {
                 slow = slow + x.into();
                 let same = f64::from(fast.total(1) + -slow);
                 assert_eq!(same, 0.0, "series {series}");
+                assert_eq!(fast.values()[1], f64::from(slow), "series {series}");
             }
         }
     }

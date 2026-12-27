@@ -3,7 +3,7 @@ import type { AnnotationTier, AutomaticCeiling, IntervalTier } from "../engine/t
 import { type Doc, complete, isStandard, withAutomaticCeiling, withCeilingChoice, withSpeaker, withoutCeilingChoices } from "./doc";
 import { change, endGesture, redo, startHistory, undo } from "./history";
 import {
-  addMark, allMarks, canMerge, clearTexts, duplicateTier, fitTiers, mergeTiers, moveMarks, partOf, freeName, itemAt, marks, moveMark, moveTier, newTier, removeMark, setText,
+  addMark, allMarks, canMerge, clearTexts, duplicateTier, fitTiers, mergeTiers, moveMarks, moveTimes, freeName, itemAt, marks, moveMark, moveTier, newTier, removeMark, setText,
 } from "./tiers";
 import {
   DURATION_LIMITS, PITCH_LIMITS, addPoint, movePoint, multiply, scaleRange, semitones, setRange,
@@ -222,10 +222,13 @@ describe("whole tiers", () => {
     const empty = clearTexts([w!], 0);
     expect(clearTexts(empty, 0)).toBe(empty);
   });
-  test("a part", () => {
-    expect(partOf([words, tones], { from: 1.5, to: 2 })).toEqual([
-      { type: "intervals", name: "words", intervals: [{ start: 0, end: 0.5, text: "lake" }] }, { type: "points", name: "tones", points: [{ time: 0.5, text: "L" }] },
-    ]);
+  test("boundaries at certain times, in all tiers, both the same way", () => {
+    const [w, p, t] = moveTimes([words, phones, tones], [[1, 1.02], [3, 2.99], [2, 2]], 4);
+    expect([marks(w!), marks(p!), marks(t!)]).toEqual([[1.02, 2.99], [1.02, 2], [1.02, 2]]);
+    // A short interval that moves as a whole keeps its length.
+    const short: AnnotationTier = { type: "intervals", name: "s", intervals: [{ start: 0, end: 1, text: "" }, { start: 1, end: 1.01, text: "x" }, { start: 1.01, end: 4, text: "" }] };
+    expect(marks(moveTimes([short], [[1, 1.05], [1.01, 1.06]], 4)[0]!)).toEqual([1.05, 1.06]);
+    expect(marks(moveTimes([short], [[1, 0.95], [1.01, 0.96]], 4)[0]!)).toEqual([0.95, 0.96]);
   });
   test("many boundaries at once", () => {
     const [w] = moveMarks([words], 0, new Map([[0, 0.9], [1, 9]]), 4);

@@ -1,20 +1,24 @@
 //! A recording with the analyses made of it. Each is made once, of the whole recording, when it
 //! is first needed; everything drawn or measured comes from that one result.
 use crate::{
+    auditory::{self, AuditorySettings, AuditorySpectrogram, Mfcc, MfccSettings},
     cepstrum::{self, CppsSettings},
     formant::{
         self, AutomaticCeiling, Formant, FormantPoint, FormantSettings, TrackFit, SAFETY_MARGIN,
     },
     formant_path::{self, CandidateStress, Candidates, Corrected, FormantPath},
+    gne::GneSettings,
     harmonicity::{self, Harmonicity, HarmonicitySettings},
     intensity::{self, Averaging, Intensity, IntensitySettings},
     lpc::{self, Lpc, LpcSettings, SliceSettings, VocalTract, TRACT_LENGTH},
+    ltas::VoicedLtasSettings,
     manipulation,
     parallel::map_ranges,
-    pitch::{self, Pitch, PitchMethod, PitchSettings, PitchUnit},
-    pulses::{self, Pulses},
+    pauses::{self, Flatness, Pauses, SilenceSettings, SpeechActivity, SpeechActivitySettings},
+    pitch::{self, Origin, Pitch, PitchEdits, PitchMethod, PitchSettings, PitchUnit, Slopes},
+    pulses::{self, PulseEdits, Pulses},
     spectrogram::SpectrogramSettings,
-    spectrum::Spectrum,
+    spectrum::{Ltas, Spectrum},
     tier::Tier,
     track::Track,
     voice::{self, Voice, VoiceReport, VoiceSettings},
@@ -25,7 +29,7 @@ use std::rc::Rc;
 
 mod more;
 mod tasks;
-pub use more::{MoreSettings, SpectrumBands};
+pub use more::{MoreMeasurements, MoreQuantity, MoreSettings, SpectrumBands};
 pub use tasks::{compute, Kind, Request, Task};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -80,6 +84,28 @@ impl Default for Settings<PitchDefaults> {
             raw_cc: PitchSettings::standard(PitchMethod::RawCc),
         })
     }
+}
+
+/// A person's corrections, which are not settings but belong to one document. `None` = the analysis as it is.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Edits {
+    pub pitch_edits: Option<PitchEdits>,
+    pub pulse_edits: Option<PulseEdits>,
+}
+
+/// A contour with a person's edits.
+pub struct EditedPitch {
+    pub pitch: Rc<Pitch>,
+    /// Of each frame.
+    pub origins: Vec<Origin>,
+}
+
+/// What `resynthesise` changes.
+struct Melody {
+    pitch: Rc<Pitch>,
+    /// Of `manipulation::source`.
+    pulses: Pulses,
 }
 
 /// Results for the last few settings, the most recent one last.
@@ -181,10 +207,14 @@ pub struct TractAt {
 pub struct Analyses {
     sound: Rc<Sound>,
     pitch: Cache<PitchSettings, Pitch>,
+    /// Few, because each holds all candidates.
+    edited_pitch: Cache<(PitchSettings, PitchEdits), EditedPitch, 2>,
     voice: Cache<VoiceSettings, Voice>,
+    edited_pulses: Cache<(VoiceSettings, PulseEdits), Pulses, 2>,
     /// Of ranges.
-    reports: Cache<(VoiceSettings, f64, f64), VoiceReport>,
-    manipulation: Cache<PitchSettings, (Pitch, Pulses)>,
+    reports: Cache<(VoiceSettings, PulseEdits, f64, f64), VoiceReport>,
+    /// Without edits, from the settings of `for_manipulation`.
+    manipulation: Cache<(PitchSettings, Option<PitchEdits>), Melody>,
     /// Many, because corrected ones are made of analyses with several ceilings.
     formants: Cache<FormantSettings, Formant, 16>,
     /// By `ceiling_settings`.
@@ -196,6 +226,13 @@ pub struct Analyses {
     lpc: Cache<LpcSettings, Lpc, 2>,
     /// Single numbers for ranges, so that clearing a selection shows the whole recording's at once.
     cpps: Cache<(CppsSettings, f64, f64), f64, CPPS_REMEMBERED>,
+    gne: Cache<(GneSettings, f64, f64), f64, CPPS_REMEMBERED>,
+    voiced_ltas: Cache<(VoicedLtasSettings, f64, f64), Ltas>,
+    /// By the settings that do not come after it, so that others give a result at once.
+    silence_intensity: Cache<SilenceSettings, Intensity, 2>,
+    flatness: Cache<SpeechActivitySettings, Flatness, 2>,
+    auditory: Cache<AuditorySettings, AuditorySpectrogram, 2>,
+    mfcc: Cache<MfccSettings, Mfcc, 2>,
 }
 
 impl Analyses {
@@ -203,7 +240,9 @@ impl Analyses {
         Analyses {
             sound: Rc::new(sound),
             pitch: Cache(Vec::new()),
+            edited_pitch: Cache(Vec::new()),
             voice: Cache(Vec::new()),
+            edited_pulses: Cache(Vec::new()),
             reports: Cache(Vec::new()),
             manipulation: Cache(Vec::new()),
             formants: Cache(Vec::new()),
@@ -213,6 +252,12 @@ impl Analyses {
             harmonicity: Cache(Vec::new()),
             lpc: Cache(Vec::new()),
             cpps: Cache(Vec::new()),
+            gne: Cache(Vec::new()),
+            voiced_ltas: Cache(Vec::new()),
+            silence_intensity: Cache(Vec::new()),
+            flatness: Cache(Vec::new()),
+            auditory: Cache(Vec::new()),
+            mfcc: Cache(Vec::new()),
         }
     }
 
@@ -220,9 +265,50 @@ impl Analyses {
         &self.sound
     }
 
+    pub fn shared_sound(&self) -> Rc<Sound> {
+        Rc::clone(&self.sound)
+    }
+
+    pub fn into_sound(self) -> Sound {
+        Rc::unwrap_or_clone(self.sound)
+    }
+
     pub fn pitch(&mut self, settings: &PitchSettings) -> Result<Rc<Pitch>> {
         self.pitch
             .get(settings, || pitch::analyse(&self.sound, settings))
+    }
+
+    /// The contour with a person's edits. An error if they belong to another analysis.
+    pub fn edited_pitch(
+        &mut self,
+        settings: &PitchSettings,
+        edits: &PitchEdits,
+    ) -> Result<Rc<EditedPitch>> {
+        let measured = self.pitch(settings)?;
+        self.edited_pitch.get(&(*settings, edits.clone()), || {
+            if *edits == PitchEdits::default() {
+                return Ok(EditedPitch {
+                    origins: vec![Origin::Measured; measured.axis.nx],
+                    pitch: measured,
+                });
+            }
+            let (pitch, origins) = measured.edited(edits)?;
+            Ok(EditedPitch {
+                pitch: Rc::new(pitch),
+                origins,
+            })
+        })
+    }
+
+    fn pitch_with(
+        &mut self,
+        settings: &PitchSettings,
+        edits: Option<&PitchEdits>,
+    ) -> Result<Rc<Pitch>> {
+        match edits {
+            Some(edits) => Ok(Rc::clone(&self.edited_pitch(settings, edits)?.pitch)),
+            None => self.pitch(settings),
+        }
     }
 
     /// Tracking is quick, so with other settings for it, the analysis itself is not made again.
@@ -353,6 +439,32 @@ impl Analyses {
             .get(settings, || harmonicity::analyse(&self.sound, settings))
     }
 
+    /// With other thresholds, durations or labels than the last time, this takes next to no time.
+    pub fn silences(&mut self, settings: &SilenceSettings) -> Result<Pauses> {
+        let intensity = self.silence_intensity.get(&settings.of_intensity(), || {
+            pauses::silence_intensity(&self.sound, settings)
+        })?;
+        pauses::from_intensity(&intensity, settings)
+    }
+
+    /// As `silences`.
+    pub fn speech_activity(&mut self, settings: &SpeechActivitySettings) -> Result<SpeechActivity> {
+        let flatness = self.flatness.get(&settings.of_flatness(), || {
+            Flatness::new(&self.sound, settings)
+        })?;
+        flatness.activity(settings)
+    }
+
+    pub fn auditory(&mut self, settings: &AuditorySettings) -> Result<Rc<AuditorySpectrogram>> {
+        self.auditory
+            .get(settings, || auditory::analyse(&self.sound, settings))
+    }
+
+    pub fn mfcc(&mut self, settings: &MfccSettings) -> Result<Rc<Mfcc>> {
+        self.mfcc
+            .get(settings, || auditory::mfcc(&self.sound, settings))
+    }
+
     pub fn lpc(&mut self, settings: &LpcSettings) -> Result<Rc<Lpc>> {
         self.lpc
             .get(settings, || lpc::analyse(&self.sound, settings))
@@ -401,64 +513,132 @@ impl Analyses {
         }
     }
 
+    /// The analysis behind the voice report, of the whole recording.
+    pub fn voice_analysis(&mut self, settings: &VoiceSettings) -> Result<Rc<Voice>> {
+        self.voice
+            .get(settings, || voice::analyse(&self.sound, settings))
+    }
+
     /// The voice report of part of the recording.
     pub fn voice(&mut self, settings: &VoiceSettings, from: f64, to: f64) -> Result<VoiceReport> {
+        self.voice_with(settings, &PulseEdits::default(), from, to)
+    }
+
+    /// The same with the pulses that a person corrected. The pitch in it is the measured one, as in Praat.
+    pub fn voice_with(
+        &mut self,
+        settings: &VoiceSettings,
+        edits: &PulseEdits,
+        from: f64,
+        to: f64,
+    ) -> Result<VoiceReport> {
         if from.is_nan() || to.is_nan() || from >= to {
             // The report would take this to mean the whole recording.
             return Err(Error::Analysis(
                 "There is no voice in an empty range.".into(),
             ));
         }
-        let voice = self
-            .voice
-            .get(settings, || voice::analyse(&self.sound, settings))?;
-        let report = self.reports.get(&(*settings, from, to), || {
-            Ok(voice.report(&self.sound, from, to))
-        })?;
+        let voice = self.voice_analysis(settings)?;
+        let pulses = self
+            .edited_pulses
+            .get(&(*settings, edits.clone()), || voice.pulses().edited(edits))?;
+        let report = self
+            .reports
+            .get(&(*settings, edits.clone(), from, to), || {
+                Ok(voice.report_with(&self.sound, &pulses, from, to))
+            })?;
         Ok(VoiceReport::clone(&report))
     }
 
-    /// The pitch and pulses for changing a recording: of the sound that is resynthesised.
-    fn manipulation(&mut self, settings: &PitchSettings) -> Result<Rc<(Pitch, Pulses)>> {
-        let settings = for_manipulation(settings);
-        self.manipulation.get(&settings, || {
+    /// The pitch and pulses for changing a recording: of the sound that is resynthesised. With edits, those of the edited
+    /// contour, as Praat's "To Manipulation" from a Sound and a Pitch.
+    fn manipulation(
+        &mut self,
+        settings: &PitchSettings,
+        edits: Option<&PitchEdits>,
+    ) -> Result<Rc<Melody>> {
+        let given = match edits {
+            Some(edits) => Some(self.pitch_with(settings, Some(edits))?),
+            None => None,
+        };
+        let settings = match edits {
+            Some(_) => *settings,
+            None => for_manipulation(settings),
+        };
+        self.manipulation.get(&(settings, edits.cloned()), || {
             let source = manipulation::source(&self.sound);
-            let pitch = pitch::analyse(&source, &settings)?;
-            let pulses = pulses::from_sound_and_pitch(&source, &pitch);
-            Ok((pitch, pulses))
+            let pitch = match given {
+                Some(pitch) => pitch,
+                None => Rc::new(pitch::analyse(&source, &settings)?),
+            };
+            Ok(Melody {
+                pulses: pulses::from_sound_and_pitch(&source, &pitch),
+                pitch,
+            })
         })
     }
 
     /// The melody to edit, see `resynthesise`.
-    pub fn pitch_tier(&mut self, settings: &PitchSettings) -> Result<Tier> {
-        Ok(manipulation::pitch_tier(&self.manipulation(settings)?.0))
+    pub fn pitch_tier(
+        &mut self,
+        settings: &PitchSettings,
+        edits: Option<&PitchEdits>,
+    ) -> Result<Tier> {
+        // Without the pulses, which take longer.
+        match edits {
+            Some(_) => Ok(manipulation::pitch_tier(
+                &*self.pitch_with(settings, edits)?,
+            )),
+            None => Ok(manipulation::pitch_tier(
+                &self.manipulation(settings, None)?.pitch,
+            )),
+        }
     }
 
     /// A new sound with this melody and timing. An empty duration tier leaves the timing as it is.
     pub fn resynthesise(
         &mut self,
         settings: &PitchSettings,
+        edits: Option<&PitchEdits>,
         pitch: &Tier,
         duration: &Tier,
     ) -> Result<Sound> {
-        let analysis = self.manipulation(settings)?;
-        manipulation::resynthesise(&self.sound, &analysis.1, pitch, duration)
+        let analysis = self.manipulation(settings, edits)?;
+        manipulation::resynthesise(&self.sound, &analysis.pulses, pitch, duration)
     }
 
     /// Everything between two times, or at one time if they are equal, from the analyses of the
     /// whole recording. The times are clipped to the recording.
     pub fn measure(&mut self, settings: &Settings, from: f64, to: f64) -> Measurements {
-        self.measure_what(settings, from, to, false)
+        self.measure_what(settings, &Edits::default(), from, to, false)
     }
 
-    /// As `measure`, without what takes long and was not analysed before; that is listed in `pending`.
-    pub fn measure_quickly(&mut self, settings: &Settings, from: f64, to: f64) -> Measurements {
-        self.measure_what(settings, from, to, true)
+    /// The same with a person's corrections.
+    pub fn measure_with(
+        &mut self,
+        settings: &Settings,
+        edits: &Edits,
+        from: f64,
+        to: f64,
+    ) -> Measurements {
+        self.measure_what(settings, edits, from, to, false)
+    }
+
+    /// As `measure_with`, without what takes long and was not analysed before; that is listed in `pending`.
+    pub fn measure_quickly(
+        &mut self,
+        settings: &Settings,
+        edits: &Edits,
+        from: f64,
+        to: f64,
+    ) -> Measurements {
+        self.measure_what(settings, edits, from, to, true)
     }
 
     fn measure_what(
         &mut self,
         settings: &Settings,
+        edits: &Edits,
         from: f64,
         to: f64,
         quickly: bool,
@@ -469,8 +649,16 @@ impl Analyses {
         let mut problems = Problems::default();
         let note = |problem: &mut Option<String>, e: Error| *problem = Some(e.to_string());
 
-        let pitch = match self.pitch(&settings.pitch) {
-            Ok(pitch) => PitchMeasurements::new(&pitch, span),
+        let mut pitch_slope_without_octave_jumps = None;
+        let pitch = match self.pitch_with(&settings.pitch, edits.pitch_edits.as_ref()) {
+            Ok(pitch) => {
+                let slopes = match span.is_cursor() {
+                    true => None,
+                    false => pitch.slopes(from, to),
+                };
+                pitch_slope_without_octave_jumps = slopes.map(|s| s.without_octave_jumps);
+                PitchMeasurements::new(&pitch, span, slopes)
+            }
             Err(e) => {
                 note(&mut problems.pitch, e);
                 PitchMeasurements::default()
@@ -522,7 +710,8 @@ impl Analyses {
             if quickly && !self.voice.knows(&settings.voice) {
                 pending.push(Quantity::Voice);
             } else {
-                match self.voice(&settings.voice, from, to) {
+                let edits = edits.pulse_edits.clone().unwrap_or_default();
+                match self.voice_with(&settings.voice, &edits, from, to) {
                     Ok(report) => voice = Some(report),
                     Err(e) => note(&mut problems.voice, e),
                 }
@@ -540,6 +729,7 @@ impl Analyses {
             from,
             to,
             pitch,
+            pitch_slope_without_octave_jumps,
             formants,
             formant_count,
             intensity,
@@ -571,6 +761,8 @@ pub struct Measurements {
     pub from: f64,
     pub to: f64,
     pub pitch: PitchMeasurements,
+    /// Semitones per second.
+    pub pitch_slope_without_octave_jumps: Option<f64>,
     /// F1 to F5.
     pub formants: [FormantMeasurement; 5],
     /// Formants in a frame.
@@ -632,12 +824,16 @@ pub struct PitchStatistics {
     pub standard_deviation: Option<f64>,
     pub minimum: Option<f64>,
     pub maximum: Option<f64>,
+    /// Per second, over the voiced frames.
+    pub mean_absolute_slope: Option<f64>,
 }
 
 impl PitchMeasurements {
-    fn new(pitch: &Pitch, span: Span) -> Self {
+    fn new(pitch: &Pitch, span: Span, slopes: Option<Slopes>) -> Self {
         let Span { from, to } = span;
-        let statistics = |unit| {
+        let slopes = slopes.map_or([None; 4], |s| s.absolute.map(Some));
+        let [hertz, mel, semitones, erb] = slopes;
+        let statistics = |unit, mean_absolute_slope| {
             if span.is_cursor() {
                 return PitchStatistics {
                     mean: pitch.value_at_time(from, unit, true),
@@ -650,13 +846,14 @@ impl PitchMeasurements {
                 standard_deviation: pitch.standard_deviation(from, to, unit),
                 minimum: pitch.minimum(from, to, unit),
                 maximum: pitch.maximum(from, to, unit),
+                mean_absolute_slope,
             }
         };
         PitchMeasurements {
-            hertz: statistics(PitchUnit::Hertz),
-            mel: statistics(PitchUnit::Mel),
-            semitones: statistics(PitchUnit::Semitones),
-            erb: statistics(PitchUnit::Erb),
+            hertz: statistics(PitchUnit::Hertz, hertz),
+            mel: statistics(PitchUnit::Mel, mel),
+            semitones: statistics(PitchUnit::Semitones, semitones),
+            erb: statistics(PitchUnit::Erb, erb),
         }
     }
 }

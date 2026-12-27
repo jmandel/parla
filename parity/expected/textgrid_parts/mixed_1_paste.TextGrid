@@ -1,0 +1,106 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = -0 
+xmax = 3.42 
+tiers? <exists> 
+size = 4 
+item []: 
+    item [1]:
+        class = "IntervalTier" 
+        name = "words" 
+        xmin = -0 
+        xmax = 3.42 
+        intervals: size = 8 
+        intervals [1]:
+            xmin = -0 
+            xmax = 2.00001e-05 
+            text = "" 
+        intervals [2]:
+            xmin = 2.00001e-05 
+            xmax = 0.1 
+            text = "She said ""hé"" ! no <comment>" 
+        intervals [3]:
+            xmin = 0.1 
+            xmax = 0.3333333333333333 
+            text = "ʃæ 😀 -12" 
+        intervals [4]:
+            xmin = 0.3333333333333333 
+            xmax = 0.71 
+            text = " a
+b	c " 
+        intervals [5]:
+            xmin = 0.71 
+            xmax = 0.9433333333333332 
+            text = "ʃæ 😀 -12" 
+        intervals [6]:
+            xmin = 0.9433333333333332 
+            xmax = 1.91 
+            text = " a
+b	c " 
+        intervals [7]:
+            xmin = 1.91 
+            xmax = 2.2199999999999998 
+            text = " a
+b	c " 
+        intervals [8]:
+            xmin = 2.2199999999999998 
+            xmax = 3.42 
+            text = "" 
+    item [2]:
+        class = "IntervalTier" 
+        name = """odd""" 
+        xmin = -0 
+        xmax = 3.42 
+        intervals: size = 3 
+        intervals [1]:
+            xmin = -0 
+            xmax = 0.71 
+            text = """" 
+        intervals [2]:
+            xmin = 0.71 
+            xmax = 1.91 
+            text = """" 
+        intervals [3]:
+            xmin = 1.91 
+            xmax = 3.42 
+            text = """" 
+    item [3]:
+        class = "TextTier" 
+        name = "points" 
+        xmin = -0 
+        xmax = 3.42 
+        points: size = 5 
+        points [1]:
+            number = 0.14285714285714285 
+            mark = "" 
+        points [2]:
+            number = 0.7 
+            mark = "x" 
+        points [3]:
+            number = 0.7528571428571428 
+            mark = "" 
+        points [4]:
+            number = 1.31 
+            mark = "x" 
+        points [5]:
+            number = 3.42 
+            mark = "H*" 
+    item [4]:
+        class = "IntervalTier" 
+        name = "empty" 
+        xmin = -0 
+        xmax = 3.42 
+        intervals: size = 3 
+        intervals [1]:
+            xmin = -0 
+            xmax = 0.71 
+            text = "" 
+        intervals [2]:
+            xmin = 0.71 
+            xmax = 1.91 
+            text = "" 
+        intervals [3]:
+            xmin = 1.91 
+            xmax = 3.42 
+            text = "" 

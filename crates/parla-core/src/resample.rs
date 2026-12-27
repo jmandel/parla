@@ -270,7 +270,7 @@ struct SincTable {
 }
 
 impl SincTable {
-    /// Distances to keep. The weights for a depth of 50 then take 1.6 MB.
+    /// Distances to keep. The weights for a depth of 50 then take 1.6 MB, and for 500 at most 16 MB.
     const ROWS: usize = 2048;
 
     fn new(depth: usize) -> Self {
@@ -290,7 +290,7 @@ impl SincTable {
         values: &mut Vec<f64>,
     ) {
         let depth = self.depth;
-        if !(3..=64).contains(&depth) || y.len() <= 2 * depth {
+        if !(3..=500).contains(&depth) || y.len() <= 2 * depth {
             values.extend(outputs.map(|i| value_at(y, position(i), depth).unwrap_or(0.0)));
             return;
         }
@@ -435,11 +435,13 @@ mod tests {
         for step in [4.0090909090909, 44100.0 / 11000.0, 1.37, 0.734693877551] {
             let position = |i: usize| i as f64 * step - 3.0;
             let nx = (y.len() as f64 / step) as usize + 10;
-            let mut values = Vec::new();
-            SincTable::new(50).interpolate(&y, 0..nx, position, &mut values);
-            assert_eq!(values.len(), nx);
-            for (i, value) in values.iter().enumerate() {
-                assert_eq!(Some(*value), value_at(&y, position(i), 50));
+            for depth in [50, 500] {
+                let mut values = Vec::new();
+                SincTable::new(depth).interpolate(&y, 0..nx, position, &mut values);
+                assert_eq!(values.len(), nx);
+                for (i, value) in values.iter().enumerate() {
+                    assert_eq!(Some(*value), value_at(&y, position(i), depth));
+                }
             }
         }
     }

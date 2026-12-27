@@ -68,7 +68,7 @@ describe("find, replace, count", () => {
     const [words, phones] = await labels(page);
     expect(words![1]).toContain("were");
     expect(phones![1]).toBe("|dh|Ey|w|Er|f|aa|l|ow|ih|ng|dh|ax|sh|ao|r|ah|v|ax|l|Ey|k|");
-    await page.getByRole("button", { name: "Undo" }).click();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
     expect((await labels(page))[1]![1]).toContain("|er|");
     await find.press("Escape");
     expect(await page.locator(".search-pane").count()).toBe(0);
@@ -112,9 +112,9 @@ describe("tiers", () => {
     expect((await labels(page))[1]![1]).toBe("|dh|ey|w|er|f|aa|l|ow|ih|ng|dh|ax|sh|ao|r|ah|v|ax|l|ey|k|");
     await tierMenu(page, "words", "Merge with the tier below");
     expect((await labels(page))[0]![1]).toStartWith("|They dh|They ey|were w|were er|following f|");
-    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Undo" }).click();
+    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Undo", exact: true }).click();
     expect(await tierNames(page)).toEqual(["words", "phones"]);
-    expect(await page.getByRole("button", { name: "Undo" }).isDisabled()).toBe(true);
+    expect(await page.getByRole("button", { name: "Undo", exact: true }).isDisabled()).toBe(true);
   }, 40_000);
 
   test("one boundary goes to a zero crossing with the one above it, and the selection too", async () => {
@@ -170,11 +170,38 @@ describe("symbols", () => {
     }, { name: coded.name, text: new TextDecoder().decode(coded.bytes) });
     await page.getByText("codes in 1 label were read as symbols").waitFor();
     expect((await labels(page))[3]![1]).toContain("ˈ̃aʃbŋ");
-    await page.getByRole("button", { name: "Undo" }).click();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
     expect((await labels(page))[3]![1]).toContain("\\sh");
     expect(problems).toEqual([]);
   }, 40_000);
 });
+
+test("pauses: a tier that follows the settings, in one step; both ways to find them", async () => {
+  const { page, problems } = await sample();
+  await page.locator(".annotation").getByRole("button", { name: "Add tier" }).click();
+  await page.getByRole("menuitem", { name: "Pauses" }).click();
+  const pane = page.locator(".pauses");
+  const found = () => pane.locator("[role=status]").innerText();
+  await page.waitForFunction(() => /pause/.test(document.querySelector(".pauses [role=status]")?.textContent ?? ""));
+  expect(await tierNames(page)).toEqual(["words", "phones", "pauses"]);
+  const first = await found();
+  await pane.getByLabel("Shortest pause").fill("0.01");
+  await pane.getByLabel("Shortest pause").press("Enter");
+  await pane.getByLabel("Threshold").fill("-15");
+  await pane.getByLabel("Threshold").press("Enter");
+  await page.waitForFunction((t) => document.querySelector(".pauses [role=status]")!.textContent !== t, first);
+  await pane.getByLabel("Label of pauses").fill("#");
+  await page.waitForTimeout(300);
+  expect(await tierNames(page)).toEqual(["words", "phones", "pauses"]);
+  expect((await labels(page))[2]![1]).toStartWith("#|sounding|#");
+  await pane.getByLabel("Find", { exact: true }).selectOption({ label: "Speech in noise" });
+  await page.waitForTimeout(800);
+  expect((await labels(page))[2]![1]).toContain("speech");
+  await page.getByRole("button", { name: "Close pauses" }).click();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  expect(await tierNames(page)).toEqual(["words", "phones"]);
+  expect(problems).toEqual([]);
+}, 40_000);
 
 test("labelled parts as files, all or those that were looked for", async () => {
   const { page } = await sample();

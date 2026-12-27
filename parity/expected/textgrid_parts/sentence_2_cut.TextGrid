@@ -1,0 +1,152 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = -0 
+xmax = 1.9750625000000002 
+tiers? <exists> 
+size = 2 
+item []: 
+    item [1]:
+        class = "IntervalTier" 
+        name = "words" 
+        xmin = -0 
+        xmax = 1.9750625000000002 
+        intervals: size = 10 
+        intervals [1]:
+            xmin = -0 
+            xmax = 0.05 
+            text = "" 
+        intervals [2]:
+            xmin = 0.05 
+            xmax = 0.127 
+            text = "They" 
+        intervals [3]:
+            xmin = 0.127 
+            xmax = 0.28325 
+            text = "were" 
+        intervals [4]:
+            xmin = 0.28325 
+            xmax = 0.84575 
+            text = "following" 
+        intervals [5]:
+            xmin = 0.84575 
+            xmax = 0.89575 
+            text = "the" 
+        intervals [6]:
+            xmin = 0.89575 
+            xmax = 1.34575 
+            text = "shore" 
+        intervals [7]:
+            xmin = 1.34575 
+            xmax = 1.47075 
+            text = "of" 
+        intervals [8]:
+            xmin = 1.47075 
+            xmax = 1.4895 
+            text = "a" 
+        intervals [9]:
+            xmin = 1.4895 
+            xmax = 1.9395 
+            text = "lake" 
+        intervals [10]:
+            xmin = 1.9395 
+            xmax = 1.9750625000000002 
+            text = "" 
+    item [2]:
+        class = "IntervalTier" 
+        name = "phones" 
+        xmin = -0 
+        xmax = 1.9750625000000002 
+        intervals: size = 23 
+        intervals [1]:
+            xmin = -0 
+            xmax = 0.05 
+            text = "" 
+        intervals [2]:
+            xmin = 0.05 
+            xmax = 0.06450000000000002 
+            text = "dh" 
+        intervals [3]:
+            xmin = 0.06450000000000002 
+            xmax = 0.127 
+            text = "ey" 
+        intervals [4]:
+            xmin = 0.127 
+            xmax = 0.21450000000000002 
+            text = "w" 
+        intervals [5]:
+            xmin = 0.21450000000000002 
+            xmax = 0.28325 
+            text = "er" 
+        intervals [6]:
+            xmin = 0.28325 
+            xmax = 0.39575 
+            text = "f" 
+        intervals [7]:
+            xmin = 0.39575 
+            xmax = 0.48325 
+            text = "aa" 
+        intervals [8]:
+            xmin = 0.48325 
+            xmax = 0.5895000000000001 
+            text = "l" 
+        intervals [9]:
+            xmin = 0.5895000000000001 
+            xmax = 0.677 
+            text = "ow" 
+        intervals [10]:
+            xmin = 0.677 
+            xmax = 0.70825 
+            text = "ih" 
+        intervals [11]:
+            xmin = 0.70825 
+            xmax = 0.84575 
+            text = "ng" 
+        intervals [12]:
+            xmin = 0.84575 
+            xmax = 0.8707500000000001 
+            text = "dh" 
+        intervals [13]:
+            xmin = 0.8707500000000001 
+            xmax = 0.89575 
+            text = "ax" 
+        intervals [14]:
+            xmin = 0.89575 
+            xmax = 1.0645 
+            text = "sh" 
+        intervals [15]:
+            xmin = 1.0645 
+            xmax = 1.227 
+            text = "ao" 
+        intervals [16]:
+            xmin = 1.227 
+            xmax = 1.34575 
+            text = "r" 
+        intervals [17]:
+            xmin = 1.34575 
+            xmax = 1.4020000000000001 
+            text = "ah" 
+        intervals [18]:
+            xmin = 1.4020000000000001 
+            xmax = 1.47075 
+            text = "v" 
+        intervals [19]:
+            xmin = 1.47075 
+            xmax = 1.4895 
+            text = "ax" 
+        intervals [20]:
+            xmin = 1.4895 
+            xmax = 1.6145 
+            text = "l" 
+        intervals [21]:
+            xmin = 1.6145 
+            xmax = 1.7645000000000002 
+            text = "ey" 
+        intervals [22]:
+            xmin = 1.7645000000000002 
+            xmax = 1.9395 
+            text = "k" 
+        intervals [23]:
+            xmin = 1.9395 
+            xmax = 1.9750625000000002 
+            text = "" 

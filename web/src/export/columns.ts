@@ -1,13 +1,14 @@
 // The measurements as columns, for the batch table and for CSV files.
-import type { FormantMeasurement, Measurements, PitchStatistics, PitchUnit, VoiceReport } from "../engine/types";
+import type { FormantMeasurement, Measurements, MoreMeasurements, PitchStatistics, PitchUnit, VoiceReport } from "../engine/types";
 import { UNITS, exact, fixed, percent } from "../format";
 
-export type ColumnGroup = "pitch" | "formants" | "intensity" | "voice";
+export type ColumnGroup = "pitch" | "formants" | "intensity" | "voice" | "spectrum";
 export const COLUMN_GROUPS: { id: ColumnGroup; label: string }[] = [
   { id: "pitch", label: "Pitch" },
   { id: "formants", label: "Formants" },
   { id: "intensity", label: "Intensity" },
   { id: "voice", label: "Voice quality" },
+  { id: "spectrum", label: "Spectrum bands, GNE" },
 ];
 
 export interface Column {
@@ -18,7 +19,7 @@ export interface Column {
   unit: string;
   /** In files only: the table on the screen would become too wide. */
   file?: true;
-  value: (m: Measurements) => number | null;
+  value: (m: Measurements, more?: MoreMeasurements | null) => number | null;
   show: (v: number | null) => string;
 }
 
@@ -49,6 +50,22 @@ const FORMANTS: Column[] = [
   ] as const).flatMap(([key, id]) => formants(key, ALL, (n) => `f${n}_${id}`, (n) => `F${n} ${key}`).map((c) => ({ ...c, file: true as const }))),
 ];
 
+const further = (id: string, label: string, unit: string, digits: number, value: (m: MoreMeasurements) => number | null | undefined): Column =>
+  column("spectrum", id, label, unit, digits, (_, m) => (m && value(m)) ?? null);
+
+/** The bands are those in the panel of Analyze. */
+const FURTHER: Column[] = [
+  { ...further("band_energy_pa2_s", "Energy of the band", "Pa² s", 0, (m) => m.spectrum?.bandEnergy), show: (v) => (v === null ? "–" : v.toExponential(2)) },
+  { ...further("band_density_pa2_per_hz2", "Density in the band", "Pa²/Hz²", 0, (m) => m.spectrum?.bandDensity), show: (v) => (v === null ? "–" : v.toExponential(2)) },
+  further("band_energy_difference_db", "High − low, energy", "dB", 2, (m) => m.spectrum?.energyDifference),
+  further("band_density_difference_db", "High − low, density", "dB", 2, (m) => m.spectrum?.densityDifference),
+  further("ltas_slope_db", "LTAS slope", "dB", 2, (m) => m.ltas?.slope),
+  further("ltas_peak_height_db", "LTAS peak height", "dB", 2, (m) => m.ltas?.peakHeight),
+  further("ltas_trend_slope", "LTAS trend", "dB/Hz or dB/decade", 5, (m) => m.ltas?.trend?.slope),
+  further("ltas_trend_offset_db", "LTAS trend, offset", "dB", 2, (m) => m.ltas?.trend?.offset),
+  further("gne", "GNE", "", 3, (m) => m.gne),
+];
+
 const UNIT_IDS: Record<PitchUnit, string> = { hertz: "hz", semitones: "st", mel: "mel", erb: "erb" };
 
 function pitch(unit: PitchUnit): Column[] {
@@ -61,6 +78,8 @@ function pitch(unit: PitchUnit): Column[] {
     one("sd", "Pitch SD", "standardDeviation"),
     one("min", "Minimum pitch", "minimum"),
     one("max", "Maximum pitch", "maximum"),
+    { ...one("slope", "Mean absolute slope", "meanAbsoluteSlope"), id: `pitch_slope_${UNIT_IDS[unit]}_per_s`, file: true },
+    { ...column("pitch", "pitch_slope_without_octave_jumps_st_per_s", "Slope without octave jumps", "st/s", 2, (m) => m.pitchSlopeWithoutOctaveJumps), file: true },
   ];
 }
 
@@ -94,7 +113,7 @@ const OTHERS: Column[] = [
 
 /** `labelled`: rows are labelled intervals, usually segments, so the formants come first. */
 export function columnsFor(groups: ReadonlySet<ColumnGroup>, unit: PitchUnit, labelled: boolean): Column[] {
-  const all = labelled ? [...FORMANTS, ...pitch(unit), ...OTHERS] : [...pitch(unit), ...FORMANTS, ...OTHERS];
+  const all = labelled ? [...FORMANTS, ...pitch(unit), ...OTHERS, ...FURTHER] : [...pitch(unit), ...FORMANTS, ...OTHERS, ...FURTHER];
   return all.filter((c) => groups.has(c.group));
 }
 
@@ -111,6 +130,8 @@ export interface MeasuredPart {
   from: number;
   to: number;
   measurements: Measurements | null;
+  /** For the group "spectrum". */
+  more?: MoreMeasurements | null;
   problem?: string;
 }
 
@@ -125,7 +146,7 @@ export function measurementsCsv(parts: MeasuredPart[], groups: ReadonlySet<Colum
       p.file,
       ...(labelled ? [p.tier ?? "", p.label ?? ""] : []),
       ...(p.measurements || !p.problem ? [p.from, p.to, p.to - p.from] : [null, null, null]),
-      ...columns.map((c) => (p.measurements ? c.value(p.measurements) : null)),
+      ...columns.map((c) => (p.measurements ? c.value(p.measurements, p.more) : null)),
       ...(problems ? [p.problem ?? ""] : []),
     ]),
   ]);

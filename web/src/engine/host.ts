@@ -2,7 +2,7 @@ import decodersUrl from "./pkg/parla_decode_bg.wasm" with { type: "file" };
 import engineUrl from "./pkg/parla_wasm_bg.wasm" with { type: "file" };
 import workerUrl from "./pkg/worker.bundle.js" with { type: "file" };
 import type { Method, Reply, Request } from "./protocol";
-import { type Axis, SupersededError } from "./types";
+import { type Axis, type EditSources, type EditStep, SupersededError, type TimeChange } from "./types";
 
 /** How to open a recording in a worker that does not know it. */
 export type Recipe = { id: number } & (
@@ -10,7 +10,22 @@ export type Recipe = { id: number } & (
   | { channels: Blob[]; sampleRate: number }
   /** Made by the engine: 64-bit samples, one channel after the other. */
   | { samples: Blob; axis: Axis }
+  | { edited: Edited }
+  | { of: Recipe; channel: number }
 );
+
+/** A recording after some steps on the sound. */
+export interface Edited {
+  opened: Recipe;
+  /** The opened recording should not be in memory beside the result. */
+  large: boolean;
+  steps: EditStep[];
+  sources: EditSources;
+  /** The recordings that the sources name. */
+  files: Map<number, Recipe>;
+  /** The result, if it took long and another worker has made it. */
+  exact?: { axis: Axis; samples: Blob; changes: TimeChange[][] };
+}
 
 export interface CallOptions {
   transfer?: Transferable[];
@@ -82,14 +97,17 @@ export class Host {
   #running: Call | undefined;
   /** Recordings that the current worker knows. */
   #loaded = new Set<number>();
+  /** For each opened recording that was edited, the one result that the worker has. The next one is made from that. */
+  #edited = new Map<number, number>();
   /** Ends the wait for a worker that is stopped. */
   #interrupt: (() => void) | undefined;
 
-  /** `recipes` holds the open recordings. */
+  /** `recipes` holds the open recordings, `replaced` those that gave way to a newer result of an edit. */
   constructor(
     private readonly recipes: ReadonlyMap<number, Recipe>,
     private readonly name: string,
     private readonly trace?: (t: Trace) => void,
+    private readonly replaced: ReadonlySet<number> = new Set(),
   ) {}
 
   async call<T>(method: Method, args: unknown[], options: CallOptions = {}): Promise<T> {
@@ -131,6 +149,7 @@ export class Host {
     this.#worker?.terminate();
     this.#worker = undefined;
     this.#loaded.clear();
+    this.#edited.clear();
     this.#interrupt?.();
   }
 
@@ -142,6 +161,7 @@ export class Host {
       const call = this.#running;
       try {
         const recipe = call.recipe ?? (call.id === undefined ? undefined : this.recipes.get(call.id));
+        if (!recipe && call.id !== undefined && this.replaced.has(call.id)) throw new SupersededError();
         if (recipe) await this.#load(recipe).catch(noRoom);
         call.resolve(await this.#send(call.method, call.args, call));
       } catch (e) {
@@ -168,10 +188,52 @@ export class Host {
     } else if ("channels" in recipe) {
       const channels = await Promise.all(recipe.channels.map(async (c) => new Float32Array(await c.arrayBuffer())));
       await this.#send("openSamples", [id, channels, recipe.sampleRate]);
-    } else {
+    } else if ("samples" in recipe) {
       const samples = new Float64Array(await recipe.samples.arrayBuffer());
       await this.#send("openExact", [id, recipe.axis, samples], { transfer: [samples.buffer] });
+    } else if ("of" in recipe) {
+      await this.#load(recipe.of);
+      await this.#send("oneChannel", [id, recipe.of.id, recipe.channel]);
+      this.#loaded.add(id);
+    } else await this.#loadEdited(id, recipe.edited);
+  }
+
+  async #loadEdited(id: number, { opened, large, steps, sources, files, exact }: Edited): Promise<void> {
+    const earlier = this.#edited.get(opened.id);
+    this.#edited.delete(opened.id);
+    if (exact) {
+      if (earlier !== undefined) await this.#send("close", [earlier]);
+      const samples = new Float64Array(await exact.samples.arrayBuffer());
+      const args = [id, exact.axis, samples, steps, sources, exact.changes];
+      await this.#send("openEdited", args, { transfer: [samples.buffer] });
+    } else {
+      if (earlier !== undefined) this.#loaded.delete(earlier);
+      const closeLater: number[] = [];
+      try {
+        // It says what it needs, one after the other.
+        const edit = async (base?: number, take = false) =>
+          (await this.#send("edit", [id, earlier, base, take, steps, sources])).value as number;
+        let missing = await edit();
+        while (missing !== -1) {
+          if (missing === -2) {
+            const take = large || !this.#loaded.has(opened.id);
+            await this.#load(opened);
+            if (take) this.#loaded.delete(opened.id);
+            missing = await edit(opened.id, take);
+          } else {
+            const file = files.get(missing);
+            if (!file) throw new Error("The recording to insert is not open.");
+            if (!this.#loaded.has(file.id)) closeLater.push(file.id);
+            await this.#load(file);
+            missing = await edit();
+          }
+        }
+      } finally {
+        for (const file of closeLater) await this.#send("close", [file]);
+      }
     }
+    this.#loaded.add(id);
+    this.#edited.set(opened.id, id);
   }
 
   async #send(
@@ -195,7 +257,10 @@ export class Host {
     if (reply === "stopped") throw new SupersededError();
     if ("value" in reply) {
       if (OPENING.includes(method)) this.#loaded.add(args[0] as number);
-      if (method === "close") this.#loaded.delete(args[0] as number);
+      if (method === "close") {
+        this.#loaded.delete(args[0] as number);
+        for (const [opened, id] of this.#edited) if (id === args[0]) this.#edited.delete(opened);
+      }
       return reply;
     }
     if ("error" in reply) throw new Error(reply.error);

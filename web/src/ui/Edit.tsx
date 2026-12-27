@@ -11,6 +11,10 @@ import type { AnnotationTier, PitchData, RecordingInfo, TierPoint } from "../eng
 import { fixed } from "../format";
 import { type PointFocus, type PointKind, store, useApp, useDoc } from "../store";
 import { timeToX } from "../view/timeline";
+import { applyEdits } from "../sound/change";
+import { removeSelection } from "../sound/edit";
+import { Spectrogram } from "./Analyze";
+import { SoundPanel } from "./EditSound";
 import { FormantPanel, FormantTrack, formantKey, formantTop } from "./EditFormants";
 import { Button, Field, NumberInput, Operation } from "./controls";
 import { TimeRange } from "./Measurements";
@@ -137,7 +141,9 @@ export function Edit({ info }: { info: RecordingInfo }) {
   const trackAt = (p: Point): Track | null => {
     const top = area!.getBoundingClientRect().top;
     const tracks: [string, PointKind[], Scale][] =
-      editing === "formants"
+      editing === "sound"
+        ? []
+        : editing === "formants"
         ? [["formant", formantKinds(), { lo: 0, hi: formantTop(doc, info) }]]
         : [["pitch", ["pitch"], scale], ["duration", ["duration"], DURATION_SCALE]];
     for (const [name, kinds, scale] of tracks) {
@@ -194,7 +200,7 @@ export function Edit({ info }: { info: RecordingInfo }) {
             tabIndex={0}
             role="application"
             aria-roledescription="signal"
-            aria-label={editing === "formants" ? "Waveform, and formant points over the spectrogram" : "Waveform, pitch points over the original pitch in grey, and duration points"}
+            aria-label={editing === "sound" ? "Waveform, spectrogram and labels" : editing === "formants" ? "Waveform, and formant points over the spectrogram" : "Waveform, pitch points over the original pitch in grey, and duration points"}
             aria-describedby="position"
             onDoubleClick={(e) => {
               const box = area!.getBoundingClientRect();
@@ -211,6 +217,11 @@ export function Edit({ info }: { info: RecordingInfo }) {
               if (kind !== null) add(kind, time, value);
             }}
             onKeyDown={(e) => {
+              if (editing === "sound") {
+                if (e.key === "Delete" || e.key === "Backspace") removeSelection();
+                else if (!timeKeys(e)) return;
+                return e.preventDefault();
+              }
               if (editing === "formants" && formantKey(e)) return e.preventDefault();
               if (e.key === "Delete" || e.key === "Backspace") remove([active?.kind ?? "pitch"]);
               else if (e.key === "Enter") addAtCursor(active?.kind ?? "pitch");
@@ -224,7 +235,7 @@ export function Edit({ info }: { info: RecordingInfo }) {
             }}
           >
             <Wave info={info} marks={NONE} className="wave" />
-            {editing === "formants" ? <FormantTrack info={info} /> : (
+            {editing === "sound" ? <Spectrogram info={info} times={NONE} /> : editing === "formants" ? <FormantTrack info={info} /> : (
               <>
                 <div className="edit-track">
                   <PitchTrack original={pitch.value} points={points} scale={scale} active={active} />
@@ -249,6 +260,13 @@ export function Edit({ info }: { info: RecordingInfo }) {
 
 const NONE: number[] = [];
 
+/** The result becomes the sound of the document, to be analysed and edited on. */
+function ApplyEdits() {
+  return (
+    <div className="moves"><Button label="Apply to the sound" onClick={() => void applyEdits().catch(report)} /></div>
+  );
+}
+
 function PointButtons({ kind, points }: { kind: "pitch" | "duration"; points: TierPoint[] | null }) {
   const selection = useApp((s) => s.selection);
   const active = useApp((s) => s.point);
@@ -264,7 +282,10 @@ function PointButtons({ kind, points }: { kind: "pitch" | "duration"; points: Ti
   );
 }
 
-export const EditPanel = () => (useApp((s) => s.editing) === "formants" ? <FormantPanel /> : <PitchPanel />);
+export function EditPanel() {
+  const editing = useApp((s) => s.editing);
+  return editing === "formants" ? <FormantPanel /> : editing === "sound" ? <SoundPanel /> : <PitchPanel />;
+}
 
 function PitchPanel() {
   const doc = useDoc();
@@ -291,9 +312,11 @@ function PitchPanel() {
           apply={(v) => edit((d) => ({ ...d, durationPoints: setRange(d.durationPoints, r, v) }))} />
         <PointButtons kind="duration" points={doc.durationPoints} />
       </section>
+      {(doc.pitchPoints || doc.durationPoints.length > 0) && <ApplyEdits />}
       <section>
         <div className="heading"><h3>Pitch analysis</h3></div>
-        {(["floor", "ceiling"] as const).map((key) => (
+        {doc.pitchEdits && <p className="hint">The points follow the pitch as corrected in Analyze.</p>}
+        {!doc.pitchEdits && (["floor", "ceiling"] as const).map((key) => (
           <Field key={key} label={`Pitch ${key}`} unit="Hz">
             {(id) => (
               <NumberInput id={id} value={doc.manipulation[key]} positive onDone={finishGesture}

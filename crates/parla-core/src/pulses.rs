@@ -8,6 +8,9 @@ use crate::{
 use serde::Serialize;
 use std::ops::Range;
 
+mod edits;
+pub use edits::{ChangedPulses, PulseChange, PulseEdits};
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Pulses {
     pub xmin: f64,

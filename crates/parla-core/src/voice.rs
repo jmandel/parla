@@ -93,7 +93,12 @@ impl Voice {
 
     /// Of part of the recording that was analysed; `from >= to` means all of it.
     pub fn report(&self, sound: &Sound, from: f64, to: f64) -> VoiceReport {
-        report(sound, &self.pitch, &self.pulses, from, to, &self.settings)
+        self.report_with(sound, &self.pulses, from, to)
+    }
+
+    /// The same with other pulses, that a person corrected.
+    pub fn report_with(&self, sound: &Sound, pulses: &Pulses, from: f64, to: f64) -> VoiceReport {
+        report(sound, &self.pitch, pulses, from, to, &self.settings)
     }
 }
 

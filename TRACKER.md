@@ -5,14 +5,14 @@
 - Reading WAV, AIFF, FLAC, MP3, OGG and M4A; TextGrid in both directions; command line
 - The app: Analyze, Edit pitch & duration, Batch, recording, samples, offline use
 - [Vowels and formants](docs/VOWELS.md): vowel charts, changing the formants of a recording, automatic ceiling, all of Praat's formant methods
+- [Working by hand](docs/HANDWORK.md): correcting pitch and pulses, pauses and label tools, editing and filtering sound, more measurements
 - [Trials](docs/TRIALS.md): formants of whole experimental sessions, with a simulated participant as example
 
 ## Under way
 - [Words](docs/WORDS.md): aligning words and phones as Praat does, and a small speech recogniser to find the words
-- [Working by hand](docs/HANDWORK.md): correcting pitch and pulses, pauses and label tools, editing and filtering sound, more measurements
 
 ## Not tried yet
-- Listening with human ears to moved formants and to the voice source; so far they are only measured
+- Listening with human ears to moved formants, edited sounds and the voice source; so far they are only measured
 - Real microphones other than the browser's test device; Safari; screen readers
 - Trials with a complete word session of a real participant that analysts have processed. Public recordings of held vowels and public files with
   analysts' values have been tried: see `crates/parla-trials/fit/README.md`

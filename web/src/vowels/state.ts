@@ -191,7 +191,7 @@ const KEEP_OPEN = 4;
 function infoOf(from: Labelled): Promise<RecordingInfo> {
   if (!from.file) {
     const recording = store.get().recording;
-    return recording?.key === from.key ? Promise.resolve(recording.info) : Promise.reject(new Error("This recording is no longer open."));
+    return recording?.key === from.key ? Promise.resolve(recording.analysed) : Promise.reject(new Error("This recording is no longer open."));
   }
   const info = openFiles.get(from.key) ?? from.file.arrayBuffer().then((b) => engine.open(b));
   openFiles.delete(from.key);
@@ -319,14 +319,14 @@ const followSelection = follow(
   () => {
     const s = store.get();
     const { source, settings } = situation();
-    return [source === "recording" ? s.recording?.info.id : null, s.selection, settings, vowels.get().part];
+    return [source === "recording" ? s.recording?.analysed.id : null, s.selection, settings, vowels.get().part];
   },
   async (current) => {
     const s = store.get();
     const r = s.selection;
     const { source, settings } = situation();
     if (source !== "recording" || !s.recording || !settings || !r || r.from === r.to) return vowels.set({ selection: null });
-    const [m] = await engine.vowels(s.recording.info.id, settings, [{ start: r.from, end: r.to }], vowels.get().part, "selection");
+    const [m] = await engine.vowels(s.recording.analysed.id, settings, [{ start: r.from, end: r.to }], vowels.get().part, "selection");
     const [f1, f2] = m!.formants;
     if (current()) vowels.set({ selection: f1 != null && f2 != null ? { f1, f2 } : null });
   },

@@ -2,9 +2,8 @@
 import { useSyncExternalStore } from "react";
 import { editLabel, editTiers, focusItem, notify, report, select } from "../actions";
 import * as tiers from "../doc/tiers";
-import { nearestCrossing } from "../doc/zero";
 import { engine } from "../engine-instance";
-import type { AnnotationTier, RecordingInfo } from "../engine/types";
+import type { AnnotationTier } from "../engine/types";
 import { Store, store } from "../store";
 import { zip } from "../trials/engine/zip";
 import { type Place, type Query, find, replaceAll, replaced } from "./search";
@@ -13,10 +12,11 @@ interface Tools {
   /** The panes in the panel. */
   search: boolean;
   symbols: boolean;
+  pauses: boolean;
   query: Query;
   replacement: string;
 }
-export const tools = new Store<Tools>({ search: false, symbols: false, query: { text: "", match: "contains", tier: null }, replacement: "" });
+export const tools = new Store<Tools>({ search: false, symbols: false, pauses: false, query: { text: "", match: "contains", tier: null }, replacement: "" });
 export const useTools = () => useSyncExternalStore(tools.subscribe, tools.get);
 
 const present = () => store.get().history?.present.tiers ?? [];
@@ -79,7 +79,7 @@ export function replaceEverywhere(): void {
   const { query, replacement } = tools.get();
   const r = replaceAll(present(), queryFor(present(), query), replacement);
   editTiers(() => r.tiers);
-  notify(r.changed === 1 ? "1 label changed." : `${r.changed} labels changed.`);
+  store.set({ notice: r.changed === 1 ? "1 label changed." : `${r.changed} labels changed.`, offerUndo: true });
 }
 
 // ---- Phonetic symbols
@@ -103,19 +103,7 @@ export function insertSymbol(symbol: string): void {
   });
 }
 
-// ---- Zero crossings
-
-/** Praat's "nearest zero crossing", in the first channel. */
-export async function zeroNear({ id, sampleRate, duration }: RecordingInfo, time: number): Promise<number | null> {
-  const n = Math.round(duration * sampleRate);
-  for (let half = 0.02; ; half *= 8) {
-    const first = Math.max(0, Math.floor((time - half) * sampleRate));
-    const end = Math.min(n, Math.ceil((time + half) * sampleRate));
-    const samples = (await engine.samples(id, first / sampleRate, end / sampleRate))[0]!;
-    const found = nearestCrossing({ samples, first, rate: sampleRate }, time);
-    if (found.sure || (first === 0 && end === n)) return found.time;
-  }
-}
+// ---- Zero crossings, in the first channel as in Praat
 
 const NONE = "There is no zero crossing in this recording.";
 
@@ -125,14 +113,10 @@ export async function marksToZero(tier: number, only?: number): Promise<void> {
   const t = present()[tier];
   if (!recording || !t) return;
   try {
-    const to = new Map<number, number>();
-    const times = tiers.marks(t);
-    for (const [i, time] of times.entries()) {
-      if (only !== undefined && i !== only) continue;
-      const zero = await zeroNear(recording.info, time);
-      if (zero === null) return notify(NONE);
-      to.set(i, zero);
-    }
+    const wanted = tiers.marks(t).flatMap((time, i) => (only === undefined || i === only ? [[i, time] as const] : []));
+    const zero = await engine.nearestZeroCrossings(recording.info.id, 0, wanted.map(([, time]) => time));
+    if (zero.some(Number.isNaN)) return notify(NONE);
+    const to = new Map(wanted.map(([i], k) => [i, zero[k]!]));
     // Something else may have been changed meanwhile.
     if (present()[tier] !== t) return;
     editTiers((all) => tiers.moveMarks(all, tier, to, view.duration));
@@ -151,9 +135,9 @@ export async function selectionToZero(): Promise<void> {
   const { recording, selection } = store.get();
   if (!recording || !selection) return;
   try {
-    const [from, to] = await Promise.all([zeroNear(recording.info, selection.from), zeroNear(recording.info, selection.to)]);
-    if (from === null || to === null) return notify(NONE);
-    if (store.get().selection === selection) select({ from, to });
+    const [from, to] = await engine.nearestZeroCrossings(recording.info.id, 0, [selection.from, selection.to]);
+    if (Number.isNaN(from)) return notify(NONE);
+    if (store.get().selection === selection) select({ from: from!, to: to! });
   } catch (e) {
     report(e);
   }
@@ -182,7 +166,7 @@ export async function labelledParts(places: Place[], name: string): Promise<{ by
     const base = `${name} ${String(i + 1).padStart(width, "0")} ${plain(tiers.itemText(list[p.tier]!, p.item))}`.trim();
     const wav = await engine.encodeWav(recording!.info.id, range.from, range.to);
     clipped += wav.clipped;
-    const grid = await engine.writeTextGrid({ xmin: 0, xmax: range.to - range.from, tiers: tiers.partOf(list, range) });
+    const grid = await engine.writeTextGrid(await engine.textGridPart({ xmin: 0, xmax: recording!.info.duration, tiers: list }, range.from, range.to));
     files.push({ path: `${base}.wav`, bytes: wav.bytes }, { path: `${base}.TextGrid`, bytes: new TextEncoder().encode(grid) });
   }
   return { bytes: zip(files), clipped };

@@ -9,6 +9,10 @@ cd "$(dirname "$0")"
 if [ $# -eq 0 ]; then set -- $(ls scripts/measure_*.praat | sed 's/.*measure_\(.*\)\.praat/\1/'); fi
 for name in "$@"; do
   mkdir -p "expected/$name"
-  timeout 900 "$PRAAT" --FULL-TRUST --no-pref-files --no-plugins --run "scripts/measure_$name.praat" "$PWD/audio" "$PWD/expected/$name"
+  program=$PRAAT
+  if [ "$name" = pitch_edits ]; then
+    program=${PRAAT_PITCH_EDITOR:?set PRAAT_PITCH_EDITOR to the program that praat/build.sh makes}
+  fi
+  timeout 900 "$program" --FULL-TRUST --no-pref-files --no-plugins --run "scripts/measure_$name.praat" "$PWD/audio" "$PWD/expected/$name"
   echo "$name: $(ls "expected/$name" | wc -l) files, $(du -sh "expected/$name" | cut -f1)"
 done

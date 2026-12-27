@@ -91,19 +91,6 @@ export function clearTexts(tiers: Tiers, i: number): Tiers {
   return replace(tiers, i, t.type === "points" ? { ...t, points: empty(t.points) } : { ...t, intervals: empty(t.intervals) });
 }
 
-/** The tiers between two times, which become 0 and the duration; as Praat's "Extract part". */
-export const partOf = (tiers: Tiers, { from, to }: Range): Tiers =>
-  tiers.map((t) =>
-    t.type === "points"
-      ? { ...t, points: t.points.filter((p) => p.time >= from && p.time <= to).map((p) => ({ ...p, time: p.time - from })) }
-      : {
-          ...t,
-          intervals: t.intervals
-            .filter((v) => v.start < to && v.end > from)
-            .map((v) => ({ ...v, start: Math.max(v.start, from) - from, end: Math.min(v.end, to) - from })),
-        },
-  );
-
 /** Times that can be dragged: inner boundaries of an interval tier, or points. */
 export function marks(tier: AnnotationTier): number[] {
   return tier.type === "points" ? tier.points.map((p) => p.time) : tier.intervals.slice(1).map((v) => v.start);
@@ -232,6 +219,20 @@ export function moveMarks(tiers: Tiers, tier: number, to: ReadonlyMap<number, nu
   let next = tiers;
   for (const [i, t] of to) next = moveMark(next, tier, i, t, duration, true);
   return next;
+}
+
+/** Moves the marks at certain times, in all tiers: those of a selection whose ends were moved to zero crossings. */
+export function moveTimes(tiers: Tiers, moves: readonly (readonly [from: number, to: number])[], duration: number): Tiers {
+  // Those that move away from each other first, so that none is in the way of another.
+  const far = [...moves].sort((a, b) => (a[1] > a[0] ? b[0] - a[0] : a[0] - b[0]));
+  return far.reduce((all, [from, to]) => {
+    if (from === to) return all;
+    let next = all;
+    all.forEach((t, k) => marks(t).forEach((m, i) => {
+      if (Math.abs(m - from) <= MIN_INTERVAL) next = moveMark(next, k, i, to, duration, false);
+    }));
+    return next;
+  }, tiers);
 }
 
 /** Every boundary and point, for snapping. `except` leaves out one tier. */

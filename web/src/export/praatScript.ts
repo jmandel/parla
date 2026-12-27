@@ -1,5 +1,5 @@
 // A script for Praat 7 that repeats the measurements in the panel.
-import type { CppsSettings, FormantMethod, FormantSettings, FormantTracking, HarmonicitySettings, IntensitySettings, PitchMethod, PitchSettings, Settings, SpectrogramSettings, TrendFit, VoiceSettings, WindowShape } from "../engine/types";
+import type { Band, CppsSettings, FormantMethod, FormantSettings, FormantTracking, HarmonicitySettings, IntensitySettings, MoreSettings, PitchMethod, PitchSettings, Settings, SpectrogramSettings, TrendFit, VoiceSettings, WindowShape } from "../engine/types";
 import { isAutomatic } from "../doc/doc";
 import type { Range } from "../view/timeline";
 
@@ -84,8 +84,8 @@ const voicePitch = (v: VoiceSettings, standard: PitchSettings): PitchSettings =>
   voicingThreshold: v.voicingThreshold,
 });
 
-/** `ltas`: bandwidth of the long-term average spectrum, null to leave it out. */
-export function praatScript(file: string, settings: Settings, rawCc: PitchSettings, range: Range | null, ltas: number | null = null): string {
+/** `ltas`: bandwidth of the long-term average spectrum, null to leave it out. `corrected`: the file with the corrected pitch, and whether pulses were corrected. `more`: for bands and slopes of the spectrum and the glottal-to-noise excitation ratio. */
+export function praatScript(file: string, settings: Settings, rawCc: PitchSettings, range: Range | null, ltas: number | null = null, corrected: { pitch: string | null; pulses: boolean } = { pitch: null, pulses: false }, more: MoreSettings | null = null): string {
   const cursor = range !== null && range.from === range.to;
   const lines: string[] = [];
   const say = (label: string, query: string) => lines.push(`value = ${query}`, `appendInfoLine: "${label}", tab$, value`);
@@ -102,7 +102,10 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
   else lines.push("start = Get start time", "end = Get end time");
 
   part("Pitch");
-  lines.push("selectObject: sound", `pitch = ${pitchCommand(settings.pitch)}`);
+  if (corrected.pitch) {
+    lines.push("# The pitch was corrected by hand, which a script cannot repeat. Export the corrected pitch and put it beside this script.");
+    lines.push(`pitch = Read from file: ${argument(corrected.pitch)}`);
+  } else lines.push("selectObject: sound", `pitch = ${pitchCommand(settings.pitch)}`);
   if (cursor) say("Pitch (Hz)", 'Get value at time: time, "Hertz", "linear"');
   else {
     say("Mean pitch (Hz)", 'Get mean: start, end, "Hertz"');
@@ -110,6 +113,10 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
     say("Standard deviation of pitch (Hz)", 'Get standard deviation: start, end, "Hertz"');
     say("Minimum pitch (Hz)", 'Get minimum: start, end, "Hertz", "parabolic"');
     say("Maximum pitch (Hz)", 'Get maximum: start, end, "Hertz", "parabolic"');
+    if (!range) {
+      say("Mean absolute slope of pitch (Hz/s)", 'Get mean absolute slope: "Hertz"');
+      say("Slope of pitch without octave jumps (st/s)", "Get slope without octave jumps");
+    }
   }
 
   part("Formants");
@@ -180,6 +187,36 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
     say("Skewness", "Get skewness: 2");
     say("Kurtosis", "Get kurtosis: 2");
 
+    if (more) {
+      const { spectrum: bands, ltas: average, voicedLtas: voiced, gne } = more;
+      const pair = ({ from, to }: Band) => `${from}, ${to}`;
+      say("Energy of the band (Pa2 s)", `Get band energy: ${pair(bands.band)}`);
+      say("Density in the band (Pa2/Hz2)", `Get band density: ${pair(bands.band)}`);
+      say("High minus low band, energy (dB)", `Get band energy difference: ${pair(bands.low)}, ${pair(bands.high)}`);
+      say("High minus low band, density (dB)", `Get band density difference: ${pair(bands.low)}, ${pair(bands.high)}`);
+
+      part("Slope, peak and trend of the long-term average spectrum");
+      lines.push(
+        "selectObject: part",
+        average.voiced
+          ? `average = To Ltas (pitch-corrected): ${[voiced.pitchFloor, voiced.pitchCeiling, voiced.maxFrequency, voiced.bandwidth, voiced.shortestPeriod, voiced.longestPeriod, voiced.maxPeriodFactor].join(", ")}`
+          : `average = To Ltas: ${average.bandwidth}`,
+      );
+      const averaging = average.averaging === "db" ? "dB" : average.averaging;
+      say("LTAS slope (dB)", `Get slope: ${pair(average.low)}, ${pair(average.high)}, "${averaging}"`);
+      say("LTAS peak height (dB)", `Get local peak height: ${pair(average.environment)}, ${pair(average.peak)}, "${averaging}"`);
+      const { band, logarithmic, fit } = average.trend;
+      lines.push(
+        `trend$ = Report spectral trend: ${pair(band)}, "${logarithmic ? "logarithmic" : "linear"}", "${fit === "robust" ? "robust" : "least squares"}"`,
+        "appendInfo: trend$",
+      );
+
+      part("Glottal-to-noise excitation ratio");
+      lines.push("selectObject: part", `gne = To Harmonicity (gne): ${gne.minFrequency}, ${gne.maxFrequency}, ${gne.bandwidth}, ${gne.step}`);
+      say("Glottal-to-noise excitation ratio", "Get maximum");
+      lines.push("removeObject: average, gne");
+    }
+
     if (ltas !== null) {
       part("Long-term average spectrum");
       lines.push(
@@ -195,6 +232,7 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
     }
 
     part("Voice report: jitter, shimmer, harmonics-to-noise ratio, voice breaks");
+    if (corrected.pulses) lines.push("# Pulses were corrected by hand in Parla; here they are as measured, so jitter and shimmer can differ.");
     lines.push(
       "selectObject: sound",
       `voicePitch = ${pitchCommand(voicePitch(settings.voice, rawCc))}`,

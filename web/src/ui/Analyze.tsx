@@ -6,13 +6,17 @@ import {
 import { type Draw, type Layout, Canvas, LayoutContext, layoutFor, plotOf, useLayout } from "../draw/canvas";
 import { type SpectrogramSource, drawSpectrogram, loadSpectrogram, spectrogramError, spectrogramTiles } from "../draw/spectrogram";
 import { type AxisLabels, drawAxis, drawFormantTracks, drawFormants, drawIntensity, drawPitch, drawTier, intensityScale, scaleAround } from "../draw/tracks";
+import { type OtherSource, auditoryTiles, drawOther, loadOther, otherError, pieceOf, placed, readAt, rowsOf } from "../draw/auditory";
 import { drawn } from "../draw/marks";
 import { useTheme } from "../draw/theme";
 import type { AnnotationTier, RecordingInfo } from "../engine/types";
 import { allMarks, canMerge, clearTexts, duplicateTier, itemAt, itemCount, itemRange, itemText, marks, mergeTiers, moveMark, renameTier, setText } from "../doc/tiers";
+import { candidateAt, drawCandidates, drawCorrected } from "../draw/corrections";
+import { apart, correctPitch, correctionScale } from "../sound/correct";
 import { fixed } from "../format";
 import { marksToZero, openSearch, selectionToZero, tools, useTools } from "../labels/actions";
 import { fromCodes } from "../labels/codes";
+import { openPauses } from "../labels/pauses";
 import { store, useApp, useDoc } from "../store";
 import { secondsPerPixel, snap, timeToX } from "../view/timeline";
 import { Button, Menu } from "./controls";
@@ -20,7 +24,7 @@ import { type Drag, type Point, SNAP, reach, selectionDrag, useTimeGestures } fr
 import { openTextGridPicker } from "./files";
 import { Overview, Playhead, Selection, TimeAxis, Wave, timeKeys, useMarks, useTrackLayout } from "./tracks";
 
-function Spectrogram({ info, times }: { info: RecordingInfo; times: number[] }) {
+export function Spectrogram({ info, times }: { info: RecordingInfo; times: number[] }) {
   const layout = useLayout();
   const theme = useTheme();
   const view = useApp((s) => s.view);
@@ -33,12 +37,28 @@ function Spectrogram({ info, times }: { info: RecordingInfo; times: number[] }) 
   const [pointer, setPointer] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
-  const source: SpectrogramSource = useMemo(() => ({ info, settings: settings.spectrogram }), [info, settings.spectrogram]);
+  const analysed = useApp((s) => s.recording!.analysed);
+  const source: SpectrogramSource = useMemo(() => ({ info: analysed, settings: settings.spectrogram }), [analysed, settings.spectrogram]);
+  // A picture in bands of hearing, or of cepstral coefficients, in its place.
+  const { picture, auditory } = useDoc();
+  const pieces = auditoryTiles.useVersion();
+  const other: OtherSource | null = useMemo(
+    () => (picture === "spectrogram" ? null : { info: analysed, settings: picture === "mfcc" ? { kind: "mfcc", ...auditory.mfcc } : auditory[picture] }),
+    [picture, auditory, analysed],
+  );
+  const piece = other && layers.spectrogram ? pieceOf(other, view) : null;
   useEffect(() => {
-    if (layers.spectrogram) loadSpectrogram(source, view, plotOf(layout).width * devicePixelRatio);
-  }, [source, view, layout, layers.spectrogram]);
+    if (!layers.spectrogram) return;
+    if (other) loadOther(other, view);
+    else loadSpectrogram(source, view, plotOf(layout).width * devicePixelRatio);
+  }, [source, other, view, layout, layers.spectrogram]);
 
-  const pitchScale = useMemo(() => pitch.value && scaleAround(pitch.value.hz.filter((v) => !Number.isNaN(v)), 60), [pitch.value]);
+  const correcting = useApp((s) => s.correcting === "pitch");
+  const candidates = useApp((s) => s.candidates.value);
+  const pitchScale = useMemo(
+    () => (correcting ? correctionScale(pitch.value) : pitch.value && scaleAround(pitch.value.hz.filter((v) => !Number.isNaN(v)), 60)),
+    [pitch.value, correcting],
+  );
   const dbScale = useMemo(() => intensity.value && intensityScale(intensity.value), [intensity.value]);
   // Formants are read on the frequency axis of the spectrogram; without it they get their own.
   const top = settings.spectrogram.maxFrequency;
@@ -46,29 +66,43 @@ function Spectrogram({ info, times }: { info: RecordingInfo; times: number[] }) 
   const draw = useCallback<Draw>(
     (g, size) => {
       const plot = plotOf(layout);
-      if (layers.spectrogram && drawSpectrogram(g, source, dynamicRange, view, plot, size.height, theme)) drawn("spectrogram", info.id);
-      if (layers.intensity && intensity.value && dbScale) drawIntensity(g, intensity.value, dbScale, view, plot, size.height, theme);
-      if (layers.formants && formants.value) (formants.value.tracked ? drawFormantTracks : drawFormants)(g, formants.value, top, view, plot, size.height, theme);
-      if (layers.pitch && pitch.value && pitchScale) drawPitch(g, pitch.value, pitchScale, view, plot, size.height, theme);
+      // While pitch is corrected, it alone stands out.
+      g.globalAlpha = correcting ? 0.3 : 1;
+      if (layers.spectrogram && (other ? drawOther(g, other, dynamicRange, view, plot, size.height, theme) : drawSpectrogram(g, source, dynamicRange, view, plot, size.height, theme))) {
+        drawn("spectrogram", info.id);
+      }
+      g.globalAlpha = 1;
+      if (correcting && candidates && pitchScale && apart(candidates.axis.dx, view, plot)) drawCandidates(g, candidates, pitchScale, view, plot, size.height, theme);
+      if (!correcting && layers.intensity && intensity.value && dbScale) drawIntensity(g, intensity.value, dbScale, view, plot, size.height, theme);
+      if (!correcting && layers.formants && formants.value && (!other || piece?.hertz.length)) {
+        const [d, highest] = piece ? [placed(formants.value, piece), 1] : [formants.value, top];
+        (formants.value.tracked ? drawFormantTracks : drawFormants)(g, d, highest, view, plot, size.height, theme);
+      }
+      if ((layers.pitch || correcting) && pitch.value && pitchScale) {
+        drawPitch(g, pitch.value, pitchScale, view, plot, size.height, theme);
+        drawCorrected(g, pitch.value, pitchScale, view, plot, size.height, theme);
+      }
       if (pitch.value) drawn("pitch", info.id);
       if (formants.value) drawn("formants", info.id);
       if (intensity.value) drawn("intensity", info.id);
       const axes: AxisLabels[] = [];
-      if (layers.spectrogram || layers.formants) axes.push({ side: "left", scale: { lo: 0, hi: top }, unit: "Hz", colour: theme.muted });
-      if (layers.pitch && pitchScale) axes.push({ side: "right", scale: pitchScale, unit: "Hz", colour: theme.pitch });
+      if (piece) axes.push({ side: "left", scale: rowsOf(piece), unit: piece.unit, colour: theme.muted });
+      else if (!other && (layers.spectrogram || layers.formants)) axes.push({ side: "left", scale: { lo: 0, hi: top }, unit: "Hz", colour: theme.muted });
+      if ((layers.pitch || correcting) && pitchScale) axes.push({ side: "right", scale: pitchScale, unit: "Hz", colour: theme.pitch });
       else if (layers.intensity && dbScale) axes.push({ side: "right", scale: dbScale, unit: "dB", colour: theme.intensity });
       for (const a of axes) drawAxis(g, a, layout, size, theme);
     },
-    [info, source, dynamicRange, view, layout, theme, layers, pitch.value, pitchScale, formants.value, intensity.value, dbScale, top, tiles],
+    [info, source, dynamicRange, view, layout, theme, layers, pitch.value, pitchScale, formants.value, intensity.value, dbScale, top, tiles, correcting, candidates, other, piece, pieces],
   );
 
   const errors = [
-    layers.spectrogram && spectrogramError(source),
+    layers.spectrogram && (other ? otherError(other, view) : spectrogramError(source)),
     layers.pitch && pitch.error,
     layers.formants && formants.error,
     layers.intensity && intensity.error,
   ].filter((e, i, all): e is string => !!e && all.indexOf(e) === i);
-  const readout = pointer !== null && box.current ? top * (1 - pointer / box.current.clientHeight) : null;
+  const share = pointer !== null && box.current ? 1 - pointer / box.current.clientHeight : null;
+  const readout = share === null || (other && !piece) ? null : piece ? readAt(piece, share) : share >= 0 ? `${fixed(top * share, 0)} Hz` : null;
 
   return (
     <div
@@ -78,9 +112,9 @@ function Spectrogram({ info, times }: { info: RecordingInfo; times: number[] }) 
       onPointerLeave={() => setPointer(null)}
     >
       <Canvas draw={draw} over={useMarks(times)} />
-      {readout !== null && (layers.spectrogram || layers.formants) && readout >= 0 && (
+      {readout !== null && (layers.spectrogram || layers.formants) && (
         <div className="readout" style={{ top: pointer!, left: layout.left, right: layout.right }}>
-          <span>{fixed(readout, 0)} Hz</span>
+          <span>{readout}</span>
         </div>
       )}
       {errors.length > 0 && (
@@ -289,6 +323,15 @@ export function Analyze({ info }: { info: RecordingInfo }) {
   const current = focus ? tiers[focus.tier] : undefined;
   const times = useMemo(() => (current ? marks(current) : NO_TIMES), [current]);
 
+  const candidateUnder = (p: Point) => {
+    const { correcting, candidates, pitch, view } = store.get();
+    const track = area!.querySelector(".spectrogram-track")!.getBoundingClientRect();
+    const y = p.y + area!.getBoundingClientRect().top - track.top;
+    const plot = plotOf(layout!);
+    if (correcting !== "pitch" || !candidates.value || y < 0 || y > track.height || !apart(candidates.value.axis.dx, view, plot)) return null;
+    return candidateAt(candidates.value, correctionScale(pitch.value), view, plot, track.height, p.x, y, reach(p.touch) + 3);
+  };
+
   useTimeGestures(area, layout, (p) => {
     dismiss();
     const row = [...area!.querySelectorAll<HTMLElement>("[data-tier]")].find((el) => {
@@ -298,7 +341,16 @@ export function Analyze({ info }: { info: RecordingInfo }) {
     });
     if (row) return tierDrag(p, Number(row.dataset.tier), layout!);
     if (store.get().editingLabel) store.set({ editingLabel: false });
-    return selectionDrag(p, layout!, allMarks(store.get().history!.present.tiers));
+    const select = () => selectionDrag(p, layout!, allMarks(store.get().history!.present.tiers));
+    const chosen = candidateUnder(p);
+    if (!chosen) return select();
+    // A click chooses the candidate; a drag from there selects as always.
+    let drag: Drag | null = null;
+    return {
+      move: (q) => (drag ??= select()).move(q),
+      end: (moved, q) => (moved ? drag?.end(moved, q) : correctPitch({ choose: chosen })),
+      cancel: () => drag?.cancel?.(),
+    };
   });
 
   const item = current && focus && focus.item >= 0 && focus.item < itemCount(current) ? itemText(current, focus.item) : null;
@@ -346,7 +398,7 @@ export function Analyze({ info }: { info: RecordingInfo }) {
               } else if (timeKeys(e)) e.preventDefault();
             }}
           >
-            <Wave info={info} marks={times} className="wave" />
+            <Wave info={info} marks={times} pulses className="wave" />
             <Spectrogram info={info} times={times} />
             {tiers.length > 0 && (
               <div className="tiers">
@@ -384,6 +436,7 @@ export function AnnotationBar({ narrow }: { narrow: boolean }) {
             items: [
               { label: "Interval tier", onSelect: () => addTier("intervals") },
               { label: "Point tier", onSelect: () => addTier("points") },
+              { label: "Pauses", onSelect: openPauses },
               { label: "Open TextGrid…", onSelect: openTextGridPicker },
             ],
           },

@@ -30,3 +30,10 @@ To regenerate, build Praat 7.0.04 without a GUI and run it:
     git clone --depth 1 --branch v7.0.04 https://github.com/praat/praat.git && cd praat
     make PRAAT_GRAPHICS=barren PRAAT_AUDIO=none -j8
     PRAAT=$PWD/praat_barren /path/to/parla/parity/regenerate.sh
+
+Praat's PitchEditor has commands that only a person with a window can give. `praat/pitch_editor.cpp` is the same Praat with these as commands for
+scripts: it calls Praat's own functions, except for "Unvoice" and a click on a candidate, whose few lines stand in the window's code and are
+copied. The script `measure_pitch_edits.praat` needs it:
+
+    PRAAT_SRC=$PWD /path/to/parla/parity/praat/build.sh /some/folder/praat_pitch_editor
+    PRAAT_PITCH_EDITOR=/some/folder/praat_pitch_editor PRAAT=$PWD/praat_barren /path/to/parla/parity/regenerate.sh pitch_edits

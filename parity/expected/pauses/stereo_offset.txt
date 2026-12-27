@@ -1,0 +1,128 @@
+silences	100	0	-25	0.1	0.1
+interval sounding	1	0	0.8
+silences	75	0.01	-35	0.2	0.05
+interval sounding	1	0	0.8
+silences	200	0	-12	0.03	0.02
+interval sounding	1	0	0.8
+silences	60	0.004	-40	0.3	0.3
+interval sounding	1	0	0.8
+silences	100	0	-25	5	0.1
+interval sounding	1	0	0.8
+of intensity	100	0	-25	0.1	0.05
+interval sounding	1	0	0.8
+of intensity	150	0.002	-15	0.05	0.08
+interval sounding	1	0	0.8
+speech	0	0.3	0.1	70	6000	-10	-35	0.1	0.1
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+speech	0	0.3	0.1	70	6000	-20	-35	0.1	0.1
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+speech	0.005	0.2	0.05	10	4000	-8	-25	0.05	0.2
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+speech	0.02	0.5	0.01	300	3000	-5	-60	0.2	0.05
+interval speech	1	0	0.8
+speech	0.01	0.25	0.08	20	9000	-14	-45	0.03	0.03
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-4.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-2.3	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.07	0.03	70	6000	-8	-3	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-8.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-4.6	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.09	0.03	70	6000	-8	-6	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-12.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-6.8999999999999995	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.11	0.03	70	6000	-8	-9	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-16.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-9.2	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.13	0.03	70	6000	-8	-12	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-20.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-11.5	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.15000000000000002	0.03	70	6000	-8	-15	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-24.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-13.799999999999999	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.16999999999999998	0.03	70	6000	-8	-18	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-28.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-16.099999999999998	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.19	0.03	70	6000	-8	-21	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-32.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-18.4	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.21000000000000002	0.03	70	6000	-8	-24	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-36.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-20.7	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.22999999999999998	0.03	70	6000	-8	-27	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-40.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-23	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.25	0.03	70	6000	-8	-30	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-44.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-25.299999999999997	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.27	0.03	70	6000	-8	-33	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8
+silences	100	0.002	-48.37	0.01	0.01
+interval sounding	1	0	0.8
+speech	0.004	0.3	0.1	70	6000	-27.599999999999998	-60	0.01	0.01
+interval non-speech	1	0	0.8
+speech	0.004	0.29	0.03	70	6000	-8	-36	0.01	0.01
+interval non-speech	1	0	0.8
+interval speech	2	0	0.8
+interval non-speech	3	0	0.8

@@ -10,6 +10,8 @@ export type StoredAudio =
 export interface StoredWork extends Recent {
   origin?: Origin;
   doc: Doc;
+  /** Older versions of the document, the latest at the end, so that Undo works after a reload. */
+  past?: Doc[];
   view: View;
   selection: Range | null;
 }
@@ -46,7 +48,32 @@ export const loadAudio = (key: string) =>
   transact<StoredAudio | undefined>(["audio"], "readonly", (t) => t.objectStore("audio").get(key));
 export const loadWork = (key: string) =>
   transact<StoredWork | undefined>(["work"], "readonly", (t) => t.objectStore("work").get(key));
-export const saveWork = (work: StoredWork) => transact(["work"], "readwrite", (t) => void t.objectStore("work").put(work));
+const putWork = (work: StoredWork) => transact(["work"], "readwrite", (t) => void t.objectStore("work").put(work));
+
+/** So many older versions are kept. */
+const VERSIONS = 100;
+let versions = VERSIONS;
+
+/**
+ * Saves the work with its older versions. When the browser has no room, the oldest of these are left out until the rest
+ * fits; `full` is called the first time.
+ */
+export async function saveWork(work: StoredWork, full: () => void = () => {}, put: (w: StoredWork) => Promise<unknown> = putWork): Promise<void> {
+  for (;;) {
+    const past = versions ? (work.past ?? []).slice(-versions) : [];
+    try {
+      await put({ ...work, past });
+      return;
+    } catch (e) {
+      if (!past.length || !(e instanceof DOMException) || e.name !== "QuotaExceededError") throw e;
+      if (versions === VERSIONS) full();
+      versions = Math.floor(past.length / 2);
+    }
+  }
+}
+export const forgetLimit = () => {
+  versions = VERSIONS;
+};
 export const saveAudio = (key: string, audio: StoredAudio) =>
   transact(["audio"], "readwrite", (t) => void t.objectStore("audio").put(audio, key));
 
@@ -64,9 +91,18 @@ export async function listRecents(): Promise<Recent[]> {
     .sort((a, b) => b.opened - a.opened);
 }
 
-/** Drops the oldest recordings beyond the number that is kept. */
+const sourcesOf = (d: Doc) => Object.values(d.sources ?? {}).flatMap((s) => (s.audio ? [s.audio] : []));
+
+/** Drops the oldest recordings beyond the number that is kept, and audio that no document needs any more. */
 export async function trim(): Promise<void> {
   for (const r of (await listRecents()).slice(KEEP)) await forget(r.key);
+  const [work, audio] = await Promise.all([
+    transact<StoredWork[]>(["work"], "readonly", (t) => t.objectStore("work").getAll()),
+    transact<IDBValidKey[]>(["audio"], "readonly", (t) => t.objectStore("audio").getAllKeys()),
+  ]);
+  const needed = new Set(work.flatMap((w) => [w.key, ...[w.doc, ...(w.past ?? [])].flatMap(sourcesOf)]));
+  const spare = audio.filter((key) => !needed.has(String(key)));
+  if (spare.length) await transact(["audio"], "readwrite", (t) => spare.forEach((key) => t.objectStore("audio").delete(key)));
 }
 
 /** The same audio gets the same key, so opening a file again brings back the work on it. */

@@ -1,0 +1,104 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = 0 
+xmax = 1.2 
+tiers? <exists> 
+size = 2 
+item []: 
+    item [1]:
+        class = "IntervalTier" 
+        name = "words" 
+        xmin = 0 
+        xmax = 1.2 
+        intervals: size = 6 
+        intervals [1]:
+            xmin = 0 
+            xmax = 0.06825 
+            text = "" 
+        intervals [2]:
+            xmin = 0.06825 
+            xmax = 0.18699999999999997 
+            text = "They" 
+        intervals [3]:
+            xmin = 0.18699999999999997 
+            xmax = 0.34324999999999994 
+            text = "were" 
+        intervals [4]:
+            xmin = 0.34324999999999994 
+            xmax = 0.9057499999999999 
+            text = "following" 
+        intervals [5]:
+            xmin = 0.9057499999999999 
+            xmax = 0.95575 
+            text = "the" 
+        intervals [6]:
+            xmin = 0.95575 
+            xmax = 1.2 
+            text = "shore" 
+    item [2]:
+        class = "IntervalTier" 
+        name = "phones" 
+        xmin = 0 
+        xmax = 1.2 
+        intervals: size = 15 
+        intervals [1]:
+            xmin = 0 
+            xmax = 0.06825 
+            text = "" 
+        intervals [2]:
+            xmin = 0.06825 
+            xmax = 0.1245 
+            text = "dh" 
+        intervals [3]:
+            xmin = 0.1245 
+            xmax = 0.18699999999999997 
+            text = "ey" 
+        intervals [4]:
+            xmin = 0.18699999999999997 
+            xmax = 0.27449999999999997 
+            text = "w" 
+        intervals [5]:
+            xmin = 0.27449999999999997 
+            xmax = 0.34324999999999994 
+            text = "er" 
+        intervals [6]:
+            xmin = 0.34324999999999994 
+            xmax = 0.45575 
+            text = "f" 
+        intervals [7]:
+            xmin = 0.45575 
+            xmax = 0.54325 
+            text = "aa" 
+        intervals [8]:
+            xmin = 0.54325 
+            xmax = 0.6495000000000001 
+            text = "l" 
+        intervals [9]:
+            xmin = 0.6495000000000001 
+            xmax = 0.737 
+            text = "ow" 
+        intervals [10]:
+            xmin = 0.737 
+            xmax = 0.76825 
+            text = "ih" 
+        intervals [11]:
+            xmin = 0.76825 
+            xmax = 0.9057499999999999 
+            text = "ng" 
+        intervals [12]:
+            xmin = 0.9057499999999999 
+            xmax = 0.9307500000000001 
+            text = "dh" 
+        intervals [13]:
+            xmin = 0.9307500000000001 
+            xmax = 0.95575 
+            text = "ax" 
+        intervals [14]:
+            xmin = 0.95575 
+            xmax = 1.1244999999999998 
+            text = "sh" 
+        intervals [15]:
+            xmin = 1.1244999999999998 
+            xmax = 1.2 
+            text = "ao" 

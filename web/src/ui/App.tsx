@@ -6,6 +6,7 @@ import { batch, removeAll, useBatch } from "../batch";
 import { clock } from "../format";
 import { openSearch } from "../labels/actions";
 import { openSample } from "../samples";
+import { copy, cut, paste as pasteSound } from "../sound/edit";
 import { type Layer, type Mode, type Origin, type SampleEntry, store, useApp } from "../store";
 import { useSize } from "../draw/canvas";
 import { Analyze, AnnotationBar } from "./Analyze";
@@ -134,6 +135,7 @@ function Editing() {
     <select className="editing-choice" aria-label="Edit" value={editing} onChange={(e) => setEditing(e.target.value as typeof editing)}>
       <option value="pitch">Pitch and duration</option>
       <option value="formants">Formants</option>
+      <option value="sound">Sound</option>
     </select>
   );
 }
@@ -141,10 +143,12 @@ function Editing() {
 function StageBar({ room, edit }: { room: Room; edit: boolean }) {
   const selected = useApp((s) => s.selection !== null && s.selection.to > s.selection.from);
   const wide = room === "wide";
+  const sound = useApp((s) => s.editing === "sound") && edit;
   return (
     <div className={`bar${room === "tiny" && edit ? " two-rows" : ""}`} role="toolbar" aria-label="Playback and view">
       {edit && <Editing />}
-      <Playback room={room} edit={edit} />
+      <Playback room={room} edit={edit && !sound} />
+      {sound && wide && <Button label="Save as WAV" onClick={saveResult} />}
       {(wide || (room === "narrow" && !edit)) && (
         <>
           <Button icon="zoomOut" label="Zoom out" bare keys="Ctrl wheel" onClick={() => zoom(1 / 1.5)} />
@@ -399,11 +403,13 @@ function Empty() {
 function Message() {
   const error = useApp((s) => s.error);
   const notice = useApp((s) => s.notice);
+  const offerUndo = useApp((s) => s.offerUndo);
   const text = error ?? notice;
   if (!text) return null;
   return (
     <div className="message" role={error ? "alert" : "status"}>
       <span className="text">{text}</span>
+      {!error && offerUndo && <Button label="Undo" name="Undo this step" onClick={undo} />}
       <button type="button" className="button bare" aria-label="Dismiss" onClick={dismiss}>
         <Icon name="close" />
       </button>
@@ -482,8 +488,25 @@ export function App() {
       setDropping(false);
       void take(e.dataTransfer!.files);
     };
+    /** Whether Ctrl X, C and V mean the sound: in Edit, Sound, unless somebody works with text. */
+    const forSound = (e: Event) => {
+      const s = store.get();
+      return s.mode === "edit" && s.editing === "sound" && !!s.recording && !typing(e) && !getSelection()?.toString();
+    };
+    const taken = (e: ClipboardEvent) => {
+      const s = store.get();
+      if (!forSound(e) || !s.selection || s.selection.from === s.selection.to) return;
+      e.preventDefault();
+      // What was in the clipboard of the system is replaced, so that Ctrl V cannot bring back a file from before.
+      e.clipboardData?.setData("text/plain", `${s.recording!.name} ${s.selection.from.toFixed(3)}-${s.selection.to.toFixed(3)} s`);
+      (e.type === "cut" ? cut : copy)();
+    };
     const paste = (e: ClipboardEvent) => {
-      if (!e.clipboardData?.files.length) return;
+      if (!e.clipboardData?.files.length) {
+        if (!forSound(e)) return;
+        e.preventDefault();
+        return pasteSound();
+      }
       e.preventDefault();
       void take(e.clipboardData.files);
     };
@@ -501,6 +524,8 @@ export function App() {
     addEventListener("dragleave", leave);
     addEventListener("drop", drop);
     addEventListener("paste", paste);
+    addEventListener("copy", taken);
+    addEventListener("cut", taken);
     addEventListener("mousedown", press);
     return () => {
       removeEventListener("keydown", onKey);
@@ -508,6 +533,8 @@ export function App() {
       removeEventListener("dragleave", leave);
       removeEventListener("drop", drop);
       removeEventListener("paste", paste);
+      removeEventListener("copy", taken);
+      removeEventListener("cut", taken);
       removeEventListener("mousedown", press);
     };
   }, []);

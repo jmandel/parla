@@ -141,6 +141,9 @@ Known differences, besides those on purpose:
   Praat reads it. Of two points at the same time Praat drops one; both are kept here.
 - A recording without glottal pulses has 0 pulses; Praat's report says 1.
 - Harmonicity by cross-correlation needs at least 1 period per window; Praat accepts less.
+- Where a frame is digitally silent, Praat's cochleagram is undefined, and with forward masking so is all that follows. Here it is 0 phon there.
+- The glottal-to-noise excitation ratio of a stereo recording is that of the mean of its channels. Praat flattens the spectrum of the first
+  channel only and mixes it with the other as it is.
 - Settings that would take hours or all memory are refused, for example formant ceilings above 200 kHz.
 
 ## Web app

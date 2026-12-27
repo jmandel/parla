@@ -7,14 +7,14 @@
 //! applied to [`source`], not to the recording itself. Any other pitch analysis may be used
 //! instead, as with its "Sound & Pitch: To Manipulation".
 use crate::{
-    pitch::Pitch,
-    pulses::Pulses,
+    pitch::{self, Pitch, PitchMethod, PitchSettings},
+    pulses::{self, Pulses},
     tier::{Tier, TierPoint},
     Error, Result, Sound,
 };
 use std::f64::consts::PI;
 
-/// Pulses further apart than this are not in the same voiced stretch.
+/// Pulses further apart than this are not in the same voiced stretch, except in `lengthen`.
 const LONGEST_PERIOD: f64 = 0.02000000001;
 
 /// Duration changes copy voiceless stretches in pieces of random length. Praat's differ from
@@ -137,7 +137,38 @@ pub fn resynthesise_with_seed(
             channels: vec![samples],
         });
     }
-    change_pitch_and_duration(&source, input, pulses, pitch, duration, seed)
+    let longest = LONGEST_PERIOD;
+    change_pitch_and_duration(&source, input, pulses, pitch, duration, longest, seed)
+}
+
+/// Lengthens the mean of the channels without changing the pitch: `Sound_lengthen_overlapAdd` (fon/Sound_enhance.cpp).
+pub fn lengthen(sound: &Sound, floor: f64, ceiling: f64, factor: f64) -> Result<Sound> {
+    if !(floor > 0.0 && floor < ceiling && ceiling.is_finite()) {
+        return Err(Error::Setting(
+            "The pitch ceiling should be greater than the pitch floor, and the floor greater than 0.".into(),
+        ));
+    }
+    if !(factor > 0.0 && factor.is_finite()) {
+        return Err(Error::Setting(
+            "The factor should be greater than 0.".into(),
+        ));
+    }
+    let source = source(sound);
+    let settings = PitchSettings {
+        time_step: Some(0.8 / floor),
+        floor,
+        ceiling,
+        ..PitchSettings::standard(PitchMethod::RawAc)
+    };
+    let pitch = pitch::analyse(&source, &settings)?;
+    let pulses = pulses::from_sound_and_pitch(&source, &pitch);
+    let mut duration = Tier::new(source.axis.xmin, source.axis.xmax);
+    duration.add(0.5 * (source.axis.xmin + source.axis.xmax), factor);
+    let Some(input) = source.channels.first().filter(|x| !x.is_empty()) else {
+        return Err(Error::Analysis("The recording is empty.".into()));
+    };
+    let (melody, longest) = (pitch_tier(&pitch), 1.5 / floor);
+    change_pitch_and_duration(&source, input, &pulses, &melody, &duration, longest, SEED)
 }
 
 /// `Sound_Point_Point_to_Sound`, with the target pulses of `PitchTier_Point_to_PointProcess`.
@@ -149,7 +180,7 @@ fn change_pitch(source: &Sound, input: &[f64], pulses: &Pulses, pitch: &Tier) ->
     if pulses.times.len() < 2 || target.len() < 2 {
         return input.to_vec();
     }
-    let mut out = Output::new(source, input, input.len());
+    let mut out = Output::new(source, input, input.len(), LONGEST_PERIOD);
     for (i, &middle) in target.iter().enumerate() {
         let left = if i > 0 {
             target[i - 1]
@@ -197,13 +228,14 @@ fn change_pitch(source: &Sound, input: &[f64], pulses: &Pulses, pitch: &Tier) ->
     out.samples
 }
 
-/// `Sound_Point_Pitch_Duration_to_Sound`.
+/// `Sound_Point_Pitch_Duration_to_Sound`; pulses further apart than `longest` are not in the same voiced stretch.
 fn change_pitch_and_duration(
     source: &Sound,
     input: &[f64],
     pulses: &Pulses,
     pitch: &Tier,
     duration: &Tier,
+    longest: f64,
     seed: u64,
 ) -> Result<Sound> {
     let axis = source.axis;
@@ -216,7 +248,7 @@ fn change_pitch_and_duration(
             "The result can be at most three times as long as the original.".into(),
         ));
     }
-    let mut out = Output::new(source, input, 3 * input.len());
+    let mut out = Output::new(source, input, 3 * input.len(), longest);
     let mut random = Random::new(seed);
     // Time in the source that a target time in a stretch corresponds to.
     let source_time = |from: f64, to: f64, target_from: f64, target: f64| {
@@ -251,7 +283,7 @@ fn change_pitch_and_duration(
         let period_at = |t: f64| 1.0 / pitch.value_at(t).unwrap_or(f64::NAN);
         let count = 1 + rest
             .windows(2)
-            .take_while(|w| w[1] - w[0] <= LONGEST_PERIOD)
+            .take_while(|w| w[1] - w[0] <= longest)
             .count();
         let last = rest[count - 1];
         rest = &rest[count..];
@@ -355,14 +387,16 @@ struct Output<'a> {
     source: &'a Sound,
     input: &'a [f64],
     samples: Vec<f64>,
+    longest: f64,
 }
 
 impl<'a> Output<'a> {
-    fn new(source: &'a Sound, input: &'a [f64], length: usize) -> Self {
+    fn new(source: &'a Sound, input: &'a [f64], length: usize, longest: f64) -> Self {
         Output {
             source,
             input,
             samples: vec![0.0; length],
+            longest,
         }
     }
 
@@ -415,7 +449,7 @@ impl<'a> Output<'a> {
         let middle = pulses.times[i];
         let narrow = |width: f64, neighbour: Option<&f64>| {
             let distance = neighbour.map_or(f64::INFINITY, |t| (t - middle).abs());
-            if distance <= LONGEST_PERIOD {
+            if distance <= self.longest {
                 width.min(distance)
             } else {
                 width

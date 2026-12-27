@@ -1,18 +1,23 @@
 // The Export menu of each mode.
 import { notify, result, voiceSource } from "../actions";
 import { combined } from "../draw/canvas";
+import { moreSettings } from "../doc/doc";
 import { engine } from "../engine-instance";
 import { COLUMN_GROUPS, measurementsCsv } from "../export/columns";
 import { mapLabels, toCodes } from "../labels/codes";
 import { praatScript } from "../export/praatScript";
-import { formantCsv, intensityCsv, pitchCsv, spectrumCsv, tractCsv } from "../export/tracks";
+import { auditoryCsv, formantCsv, intensityCsv, mfccCsv, pitchCsv, spectrumCsv, tractCsv } from "../export/tracks";
 import { type State, store } from "../store";
+import { measuring } from "../sound/corrections";
+import { fit } from "../sound/fit";
 import type { Range } from "../view/timeline";
 import type { MenuGroup } from "./controls";
 import { attempt, save } from "./files";
 
 const CSV = "text/csv;charset=utf-8";
 const ALL = new Set(COLUMN_GROUPS.map((g) => g.id));
+/** What the panel shows without being asked for more. */
+const FIRST = new Set([...ALL].filter((g) => g !== "spectrum"));
 
 export const stem = (name: string) => name.replace(/\.[^.]+$/, "") || "recording";
 
@@ -34,8 +39,12 @@ const measurements = () =>
     const s = store.get();
     const { info, name } = s.recording!;
     const { from, to } = s.selection ?? { from: 0, to: info.duration };
-    const m = await engine.measure(info.id, s.history!.present.settings, from, to, "export");
-    save(measurementsCsv([{ file: name, from: m.from, to: m.to, measurements: m }], ALL, s.unit), CSV, `${base(s)} measurements.csv`);
+    const { id } = s.recording!.analysed;
+    const m = await engine.measure(id, await measuring(fit, id, s.history!.present), from, to, "export");
+    // Bands and the glottal-to-noise excitation ratio, if somebody looks at such values.
+    const further = s.moreSpectrum || !!s.gne.value;
+    const more = further ? await engine.measureMore(id, moreSettings(s.history!.present), from, to, ["spectrum", "ltas", ...(s.gne.value ? ["gne" as const] : [])], "export") : null;
+    save(measurementsCsv([{ file: name, from: m.from, to: m.to, measurements: m, more }], further ? ALL : FIRST, s.unit), CSV, `${base(s)} measurements.csv`);
   });
 
 const picture = () =>
@@ -74,6 +83,30 @@ export const saveSource = () =>
     await saveWav(id, part(s) ?? { from: 0, to: duration }, `${base(s)} voice source.wav`);
   });
 
+const PICTURE_NAMES = { spectrogram: "", bark: "Bark spectrogram", mel: "Mel spectrogram", cochleagram: "Cochleagram", mfcc: "MFCC" };
+
+/** The picture in the place of the spectrogram as numbers, one row for each frame. */
+const pictureNumbers = () =>
+  attempt(async () => {
+    const s = store.get();
+    const { picture, auditory } = s.history!.present;
+    if (picture === "spectrogram") return;
+    const { id, duration } = s.recording!.analysed;
+    const r = part(s) ?? { from: 0, to: duration };
+    const text = picture === "mfcc" ? mfccCsv(await engine.mfcc(id, auditory.mfcc, "export"), r) : auditoryCsv(await engine.auditorySpectrogram(id, auditory[picture], r.from, r.to, "export"));
+    save(text, CSV, `${base(s)} ${PICTURE_NAMES[picture].toLowerCase()}.csv`);
+  });
+
+/** The corrected contour with all candidates, for Praat and for the exported script. */
+const pitchFile = () =>
+  attempt(async () => {
+    const { recording, history } = store.get();
+    const d = history!.present;
+    const { id } = recording!.analysed;
+    const text = await engine.writePitch(id, d.settings.pitch, (await fit.pitch(id, d))?.edits ?? null);
+    save(text, "text/plain;charset=utf-8", `${stem(recording!.name)}.Pitch`);
+  });
+
 export function exportGroups(s: State): MenuGroup[] {
   const r = part(s);
   const name = s.recording!.name;
@@ -88,8 +121,10 @@ export function exportGroups(s: State): MenuGroup[] {
       items: [
         ...(s.selection && !r ? [] : [{ label: "Measurements (CSV)", onSelect: measurements }]),
         ...track("Pitch track (CSV)", s.layers.pitch && !!s.pitch.value, () => s.pitch.value && pitchCsv(s.pitch.value, r), "pitch"),
+        ...(s.history!.present.pitchEdits ? [{ label: "Corrected pitch for Praat (Pitch)", onSelect: pitchFile }] : []),
         ...track("Formant tracks (CSV)", !!s.formants.value, () => s.formants.value && formantCsv(s.formants.value, r), "formants"),
         ...track("Intensity track (CSV)", !!s.intensity.value, () => s.intensity.value && intensityCsv(s.intensity.value, r), "intensity"),
+        ...(s.history!.present.picture !== "spectrogram" ? [{ label: `${PICTURE_NAMES[s.history!.present.picture]} (CSV)`, onSelect: pictureNumbers }] : []),
         ...track("Spectrum (CSV)", !!s.spectrum.value, () => s.spectrum.value && spectrumCsv(s.spectrum.value), "spectrum"),
         ...track("Long-term average spectrum (CSV)", !!s.ltas.value, () => s.ltas.value && spectrumCsv(s.ltas.value), "ltas"),
         ...track("Linear prediction (CSV)", !!s.tract.value, () => s.tract.value && spectrumCsv(s.tract.value.spectrum), "linear prediction"),
@@ -97,7 +132,12 @@ export function exportGroups(s: State): MenuGroup[] {
         { label: "Sound (WAV)", onSelect: () => attempt(() => saveWav(s.recording!.info.id, r ?? { from: 0, to: s.recording!.info.duration }, `${base(s)}.wav`)) },
         {
           label: "Praat script",
-          onSelect: () => attempt(() => save(praatScript(name, s.history!.present.settings, s.defaults!.pitch.rawCc, s.selection, s.spectrumOpen && s.spectrumType === "average" ? s.history!.present.ltasBandwidth : null), "text/plain;charset=utf-8", `${stem(name)}.praat`)),
+          onSelect: () => attempt(() => {
+            const { settings, ltasBandwidth, pitchEdits, pulseEdits } = s.history!.present;
+            const ltas = s.spectrumOpen && s.spectrumType === "average" ? ltasBandwidth : null;
+            const corrected = { pitch: pitchEdits ? `${stem(name)}.Pitch` : null, pulses: pulseEdits !== null };
+            save(praatScript(name, settings, s.defaults!.pitch.rawCc, s.selection, ltas, corrected, s.moreSpectrum || s.gne.value ? moreSettings(s.history!.present) : null), "text/plain;charset=utf-8", `${stem(name)}.praat`);
+          }),
         },
       ],
     },

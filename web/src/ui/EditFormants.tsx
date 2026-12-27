@@ -11,6 +11,7 @@ import { drawAxis, drawFormantLine } from "../draw/tracks";
 import { engine } from "../engine-instance";
 import type { RecordingInfo } from "../engine/types";
 import { fixed, plain } from "../format";
+import { applyEdits } from "../sound/change";
 import { store, useApp, useDoc } from "../store";
 import { TimeRange, VoicelessNote } from "./Measurements";
 import { SpeakerSelect } from "./Settings";
@@ -147,6 +148,7 @@ export function FormantPanel() {
           <Button label="Reset" name="Reset formants" disabled={!formantEdit} onClick={() => edit((d) => ({ ...d, formantEdit: null }))} />
         </div>
       </section>
+      {formantEdit && <div className="moves"><Button label="Apply to the sound" onClick={() => void applyEdits().catch(report)} /></div>}
       <section>
         <div className="heading"><h3>Formant analysis</h3></div>
         {formantEdit ? <p className="hint">The points come from an analysis with {isAutomatic(settings) ? "the automatic ceiling" : `a ceiling of ${plain(settings.ceiling)} Hz`}. Reset the formants to choose another.</p>

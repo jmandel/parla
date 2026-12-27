@@ -1,18 +1,22 @@
 import type { ReactNode } from "react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { edit, finishGesture, play, selectAndShow, stopPlaying } from "../actions";
-import { asksForMale, ceilingOf, withCeilingChoice, withSpeaker, withoutCeilingChoices } from "../doc/doc";
+import { GNE_AT_ONCE, rangeKey } from "../analyses";
+import { type Doc, asksForMale, ceilingOf, withCeilingChoice, withSpeaker, withoutCeilingChoices } from "../doc/doc";
 import { type Draw, Canvas } from "../draw/canvas";
 import { haloed, setFont } from "../draw/tracks";
 import { useTheme } from "../draw/theme";
+import { engine } from "../engine-instance";
 import type { FormantData, LtasData, MeasuredQuantity, Measurements, PitchData, PitchUnit, VocalTract } from "../engine/types";
 import { UNITS, count, fixed, percent } from "../format";
 import { store, useApp, useDoc } from "../store";
 import { ticks } from "../view/timeline";
+import { analyseChannel } from "../sound/change";
+import { CorrectPitch, CorrectPulses } from "./Correct";
 import { Button, Field, NumberInput } from "./controls";
 import { saveSource } from "./exports";
 import { Icon } from "./icons";
-import { SpeakerSelect } from "./Settings";
+import { BandInput, SpeakerSelect } from "./Settings";
 
 export function PitchUnitSelect({ id }: { id?: string }) {
   const unit = useApp((s) => s.unit);
@@ -58,8 +62,19 @@ function meanPower({ axis, db }: LtasData, to: number): number {
   return 10 * Math.log10(sum / n);
 }
 
-/** `prediction` is drawn over the spectrum with the same mean power; its own level depends on the frame alone. */
-function Spectrum({ data, prediction, label }: { data: LtasData; prediction?: VocalTract; label: string }) {
+interface SpectrumProps {
+  data: LtasData;
+  /** Drawn over the spectrum with the same mean power; its own level depends on the frame alone. */
+  prediction?: VocalTract;
+  /** A trend line, at its own level. */
+  line?: LtasData | null;
+  /** The axis counts harmonics. */
+  harmonics?: boolean;
+  /** A click gives its frequency. */
+  pick?: (hz: number) => void;
+  label: string;
+}
+function Spectrum({ data, prediction, line, harmonics, pick, label }: SpectrumProps) {
   const theme = useTheme();
   const shape = useMemo(() => {
     let max = -Infinity;
@@ -79,7 +94,7 @@ function Spectrum({ data, prediction, label }: { data: LtasData; prediction?: Vo
         const x = (v / axis.xmax) * width;
         g.fillStyle = theme.line;
         g.fillRect(Math.min(x, width - 1), 0, 1, bottom);
-        const text = v === t.values.at(-1) ? `${v / 1000} kHz` : String(v / 1000);
+        const text = harmonics ? String(v) : v === t.values.at(-1) ? `${v / 1000} kHz` : String(v / 1000);
         const w = g.measureText(text).width;
         g.fillStyle = theme.muted;
         g.fillText(text, Math.min(Math.max(0, x - w / 2), width - w), height - 2);
@@ -105,6 +120,11 @@ function Spectrum({ data, prediction, label }: { data: LtasData; prediction?: Vo
       g.stroke();
       g.fillStyle = theme.line;
       g.fillRect(0, bottom, width, 1);
+      if (line) {
+        const trend = new Path2D();
+        line.db.forEach((v, i) => trend.lineTo(((line.axis.x1 + i * line.axis.dx) / axis.xmax) * width, y(v)));
+        haloed(g, trend, theme.formant, theme.halo, 1.5);
+      }
       if (!prediction) return;
       const { spectrum, formants } = prediction;
       const x = (hz: number) => (hz / axis.xmax) * width;
@@ -126,10 +146,17 @@ function Spectrum({ data, prediction, label }: { data: LtasData; prediction?: Vo
       spectrum.db.forEach((v, i) => curve.lineTo(x(spectrum.axis.x1 + i * spectrum.axis.dx), y(v + raise)));
       haloed(g, curve, theme.formant, theme.halo, 1.75);
     },
-    [data, prediction, shape, theme],
+    [data, prediction, line, harmonics, shape, theme],
   );
   return (
-    <div role="img" aria-label={`${label}, 0 to the highest frequency, 80 dB range`}>
+    <div
+      role="img"
+      aria-label={`${label}, 0 to the highest ${harmonics ? "harmonic" : "frequency"}, 80 dB range`}
+      onClick={pick && ((e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        pick(((e.clientX - box.left) / box.width) * data.axis.xmax);
+      })}
+    >
       <Canvas draw={draw} className="spectrum" />
     </div>
   );
@@ -206,6 +233,105 @@ function Prediction({ data, spectrum }: { data: VocalTract; spectrum: LtasData |
   );
 }
 
+const shown = new WeakMap<LtasData, LtasData>();
+/** From the first harmonic on, each at its number: the engine gives bands around these, and one for the constant pressure. */
+function harmonicsOf(d: LtasData): LtasData {
+  let h = shown.get(d);
+  if (!h) shown.set(d, (h = { axis: { xmin: 0, xmax: d.axis.nx, nx: d.axis.nx - 1, dx: 1, x1: 1 }, db: d.db.subarray(1) }));
+  return h;
+}
+
+type MorePatch = Partial<Doc["more"]>;
+const changeMore = (patch: (m: Doc["more"]) => MorePatch, key: string) => edit((d) => ({ ...d, more: { ...d.more, ...patch(d.more) } }), `more.${key}`);
+
+/** Very small numbers, such as energies in Pa² s. */
+const scientific = (v: number | null | undefined) => (v === null || v === undefined ? "–" : v === 0 ? "0" : v.toExponential(3).replace("-", "−"));
+
+function MoreSpectrum() {
+  const { more } = useDoc();
+  const { value, error } = useApp((s) => s.more);
+  const spectrum = value?.spectrum;
+  return (
+    <>
+      <BandInput label="Band" value={more.spectrum.band} set={(band) => changeMore((m) => ({ spectrum: { ...m.spectrum, band } }), "band")} />
+      <table className="values">
+        <tbody>
+          <Row label="Energy of the band, Pa² s" value={scientific(spectrum?.bandEnergy)} />
+          <Row label="Density in the band, Pa²/Hz²" value={scientific(spectrum?.bandDensity)} />
+        </tbody>
+      </table>
+      <BandInput label="Low band" value={more.spectrum.low} set={(low) => changeMore((m) => ({ spectrum: { ...m.spectrum, low } }), "low")} />
+      <BandInput label="High band" value={more.spectrum.high} set={(high) => changeMore((m) => ({ spectrum: { ...m.spectrum, high } }), "high")} />
+      <table className="values">
+        <tbody>
+          <Row label="High − low, energy" value={fixed(spectrum?.energyDifference, 2)} unit="dB" />
+          <Row label="High − low, density" value={fixed(spectrum?.densityDifference, 2)} unit="dB" />
+        </tbody>
+      </table>
+      {(error ?? value?.problems.spectrum) && <p className="problem">{error ?? value!.problems.spectrum}</p>}
+    </>
+  );
+}
+
+function MoreAverage() {
+  const { more, ltasOf } = useDoc();
+  const { value, error } = useApp((s) => s.more);
+  const { low, high, peak, environment, trend } = more.ltas;
+  const set = (patch: Partial<typeof more.ltas>, key: string) => changeMore((m) => ({ ltas: { ...m.ltas, ...patch } }), key);
+  const line = value?.ltas?.trend;
+  if (ltasOf === "harmonics") return <p className="hint">Slopes and trends are those of bands: choose Everything or Voice only.</p>;
+  return (
+    <>
+      <BandInput label="Low band" value={low} set={(b) => set({ low: b }, "ltas.low")} />
+      <BandInput label="High band" value={high} set={(b) => set({ high: b }, "ltas.high")} />
+      <table className="values"><tbody><Row label="Slope: high − low" value={fixed(value?.ltas?.slope, 2)} unit="dB" /></tbody></table>
+      <BandInput label="Peak band" value={peak} set={(b) => set({ peak: b }, "ltas.peak")} />
+      <BandInput label="Around it" value={environment} set={(b) => set({ environment: b }, "ltas.environment")} />
+      <table className="values"><tbody><Row label="Height of the peak" value={fixed(value?.ltas?.peakHeight, 2)} unit="dB" /></tbody></table>
+      <BandInput label="Trend line" value={trend.band} set={(band) => set({ trend: { ...trend, band } }, "ltas.trend")} />
+      <Field label="Straight over">
+        {(id) => (
+          <select id={id} value={String(trend.logarithmic)} onChange={(e) => set({ trend: { ...trend, logarithmic: e.target.value === "true" } }, "ltas.logarithmic")}>
+            <option value="false">Frequency</option>
+            <option value="true">Its logarithm</option>
+          </select>
+        )}
+      </Field>
+      <Field label="Fit">
+        {(id) => (
+          <select id={id} value={trend.fit} onChange={(e) => set({ trend: { ...trend, fit: e.target.value as typeof trend.fit } }, "ltas.fit")}>
+            <option value="robust">Robust</option>
+            <option value="leastSquares">Least squares</option>
+          </select>
+        )}
+      </Field>
+      <table className="values">
+        <tbody>
+          <Row label={`Trend (tilt), dB per ${trend.logarithmic ? "decade" : "kHz"}`} value={fixed(scaled(line?.slope, trend.logarithmic ? 1 : 1000), 2)} />
+        </tbody>
+      </table>
+      {(error ?? value?.problems.ltas) && <p className="problem">{error ?? value!.problems.ltas}</p>}
+    </>
+  );
+}
+
+/** Takes a fifth of the time spoken, so for long ranges only when somebody wants it. */
+function Gne({ from, to }: { from: number; to: number }) {
+  const { value, error, pending } = useApp((s) => s.gne);
+  const id = useApp((s) => s.recording!.analysed.id);
+  const key = rangeKey(id, from, to);
+  const asked = useApp((s) => s.gneFor === key);
+  if (to - from > GNE_AT_ONCE && !asked) {
+    return (
+      <tr>
+        <th scope="row">Glottal-to-noise excitation ratio</th>
+        <td colSpan={2}><button type="button" className="link" onClick={() => store.set({ gneFor: key })}>Measure</button></td>
+      </tr>
+    );
+  }
+  return <Row label="Glottal-to-noise excitation ratio" value={error || value?.problems.gne ? "–" : fixed(value?.gne, 3)} pending={pending && !value} />;
+}
+
 function SpectrumGroup({ cursor }: { cursor: boolean }) {
   const open = useApp((s) => s.spectrumOpen);
   const type = useApp((s) => s.spectrumType);
@@ -213,7 +339,17 @@ function SpectrumGroup({ cursor }: { cursor: boolean }) {
   const ltas = useApp((s) => s.ltas);
   const tract = useApp((s) => s.tract);
   const whole = useApp((s) => s.selection === null);
-  const { ltasBandwidth, lpc } = useDoc();
+  const { ltasBandwidth, ltasOf, lpc } = useDoc();
+  const more = useApp((s) => s.moreSpectrum);
+  const trend = useApp((s) => s.trend.value);
+  const id = useApp((s) => s.recording!.analysed.id);
+  const selection = useApp((s) => s.selection);
+  const duration = useApp((s) => s.view.duration);
+  const [peak, setPeak] = useState<{ of: unknown; found: { frequency: number; level: number } | null } | null>(null);
+  const findPeak = (hz: number) => {
+    const { from, to } = selection ?? { from: 0, to: duration };
+    void engine.nearestPeak(id, from, to, hz).then((found) => setPeak({ of: spectrum.value, found }), () => setPeak(null));
+  };
   const m = spectrum.value?.moments;
   const { value, error } = type === "average" ? ltas : type === "prediction" ? tract : spectrum;
   return (
@@ -240,6 +376,17 @@ function SpectrumGroup({ cursor }: { cursor: boolean }) {
           )}
         </Field>
       )}
+      {type === "average" && (
+        <Field label="Average of">
+          {(id) => (
+            <select id={id} value={ltasOf} onChange={(e) => edit((d) => ({ ...d, ltasOf: e.target.value as typeof ltasOf }))}>
+              <option value="all">Everything</option>
+              <option value="voice">Voice only, pitch-corrected</option>
+              <option value="harmonics">Harmonics</option>
+            </select>
+          )}
+        </Field>
+      )}
       {type === "prediction" && (
         <Field label="Prediction order">
           {(id) => (
@@ -254,7 +401,20 @@ function SpectrumGroup({ cursor }: { cursor: boolean }) {
       {error && <p className="problem">{error}</p>}
       {type === "prediction"
         ? tract.value && !whole && <Prediction data={tract.value} spectrum={spectrum.value} />
-        : value && !cursor && <Spectrum data={value as LtasData} label={type === "average" ? "Long-term average spectrum" : "Spectrum"} />}
+        : value && !cursor && (
+          <Spectrum
+            data={type === "average" && ltasOf === "harmonics" ? harmonicsOf(value as LtasData) : (value as LtasData)}
+            line={type === "average" && more ? trend : null}
+            harmonics={type === "average" && ltasOf === "harmonics"}
+            pick={type === "spectrum" ? findPeak : undefined}
+            label={type === "average" ? "Long-term average spectrum" : "Spectrum"}
+          />
+        )}
+      {type === "spectrum" && !cursor && (
+        <p className="hint" role="status">
+          {peak && peak.of === spectrum.value ? (peak.found ? `Peak at ${fixed(peak.found.frequency, 1)} Hz, ${fixed(peak.found.level, 1)} dB/Hz` : "No peak there") : "Click the spectrum for the nearest peak."}
+        </p>
+      )}
       {type === "spectrum" && spectrum.value && !cursor && (
         <table className="values">
           <tbody>
@@ -265,7 +425,39 @@ function SpectrumGroup({ cursor }: { cursor: boolean }) {
           </tbody>
         </table>
       )}
+      {type !== "prediction" && !cursor && value && (
+        <>
+          <button type="button" className="more" aria-label={more ? "Fewer values of the spectrum" : "More values of the spectrum"} aria-expanded={more} onClick={() => store.set({ moreSpectrum: !more })}>
+            {more ? "Less" : "More"}
+          </button>
+          {more && (type === "spectrum" ? <MoreSpectrum /> : <MoreAverage />)}
+        </>
+      )}
     </details>
+  );
+}
+
+/** For recordings with several channels: what is analysed, and what is heard. */
+export function Channels() {
+  const n = useApp((s) => s.recording?.info.channels ?? 1);
+  const heard = useApp((s) => s.heard);
+  const { channel } = useDoc();
+  if (n < 2) return null;
+  const choice = (label: string, all: string, value: number | null, set: (v: number | null) => void) => (
+    <Field label={label}>
+      {(id) => (
+        <select id={id} value={value ?? ""} onChange={(e) => set(e.target.value === "" ? null : Number(e.target.value))}>
+          <option value="">{all}</option>
+          {Array.from({ length: n }, (_, i) => <option key={i} value={i}>Channel {i + 1}</option>)}
+        </select>
+      )}
+    </Field>
+  );
+  return (
+    <section>
+      {choice("Analyse", "Mean of all channels", channel, analyseChannel)}
+      {choice("Hear", "All channels", heard, (v) => store.set({ heard: v }))}
+    </section>
   );
 }
 
@@ -440,6 +632,8 @@ export function MeasurementPanel() {
   const busy = waiting("voice");
   const more = useApp((s) => s.moreVoice);
   const moreFormants = useApp((s) => s.moreFormants);
+  const morePitch = useApp((s) => s.morePitch);
+  const pulses = useApp((s) => s.correcting === "pulses");
   const tracks = useApp((s) => s.formants.value);
   const analysing = useApp((s) => s.formants.pending);
   const selected = useApp((s) => s.selection !== null);
@@ -447,6 +641,7 @@ export function MeasurementPanel() {
   return (
     <div className={`measurements${outdated ? " outdated" : ""}`} aria-busy={pending || outdated}>
       <TimeRange />
+      <Channels />
       {error && <p className="problem" role="alert">{error}</p>}
       {!m && pending && <p className="measuring" role="status">Measuring…</p>}
       {m && (
@@ -471,6 +666,20 @@ export function MeasurementPanel() {
                 )}
               </tbody>
             </table>
+            {!cursor && (
+              <button type="button" className="more" aria-label={morePitch ? "Fewer pitch values" : "More pitch values"} aria-expanded={morePitch} onClick={() => store.set({ morePitch: !morePitch })}>
+                {morePitch ? "Less" : "More"}
+              </button>
+            )}
+            {!cursor && morePitch && (
+              <table className="values">
+                <tbody>
+                  <Row label="Mean absolute slope" value={fixed(pitch?.meanAbsoluteSlope, digits)} unit={`${short}/s`} />
+                  <Row label="Without octave jumps" value={fixed(m.pitchSlopeWithoutOctaveJumps, 2)} unit="st/s" />
+                </tbody>
+              </table>
+            )}
+            <CorrectPitch />
           </Group>
           <Group label="Formants" problem={problem("formants")} extra={<SpeakerSelect doc={doc} />}>
             <FormantNotes from={m.from} to={m.to} />
@@ -543,6 +752,7 @@ export function MeasurementPanel() {
                       <Row label="Shimmer (dda)" value={percent(v?.shimmerDda, 3)} unit="%" pending={busy} />
                       <Row label="H1−H2, points" value={fixed(v?.h1MinusH2Points, 2)} unit="dB" pending={busy} />
                       <Row label="H1−H2, curve" value={fixed(v?.h1MinusH2Curve, 2)} unit="dB" pending={busy} />
+                      <Gne from={m.from} to={m.to} />
                       <Row label="NHR" value={fixed(v?.meanNhr, 4)} pending={busy} />
                       <Row label={"Auto\u00ADcorrelation"} value={fixed(v?.meanAutocorrelation, 4)} pending={busy} />
                       <Row label="Degree of voice breaks" value={percent(v?.voiceBreakFraction)} unit="%" pending={busy} />
@@ -555,8 +765,11 @@ export function MeasurementPanel() {
                 </tbody>
               </table>
               {problem("cpps") && <p className="problem">{problem("cpps")}</p>}
+              <CorrectPulses />
             </Group>
           )}
+          {/* At a cursor there is no voice report, but it is where a pulse is added. */}
+          {cursor && pulses && <Group label="Voice quality"><CorrectPulses /></Group>}
           <Group label="Intensity" problem={problem("intensity")}>
             <table className="values">
               <tbody>

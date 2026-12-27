@@ -1,0 +1,56 @@
+File type = "ooTextFile"
+Object class = "TextGrid"
+
+xmin = 0 
+xmax = 1.7666666700000002 
+tiers? <exists> 
+size = 4 
+item []: 
+    item [1]:
+        class = "IntervalTier" 
+        name = "words" 
+        xmin = 0 
+        xmax = 1.7666666700000002 
+        intervals: size = 3 
+        intervals [1]:
+            xmin = 0 
+            xmax = 3.333333331578814e-09 
+            text = "ʃæ 😀 -12" 
+        intervals [2]:
+            xmin = 3.333333331578814e-09 
+            xmax = 0.9666666700000001 
+            text = " a
+b	c " 
+        intervals [3]:
+            xmin = 0.9666666700000001 
+            xmax = 1.7666666700000002 
+            text = "" 
+    item [2]:
+        class = "IntervalTier" 
+        name = """odd""" 
+        xmin = 0 
+        xmax = 1.7666666700000002 
+        intervals: size = 1 
+        intervals [1]:
+            xmin = 0 
+            xmax = 1.7666666700000002 
+            text = """" 
+    item [3]:
+        class = "TextTier" 
+        name = "points" 
+        xmin = 0 
+        xmax = 1.7666666700000002 
+        points: size = 1 
+        points [1]:
+            number = 0.36666667 
+            mark = "x" 
+    item [4]:
+        class = "IntervalTier" 
+        name = "empty" 
+        xmin = 0 
+        xmax = 1.7666666700000002 
+        intervals: size = 1 
+        intervals [1]:
+            xmin = 0 
+            xmax = 1.7666666700000002 
+            text = "" 

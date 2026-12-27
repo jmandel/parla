@@ -5,7 +5,7 @@ use crate::interpolate::{
     improve_maximum, improve_maximum_fast, value_at, PeakBound, PeakInterpolation,
 };
 use crate::parallel::JobReader;
-use crate::pitch::{log2, Analysis, Candidate};
+use crate::pitch::{log2, unvoiced_strength, Analysis, Candidate};
 use crate::{Error, Result, Sampled};
 use std::ops::Range;
 
@@ -19,7 +19,7 @@ pub(crate) struct Search {
     floor: f64,
     /// At most half the sampling rate.
     pub ceiling: f64,
-    max_candidates: usize,
+    pub max_candidates: usize,
     silence_threshold: f64,
     voicing_threshold: f64,
     octave_cost: f64,
@@ -201,13 +201,8 @@ impl Search {
     }
 
     /// Strength of the voiceless candidate.
-    pub fn unvoiced_strength(&self, intensity: f64) -> f64 {
-        let silence = if self.silence_threshold <= 0.0 {
-            0.0
-        } else {
-            2.0 - intensity / (self.silence_threshold / (1.0 + self.voicing_threshold))
-        };
-        self.voicing_threshold + silence.max(0.0)
+    fn unvoiced_strength(&self, intensity: f64) -> f64 {
+        unvoiced_strength(intensity, self.silence_threshold, self.voicing_threshold)
     }
 }
 

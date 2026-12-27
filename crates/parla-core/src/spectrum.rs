@@ -1,7 +1,9 @@
 //! `Sound_and_Spectrum.cpp`, `Spectrum.cpp`, `Ltas.cpp`, by Paul Boersma.
 use crate::fft::{RealFft, C64};
 use crate::fftpack::Fftpack;
+use crate::interpolate::{improve_maximum, PeakInterpolation};
 use crate::long_fft::{self, reserve};
+use crate::ltas::Band;
 use crate::track::{Accumulator, Track};
 use crate::{Error, Result, Sampled, Sound};
 use serde::Serialize;
@@ -78,6 +80,18 @@ fn scaled(mut bins: Vec<C64>, dx: f64, n: usize) -> Spectrum {
 impl Spectrum {
     /// The sound this is the spectrum of, starting at time 0.
     pub fn to_sound(&self) -> Sound {
+        self.sound_by(|n| match n.is_power_of_two() {
+            true => Fftpack::new(n).samples(&self.bins),
+            false => RealFft::new(n).inverse(&self.bins),
+        })
+    }
+
+    /// The same for what `from_sound` gave, whose number of samples is a power of two. It does without `rustfft`: see `exact`.
+    pub(crate) fn to_padded_sound(&self) -> Sound {
+        self.sound_by(|n| Fftpack::new(n.next_power_of_two()).samples(&self.bins))
+    }
+
+    fn sound_by(&self, inverse: impl Fn(usize) -> Vec<f64>) -> Sound {
         let Some(last) = self.bins.last() else {
             return Sound::new(1.0, vec![Vec::new()]);
         };
@@ -89,11 +103,7 @@ impl Spectrum {
             (len, true) => 2 * len - 1,
             (len, false) => 2 * len - 2,
         };
-        let mut samples = if n.is_power_of_two() {
-            Fftpack::new(n).samples(&self.bins)
-        } else {
-            RealFft::new(n).inverse(&self.bins)
-        };
+        let mut samples = inverse(n);
         for x in &mut samples {
             *x *= self.axis.dx;
         }
@@ -158,6 +168,60 @@ impl Spectrum {
         }
         .integral(from, to, false)
     }
+
+    /// Pa²/Hz². `from >= to` means all frequencies. `None` if there are none in the band.
+    pub fn band_density(&self, from: f64, to: f64) -> Option<f64> {
+        Track {
+            axis: &self.axis,
+            value: |i| Some(self.energy_density(i)),
+        }
+        .mean(from, to, false)
+    }
+
+    /// dB, `high` minus `low`. `None` if one of them is empty.
+    pub fn band_energy_difference(&self, low: Band, high: Band) -> Option<f64> {
+        decibels(
+            self.band_energy(high.from, high.to),
+            self.band_energy(low.from, low.to),
+        )
+    }
+
+    pub fn band_density_difference(&self, low: Band, high: Band) -> Option<f64> {
+        decibels(
+            self.band_density(high.from, high.to)?,
+            self.band_density(low.from, low.to)?,
+        )
+    }
+
+    /// The frequency and the level (dB/Hz) of the peak that is nearest to a frequency: "Get frequency of nearest
+    /// maximum" and "Get sound pressure level of nearest maximum". Between bins it lies on a parabola.
+    pub fn nearest_peak(&self, frequency: f64) -> Option<(f64, f64)> {
+        let db: Vec<f64> = (0..self.bins.len()).map(|i| self.db(i)).collect();
+        let peak = |i: usize| {
+            // The highest of these three and of the parabolas through peaks among them, as `Vector_getMaximumAndX`.
+            let mut best = (i as f64 - 1.0, db[i - 1]);
+            if db[i + 1] > best.1 {
+                best = (i as f64 + 1.0, db[i + 1]);
+            }
+            for j in (i - 1).max(1)..=(i + 1).min(db.len() - 2) {
+                if db[j] > db[j - 1] && db[j] >= db[j + 1] {
+                    let top = improve_maximum(&db, j, PeakInterpolation::Parabolic);
+                    best = top.filter(|top| top.1 > best.1).unwrap_or(best);
+                }
+            }
+            (self.axis.x1 + best.0 * self.axis.dx, best.1)
+        };
+        let inner = 1..db.len().saturating_sub(1);
+        let peaks = inner.filter(|&i| db[i - 1] <= db[i] && db[i + 1] < db[i]);
+        let distance = |peak: &(f64, f64)| (peak.0 - frequency).abs();
+        peaks
+            .map(peak)
+            .min_by(|a, b| distance(a).total_cmp(&distance(b)))
+    }
+}
+
+fn decibels(high: f64, low: f64) -> Option<f64> {
+    (high > 0.0 && low > 0.0).then(|| 10.0 * (high / low).log10())
 }
 
 /// Long-term average spectrum in dB/Hz.

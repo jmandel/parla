@@ -141,6 +141,14 @@ impl Sound {
         })
     }
 
+    /// `Sound_extractChannel`; `channel` counts from 0.
+    pub fn one_channel(&self, channel: usize) -> Option<Sound> {
+        Some(Sound {
+            axis: self.axis,
+            channels: vec![self.channels.get(channel)?.clone()],
+        })
+    }
+
     pub fn to_mono(&self) -> Sound {
         Sound {
             axis: self.axis,

@@ -1,13 +1,13 @@
 import { useEffect, useMemo } from "react";
-import { addFiles, batch, changeSettings, prepare, removeAll, removeFile, setTier, tierNames, useBatch } from "../batch";
-import { COLUMN_GROUPS, type ColumnGroup, columnsFor, measurementsCsv } from "../export/columns";
+import { addFiles, batch, changeSettings, prepare, removeAll, removeFile, setTier, toggleGroup, tierNames, useBatch } from "../batch";
+import { COLUMN_GROUPS, columnsFor, measurementsCsv } from "../export/columns";
 import { fixed } from "../format";
 import { store, useApp } from "../store";
 import { PitchUnitSelect } from "./Measurements";
 import { Button, Field } from "./controls";
 import { AUDIO, GRID, attempt, pick, save } from "./files";
 import { Icon } from "./icons";
-import { SettingsList } from "./Settings";
+import { BandSettings, SettingsList } from "./Settings";
 
 const choose = () => pick(`${AUDIO},${GRID}`, true, (f) => void addFiles(f));
 /** More rows than this make the page slow; the CSV file has all of them. */
@@ -85,7 +85,7 @@ export function BatchView({ narrow }: { narrow: boolean }) {
                       <td className="n">{fixed(part.from, 3)}</td>
                       <td className="n">{fixed(part.to - part.from, 3)}</td>
                       {columns.map((c) => (
-                        <td key={c.id} className="n">{c.show(c.value(part.measurements!))}</td>
+                        <td key={c.id} className="n">{c.show(c.value(part.measurements!, part.more))}</td>
                       ))}
                     </>
                   ) : (
@@ -110,11 +110,6 @@ export function BatchPanel() {
   const tier = useBatch((s) => s.tier);
   const doc = useBatch((s) => s.doc);
   const names = useMemo(() => tierNames(files), [files]);
-  const toggle = (g: ColumnGroup) => {
-    const next = new Set(groups);
-    if (!next.delete(g)) next.add(g);
-    batch.set({ groups: next });
-  };
   return (
     <>
       <div className="measurements">
@@ -133,9 +128,10 @@ export function BatchPanel() {
           <Field label="Pitch unit">{(id) => <PitchUnitSelect id={id} />}</Field>
           {COLUMN_GROUPS.map((g) => (
             <Field key={g.id} label={g.label}>
-              {(id) => <input id={id} type="checkbox" checked={groups.has(g.id)} onChange={() => toggle(g.id)} />}
+              {(id) => <input id={id} type="checkbox" checked={groups.has(g.id)} onChange={() => toggleGroup(g.id)} />}
             </Field>
           ))}
+          {doc && groups.has("spectrum") && <BandSettings doc={doc} change={changeSettings} finish={() => {}} />}
         </section>
       </div>
       {doc && <SettingsList doc={doc} change={changeSettings} finish={() => {}} picture={false} speaker />}

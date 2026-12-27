@@ -423,7 +423,7 @@ test.skipIf(!PRAAT)("the ceilings for a selection: their stress is Praat's, one 
   await page.getByText(/Ceiling chosen by hand in 1 stretch/).waitFor();
   await settled(page);
   await page.waitForTimeout(500);
-  const values = numbers((await exported(page, "Measurements")).replace(/^(\W?[^\r]*\r\n)[^,]*,/, "$10,"))[0]!;
+  const [head, row] = (await exported(page, "Measurements")).replace("\uFEFF", "").trim().split("\r\n").map((l) => l.split(","));
   await page.keyboard.press("Escape");
   await settled(page);
   const after = numbers(await exported(page, "Formant tracks"));
@@ -436,8 +436,8 @@ test.skipIf(!PRAAT)("the ceilings for a selection: their stress is Praat's, one 
   });
   expect(changed).toBeGreaterThan(20);
   const own = await praat([sound, `To Formant (burg): 0.00625, 5, ${theirs[best]![0]}, 0.025, 50`, "for n to 4", `    value = Get quantile: n, ${from}, ${to}, "hertz", 0.5`, '    appendInfo: value, " "', "endfor"]);
-  // Medians, columns after four for the range, five for pitch and five means: a mean also depends on the frames beside the range.
-  own[0]!.forEach((hz, n) => expect(Math.abs(values[14 + n]! / hz - 1)).toBeLessThan(1e-6));
+  // Medians: a mean also depends on the frames beside the range.
+  own[0]!.forEach((hz, n) => expect(Math.abs(Number(row![head!.indexOf(`f${n + 1}_median_hz`)]) / hz - 1)).toBeLessThan(1e-6));
 }, 60_000);
 
 test.skipIf(!PRAAT)("linear prediction: spectrum, formants and vocal tract at the middle of a selection", async () => {
@@ -533,3 +533,227 @@ test.skipIf(!PRAAT)("labels: zero crossings, replaced texts and extracted parts"
   expect(fifth).toEqual(cut.trimEnd().split("\n").map((l) => l.split("\t")).map(([end, text]) => [Number(Number(end).toFixed(9)), text ?? ""]));
   console.log(`Labels: ${theirs.length} boundaries at zero crossings, largest difference ${most.toExponential(1)} s; ${files.length} parts with the same samples`);
 }, 60_000);
+
+test.skipIf(!PRAAT)("corrected pitch: Praat reads the file and gives the numbers of the panel", async () => {
+  const { page } = await open(browser, `${site.app}#sample=man`);
+  await settled(page);
+  const select = async (from: string, to: string) => {
+    for (const [label, v] of [["End", to], ["Start", from]] as const) {
+      await page.getByLabel(label, { exact: true }).fill(v);
+      await page.getByLabel(label, { exact: true }).press("Enter");
+    }
+  };
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await press("Correct pitch");
+  await select("0.5", "0.6");
+  await press("Octave down");
+  await page.getByText(/frames corrected/).waitFor();
+  await page.keyboard.press("Escape");
+  await press("Smooth");
+  await page.getByText(/changed by 1 command/).waitFor();
+  await settled(page);
+  const [head, row] = (await exported(page, "Measurements")).replace("﻿", "").trim().split("\r\n").map((l) => l.split(","));
+  const ours = Object.fromEntries(head!.map((h, i) => [h, row![i]!]));
+  await Bun.write(join(folder, "sentence_man.Pitch"), await exported(page, "Corrected pitch"));
+  await copyFile(join(import.meta.dir, "../samples/sentence_man.wav"), join(folder, "sentence_man.wav"));
+  await Bun.write(join(folder, "corrected.praat"), await exported(page, "Praat script"));
+  const run = Bun.spawnSync([PRAAT!, "--no-pref-files", "--no-plugins", "--run", join(folder, "corrected.praat")], { timeout: 60_000 });
+  expect(run.stderr.toString()).toBe("");
+  const lines = run.stdout.toString().split("\n");
+  let worst = 0;
+  for (const [id, name] of Object.entries({
+    pitch_mean_hz: "Mean pitch (Hz)", pitch_median_hz: "Median pitch (Hz)", pitch_sd_hz: "Standard deviation of pitch (Hz)", pitch_min_hz: "Minimum pitch (Hz)", pitch_max_hz: "Maximum pitch (Hz)",
+    pitch_slope_hz_per_s: "Mean absolute slope of pitch (Hz/s)", pitch_slope_without_octave_jumps_st_per_s: "Slope of pitch without octave jumps (st/s)",
+  })) {
+    const praat = Number(lines.find((l) => l.startsWith(`${name}\t`))!.split("\t")[1]);
+    const difference = Math.abs(Number(ours[id]) / praat - 1);
+    worst = Math.max(worst, difference);
+    expect([id, difference < 1e-6 || difference]).toEqual([id, true]);
+  }
+  console.log(`Corrected pitch: largest relative difference ${worst.toExponential(1)}`);
+}, 60_000);
+
+/** All samples of a 16-bit mono WAV file. */
+const samplesOf = (b: ArrayBuffer) => [...new Int16Array(b.slice(Buffer.from(b).indexOf("data") + 8))];
+
+test.skipIf(!PRAAT)("the edited sound: the same samples as Praat's commands give", async () => {
+  const { page } = await open(browser, `${site.app}#sample=woman&edit`);
+  await page.locator(".point-buttons").first().waitFor();
+  await page.getByLabel("Edit", { exact: true }).selectOption("sound");
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  let steps = 0;
+  const stepped = () => page.waitForFunction((n) => document.querySelectorAll(".steps li").length === n, ++steps);
+  const select = async (from: number, to: number) => {
+    await page.locator("#tracks").focus();
+    await page.keyboard.press("Escape");
+    for (const label of from === to ? ["Start", "End"] : ["Start", "End", "Start"]) {
+      await page.getByLabel(label, { exact: true }).fill(String(label === "End" ? to : from));
+      await page.getByLabel(label, { exact: true }).press("Enter");
+    }
+  };
+  // Praat rounds nothing to zero crossings in a script.
+  await page.getByLabel("At zero crossings").uncheck();
+  await select(1.2245, 1.387);
+  await press("Cut");
+  await stepped();
+  await select(0.5, 0.5);
+  await press("Paste");
+  await stepped();
+  await select(1, 1.4);
+  await press("Reverse");
+  await stepped();
+  await page.getByLabel("Change level, dB").fill("-6");
+  await press("Change level");
+  await stepped();
+  await page.locator("#tracks").focus();
+  await page.keyboard.press("Escape");
+  await page.locator("summary", { hasText: "Filter everything" }).click();
+  await page.getByLabel("To", { exact: true }).fill("2000");
+  await press("Filter");
+  await stepped();
+  const waiting = page.waitForEvent("download");
+  await press("Save as WAV");
+  const ours = samplesOf(await Bun.file((await (await waiting).path())!).arrayBuffer());
+
+  const run = async (lines: string[]) => {
+    await Bun.write(join(folder, "edit.praat"), ['writeInfo: ""', ...lines].join("\n"));
+    const r = Bun.spawnSync([PRAAT!, "--no-pref-files", "--no-plugins", "--run", join(folder, "edit.praat")], { timeout: 60_000 });
+    expect(r.stderr.toString()).toBe("");
+    return r.stdout.toString().trim().split(/\s+/).map(Number);
+  };
+  const part = (of: string, name: string, from: string, to: string) => [`selectObject: ${of}`, `${name} = Extract part: ${from}, ${to}, "rectangular", 1, "no"`];
+  const theirs = await run([
+    `whole = Read from file: "${join(import.meta.dir, "../samples/sentence_woman.wav")}"`, "end = Get total duration",
+    ...part("whole", "a", "0", "1.2245"), ...part("whole", "clip", "1.2245", "1.387"), ...part("whole", "b", "1.387", "end"),
+    // Concatenate takes them in the order of the list of objects.
+    "selectObject: a, b", "cut = Concatenate", "end = Get total duration",
+    ...part("cut", "c", "0", "0.5"), "selectObject: clip", 'clip2 = Copy: "clip"', ...part("cut", "d", "0.5", "end"),
+    "selectObject: c, clip2, d", "all = Concatenate",
+    "n = Get number of samples", "first = ceiling (1 * 16000 + 0.5)", "last = floor (1.4 * 16000 + 0.5)",
+    'source = Copy: "source"', "selectObject: all", "Formula: ~ if col >= first and col <= last then object [source, 1, first + last - col] * 10 ^ (-6 / 20) else self fi",
+    "Filter (pass Hann band): 500, 2000, 100", "n = Get number of samples", "for i to n", '    appendInfo: 32768 * object [selected (), 1, i], " "', "endfor",
+  ]);
+  expect(ours.length).toBe(theirs.length);
+  const most = ours.reduce((m, x, i) => Math.max(m, Math.abs(x - theirs[i]!)), 0);
+  console.log(`Edited sound: ${ours.length} samples, largest difference ${most.toFixed(3)} steps of 16 bits`);
+  // Our file is rounded to whole steps.
+  expect(most).toBeLessThan(0.51);
+}, 60_000);
+
+test.skipIf(!PRAAT)("pauses: the intervals of Praat's two commands", async () => {
+  const { page } = await open(browser, `${site.app}#sample=man`);
+  await settled(page);
+  await page.locator(".annotation").getByRole("button", { name: "Add tier" }).click();
+  await page.getByRole("menuitem", { name: "Pauses" }).click();
+  const read = async () => {
+    await page.waitForTimeout(700);
+    return [...(await exported(page, "TextGrid")).split("item [3]:")[1]!.matchAll(/xmin = \S+\s+xmax = (\S+)\s+text = "(.*)"/g)].map((m) => [Number(Number(m[1]).toFixed(9)), m[2]!]);
+  };
+  const type = async (label: string, value: string) => {
+    await page.locator(".pauses").getByLabel(label, { exact: true }).fill(value);
+    await page.locator(".pauses").getByLabel(label, { exact: true }).press("Enter");
+  };
+  await type("Threshold", "-12");
+  await type("Shortest pause", "0.02");
+  await type("Shortest sound", "0.03");
+  const byLoudness = await read();
+  await page.locator(".pauses").getByLabel("Find", { exact: true }).selectOption("noise");
+  await type("Flatness threshold", "-14");
+  await type("Shortest pause", "0.03");
+  await type("Shortest speech", "0.02");
+  const inNoise = await read();
+  const list = "n = Get number of intervals: 1\nfor i to n\n    end = Get end time of interval: 1, i\n    text$ = Get label of interval: 1, i\n    appendInfoLine: end, tab$, text$\nendfor";
+  await Bun.write(join(folder, "pauses.praat"), [
+    'writeInfo: ""', `sound = Read from file: "${join(import.meta.dir, "../samples/sentence_man.wav")}"`,
+    'To TextGrid (silences): 100, 0, -12, 0.02, 0.03, "silent", "sounding"', list, 'appendInfoLine: "next"',
+    "selectObject: sound", 'To TextGrid (speech activity, LTSF): 0, 0.3, 0.1, 70, 6000, -14, -35, 0.03, 0.02, "non-speech", "speech"', list,
+  ].join("\n"));
+  const run = Bun.spawnSync([PRAAT!, "--no-pref-files", "--no-plugins", "--run", join(folder, "pauses.praat")], { timeout: 60_000 });
+  expect(run.stderr.toString()).toBe("");
+  const theirs = run.stdout.toString().split("next\n").map((t) => t.trimEnd().split("\n").map((l) => l.split("\t")).map(([end, text]) => [Number(Number(end).toFixed(9)), text!]));
+  expect(byLoudness).toEqual(theirs[0]!);
+  expect(inNoise).toEqual(theirs[1]!);
+  expect(Math.min(byLoudness.length, inNoise.length)).toBeGreaterThan(3);
+  console.log(`Pauses: ${byLoudness.length} and ${inNoise.length} intervals`);
+}, 60_000);
+
+test.skipIf(!PRAAT)("bands, slopes, trends and the glottal-to-noise excitation ratio of the exported table", async () => {
+  const { page } = await open(browser, `${site.app}#sample=man`);
+  await settled(page);
+  for (const [label, v] of [["End", "1.2"], ["Start", "0.4"]] as const) {
+    await page.getByLabel(label, { exact: true }).fill(v);
+    await page.getByLabel(label, { exact: true }).press("Enter");
+  }
+  // The whole voice report, with the excitation ratio.
+  await page.locator("section", { has: page.getByRole("heading", { name: "Voice quality" }) }).getByRole("button", { name: "More" }).click();
+  await page.locator(".measurements summary", { hasText: "Spectrum" }).click();
+  await page.getByLabel("Type", { exact: true }).selectOption("average");
+  await copyFile(join(import.meta.dir, "../samples/sentence_man.wav"), join(folder, "sentence_man.wav"));
+  for (const voice of [false, true]) {
+    await page.getByLabel("Average of").selectOption(voice ? "voice" : "all");
+    await page.waitForTimeout(500);
+    if (!voice) await page.getByRole("button", { name: "More values of the spectrum" }).click();
+    else {
+      await page.getByLabel("Low band, from, Hz").fill("150");
+      await page.getByLabel("Low band, from, Hz").press("Enter");
+      await page.getByLabel("Straight over").selectOption({ label: "Its logarithm" });
+      await page.getByLabel("Fit", { exact: true }).selectOption({ label: "Least squares" });
+    }
+    await page.waitForFunction(() => [...document.querySelectorAll("tr")].some((r) => /excitation ratio\s*0\.\d/.test(r.textContent!)));
+    await page.waitForTimeout(500);
+    const [head, row] = (await exported(page, "Measurements")).replace("\uFEFF", "").trim().split("\r\n").map((l) => l.split(","));
+    const ours = Object.fromEntries(head!.map((h, i) => [h, Number(row![i])]));
+    await Bun.write(join(folder, "more.praat"), await exported(page, "Praat script"));
+    const run = Bun.spawnSync([PRAAT!, "--no-pref-files", "--no-plugins", "--run", join(folder, "more.praat")], { timeout: 60_000 });
+    expect(run.stderr.toString()).toBe("");
+    const out = run.stdout.toString();
+    const value = (name: string) => Number(out.split("\n").find((l) => l.startsWith(`${name}\t`))?.split("\t")[1]);
+    const trend = (name: string) => Number(out.match(new RegExp(`${name}: (\\S+)`))?.[1]);
+    const theirs = {
+      band_energy_pa2_s: value("Energy of the band (Pa2 s)"), band_density_pa2_per_hz2: value("Density in the band (Pa2/Hz2)"),
+      band_energy_difference_db: value("High minus low band, energy (dB)"), band_density_difference_db: value("High minus low band, density (dB)"),
+      ltas_slope_db: value("LTAS slope (dB)"), ltas_peak_height_db: value("LTAS peak height (dB)"), ltas_trend_slope: trend("Slope"), ltas_trend_offset_db: trend("Offset"),
+      gne: value("Glottal-to-noise excitation ratio"),
+    };
+    let worst = 0;
+    for (const [id, praat] of Object.entries(theirs)) {
+      const difference = Math.abs(ours[id]! / praat - 1);
+      worst = Math.max(worst, difference);
+      expect([voice, id, difference < 1e-5 || `${ours[id]} ${praat}`]).toEqual([voice, id, true]);
+    }
+    console.log(`Spectrum and excitation, average of ${voice ? "voice" : "everything"}: largest relative difference ${worst.toExponential(1)}`);
+  }
+}, 90_000);
+
+test.skipIf(!PRAAT)("bark, mel, cochleagram and MFCC as tables", async () => {
+  const { page } = await open(browser, `${site.app}#sample=man`);
+  await settled(page);
+  await openSettings(page);
+  await page.locator(".settings summary", { hasText: "Spectrogram" }).click();
+  const matrix = (command: string) => [
+    "selectObject: sound", command, ...(command.includes("Cochleagram") ? ["To Matrix"] : ['To Matrix: "yes"']), "matrix = selected ()", "nx = Get number of columns", "ny = Get number of rows",
+    "for i to nx", "    for k to ny", '        appendInfo: object [matrix, k, i], " "', "    endfor", 'appendInfoLine: ""', "endfor",
+  ];
+  const cases: [picture: string, name: string, script: string[]][] = [
+    ["bark", "Bark spectrogram", matrix("To BarkSpectrogram: 0.015, 0.005, 1, 1, 0")],
+    ["mel", "Mel spectrogram", matrix("To MelSpectrogram: 0.015, 0.005, 100, 100, 0")],
+    ["cochleagram", "Cochleagram", matrix("To Cochleagram: 0.01, 0.1, 0.03, 0.03")],
+    ["mfcc", "MFCC", [
+      "selectObject: sound", "To MFCC: 12, 0.015, 0.005, 100, 100, 0", "nx = Get number of frames",
+      "for i to nx", "    c = Get c0 value in frame: i", '    appendInfo: c, " "', "    for k to 12", "        c = Get value: i, k", '        appendInfo: c, " "', "    endfor", '    appendInfoLine: ""', "endfor",
+    ]],
+  ];
+  for (const [picture, name, script] of cases) {
+    await page.getByLabel("Show", { exact: true }).selectOption(picture);
+    const ours = numbers(await exported(page, `${name} (CSV)`)).map((r) => r.slice(1));
+    const theirs = await praat([`sound = Read from file: "${join(import.meta.dir, "../samples/sentence_man.wav")}"`, ...script]);
+    expect([picture, ours.length, ours[0]!.length]).toEqual([picture, theirs.length, theirs[0]!.length]);
+    let most = 0;
+    const loudest = Math.max(...theirs.flat());
+    // In dB, what is 200 dB softer than the loudest is rounding only.
+    ours.forEach((r, i) => r.forEach((v, k) => theirs[i]![k]! > loudest - 200 && (most = Math.max(most, Math.abs(v - theirs[i]![k]!)))));
+    console.log(`${name}: ${ours.length} x ${ours[0]!.length} values, largest difference ${most.toExponential(1)}`);
+    // Pictures hold single precision.
+    expect(most).toBeLessThan(1e-4);
+  }
+}, 90_000);

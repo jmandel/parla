@@ -1,5 +1,5 @@
 // The panes for labels, at the top of the panel when they are asked for: search with counts and parts, and symbols.
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { AnnotationTier } from "../engine/types";
 import { fixed } from "../format";
 import {
@@ -7,12 +7,13 @@ import {
 } from "../labels/actions";
 import { CHART, isCombining } from "../labels/chart";
 import { codeOf } from "../labels/codes";
+import { changePauses, closePauses, pauses } from "../labels/pauses";
 import { type Match, QueryError, counts, find } from "../labels/search";
 import { notify } from "../actions";
 import { store, useApp, useDoc } from "../store";
 import { stem } from "./exports";
 import { attempt, save } from "./files";
-import { Button, Field } from "./controls";
+import { Button, Field, NumberInput } from "./controls";
 import { Icon } from "./icons";
 
 function Close({ label, close }: { label: string; close: () => void }) {
@@ -112,6 +113,70 @@ function SearchPane() {
   );
 }
 
+function PausePane() {
+  const { method, silences, speech, found } = useSyncExternalStore(pauses.subscribe, pauses.get);
+  const defaults = useApp((s) => s.defaults);
+  if (!defaults) return null;
+  const silence = silences ?? defaults.silences;
+  const activity = speech ?? defaults.speechActivity;
+  const loudness = method === "loudness";
+  const number = (label: string, unit: string, value: number | null, set: (v: number) => PauseChange, more: { min?: number; positive?: boolean; empty?: string } = {}) => (
+    <Field key={label} label={label} unit={unit}>
+      {(id) => <NumberInput id={id} value={value} {...more} onChange={(v) => changePauses(set(v as number))} />}
+    </Field>
+  );
+  const text = (label: string, value: string, set: (v: string) => PauseChange) => (
+    <Field key={label} label={label}>
+      {(id) => <input id={id} type="text" className="label-text" value={value} autoComplete="off" spellCheck={false} onChange={(e) => changePauses(set(e.target.value))} />}
+    </Field>
+  );
+  const s = (patch: Partial<typeof silence>): PauseChange => ({ silences: { ...silence, ...patch } });
+  const a = (patch: Partial<typeof activity>): PauseChange => ({ speech: { ...activity, ...patch } });
+  const quiet = loudness ? silence.silentLabel : activity.nonSpeechLabel;
+  const silent = found?.intervals.filter((v) => v.text === quiet) ?? [];
+  return (
+    <section className="pauses" aria-label="Pauses">
+      <div className="heading"><h3>Pauses</h3><Close label="Close pauses" close={closePauses} /></div>
+      <Field label="Find">
+        {(id) => (
+          <select id={id} value={method} onChange={(e) => changePauses({ method: e.target.value as typeof method })}>
+            <option value="loudness">By loudness</option>
+            <option value="noise">Speech in noise</option>
+          </select>
+        )}
+      </Field>
+      {loudness ? (
+        <>
+          {number("Threshold", "dB", silence.threshold, (v) => s({ threshold: -Math.abs(v) }))}
+          {number("Shortest pause", "s", silence.shortestSilence, (v) => s({ shortestSilence: v }), { min: 0 })}
+          {number("Shortest sound", "s", silence.shortestSounding, (v) => s({ shortestSounding: v }), { min: 0 })}
+          {text("Label of pauses", silence.silentLabel, (v) => s({ silentLabel: v }))}
+          {text("Label of the rest", silence.soundingLabel, (v) => s({ soundingLabel: v }))}
+          {number("Pitch floor", "Hz", silence.pitchFloor, (v) => s({ pitchFloor: v }), { positive: true })}
+        </>
+      ) : (
+        <>
+          {number("Flatness threshold", "", activity.flatnessThreshold, (v) => a({ flatnessThreshold: v }))}
+          {number("Loudness threshold", "dB", activity.silenceThreshold, (v) => a({ silenceThreshold: -Math.abs(v) }))}
+          {number("Shortest pause", "s", activity.shortestNonSpeech, (v) => a({ shortestNonSpeech: v }), { min: 0 })}
+          {number("Shortest speech", "s", activity.shortestSpeech, (v) => a({ shortestSpeech: v }), { min: 0 })}
+          {text("Label of pauses", activity.nonSpeechLabel, (v) => a({ nonSpeechLabel: v }))}
+          {text("Label of speech", activity.speechLabel, (v) => a({ speechLabel: v }))}
+          {number("From", "Hz", activity.minFrequency, (v) => a({ minFrequency: v }), { min: 0 })}
+          {number("To", "Hz", activity.maxFrequency, (v) => a({ maxFrequency: v }), { positive: true })}
+        </>
+      )}
+      <p className="hint" role="status">
+        {!found ? "Listening…" : `${silent.length === 1 ? "1 pause" : `${silent.length} pauses`}, ${fixed(silent.reduce((sum, v) => sum + v.end - v.start, 0), 2)} s together`}
+      </p>
+      {found?.loudnessRange != null && found.loudnessRange < 10 && (
+        <p className="hint">The loudest and the softest moment are only {fixed(found.loudnessRange, 0)} dB apart: there may be no pauses, or too much noise.</p>
+      )}
+    </section>
+  );
+}
+type PauseChange = Parameters<typeof changePauses>[0];
+
 function SymbolChart() {
   return (
     <section className="symbols" aria-label="Phonetic symbols">
@@ -140,13 +205,14 @@ function SymbolChart() {
 }
 
 export function LabelPanes() {
-  const { search, symbols } = useTools();
+  const { search, symbols, pauses: finding } = useTools();
   const some = useDoc().tiers.length > 0;
-  if (!some || (!search && !symbols)) return null;
+  if (!finding && (!some || (!search && !symbols))) return null;
   return (
     <div className="label-panes">
-      {symbols && <SymbolChart />}
-      {search && <SearchPane />}
+      {finding && <PausePane />}
+      {some && symbols && <SymbolChart />}
+      {some && search && <SearchPane />}
     </div>
   );
 }

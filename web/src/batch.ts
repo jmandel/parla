@@ -1,9 +1,11 @@
 // Measuring many files with the same settings.
 import { useSyncExternalStore } from "react";
-import { type Doc, newDoc, withoutCeilingChoices } from "./doc/doc";
+import { type Doc, moreSettings, newDoc, withoutCeilingChoices } from "./doc/doc";
 import { fromCodes, mapLabels } from "./labels/codes";
 import { engine, messageOf } from "./engine-instance";
 import type { TextGrid } from "./engine/types";
+import { fitting, measuring } from "./sound/corrections";
+import { audioKey } from "./storage";
 import type { ColumnGroup, MeasuredPart } from "./export/columns";
 import { Store, store } from "./store";
 
@@ -89,6 +91,14 @@ export function setTier(tier: string | null): void {
   batch.set((s) => ({ tier, files: s.files.map((f) => ({ ...f, parts: null })) }));
   void run();
 }
+export function toggleGroup(g: ColumnGroup): void {
+  const groups = new Set(batch.get().groups);
+  if (!groups.delete(g)) groups.add(g);
+  // The others are measured in any case.
+  const missing = g === "spectrum" && groups.has(g);
+  batch.set((s) => ({ groups, files: missing ? s.files.map((f) => ({ ...f, parts: null })) : s.files }));
+  void run();
+}
 export function changeSettings(f: (d: Doc) => Doc): void {
   prepare();
   const { doc } = batch.get();
@@ -105,7 +115,8 @@ export function tierNames(files: BatchFile[]): string[] {
   return [...new Set(names)];
 }
 
-async function measure(f: BatchFile, doc: Doc, tier: string | null): Promise<MeasuredPart[]> {
+/** `further`: also the bands of the spectrum and the glottal-to-noise excitation ratio. */
+async function measure(f: BatchFile, doc: Doc, tier: string | null, further: boolean): Promise<MeasuredPart[]> {
   const file = f.file.name;
   const failed = (problem: string): MeasuredPart[] => [{ file, from: 0, to: 0, measurements: null, problem }];
   try {
@@ -115,7 +126,13 @@ async function measure(f: BatchFile, doc: Doc, tier: string | null): Promise<Mea
       if (!f.grid) return failed("No TextGrid with the same name");
       if (intervals?.type !== "intervals") return failed(`The TextGrid has no tier "${tier}"`);
     }
-    const info = await engine.open(await f.file.arrayBuffer());
+    const bytes = await f.file.arrayBuffer();
+    // The file that is open in Analyze has its corrections of pitch and pulses here too.
+    const { recording, history } = store.get();
+    const open = history?.present;
+    const same = !!recording && !!open && !open.sound.length && !!(open.pitchEdits || open.pulseEdits) && (await audioKey({ type: "file", bytes })) === recording.key;
+    const info = await engine.open(bytes);
+    const settings = same ? await measuring(fitting(engine), info.id, { ...doc, pitchEdits: open.pitchEdits, pulseEdits: open.pulseEdits }) : doc.settings;
     try {
       const wanted =
         intervals?.type === "intervals"
@@ -126,9 +143,10 @@ async function measure(f: BatchFile, doc: Doc, tier: string | null): Promise<Mea
       if (!wanted.length) return failed(`Tier "${tier}" has no labelled intervals`);
       const parts: MeasuredPart[] = [];
       for (const w of wanted) {
-        const measurements = await engine.measure(info.id, doc.settings, w.from, w.to, "batch");
-        const problem = [...new Set(Object.values(measurements.problems))].join(" ") || undefined;
-        parts.push({ file, ...w, measurements, problem });
+        const measurements = await engine.measure(info.id, settings, w.from, w.to, "batch");
+        const more = further ? await engine.measureMore(info.id, moreSettings(doc), w.from, w.to, ["spectrum", "ltas", "gne"], "batch") : null;
+        const problem = [...new Set([measurements, more].flatMap((m) => Object.values(m?.problems ?? {})))].join(" ") || undefined;
+        parts.push({ file, ...w, measurements, more, problem });
       }
       return parts;
     } finally {
@@ -149,12 +167,13 @@ async function run(): Promise<void> {
   batch.set({ running: true });
   try {
     for (;;) {
-      const { files, doc, tier } = batch.get();
+      const { files, doc, tier, groups } = batch.get();
       const next = files.find((f) => f.parts === null);
       if (!next || !doc) break;
-      const parts = await measure(next, doc, tier);
+      const further = groups.has("spectrum");
+      const parts = await measure(next, doc, tier, further);
       batch.set((s) =>
-        s.doc === doc && s.tier === tier ? { files: s.files.map((f) => (f.id === next.id && f.grid === next.grid ? { ...f, parts } : f)) } : {},
+        s.doc === doc && s.tier === tier && s.groups.has("spectrum") === further ? { files: s.files.map((f) => (f.id === next.id && f.grid === next.grid ? { ...f, parts } : f)) } : {},
       );
     }
   } finally {

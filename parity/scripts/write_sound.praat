@@ -1,6 +1,8 @@
 # Included by scripts that make sounds. Appends to txt$, of the selected sound: size, end and peak, and
-# for each channel sums over 20 blocks and about 60 samples. The sound is removed.
+# for each channel sums over soundBlocks blocks and about soundSamples samples. The sound is removed.
 
+soundBlocks = 20
+soundSamples = 60
 procedure writeSound: .label$
     .sound = selected ("Sound")
     .n = Get number of samples
@@ -14,7 +16,7 @@ procedure writeSound: .label$
     for .channel to .channels
         selectObject: .matrix
         .x# = Get all values in row: .channel
-        .block = ceiling (.n / 20)
+        .block = ceiling (.n / soundBlocks)
         .from = 1
         while .from <= .n
             .to = min (.n, .from + .block - 1)
@@ -22,7 +24,7 @@ procedure writeSound: .label$
             appendFileLine: txt$, "block", tab$, .channel - 1, tab$, .from - 1, tab$, .to, tab$, sum (.part#), tab$, sumOver (i to size (.part#), .part# [i] ^ 2)
             .from = .to + 1
         endwhile
-        .step = max (1, floor (.n / 60))
+        .step = max (1, floor (.n / soundSamples))
         .i = 1 + floor (.step / 3)
         while .i <= .n
             appendFileLine: txt$, "sample", tab$, .channel - 1, tab$, .i - 1, tab$, .x# [.i]

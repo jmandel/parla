@@ -33,7 +33,7 @@ fn number(name: &'static str, value_name: &'static str, help: String) -> Arg {
     value(name, value_name, help).value_parser(clap::value_parser!(f64))
 }
 
-fn output() -> Arg {
+pub fn output() -> Arg {
     Arg::new("output")
         .long("output")
         .short('o')
@@ -321,7 +321,7 @@ fn filter(matches: &ArgMatches) -> Result<Sound, String> {
     Ok(result)
 }
 
-fn write(mut sound: Sound, matches: &ArgMatches) -> Result<(), String> {
+pub fn write(mut sound: Sound, matches: &ArgMatches) -> Result<(), String> {
     let peak = sound.peak();
     if peak > 1.0 {
         sound.scale_peak(0.99).map_err(|e| e.to_string())?;

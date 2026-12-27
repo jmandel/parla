@@ -45,10 +45,13 @@ a few of the columns (vowels shorter than 0.1 s have no CPPS, which it says on s
     ae,1.042,1.192,160.79576077502855,717.6869451219254,2043.821816257567
     iy,1.232,1.452,151.88311439597413,353.087025168213,2736.0110624932386
 
-There are also `pitch`, `formants`, `intensity`, `harmonicity`, `voice`, `cpps`, `spectrum` and `ltas`. `parla vowels --tier vowels
+There are also `pitch`, `formants`, `intensity`, `harmonicity`, `voice`, `cpps`, `spectrum`, `ltas`, `pauses`, `speech`, `bark`,
+`mel`, `cochleagram` and `mfcc`. `parla vowels --tier vowels
 *.wav` prints one row for each vowel with F1 to F4, and with `--summary` means and ellipses; `ceiling` tells how well each formant
 ceiling fits; `vowel` makes a vowel from F1 and F2, and
-`filter` moves the formants of a recording. All settings are options (`parla pitch --help`),
+`filter` moves the formants of a recording. `parla edit speech.wav "cut 1.2 1.5" "append more.wav" "scale-peak 0.99" -o new.wav` changes the
+sound step by step, with its TextGrid if there is one, and `split` writes each labelled part as a file. `--channel 2` analyses one channel
+instead of the mean of all. All settings are options (`parla pitch --help`),
 and `--format json` gives JSON.
 
 ## Building

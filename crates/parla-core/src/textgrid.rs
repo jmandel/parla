@@ -42,12 +42,7 @@ pub struct TextGrid {
 ///
 /// Gaps in an interval tier are filled with empty intervals, also at the ends.
 pub fn parse(bytes: &[u8]) -> Result<TextGrid> {
-    if bytes.starts_with(b"ooBinaryFile") {
-        return Err(error(
-            "This is a binary Praat file. In Praat, save the TextGrid as a text file.",
-        ));
-    }
-    let text = to_text(bytes);
+    let text = praat_text(bytes, "TextGrid")?;
     let mut reader = Reader::new(&text);
     let grid = if text.trim_start().starts_with(CHRONOLOGICAL) {
         chronological(&mut reader)?
@@ -64,6 +59,16 @@ fn error(message: impl Into<String>) -> Error {
         message: message.into(),
         line: None,
     }
+}
+
+/// The text of a file that Praat wrote; `class` is what it should hold.
+pub(crate) fn praat_text(bytes: &[u8], class: &str) -> Result<String> {
+    if bytes.starts_with(b"ooBinaryFile") {
+        return Err(error(format!(
+            "This is a binary Praat file. In Praat, save the {class} as a text file."
+        )));
+    }
+    Ok(to_text(bytes))
 }
 
 fn to_text(bytes: &[u8]) -> String {
@@ -100,12 +105,12 @@ fn latin1(byte: u8) -> char {
 
 /// Praat's free-form text: only numbers, quoted strings and <flags> count. Every other word is a
 /// comment, as is the rest of a line after an exclamation mark.
-struct Reader<'a> {
+pub(crate) struct Reader<'a> {
     chars: std::iter::Peekable<std::str::Chars<'a>>,
     line: usize,
 }
 
-enum Token {
+pub(crate) enum Token {
     Number(String),
     Text(String),
     Flag(String),
@@ -131,7 +136,7 @@ fn shorten(text: &str) -> String {
 }
 
 impl<'a> Reader<'a> {
-    fn new(text: &'a str) -> Self {
+    pub fn new(text: &'a str) -> Self {
         // A null character ends a text in Praat.
         let end = text.find('\0').unwrap_or(text.len());
         Reader {
@@ -140,11 +145,29 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn fail<T>(&self, message: impl Into<String>) -> Result<T> {
+    pub fn fail<T>(&self, message: impl Into<String>) -> Result<T> {
         Err(Error::Format {
             message: message.into(),
             line: Some(self.line),
         })
+    }
+
+    /// The start of a file that should hold an object of this class; its version may follow the name.
+    pub fn header(&mut self, class: &str) -> Result<()> {
+        let other = || error(format!("This is not a {class} file."));
+        let kind = self.text("the file type").map_err(|_| other())?;
+        // Old versions of Praat wrote "ooTextFile short".
+        if !kind.contains("ooTextFile") {
+            return Err(other());
+        }
+        let found = self.text("the object class")?;
+        if found.split(' ').next() != Some(class) {
+            return Err(error(format!(
+                "This Praat file holds a {}, not a {class}.",
+                shorten(&found)
+            )));
+        }
+        Ok(())
     }
 
     fn next_char(&mut self) -> Option<char> {
@@ -232,7 +255,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn real(&mut self, what: &str) -> Result<f64> {
+    pub fn real(&mut self, what: &str) -> Result<f64> {
         let token = self.expect(what)?;
         let value = match &token {
             Token::Number(n) => match n.split_once('/') {
@@ -251,7 +274,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn count(&mut self, what: &str) -> Result<usize> {
+    pub fn count(&mut self, what: &str) -> Result<usize> {
         let token = self.expect(what)?;
         match &token {
             Token::Number(n) => n.parse().or_else(|_| self.unexpected(what, &token)),
@@ -261,19 +284,7 @@ impl<'a> Reader<'a> {
 }
 
 fn long_or_short(r: &mut Reader) -> Result<TextGrid> {
-    let not_a_grid = || error("This is not a TextGrid file.");
-    let kind = r.text("the file type").map_err(|_| not_a_grid())?;
-    // Old versions of Praat wrote "ooTextFile short".
-    if !kind.contains("ooTextFile") {
-        return Err(not_a_grid());
-    }
-    let class = r.text("the object class")?;
-    if class.split(' ').next() != Some("TextGrid") {
-        return Err(error(format!(
-            "This Praat file holds a {}, not a TextGrid.",
-            shorten(&class)
-        )));
-    }
+    r.header("TextGrid")?;
     let mut grid = TextGrid {
         xmin: r.real("the start time")?,
         xmax: r.real("the end time")?,
@@ -494,7 +505,7 @@ pub fn write(grid: &TextGrid) -> String {
 }
 
 /// As Praat's `Melder_double`: C's `%.15g`, or 16 or 17 digits if needed to read back the same number.
-fn number(x: f64) -> String {
+pub(crate) fn number(x: f64) -> String {
     (15..17)
         .map(|digits| general(x, digits))
         .find(|s| s.parse() == Ok(x))

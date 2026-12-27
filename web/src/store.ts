@@ -1,7 +1,7 @@
 // One external store, so that canvases can redraw while scrolling without re-rendering the whole tree.
 import { useSyncExternalStore } from "react";
 import type {
-  CeilingCandidates, DefaultSettings, FormantData, FormantGrid, IntensityData, LtasData, Measurements, PitchData, PitchUnit, RecordingInfo, SpectrumData, TierPoint, VocalTract,
+  CeilingCandidates, DefaultSettings, FormantData, FormantGrid, IntensityData, LtasData, Measurements, MoreMeasurements, PitchCandidates, PitchCorrection, PitchData, PitchEdits, PitchUnit, PulseData, PulseEdits, RecordingInfo, SpectrumData, TierPoint, VocalTract,
 } from "./engine/types";
 import type { Doc, FormantEdit } from "./doc/doc";
 import type { History } from "./doc/history";
@@ -12,7 +12,12 @@ export type Mode = "analyze" | "vowels" | "edit" | "batch";
 export type Layer = "spectrogram" | "pitch" | "formants" | "intensity";
 
 export interface Recording {
+  /** The sound as it is now, with all steps of the document. */
   info: RecordingInfo;
+  /** What is analysed: the same, or one channel of it. Formants are moved in all channels, so Edit finds them in `info`. */
+  analysed: RecordingInfo;
+  /** As it was opened; without steps, the same as `info`. */
+  opened: RecordingInfo;
   /** Identifies the audio in storage. */
   key: string;
   name: string;
@@ -88,7 +93,7 @@ export interface State {
   defaults: DefaultSettings | null;
   mode: Mode;
   /** What the Edit mode shows. */
-  editing: "pitch" | "formants";
+  editing: "pitch" | "formants" | "sound";
   recording: Recording | null;
   history: History<Doc> | null;
   view: View;
@@ -100,7 +105,15 @@ export interface State {
   layers: Record<Layer, boolean>;
   unit: PitchUnit;
   spectrumOpen: boolean;
+  /** What is corrected by hand, in Analyze. */
+  correcting: "pitch" | "pulses" | null;
   spectrumType: "spectrum" | "average" | "prediction";
+  /** Bands and slopes of the spectrum are shown. */
+  moreSpectrum: boolean;
+  /** The long range for which the glottal-to-noise excitation ratio was asked for; short ones have it at once. */
+  gneFor: string | null;
+  /** The slopes of the pitch are shown. */
+  morePitch: boolean;
   /** The minimum, maximum and slope of the formants are shown. */
   moreFormants: boolean;
   /** The ceilings for the selection are shown. */
@@ -111,24 +124,38 @@ export interface State {
   /** The microphone chosen last. */
   input: string | null;
   playing: Playing | null;
+  /** From 0: the channel that is heard; null = all. */
+  heard: number | null;
   microphone: boolean;
   /** The name of the recording is being edited. */
   renaming: boolean;
   busy: string | null;
   error: string | null;
   notice: string | null;
+  /** The notice is about something that can be taken back: Undo stands beside it. */
+  offerUndo: boolean;
   recents: Recent[];
   samples: SampleEntry[];
   /** The stored recording with which the page crashed; it is offered, not opened. */
   crashedWith: Recent | null;
   /** Of the whole open recording, in Hz. */
   medianPitch: number | null;
-  pitch: Result<PitchData>;
+  /** With the corrections, if there are any. */
+  pitch: Result<PitchData & { edited?: Uint8Array }>;
+  /** The corrections that fit the analysis, and those that do not. */
+  pitchFit: Result<{ edits: PitchEdits; lost: PitchCorrection[] }>;
+  pulseFit: Result<{ edits: PulseEdits; lost: number[] }>;
+  /** In view. */
+  candidates: Result<PitchCandidates>;
+  pulses: Result<PulseData>;
   formants: Result<FormantData & { tracked: boolean }>;
   intensity: Result<IntensityData>;
   measurements: Result<Measurements>;
   spectrum: Result<SpectrumData>;
   ltas: Result<LtasData>;
+  trend: Result<LtasData>;
+  more: Result<MoreMeasurements>;
+  gne: Result<MoreMeasurements>;
   /** Linear prediction at the cursor or in the middle of the selection. */
   tract: Result<VocalTract>;
   /** How well each formant ceiling fits the selection. */
@@ -157,6 +184,10 @@ export const initialState: State = {
   layers: { spectrogram: true, pitch: true, formants: true, intensity: false },
   unit: "hertz",
   spectrumOpen: false,
+  correcting: null,
+  morePitch: false,
+  moreSpectrum: false,
+  gneFor: null,
   spectrumType: "spectrum",
   moreFormants: false,
   ceilingsOpen: false,
@@ -164,21 +195,30 @@ export const initialState: State = {
   settingsOpen: false,
   input: null,
   playing: null,
+  heard: null,
   microphone: false,
   renaming: false,
   busy: null,
   error: null,
   notice: null,
+  offerUndo: false,
   recents: [],
   samples: [],
   crashedWith: null,
   medianPitch: null,
   pitch: nothing,
+  pitchFit: nothing,
+  pulseFit: nothing,
+  candidates: nothing,
+  pulses: nothing,
   formants: nothing,
   intensity: nothing,
   measurements: nothing,
   spectrum: nothing,
   ltas: nothing,
+  trend: nothing,
+  more: nothing,
+  gne: nothing,
   tract: nothing,
   ceilings: nothing,
   points: nothing,

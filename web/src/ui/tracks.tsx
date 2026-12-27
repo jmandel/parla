@@ -3,7 +3,9 @@ import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useLayou
 import { scroll, selectAndShow, setView, zoom } from "../actions";
 import * as player from "../audio/player";
 import { type Draw, type Layout, Canvas, plotOf, useLayout, useSize } from "../draw/canvas";
+import { drawPulses } from "../draw/corrections";
 import { drawn } from "../draw/marks";
+import { apart } from "../sound/correct";
 import { useTheme } from "../draw/theme";
 import { drawAxis, drawMarks, drawTimeAxis } from "../draw/tracks";
 import { amplitude, drawWave, loadWave, waveTiles } from "../draw/wave";
@@ -80,7 +82,8 @@ export function useMarks(times: number[]): Draw | undefined {
   return times.length ? draw : undefined;
 }
 
-export function Wave({ info, marks, className }: { info: RecordingInfo; marks: number[]; className?: string }) {
+/** `pulses`: with those of the voice analysis, while they are corrected. */
+export function Wave({ info, marks, className, pulses = false }: { info: RecordingInfo; marks: number[]; className?: string; pulses?: boolean }) {
   const layout = useLayout();
   const theme = useTheme();
   const view = useApp((s) => s.view);
@@ -113,7 +116,18 @@ export function Wave({ info, marks, className }: { info: RecordingInfo; marks: n
     },
     [info, view, layout, theme, tiles],
   );
-  return <Canvas draw={draw} over={useMarks(marks)} className={className} />;
+  const lines = useMarks(marks);
+  const found = useApp((s) => (pulses && s.correcting === "pulses" ? s.pulses.value : null));
+  const over = useCallback<Draw>(
+    (g, size) => {
+      const plot = plotOf(layout);
+      const together = found && found.times.length > 1 ? (found.times.at(-1)! - found.times[0]!) / (found.times.length - 1) : Infinity;
+      if (found && (together === Infinity || apart(together, view, plot))) drawPulses(g, found, view, plot, size.height, theme);
+      lines?.(g, size);
+    },
+    [found, lines, view, layout, theme],
+  );
+  return <Canvas draw={draw} over={found ? over : lines} className={className} />;
 }
 
 export function TimeAxis() {

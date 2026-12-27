@@ -4,27 +4,18 @@ Made on 27 December 2026 from every command that Praat 7.0.04 registers (about 3
 its editors, with statistics and everything else counted too), compared with what a person can reach in Parla. The first scope, in SPEC.md, was drawn up
 from an idea of what is central, not from such a list. That is how vowels, and the alignment of words, came to be missing.
 
-## A. Everyday work that is missing
+## A. Everyday work
 
-| In Praat | Here now |
-|---|---|
-| **Correct the pitch by hand**: choose another candidate, octave up or down, unvoice (PitchEditor); path finder | only settings for the whole recording. The engine computes the candidates |
-| Pitch: mean absolute slope, slope without octave jumps; smooth, interpolate, kill octave jumps | statistics in hertz, semitones, mel and ERB, without these |
-| **Edit the sound**: cut, copy, paste, silence or reverse a part, fade, scale the level, join recordings, lengthen | none. Parts can be exported as WAV |
-| Filter: pass or stop a band, pre- and de-emphasis, resample, reduce noise | none in the app; resampling inside the engine |
-| **Find pauses and speech** (To TextGrid (silences), (speech activity)) | none |
-| Align and transcribe words | under way: WORDS.md |
-| Channels: listen to one, analyse one, extract, combine to stereo | drawn apart; analysed together |
-| Tiers: duplicate, merge, find and replace in labels, count or list labels, move a boundary to a zero crossing, extract the labelled parts as files | add, rename, move, remove; edit labels |
-| Phonetic symbols: a chart to choose from | typing only |
-| Correct pulses by hand | none |
-| Long recordings (LongSound), of which only a part is read | the whole recording is held in memory |
+Most of this was missing when the list was made and is there now: correcting pitch and pulses by hand, editing and filtering the sound, pauses, channels, tools for
+labels and tiers, phonetic symbols ([HANDWORK.md](HANDWORK.md)). Still missing:
 
-## B. Measurements for speech research that are missing
+- Aligning and transcribing words: under way, [WORDS.md](WORDS.md)
+- Long recordings (LongSound), of which only a part is read: here the whole recording is held in memory
 
-- MFCC, mel and bark spectrograms, cochleagram, loudness (the aligner brings MFCC)
-- Slope, tilt and trend line of the long-term average spectrum; energy in a band and between two bands; pitch-corrected LTAS
-- Glottal-to-noise excitation (GNE); a cepstrum of one moment with its peak
+## B. Measurements for speech research
+
+MFCC, mel and bark spectrograms, the cochleagram, slope and tilt of spectra, energy of bands and GNE were missing and are there now. Still missing:
+
 - Pitch by subharmonic summation (SHS) and SPINET
 - The amplitude envelope and its modulation; level crossings; autocorrelation and cross-correlation of sounds; the time warp between two recordings
 - Automatic pitch stylisation as numbers; the ceiling of each part of a recording (OptimalCeilingTier)
@@ -38,7 +29,7 @@ from an idea of what is central, not from such a list. That is how vowels, and t
 
 ## D. Files
 
-- Read: binary and chronological TextGrids, Praat's Pitch, Formant, PitchTier and PointProcess files, NIST, NeXT/Sun, raw samples
+- Read: binary and chronological TextGrids, Praat's Formant, PitchTier and PointProcess files, NIST, NeXT/Sun, raw samples
 - Write: those objects; AIFF, FLAC, 24- and 32-bit WAV; figures as PDF or SVG with axes as in Praat's picture window
 
 ## E. Not speech analysis, or a world of its own

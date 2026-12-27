@@ -7,6 +7,15 @@ use crate::{Error, Result, Sampled, Sound};
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
 
+mod contour;
+mod corrections;
+mod file;
+mod path;
+pub use contour::{Slopes, SMOOTHING_BANDWIDTH};
+pub use corrections::{ChangedPitch, Correction, Move, Origin, PitchChange, PitchEdits, Step};
+pub(crate) use path::unvoiced_strength;
+pub use path::PathFinder;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum PitchMethod {
@@ -75,6 +84,8 @@ pub struct PitchFrame {
 pub struct Pitch {
     pub axis: Sampled,
     pub ceiling: f64,
+    /// The most that a frame can have; Praat keeps it in its files.
+    pub max_candidates: usize,
     pub frames: Vec<PitchFrame>,
 }
 
@@ -386,70 +397,20 @@ impl AnalysisPlan {
         let mut pitch = Pitch {
             axis: self.axis,
             ceiling: self.search.ceiling,
+            max_candidates: self.search.max_candidates,
             frames,
         };
-        self.find_path(&mut pitch);
+        let s = &self.analysis;
+        pitch.follow(&PathFinder {
+            silence_threshold: s.silence_threshold,
+            voicing_threshold: s.voicing_threshold,
+            octave_cost: s.octave_cost,
+            octave_jump_cost: s.octave_jump_cost,
+            voiced_unvoiced_cost: s.voiced_unvoiced_cost,
+            ceiling: self.search.ceiling,
+            pull_formants: false,
+        });
         Ok(pitch)
-    }
-
-    /// Puts the winning candidate of each frame first: `Pitch_pathFinder`.
-    fn find_path(&self, pitch: &mut Pitch) {
-        let ceiling = pitch.ceiling;
-        let voiced = |c: &Candidate| c.frequency > 0.0 && c.frequency < ceiling;
-        let time_step_correction = 0.01 / pitch.axis.dx;
-        let octave_jump_cost = self.analysis.octave_jump_cost * time_step_correction;
-        let voicing_change_cost = self.analysis.voiced_unvoiced_cost * time_step_correction;
-
-        let transition_cost = |from: &Candidate, to: &Candidate| match (voiced(from), voiced(to)) {
-            (false, false) => 0.0,
-            (true, true) if octave_jump_cost == 0.0 => 0.0,
-            (true, true) => octave_jump_cost * log2(from.frequency / to.frequency).abs(),
-            _ => voicing_change_cost,
-        };
-
-        // Best score of a path ending at each candidate of the current and the previous frame.
-        let mut scores: Vec<f64> = Vec::new();
-        let mut previous_scores: Vec<f64> = Vec::new();
-        // For each candidate of each frame, the candidate that precedes it on that path.
-        let mut origins: Vec<u32> = Vec::new();
-        let mut previous: &[Candidate] = &[];
-        for frame in &pitch.frames {
-            let unvoiced = self.search.unvoiced_strength(frame.intensity);
-            std::mem::swap(&mut scores, &mut previous_scores);
-            scores.clear();
-            for candidate in &frame.candidates {
-                let local = if voiced(candidate) {
-                    candidate.strength
-                        - self.analysis.octave_cost * log2(ceiling / candidate.frequency)
-                } else {
-                    unvoiced
-                };
-                let mut best = (0, if previous.is_empty() { local } else { -1e30 });
-                for (i, (from, score)) in previous.iter().zip(&previous_scores).enumerate() {
-                    let value = score - transition_cost(from, candidate) + local;
-                    if value > best.1 {
-                        best = (i as u32, value);
-                    }
-                }
-                origins.push(best.0);
-                scores.push(best.1);
-            }
-            previous = &frame.candidates;
-        }
-
-        let mut place = 0;
-        for (i, &score) in scores.iter().enumerate() {
-            if score > scores[place] {
-                place = i;
-            }
-        }
-        for frame in pitch.frames.iter_mut().rev() {
-            let origins_of_frame = origins.len() - frame.candidates.len();
-            let origin = origins[origins_of_frame + place] as usize;
-            origins.truncate(origins_of_frame);
-            frame.candidates.swap(0, place);
-            place = origin;
-        }
     }
 }
 
@@ -459,6 +420,13 @@ pub(crate) fn log2(x: f64) -> f64 {
 }
 
 impl PitchUnit {
+    pub const ALL: [PitchUnit; 4] = [
+        PitchUnit::Hertz,
+        PitchUnit::Mel,
+        PitchUnit::Semitones,
+        PitchUnit::Erb,
+    ];
+
     /// `hertz` must be positive.
     pub fn from_hertz(self, hertz: f64) -> f64 {
         match self {

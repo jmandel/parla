@@ -1,11 +1,16 @@
-import { Host, type Recipe, type Trace } from "./host";
+import { slow } from "./edits";
+import { type Edited, Host, type Recipe, type Trace } from "./host";
 import { type Part, Pool } from "./pool";
 import type { Method } from "./protocol";
 import {
   type Axis,
+  type EditedRecording,
+  type EditStep,
   type Engine,
   type MeasuredQuantity,
   type Measurements,
+  type MoreMeasurements,
+  type MoreQuantity,
   type RecordingInfo,
   SupersededError,
 } from "./types";
@@ -30,6 +35,7 @@ const PRIORITY = {
   harmonicity: 5,
   voice: 6,
   cpps: 7,
+  gne: 7,
 };
 /**
  * Resampling for formants is handed to the pool before the analysis worker filters the recording for pitch,
@@ -42,6 +48,7 @@ type Analysis = Exclude<keyof typeof PRIORITY, "spectrogram">;
 
 /** An analysis in progress. Several calls may wait for it; it stops when none does any more. */
 interface Shared {
+  id: number;
   done: Promise<void>;
   users: number;
   controller: AbortController;
@@ -56,6 +63,8 @@ export class Client implements Engine {
   #recipes = new Map<number, Recipe>();
   /** Those that are resampled one after the other in the analysis worker, to save memory. */
   #large = new Set<number>();
+  /** Samples of all channels. */
+  #samples = new Map<number, number>();
   // A worker does one thing at a time, so what must not wait for each other is in different workers.
   /** Opening, drawing and playing: every call is short. */
   #drawing: Host;
@@ -69,8 +78,8 @@ export class Client implements Engine {
     poolSize = Math.min(8, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)),
     trace?: (t: Trace) => void,
   ) {
-    this.#drawing = new Host(this.#recipes, "drawing", trace);
-    this.#analysis = new Host(this.#recipes, "analysis", trace);
+    this.#drawing = new Host(this.#recipes, "drawing", trace, this.#replaced);
+    this.#analysis = new Host(this.#recipes, "analysis", trace, this.#replaced);
     this.#pool = new Pool(Array.from({ length: poolSize }, (_, i) => new Host(new Map(), `pool ${i + 1}`, trace)));
   }
 
@@ -124,7 +133,7 @@ export class Client implements Engine {
         if (this.#shared.get(key)?.controller === controller) this.#shared.delete(key);
       });
       done.catch(() => {});
-      shared = { done, users: 0, controller, priority };
+      shared = { id, done, users: 0, controller, priority };
       this.#shared.set(key, shared);
     }
     const { done, controller } = shared;
@@ -303,9 +312,10 @@ export class Client implements Engine {
   // ---- Recordings ----
 
   /** Adds a recording that the call makes. */
-  async #add(recipe: Recipe, info: Promise<RecordingInfo>): Promise<RecordingInfo> {
+  async #add<T extends RecordingInfo>(recipe: Recipe, info: Promise<T>): Promise<T> {
     const result = await info;
     this.#recipes.set(recipe.id, recipe);
+    this.#samples.set(recipe.id, result.duration * result.sampleRate * result.channels);
     if (result.duration * result.sampleRate * result.channels > LARGE) this.#large.add(recipe.id);
     return result;
   }
@@ -337,6 +347,8 @@ export class Client implements Engine {
   close: Engine["close"] = async (id) => {
     this.#recipes.delete(id);
     this.#large.delete(id);
+    this.#samples.delete(id);
+    for (const [opened, result] of this.#results) if (result.id === id) this.#results.delete(opened);
     await Promise.all([this.#drawing.close(id), this.#analysis.close(id)]);
   };
 
@@ -464,25 +476,123 @@ export class Client implements Engine {
       return this.#analysis.call("vocalTract", [id, settings, time], { id });
     });
 
-  // ---- The contract is there, the engine follows ----
+  // ---- Pauses and more measurements ----
 
-  silences: Engine["silences"] = () => notYet();
-  speechActivity: Engine["speechActivity"] = () => notYet();
-  measureMore: Engine["measureMore"] = () => notYet();
-  nearestPeak: Engine["nearestPeak"] = () => notYet();
-  voicedLtas: Engine["voicedLtas"] = () => notYet();
-  harmonicLtas: Engine["harmonicLtas"] = () => notYet();
-  trendLine: Engine["trendLine"] = () => notYet();
-  auditorySpectrogram: Engine["auditorySpectrogram"] = () => notYet();
+  silences: Engine["silences"] = (id, settings, view) => this.#short(this.#analysis, "silences", id, [settings], view);
 
-  // ---- Editing the sound: the contract is there, the engine follows ----
+  speechActivity: Engine["speechActivity"] = (id, settings, view) =>
+    this.#short(this.#analysis, "speechActivity", id, [settings], view);
 
-  edit: Engine["edit"] = () => notYet();
-  nearestZeroCrossings: Engine["nearestZeroCrossings"] = () => notYet();
-  oneChannel: Engine["oneChannel"] = () => notYet();
-  followEdit: Engine["followEdit"] = () => notYet();
-  followTimes: Engine["followTimes"] = () => notYet();
-  textGridPart: Engine["textGridPart"] = () => notYet();
+  measureMore: Engine["measureMore"] = (id, settings, from, to, what, view = "main") =>
+    this.#replacing(`measureMore ${id} ${view}`, async (signal) => {
+      const measure = (what: MoreQuantity[]) =>
+        this.#analysis.call<MoreMeasurements>("measureMore", [id, settings, from, to, what], { id });
+      if (!what.includes("gne") || from === to) return measure(what);
+      // The range clipped to the recording, for which the analysis worker then knows it.
+      const range = await measure([]);
+      try {
+        await this.#analyse("gne", id, settings.gne, signal, range.from, range.to);
+      } catch (e) {
+        if (e instanceof SupersededError) throw e;
+        const others = await measure(what.filter((q) => q !== "gne"));
+        return { ...others, problems: { ...others.problems, gne: (e as Error).message } };
+      }
+      return measure(what);
+    });
+
+  nearestPeak: Engine["nearestPeak"] = (id, from, to, frequency, view) =>
+    this.#short(this.#analysis, "nearestPeak", id, [from, to, frequency], view);
+
+  voicedLtas: Engine["voicedLtas"] = (id, settings, from, to, view) =>
+    this.#short(this.#analysis, "voicedLtas", id, [settings, from, to], view);
+
+  harmonicLtas: Engine["harmonicLtas"] = (id, settings, from, to, view) =>
+    this.#short(this.#analysis, "harmonicLtas", id, [settings, from, to], view);
+
+  trendLine: Engine["trendLine"] = (id, trend, settings, from, to, view) =>
+    this.#short(this.#analysis, "trendLine", id, [trend, settings, from, to], view);
+
+  auditorySpectrogram: Engine["auditorySpectrogram"] = (id, settings, from, to, view) =>
+    this.#short(this.#analysis, "auditorySpectrogram", id, [settings, from, to], view);
+
+  mfcc: Engine["mfcc"] = (id, settings, view) => this.#short(this.#analysis, "mfcc", id, [settings], view);
+
+  // ---- Editing the sound ----
+
+  /** The results of `edit` by the opened recording. Their numbers are replaced by the next one's. */
+  #results = new Map<number, { id: number; steps: string[]; since: number }>();
+  #replaced = new Set<number>();
+
+  /**
+   * Both workers have the sound, and each does short steps itself, first the one for drawing. A step that takes long is done
+   * by the other one, so that drawing goes on, and handed over.
+   */
+  edit: Engine["edit"] = (opened, steps, sources = {}) =>
+    this.#replacing(`edit ${opened}`, async (signal) => {
+      const base = this.#recipes.get(opened);
+      if (!base) throw new Error("This recording is not open.");
+      const files = new Map<number, Recipe>();
+      for (const source of Object.values(sources)) {
+        const file = source.recording === undefined ? undefined : this.#recipes.get(source.recording);
+        if (file) files.set(file.id, file);
+      }
+      const id = this.#nextId++;
+      const edited: Edited = { opened: base, large: this.#large.has(opened), steps, sources, files };
+      const recipe: Recipe = { id, edited };
+
+      const earlier = this.#results.get(opened);
+      const all = steps.map((step) => JSON.stringify([step, "source" in step ? sources[step.source] : null]));
+      const differs = all.findIndex((step, i) => step !== earlier?.steps[i]);
+      const common = differs < 0 ? all.length : differs;
+      // From results that were handed over, the worker for drawing knows no way back.
+      let since = earlier?.since ?? 0;
+      const samples = this.#samples.get(opened) ?? 0;
+      const long = common < since || steps.slice(common).some((step: EditStep) => slow(step, samples));
+      const host = long ? this.#analysis : this.#drawing;
+      const info = await host.call<EditedRecording>("editedInfo", [id], { recipe, priority: -1 });
+      if (long) {
+        type Exact = { axis: Axis; samples: Float64Array<ArrayBuffer> };
+        const { axis, samples } = await host.call<Exact>("exactSamples", [id], { recipe, priority: -1 });
+        edited.exact = { axis, samples: new Blob([samples]), changes: info.changes };
+        since = steps.length;
+      }
+      if (signal.aborted) throw new SupersededError();
+      if (earlier) this.#replace(earlier.id);
+      this.#results.set(opened, { id, steps: all, since });
+      void (long ? this.#drawing : this.#analysis).preload(recipe);
+      return this.#add(recipe, Promise.resolve(info));
+    });
+
+  /** Drops an earlier result and all that is being done with it. */
+  #replace(id: number): void {
+    this.#recipes.delete(id);
+    this.#large.delete(id);
+    this.#samples.delete(id);
+    this.#replaced.add(id);
+    for (const [key, shared] of this.#shared) {
+      if (shared.id !== id) continue;
+      this.#shared.delete(key);
+      shared.controller.abort();
+    }
+  }
+
+  nearestZeroCrossings: Engine["nearestZeroCrossings"] = (id, channel, times) =>
+    this.#drawing.call("nearestZeroCrossings", [id, channel, Float64Array.from(times)], { id });
+
+  oneChannel: Engine["oneChannel"] = async (id, channel) => {
+    const of = this.#recipes.get(id);
+    if (!of) throw this.#replaced.has(id) ? new SupersededError() : new Error("This recording is not open.");
+    const recipe: Recipe = { id: this.#nextId++, of, channel };
+    void this.#analysis.preload(recipe);
+    return this.#add(recipe, this.#drawing.call("editedInfo", [recipe.id], { recipe }));
+  };
+
+  followEdit: Engine["followEdit"] = (grid, changes, inserted = null) =>
+    this.#drawing.call("followEdit", [grid, changes, inserted]);
+
+  followTimes: Engine["followTimes"] = (times, changes) => this.#drawing.call("followTimes", [times, changes]);
+
+  textGridPart: Engine["textGridPart"] = (grid, from, to) => this.#drawing.call("textGridPart", [grid, from, to]);
 
   defaults: Engine["defaults"] = () => this.#drawing.call("defaults", []);
 
@@ -508,10 +618,6 @@ export class Client implements Engine {
   panic(): Promise<unknown>[] {
     return [this.#drawing, this.#analysis, this.#pool.hosts[0]!].map((host) => host.call("panic", []));
   }
-}
-
-function notYet(): Promise<never> {
-  return Promise.reject(new Error("This is not ready yet."));
 }
 
 /** Rejects when the signal is given. */

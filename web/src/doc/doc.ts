@@ -1,10 +1,27 @@
 // What the user can change, undo and get back after a reload.
-import type { AnnotationTier, AutomaticCeiling, CeilingChoice, DefaultSettings, FormantSettings, LpcSettings, PitchMethod, PitchSettings, Settings, TierPoint } from "../engine/types";
+import type { AnnotationTier, AutomaticCeiling, EditStep, PitchEdits, PulseEdits, CeilingChoice, DefaultSettings, FormantSettings, LpcSettings, MfccSettings, MoreSettings, PitchMethod, PitchSettings, Settings, TierPoint } from "../engine/types";
+
+export type Picture = "spectrogram" | "bark" | "mel" | "cochleagram" | "mfcc";
 
 export interface Doc {
+  /** What was done to the opened recording. Everything else in the document belongs to the result. */
+  sound: EditStep[];
+  /** From 0: the channel that is analysed; null = the mean of all, as in Praat. */
+  channel: number | null;
+  /** What the steps paste, append and add, by the names that they use. */
+  sources: SoundSources;
+  /** Corrections by hand of the pitch analysis (`settings.pitch`), and of the pulses of the voice analysis (`settings.voice`). */
+  pitchEdits: PitchEdits | null;
+  pulseEdits: PulseEdits | null;
   settings: Settings;
   /** The speaker was chosen, or the suggestion declined. */
   speakerChosen: boolean;
+  /** What the picture shows, and the settings of the others. */
+  picture: Picture;
+  auditory: DefaultSettings["auditory"] & { mfcc: MfccSettings };
+  /** For bands, slopes and the like of spectra. The bandwidth of the long-term average is `ltasBandwidth`. */
+  more: MoreSettings;
+  ltasOf: "all" | "voice" | "harmonics";
   /** Dynamic range of the spectrogram picture, in dB. */
   dynamicRange: number;
   tiers: AnnotationTier[];
@@ -20,6 +37,18 @@ export interface Doc {
   formantEdit: FormantEdit | null;
 }
 
+/** As `EditSource`, with the key of the audio in the browser's storage in place of its number in the engine. */
+export interface SoundSource {
+  /** Another recording than the one that was opened. */
+  audio?: string;
+  /** Of a file. */
+  name?: string;
+  /** For a copied stretch. */
+  copied?: { steps: EditStep[]; from: number; to: number };
+  convert?: boolean;
+}
+export type SoundSources = Record<string, SoundSource>;
+
 /** The points belong to one analysis, so its settings are kept with them. */
 export interface FormantEdit {
   settings: FormantSettings;
@@ -34,8 +63,17 @@ const FIRST_METHOD: PitchMethod = "filteredAc";
 
 export function newDoc(defaults: DefaultSettings): Doc {
   return {
+    sound: [],
+    channel: null,
+    sources: {},
+    pitchEdits: null,
+    pulseEdits: null,
     settings: { ...defaults, pitch: defaults.pitch[FIRST_METHOD] },
     speakerChosen: false,
+    picture: "spectrogram",
+    auditory: { ...defaults.auditory, mfcc: defaults.mfcc },
+    more: defaults.more,
+    ltasOf: "all",
     dynamicRange: DYNAMIC_RANGE,
     tiers: [],
     ltasBandwidth: defaults.ltasBandwidth,
@@ -49,6 +87,13 @@ export function newDoc(defaults: DefaultSettings): Doc {
 
 /** The analysis whose formants are edited. */
 export const editedFormants = (d: Doc): FormantSettings => d.formantEdit?.settings ?? d.settings.formant;
+
+/** The settings of `more` with the one bandwidth that there is for long-term averages. */
+export const moreSettings = ({ more, ltasBandwidth, ltasOf }: Pick<Doc, "more" | "ltasBandwidth" | "ltasOf">): MoreSettings => ({
+  ...more,
+  ltas: { ...more.ltas, bandwidth: ltasBandwidth, voiced: ltasOf === "voice" },
+  voicedLtas: { ...more.voicedLtas, bandwidth: ltasBandwidth },
+});
 
 /** Saved work, with standard values for settings that did not exist yet when it was saved. */
 export function complete(saved: Doc, fresh: Doc): Doc {

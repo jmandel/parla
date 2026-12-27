@@ -4,6 +4,7 @@
 //! Times are in seconds, frequencies in Hz, sound pressure in Pa. Undefined
 //! results are `None`, never NaN. Indices are 0-based (Praat's are 1-based).
 
+pub mod align;
 pub mod analyses;
 pub mod audio;
 pub mod auditory;
@@ -11,6 +12,7 @@ mod candidates;
 pub mod cepstrum;
 mod correlation;
 mod correlators;
+mod dft;
 pub mod edit;
 mod elementary;
 pub mod error;

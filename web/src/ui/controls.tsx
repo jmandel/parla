@@ -285,20 +285,21 @@ export function Field(p: { label: string; unit?: string; children: (id: string) 
 }
 
 /** A value and the button that applies it. */
-export function Operation({ unit, initial, min, max, action, apply }: {
+export function Operation({ unit, initial, min, max, action, apply, disabled }: {
   unit: string;
   initial: number;
   min?: number;
   max?: number;
   action: string;
   apply: (v: number) => void;
+  disabled?: boolean;
 }) {
   const [value, setValue] = useState(initial);
   return (
     <div className="operation">
-      <NumberInput label={`${action}, ${unit === "st" ? "semitones" : "factor"}`} value={value} min={min} max={max} onChange={(v) => setValue(v!)} />
+      <NumberInput label={`${action}${unit && ", "}${unit === "st" ? "semitones" : unit === "×" ? "factor" : unit}`} value={value} min={min} max={max} onChange={(v) => setValue(v!)} />
       <span className="unit">{unit}</span>
-      <Button label={action} onClick={() => apply(value)} />
+      <Button label={action} disabled={disabled} onClick={() => apply(value)} />
     </div>
   );
 }

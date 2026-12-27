@@ -47,7 +47,8 @@ pub struct Intensity {
 /// Protects against exhausting memory with a tiny time step.
 const MAX_FRAMES: f64 = 1e7;
 
-pub fn analyse(sound: &Sound, settings: &IntensitySettings) -> Result<Intensity> {
+/// Half the length of the window, and the frames; or why there cannot be any.
+pub(crate) fn plan(sound: &Sound, settings: &IntensitySettings) -> Result<(f64, Sampled)> {
     let floor = settings.floor;
     if !(floor > 0.0 && floor.is_finite()) {
         return Err(Error::Setting(
@@ -71,8 +72,15 @@ pub fn analyse(sound: &Sound, settings: &IntensitySettings) -> Result<Intensity>
     if duration / step > MAX_FRAMES {
         return Err(Error::Setting("The time step is too small.".into()));
     }
-    let axis = sound_axis.short_term_frames(2.0 * half_window, step)?;
+    Ok((
+        half_window,
+        sound_axis.short_term_frames(2.0 * half_window, step)?,
+    ))
+}
 
+pub fn analyse(sound: &Sound, settings: &IntensitySettings) -> Result<Intensity> {
+    let (half_window, axis) = plan(sound, settings)?;
+    let sound_axis = &sound.axis;
     let half_samples = (half_window / sound_axis.dx).floor() as i64;
     let window: Vec<f64> = (-half_samples..=half_samples)
         .map(|i| {
@@ -207,16 +215,22 @@ impl Intensity {
 
     /// Parabolically interpolated.
     pub fn minimum(&self, from: f64, to: f64) -> Option<f64> {
-        self.extremum(from, to, -1.0)
+        Some(self.extremum(from, to, -1.0)?.1)
+    }
+
+    /// When it is softest: `Vector_getXOfMinimum`.
+    pub(crate) fn time_of_minimum(&self) -> Option<f64> {
+        let time = self.extremum(0.0, 0.0, -1.0)?.0;
+        Some(time.clamp(self.axis.xmin, self.axis.xmax))
     }
 
     pub fn maximum(&self, from: f64, to: f64) -> Option<f64> {
-        self.extremum(from, to, 1.0)
+        Some(self.extremum(from, to, 1.0)?.1)
     }
 
-    /// `Vector_getMaximumAndX` for `sign` 1, `Vector_getMinimumAndX` for -1. Unlike `Track::maximum`, it reads the
+    /// Time and value: `Vector_getMaximumAndX` for `sign` 1, `Vector_getMinimumAndX` for -1. Unlike `Track::maximum`, it reads the
     /// outer frames themselves rather than the curve at the edges of the range.
-    fn extremum(&self, from: f64, to: f64, sign: f64) -> Option<f64> {
+    fn extremum(&self, from: f64, to: f64, sign: f64) -> Option<(f64, f64)> {
         if from.is_nan() || to.is_nan() {
             return None;
         }
@@ -228,8 +242,10 @@ impl Intensity {
         let frames = self.axis.window(from, to);
         if frames.is_empty() {
             // Between two frames: the larger of the values at the ends of the range.
-            let (left, right) = (self.interpolated(from, 1)?, self.interpolated(to, 1));
-            return Some(right.map_or(left, |right| sign * (sign * left).max(sign * right)));
+            let left = (from, self.interpolated(from, 1)?);
+            let right = self.interpolated(to, 1).map(|right| (to, right));
+            let right = right.filter(|right| sign * right.1 > sign * left.1);
+            return Some(right.unwrap_or(left));
         }
         let (first, last) = (frames.start, frames.end - 1);
         let y = |i: usize| sign * self.db[i];
@@ -239,9 +255,19 @@ impl Intensity {
             .map(|i| {
                 let slope = 0.5 * (y(i + 1) - y(i - 1));
                 let bend = (y(i) - y(i - 1)) + (y(i) - y(i + 1));
-                y(i) + 0.5 * slope * slope / bend
+                let peak = y(i) + 0.5 * slope * slope / bend;
+                (
+                    self.axis.x1 + (i as f64 + slope / bend) * self.axis.dx,
+                    peak,
+                )
             });
-        Some(sign * peaks.fold(y(first).max(y(last)), f64::max))
+        let edges = [first, last].map(|i| (self.axis.x(i), y(i)));
+        let (time, highest) =
+            edges
+                .into_iter()
+                .chain(peaks)
+                .reduce(|a, b| if b.1 > a.1 { b } else { a })?;
+        Some((time, sign * highest))
     }
 }
 

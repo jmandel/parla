@@ -343,6 +343,11 @@ export interface CochleagramSettings {
   forwardMasking: number;
 }
 
+/** Filters in mel. */
+export interface MfccSettings extends FilterBankSettings {
+  coefficients: number;
+}
+
 /** What can be drawn instead of the spectrogram. */
 export type AuditorySettings =
   | ({ kind: "bark" | "mel" } & FilterBankSettings)
@@ -376,6 +381,7 @@ export interface DefaultSettings extends OtherSettings {
   /** For `trendLine`: Praat's "Compute trend line". */
   trendLine: TrendSettings;
   auditory: { bark: AuditorySettings; mel: AuditorySettings; cochleagram: AuditorySettings };
+  mfcc: MfccSettings;
   edit: EditDefaults;
 }
 
@@ -396,13 +402,15 @@ export interface MeasureSettings extends Settings {
 }
 
 // ---- Corrections by hand, docs/HANDWORK.md ----
-// Plain data for the document. They belong to the analysis of one recording with certain settings. If these have
-// changed, `fitPitchEdits` and `fitPulseEdits` say what still fits; everything else rejects edits that do not.
+// Plain data for the document. They belong to the analysis of one recording with certain settings. If the settings or the
+// sound have changed, `fitPitchEdits` and `fitPulseEdits` make them fit the new analysis, as far as possible; everything
+// else rejects edits that do not fit exactly.
 
 /** What a person chose in one frame of the pitch analysis. */
 export interface PitchCorrection {
-  /** From 0. */
-  frame: number;
+  /** The time that the frame stands for: half a time step on each side of its centre. Both move with a change of the sound. */
+  from: number;
+  to: number;
   /** Of the candidate, in Hz; 0 = voiceless. */
   frequency: number;
 }
@@ -609,6 +617,15 @@ export interface AuditoryData {
   values: Float32Array;
   /** Highest value in the whole recording, for the darkest colour. */
   maximum: number;
+}
+
+/** Mel-frequency cepstral coefficients. */
+export interface MfccData {
+  axis: Axis;
+  /** Per frame, without the energy. Fewer than asked for if there are not more filters. */
+  coefficients: number;
+  /** values[frame * (coefficients + 1) + k]; k = 0 is the energy, which Praat calls c0. */
+  values: Float64Array;
 }
 
 /** At a cursor only `mean` is given: the interpolated value at that time. */
@@ -873,19 +890,27 @@ export type EditStep =
   /** The mean of the channels. */
   | { kind: "mono" }
   /** The channels of another sound beside those that are there: two mono files become stereo. */
-  | { kind: "addChannels"; source: string };
+  | { kind: "addChannels"; source: string }
+  /** What `resynthesise` does: new pitch and durations. The result is mono. */
+  | { kind: "manipulation"; settings: PitchSettings; edits: PitchEdits | null; pitch: TierPoint[]; duration: TierPoint[] }
+  /**
+   * What `changeFormants` does: the frequencies of F1, F2, ..., in place of those that the analysis finds in the sound at this
+   * step; null = as it finds them.
+   */
+  | { kind: "formants"; settings: FormantSettings; lines: (TierPoint[] | null)[] };
 
 /** What `paste`, `append` and `addChannels` take, by the names that the steps use. The document keeps this table too. */
 export type EditSources = Record<string, EditSource>;
 
 /**
  * Either an open recording: another file, whose number the document looks up before the call.
- * Or a copied stretch: what the opened recording was after `steps`, from `from` to `to`. Copying stores only this.
+ * Or a copied stretch: what the opened recording, or an open one that is given, was after `steps`, from `from` to `to`.
+ * Copying stores only this.
  *
  * Sampling frequencies and numbers of channels must be equal; with `convert`, the source is resampled and gets
  * the channels of the recording (mono twice, or the mean).
  */
-export type EditSource = ({ recording: number } | { steps: EditStep[]; from: number; to: number }) & { convert?: boolean };
+export type EditSource = ({ recording: number } | { recording?: number; steps: EditStep[]; from: number; to: number }) & { convert?: boolean };
 
 export type SoundFilter =
   /** Hz. `to: 0` = up to the highest frequency. */
@@ -907,7 +932,7 @@ export interface NoiseSettings {
   noise: { from: number; to: number };
   windowLength: number;
   band: { from: number; to: number; smoothing: number };
-  /** Below 0; 0 = Praat's "Remove noise". */
+  /** Below 0: about how much softer the noise gets. 0 only filters the band, as Praat 7.0.04's "Remove noise" does. */
   dB: number;
 }
 
@@ -994,7 +1019,12 @@ export interface Engine {
   ): Promise<PitchCandidates>;
   /** The edits after a click or a command; the given ones stay as they are. */
   changePitch(id: number, settings: PitchSettings, edits: PitchEdits | null, change: PitchChange): Promise<ChangedPitch>;
-  /** Which corrections still fit after a change of settings, and which do not. */
+  /**
+   * The corrections for another analysis: after a change of settings, or with times that were moved because the sound was
+   * changed. Every frame inside a corrected stretch gets the candidate nearest to the corrected frequency, if one is
+   * within 5 %; voicelessness always fits. A correction between the frames goes to the nearest one, if that has none.
+   * `lost` are those for which no frame had such a candidate.
+   */
   fitPitchEdits(
     id: number,
     settings: PitchSettings,
@@ -1012,7 +1042,10 @@ export interface Engine {
     view?: string,
   ): Promise<PulseData>;
   changePulses(id: number, settings: VoiceSettings, edits: PulseEdits | null, change: PulseChange): Promise<ChangedPulses>;
-  /** Which edits still fit after a change of settings. Added pulses always do; `lost` are removed ones that are not there. */
+  /**
+   * The edits for another analysis, or with times that were moved. A removed pulse is the nearest measured one within a
+   * quarter of the period there; `lost` are those without one. An added pulse goes when the analysis has one itself there.
+   */
   fitPulseEdits(id: number, settings: VoiceSettings, edits: PulseEdits): Promise<{ edits: PulseEdits; lost: number[] }>;
   formants(id: number, settings: FormantSettings, view?: string): Promise<FormantData>;
   intensity(id: number, settings: IntensitySettings, view?: string): Promise<IntensityData>;
@@ -1178,6 +1211,8 @@ export interface Engine {
   followTimes(times: Float64Array, changes: TimeChange[]): Promise<Float64Array>;
   /** Praat's "Extract part" of a TextGrid, with times from 0: beside `encodeWav` of the same range, or for `inserted`. */
   textGridPart(grid: TextGrid, from: number, to: number): Promise<TextGrid>;
+
+  mfcc(id: number, settings: MfccSettings, view?: string): Promise<MfccData>;
 
   parseTextGrid(bytes: ArrayBuffer): Promise<TextGrid>;
   writeTextGrid(grid: TextGrid): Promise<string>;

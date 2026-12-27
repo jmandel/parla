@@ -1,0 +1,37 @@
+File type = "ooTextFile"
+Object class = "Pitch 1"
+
+xmin = 0 
+xmax = 0.07 
+nx = 2 
+dx = 0.02 
+x1 = 0.025 
+ceiling = 600 
+maxnCandidates = 15 
+frames []: 
+    frames [1]:
+        intensity = 0.9913274494358049 
+        nCandidates = 3 
+        candidates []: 
+            candidates [1]:
+                frequency = 200.00054804825936 
+                strength = 0.9999917445988449 
+            candidates [2]:
+                frequency = 0 
+                strength = 0 
+            candidates [3]:
+                frequency = 100.00083525003015 
+                strength = 0.9999826822673549 
+    frames [2]:
+        intensity = 0.9913274494358049 
+        nCandidates = 3 
+        candidates []: 
+            candidates [1]:
+                frequency = 200.00054804825936 
+                strength = 0.9999917445988449 
+            candidates [2]:
+                frequency = 0 
+                strength = 0 
+            candidates [3]:
+                frequency = 100.00083525003015 
+                strength = 0.9999826822673549 

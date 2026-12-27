@@ -1,13 +1,13 @@
 //! The steps as a document stores them. Times are in the sound as it is before the step.
+use crate::{
+    formant::FormantSettings,
+    pitch::{PitchEdits, PitchSettings},
+    tier::TierPoint,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(
-    tag = "kind",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Step {
     Cut {
         from: f64,
@@ -47,7 +47,6 @@ pub enum Step {
     Level {
         from: f64,
         to: f64,
-        #[serde(rename = "dB")]
         db: f64,
     },
     Multiply {
@@ -71,7 +70,6 @@ pub enum Step {
         peak: f64,
     },
     ScaleIntensity {
-        #[serde(rename = "dB")]
         db: f64,
     },
     SubtractMean,
@@ -97,17 +95,39 @@ pub enum Step {
     AddChannels {
         source: String,
     },
+    /// New pitch and durations, as `Analyses::resynthesise` makes them. No duration points: as it was.
+    Manipulation {
+        settings: PitchSettings,
+        edits: Option<PitchEdits>,
+        pitch: Vec<TierPoint>,
+        duration: Vec<TierPoint>,
+    },
+    /// Moves formants from where the analysis with these settings finds them. `None` = as it finds them.
+    Formants {
+        settings: FormantSettings,
+        lines: Vec<Option<Vec<TierPoint>>>,
+    },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+impl Step {
+    /// The name of the sound that it inserts.
+    pub fn source(&self) -> Option<&str> {
+        match self {
+            Step::Paste { source, .. }
+            | Step::Append { source, .. }
+            | Step::AddChannels { source } => Some(source),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum End {
     Start,
     End,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Filter {
     PassBand(Band),
     StopBand(Band),
@@ -117,7 +137,7 @@ pub enum Filter {
 }
 
 /// Hz. `to == 0` means up to the highest frequency.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct Band {
     pub from: f64,
     pub to: f64,
@@ -125,8 +145,7 @@ pub struct Band {
 }
 
 /// What happens to the level of what was filtered.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FilterScale {
     None,
     /// The largest value becomes 0.99, as Praat does after its filters in the time domain.
@@ -135,21 +154,21 @@ pub enum FilterScale {
     Intensity,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct Span {
     pub from: f64,
     pub to: f64,
 }
 
 /// Praat's "Reduce noise", with its standard values.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NoiseSettings {
     /// Where there is only noise. `from >= to`: the softest stretch of twice the window length, in each channel.
     pub noise: Span,
     pub window_length: f64,
     pub band: Band,
-    /// Below 0; 0 = Praat's "Remove noise".
+    /// Below 0: about how much softer the noise gets. 0 only filters the band, as Praat's "Remove noise" does.
     #[serde(rename = "dB")]
     pub db: f64,
 }
@@ -172,26 +191,29 @@ impl Default for NoiseSettings {
 /// What `paste`, `append` and `addChannels` take, by the names that the steps use.
 pub type Sources = BTreeMap<String, Source>;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Source {
-    #[serde(flatten)]
     pub origin: Origin,
     /// Whether it gets the sampling frequency and the channels of the recording.
-    #[serde(default)]
     pub convert: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Origin {
+    Copy(Copied),
     /// Another file, by the number that the caller knows it by.
-    Recording { recording: u32 },
-    /// A copied stretch: what the opened recording was after these steps.
-    Copy {
-        steps: Vec<Step>,
-        from: f64,
-        to: f64,
+    Recording {
+        recording: u32,
     },
+}
+
+/// A stretch of what the opened recording, or another one, was after some steps.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Copied {
+    pub recording: Option<u32>,
+    pub steps: Vec<Step>,
+    pub from: f64,
+    pub to: f64,
 }
 
 /// What a step did to time: `[from, to)` lasts `duration` after it.

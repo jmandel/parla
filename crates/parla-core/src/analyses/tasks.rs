@@ -2,11 +2,13 @@
 //! See docs/SPEC.md, "Several cores".
 use super::{
     ceiling_settings, for_manipulation, part, path_settings, untracked, Analyses, Cache, Ceilings,
+    Melody,
 };
 use crate::{
     cepstrum::{self, CppsSettings},
     formant::{self, AutomaticCeiling, Formant, FormantSettings, PathFinder},
     formant_path::{self, Corrected, FormantPath},
+    gne::{self, GneSettings},
     harmonicity::{self, HarmonicitySettings},
     intensity::IntensitySettings,
     lpc::{self, LpcSettings},
@@ -34,6 +36,7 @@ pub enum Request {
     Lpc(LpcSettings),
     /// Of a range.
     Cpps(CppsSettings, f64, f64),
+    Gne(GneSettings, f64, f64),
 }
 
 /// An analysis that was prepared and waits for the results of its jobs.
@@ -74,6 +77,8 @@ enum Step {
     Harmonicity(HarmonicitySettings, harmonicity::Plan),
     Voice(VoiceSettings, pitch::Plan),
     Cpps((CppsSettings, f64, f64), cepstrum::Plan),
+    /// One job, so that the analysis worker need not do it.
+    Gne((GneSettings, f64, f64), Sound),
     /// With the sound that is resynthesised.
     Manipulation(PitchSettings, Box<Sound>, pitch::Plan),
 }
@@ -145,6 +150,7 @@ impl Task {
                 ceilings.formants.iter().map(|f| f.frames.len()).sum()
             }
             Step::Cpps(_, plan) => plan.time.nx,
+            Step::Gne(..) => 1,
         }
     }
 
@@ -163,6 +169,7 @@ impl Task {
                 Ok(ceilings.candidates()?.stress_job(finder, frames))
             }
             Step::Cpps(_, plan) => plan.job(frames),
+            Step::Gne((settings, ..), part) => Ok(gne::job(part, settings)),
             Step::Manipulation(_, source, plan) => plan.job(source, frames),
         }
     }
@@ -175,6 +182,7 @@ impl Task {
             Step::CeilingFormants(..) => Kind::Ceilings,
             Step::Stresses(..) => Kind::Stresses,
             Step::Cpps(..) => Kind::Cpps,
+            Step::Gne(..) => Kind::Gne,
             Step::Lpc(..) => Kind::Lpc,
             _ => Kind::Pitch,
         }
@@ -193,6 +201,7 @@ pub enum Kind {
     Stresses,
     Lpc,
     Cpps,
+    Gne,
     /// A frame is a channel, a long piece of work.
     Resample,
 }
@@ -206,6 +215,7 @@ pub fn compute(kind: Kind, job: &[f64]) -> Result<Vec<f64>> {
         Kind::Stresses => formant_path::compute_stresses(job),
         Kind::Lpc => lpc::compute(job),
         Kind::Cpps => cepstrum::compute(job),
+        Kind::Gne => gne::compute(job),
         Kind::Resample => resample::compute(job),
     }
 }
@@ -263,6 +273,9 @@ impl Analyses {
                     _ => Step::Cpps((*s, *from, *to), cepstrum::Plan::new(&part, s)?),
                 }
             }
+            Request::Gne(s, from, to) if !self.gne.knows(&(*s, *from, *to)) => {
+                Step::Gne((*s, *from, *to), part(sound, *from, *to)?.to_mono())
+            }
             Request::Lpc(s) if !self.lpc.knows(s) => Step::Lpc(*s, lpc::Plan::new(sound, s)?),
             Request::Harmonicity(s) if !self.harmonicity.knows(s) => {
                 Step::Harmonicity(*s, harmonicity::Plan::new(sound, s)?)
@@ -270,7 +283,7 @@ impl Analyses {
             Request::Voice(s) if !self.voice.knows(s) => {
                 Step::Voice(*s, pitch::Plan::new(sound, &s.pitch())?)
             }
-            Request::Manipulation(s) if !self.manipulation.knows(&for_manipulation(s)) => {
+            Request::Manipulation(s) if !self.manipulation.knows(&(for_manipulation(s), None)) => {
                 let settings = for_manipulation(s);
                 let source = manipulation::source(sound);
                 let plan = pitch::Plan::new(&source, &settings)?;
@@ -404,6 +417,10 @@ impl Analyses {
                 let cpps = cepstrum::mean_prominence(&plan.finish(parts)?.1);
                 remember(&mut self.cpps, &key, cpps)
             }
+            Step::Gne(key, _) => match parts {
+                [part] if part.len() == 1 => remember(&mut self.gne, &key, part[0]),
+                _ => Err(JobReader::malformed()),
+            },
             Step::Lpc(s, plan) => remember(&mut self.lpc, &s, plan.finish(parts)?),
             Step::Harmonicity(s, plan) => remember(&mut self.harmonicity, &s, plan.finish(parts)?),
             Step::Voice(s, plan) => {
@@ -413,7 +430,11 @@ impl Analyses {
             Step::Manipulation(s, source, plan) => {
                 let pitch = plan.finish(parts)?;
                 let pulses = crate::pulses::from_sound_and_pitch(&source, &pitch);
-                remember(&mut self.manipulation, &s, (pitch, pulses))
+                let melody = Melody {
+                    pitch: Rc::new(pitch),
+                    pulses,
+                };
+                remember(&mut self.manipulation, &(s, None), melody)
             }
         }?;
         Ok(None)

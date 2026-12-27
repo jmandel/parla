@@ -1,10 +1,10 @@
 // The settings of each analysis, with the names Praat uses. Defaults come from the engine.
 import { useId } from "react";
 import { edit, finishGesture } from "../actions";
-import type { AutomaticCeiling, FormantMethod, FormantTracking, LpcMethod, LpcSettings, PathFinder, PitchMethod, RobustSettings, Settings } from "../engine/types";
+import type { AutomaticCeiling, Band, FormantMethod, FormantTracking, LpcMethod, LpcSettings, PathFinder, PitchMethod, RobustSettings, Settings } from "../engine/types";
 import { FITS } from "../export/praatScript";
 import {
-  type Doc, DYNAMIC_RANGE, SPEAKERS, type SettingsGroup, type Speaker, isAutomatic, isStandard, speakerFor, standardFor, withAutomaticCeiling, withCeiling,
+  type Doc, DYNAMIC_RANGE, type Picture, SPEAKERS, type SettingsGroup, type Speaker, isAutomatic, isStandard, speakerFor, standardFor, withAutomaticCeiling, withCeiling,
   withSetting, withSpeaker,
 } from "../doc/doc";
 import { store, useApp } from "../store";
@@ -287,6 +287,44 @@ function LinearPrediction({ doc, change, finish }: { doc: Doc; change: Change; f
   );
 }
 
+const PICTURES: Record<Picture, string> = {
+  spectrogram: "Spectrogram",
+  bark: "Bark spectrogram",
+  mel: "Mel spectrogram",
+  cochleagram: "Cochleagram",
+  mfcc: "MFCC",
+};
+
+/** For the pictures in the place of the spectrogram, with Praat's names. */
+function PictureSettings({ doc, change, finish }: { doc: Doc; change: Change; finish: () => void }) {
+  const { picture, auditory } = doc;
+  if (picture === "spectrogram") return null;
+  const own = auditory[picture] as unknown as Record<string, number | null>;
+  const set = (key: string, v: number | null) => change((d) => ({ ...d, auditory: { ...d.auditory, [picture]: { ...d.auditory[picture], [key]: v } } }), `${picture}.${key}`);
+  const unit = picture === "bark" ? "bark" : "mel";
+  const list: [key: string, label: string, unit: string, integer?: boolean][] =
+    picture === "cochleagram"
+      ? [["timeStep", "Time step", s], ["resolution", "Frequency resolution", "bark"], ["windowLength", "Window length", s], ["forwardMasking", "Forward-masking time", s]]
+      : [
+          ...(picture === "mfcc" ? [["coefficients", "Number of coefficients", "", true] as [string, string, string, boolean]] : []),
+          ["windowLength", "Window length", s], ["timeStep", "Time step", s], ["first", "First filter", unit], ["spacing", "Distance between filters", unit],
+        ];
+  return (
+    <>
+      {list.map(([key, label, u, integer]) => (
+        <Field key={key} label={label} unit={u}>
+          {(id) => <NumberInput id={id} value={own[key]!} integer={integer} positive={key !== "forwardMasking"} min={key === "forwardMasking" ? 0 : undefined} onDone={finish} onChange={(v) => set(key, v)} />}
+        </Field>
+      ))}
+      {picture !== "cochleagram" && (
+        <Field label="Maximum frequency" unit={unit}>
+          {(id) => <NumberInput id={id} value={own.highest!} positive empty="all" onDone={finish} onChange={(v) => set("highest", v)} />}
+        </Field>
+      )}
+    </>
+  );
+}
+
 function Group({ group, label, doc, change, finish }: { group: SettingsGroup; label: string; doc: Doc; change: Change; finish: () => void }) {
   const defaults = useApp((x) => x.defaults);
   if (!defaults) return null;
@@ -298,7 +336,8 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
     change((d) => (group === "formant" && key === "ceiling" ? withCeiling(d, v as number) : withSetting(d, group, { [key]: v })), `${group}.${key}`);
   const { automaticCeiling, method, robust } = settings.formant;
   const standard =
-    isStandard(values, standardFor(defaults, settings, group)) && (group !== "spectrogram" || doc.dynamicRange === DYNAMIC_RANGE);
+    isStandard(values, standardFor(defaults, settings, group)) && (group !== "spectrogram" || (doc.dynamicRange === DYNAMIC_RANGE && doc.picture === "spectrogram"));
+  const otherPicture = group === "spectrogram" && doc.picture !== "spectrogram";
   return (
     <details className="group">
       <summary>
@@ -323,6 +362,16 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
           )}
         </Field>
       )}
+      {group === "spectrogram" && (
+        <Field label="Show">
+          {(id) => (
+            <select id={id} value={doc.picture} onChange={(e) => change((d) => ({ ...d, picture: e.target.value as Picture }))}>
+              {Object.entries(PICTURES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          )}
+        </Field>
+      )}
+      {otherPicture && <PictureSettings doc={doc} change={change} finish={finish} />}
       {group === "formant" && (
         <Field label="Method">
           {(id) => (
@@ -332,7 +381,7 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
           )}
         </Field>
       )}
-      {fields(group, settings).map((f) => (
+      {(otherPicture ? [] : fields(group, settings)).map((f) => (
         <Field key={f.key} label={f.label} unit={"unit" in f ? f.unit : undefined}>
           {(id) => {
             const v = values[f.key];
@@ -365,7 +414,7 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
       {group === "formant" && method === "robust" && <Robust value={robust} finish={finish} set={(patch, key) => nested("robust", key, patch)} />}
       {group === "formant" && automaticCeiling && <Ceilings value={automaticCeiling} finish={finish} set={(patch, key) => nested("automaticCeiling", key, patch)} />}
       {group === "formant" && <Tracking doc={doc} standard={defaults.tracking} change={change} finish={finish} />}
-      {group === "spectrogram" && (
+      {group === "spectrogram" && doc.picture !== "mfcc" && (
         <Field label="Dynamic range" unit="dB">
           {(id) => (
             <NumberInput id={id} value={doc.dynamicRange} positive onDone={finish}
@@ -380,13 +429,50 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
           onClick={() =>
             change((d) => ({
               ...withSetting(d, group, standardFor(defaults, d.settings, group)),
-              ...(group === "spectrogram" ? { dynamicRange: DYNAMIC_RANGE } : {}),
+              ...(group === "spectrogram" ? { dynamicRange: DYNAMIC_RANGE, picture: "spectrogram" as const, auditory: { ...defaults.auditory, mfcc: defaults.mfcc } } : {}),
             }))
           }
         >
           Standard settings
         </button>
       )}
+    </details>
+  );
+}
+
+/** "200 – 1000 Hz", both to be typed. */
+export function BandInput({ label, value, set, finish = finishGesture }: { label: string; value: Band; set: (b: Band) => void; finish?: () => void }) {
+  return (
+    <div className="field band">
+      <span>{label}</span>
+      <span>
+        <NumberInput label={`${label}, from, Hz`} value={value.from} min={0} onDone={finish} onChange={(from) => set({ ...value, from: from! })} /> –{" "}
+        <NumberInput label={`${label}, to, Hz`} value={value.to} min={0} onDone={finish} onChange={(to) => set({ ...value, to: to! })} />
+      </span>
+      <span className="unit">Hz</span>
+    </div>
+  );
+}
+
+/** The bands for Batch, where the results are columns and not beside them. */
+export function BandSettings({ doc, change, finish }: { doc: Doc; change: Change; finish: () => void }) {
+  const { spectrum, ltas } = doc.more;
+  const inSpectrum = (key: "band" | "low" | "high") => (b: Band) =>
+    change((d) => ({ ...d, more: { ...d.more, spectrum: { ...d.more.spectrum, [key]: b } } }), `more.${key}`);
+  const inAverage = (key: "low" | "high" | "peak" | "environment") => (b: Band) =>
+    change((d) => ({ ...d, more: { ...d.more, ltas: { ...d.more.ltas, [key]: b } } }), `more.ltas.${key}`);
+  const inTrend = (band: Band) => change((d) => ({ ...d, more: { ...d.more, ltas: { ...d.more.ltas, trend: { ...d.more.ltas.trend, band } } } }), "more.trend");
+  return (
+    <details className="group">
+      <summary>Bands</summary>
+      <BandInput label="Band" value={spectrum.band} set={inSpectrum("band")} finish={finish} />
+      <BandInput label="Low band" value={spectrum.low} set={inSpectrum("low")} finish={finish} />
+      <BandInput label="High band" value={spectrum.high} set={inSpectrum("high")} finish={finish} />
+      <BandInput label="LTAS low band" value={ltas.low} set={inAverage("low")} finish={finish} />
+      <BandInput label="LTAS high band" value={ltas.high} set={inAverage("high")} finish={finish} />
+      <BandInput label="LTAS peak band" value={ltas.peak} set={inAverage("peak")} finish={finish} />
+      <BandInput label="Around the peak" value={ltas.environment} set={inAverage("environment")} finish={finish} />
+      <BandInput label="Trend line" value={ltas.trend.band} set={inTrend} finish={finish} />
     </details>
   );
 }

@@ -1,7 +1,7 @@
 // The real engine in a real worker. Needs web/scripts/build-wasm.sh to have run.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { Client } from "./client";
-import { type DefaultSettings, type FormantGrid, type Measurements, type Settings, SupersededError } from "./types";
+import { type DefaultSettings, type EditStep, type FormantGrid, type IntervalTier, type Measurements, type Settings, SupersededError, type TextGrid } from "./types";
 
 const engine = new Client();
 const file = (name: string) => Bun.file(new URL(`../../../parity/${name}`, import.meta.url)).arrayBuffer();
@@ -454,9 +454,214 @@ test("one frame of linear prediction: spectrum, resonances and vocal tract", asy
   expect(at(f1)).toBeGreaterThan(at(f1 + 300));
 });
 
+test("pauses and speech cover the recording, and another threshold is quick", async () => {
+  const { id, duration } = await engine.open(await file("audio/sentence_male.wav"));
+  const covers = (intervals: { start: number; end: number }[]) => {
+    expect([intervals[0]!.start, intervals.at(-1)!.end]).toEqual([0, duration]);
+    for (let i = 1; i < intervals.length; i++) expect(intervals[i]!.start).toBe(intervals[i - 1]!.end);
+  };
+  const { intervals, loudnessRange } = await engine.silences(id, { ...standard.silences, silentLabel: "pause", soundingLabel: "" });
+  covers(intervals);
+  expect(new Set(intervals.map((i) => i.text))).toEqual(new Set(["pause", ""]));
+  expect(loudnessRange!).toBeGreaterThan(25);
+  const start = performance.now();
+  const more = (await engine.silences(id, { ...standard.silences, threshold: -10 })).intervals;
+  expect(performance.now() - start).toBeLessThan(50);
+  expect(more.length).not.toBe(intervals.length);
+  const speech = await engine.speechActivity(id, standard.speechActivity);
+  covers(speech.intervals);
+  expect(speech.intervals.some((i) => i.text === "speech")).toBe(true);
+  expect(await reason(engine.silences(id, { ...standard.silences, threshold: 5 }))).toMatch(/negative/);
+});
+
+test("more measurements: only what was asked for, with reasons for what is missing", async () => {
+  const { id } = await engine.open(await file("audio/voice_low.wav"));
+  const m = await engine.measureMore(id, standard.more, 0.2, 0.8, ["spectrum", "ltas", "gne"]);
+  expect(m.problems).toEqual({});
+  expect(m.spectrum!.densityDifference!).toBeLessThan(0);
+  expect(m.ltas!.slope!).toBeLessThan(0);
+  expect(m.ltas!.trend!.slope).toBeLessThan(0);
+  expect(m.gne!).toBeGreaterThan(0.9);
+  expect(await engine.measureMore(id, standard.more, 0.2, 0.8, ["gne"])).toMatchObject({ spectrum: null, ltas: null, gne: m.gne });
+  const wrong = { ...standard.more, gne: { ...standard.more.gne, step: 1 } };
+  const some = await engine.measureMore(id, wrong, -1, 0.8, ["spectrum", "gne"]);
+  expect([some.from, some.gne]).toEqual([0, null]);
+  expect(some.spectrum).not.toBeNull();
+  expect(some.problems.gne).toMatch(/100 bands/);
+  const none = await engine.measureMore(id, standard.more, 0.2, 0.2, ["spectrum"]);
+  expect(none.spectrum).toBeNull();
+  expect(none.problems.spectrum).toMatch(/no samples/);
+
+  const peak = (await engine.nearestPeak(id, 0.2, 0.8, 500))!;
+  expect(Math.abs(peak.frequency - 500)).toBeLessThan(100);
+  const { axis, db } = await engine.voicedLtas(id, standard.more.voicedLtas, 0.2, 0.8);
+  expect([axis.nx, axis.dx, db.length]).toEqual([50, 100, 50]);
+  const voiced = { ...standard.more, ltas: { ...standard.more.ltas, voiced: true } };
+  const line = await engine.trendLine(id, standard.trendLine, voiced, 0.2, 0.8);
+  expect(line.axis).toEqual(axis);
+  expect(line.db[1]! - line.db[0]!).toBeCloseTo(line.db[49]! - line.db[48]!, 9);
+  expect((await engine.harmonicLtas(id, standard.more.voicedLtas, 0.2, 0.8)).db.length).toBe(20);
+});
+
+test("auditory spectrograms join like the spectrogram, and MFCC", async () => {
+  const { id, duration } = await engine.open(await file("audio/sentence_female.wav"));
+  for (const settings of Object.values(standard.auditory)) {
+    const all = await engine.auditorySpectrogram(id, settings, 0, duration);
+    const { nx } = all.bands;
+    expect(all.values.length).toBe(all.time.nx * nx);
+    expect(all.hertz.length).toBe(nx);
+    expect(all.values.every(Number.isFinite)).toBe(true);
+    expect(all.values.reduce((a, b) => Math.max(a, b))).toBeCloseTo(all.maximum, 3);
+    const parts = await Promise.all([0, 1, 2].map((i) =>
+      engine.auditorySpectrogram(id, settings, (i * duration) / 3, ((i + 1) * duration) / 3, `part ${i}`)));
+    expect(parts.reduce((n, p) => n + p.time.nx, 0)).toBe(all.time.nx);
+    expect(parts[1]!.values).toEqual(all.values.slice(parts[0]!.values.length, parts[0]!.values.length + parts[1]!.values.length));
+  }
+  const { axis, coefficients, values } = await engine.mfcc(id, standard.mfcc);
+  expect(coefficients).toBe(12);
+  expect(values.length).toBe(axis.nx * 13);
+});
+
 test("TextGrids go both ways", async () => {
   const text = await engine.writeTextGrid(await engine.parseTextGrid(await file("textgrids/mixed_utf16.TextGrid")));
   expect(text).toBe(new TextDecoder().decode(await file("textgrids/mixed.TextGrid")));
+});
+
+const label = (text: string, start: number, end: number) => ({ text, start, end });
+
+test("steps on the sound, back and forth, with the annotation", async () => {
+  const { id, duration } = await engine.open(await file("audio/sentence_female.wav"));
+  const whole = (await engine.samples(id, 0, duration))[0]!;
+  const sampleRate = whole.length / duration;
+  const cut: EditStep = { kind: "cut", from: 0.5, to: 0.8 };
+  const first = await engine.edit(id, [cut]);
+  expect(first).toMatchObject({ channels: 1, sampleRate });
+  expect(first.duration).toBeCloseTo(duration - 0.3, 3);
+  expect(first.changes).toHaveLength(1);
+  expect(first.changes[0]![0]).toMatchObject({ duration: 0, content: "new" });
+  const after = (await engine.samples(first.id, 0, duration))[0]!;
+  const at = Math.round(first.changes[0]![0]!.from * sampleRate);
+  const gone = whole.length - after.length;
+  expect(after).toEqual(Float32Array.from([...whole.slice(0, at), ...whole.slice(at + gone)]));
+
+  // What was cut goes in again elsewhere: a copy of the sound before the cut.
+  const sources = { clip: { steps: [], from: 0.5, to: 0.8 } };
+  const paste: EditStep = { kind: "paste", from: 0, to: 0, source: "clip" };
+  const second = await engine.edit(id, [cut, paste], sources);
+  expect(second.duration).toBeCloseTo(duration, 4);
+  expect((await engine.samples(second.id, 0, 0.29))[0]!.slice(0, 1000)).toEqual(whole.slice(at, at + 1000));
+  // The earlier result is gone, and says that a newer one is there.
+  expect(await engine.samples(first.id, 0, 1).catch((e) => e)).toBeInstanceOf(SupersededError);
+  // The analysis is of the new sound.
+  const pitch = await engine.pitch(second.id, settings.pitch);
+  expect(pitch.axis.xmax).toBeCloseTo(second.duration, 9);
+
+  // Undo, redo, and undo of everything.
+  for (const steps of [[cut], [cut, paste], [], [cut]]) {
+    const result = await engine.edit(id, steps, sources);
+    expect(result.changes).toHaveLength(steps.length);
+    const samples = (await engine.samples(result.id, 0, 9))[0]!;
+    expect(samples.length).toBe(steps.length === 1 ? after.length : whole.length);
+    if (steps.length === 1) expect(samples).toEqual(after);
+    if (steps.length === 0) expect(samples).toEqual(whole);
+  }
+  // A step that cannot be done leaves the last result.
+  const last = await engine.edit(id, [cut]);
+  const wrong = engine.edit(id, [cut, { kind: "cut", from: 0, to: 9 }]);
+  expect(await reason(wrong)).toMatch(/cut everything away/);
+  expect((await engine.samples(last.id, 0, 9))[0]!).toEqual(after);
+  // Neither closing the result nor the opened recording ends the other.
+  await engine.close(last.id);
+  const again = await engine.edit(id, [cut]);
+  await engine.close(id);
+  expect((await engine.samples(again.id, 0, 9))[0]!).toEqual(after);
+
+  const intervals = [label("a", 0, 0.4), label("b", 0.4, 0.6), label("c", 0.6, 0.7), label("", 0.7, duration)];
+  const grid: TextGrid = { xmin: 0, xmax: duration, tiers: [{ type: "intervals", name: "words", intervals }] };
+  const followed = await engine.followEdit(grid, first.changes[0]!);
+  expect(followed.lost).toEqual([{ tier: "words", ...label("c", 0.6, 0.7) }]);
+  const words = (followed.grid.tiers[0] as IntervalTier).intervals.map((i) => i.text);
+  expect(words).toEqual(["a", "b", ""]);
+  const times = await engine.followTimes(Float64Array.of(0.2, 0.6, 1), first.changes[0]!);
+  expect(times[0]).toBe(0.2);
+  expect(times[1]).toBeNaN();
+  expect(times[2]).toBeCloseTo(0.7, 4);
+  const part = await engine.textGridPart(grid, 0.5, 0.65);
+  expect(part.xmax).toBeCloseTo(0.15, 9);
+  expect(part.tiers[0]).toMatchObject({ intervals: [{ text: "b", start: 0 }, { text: "c" }] });
+});
+
+test("every kind of step is understood", async () => {
+  const { id, duration } = await engine.open(await file("audio/stereo_offset.wav"));
+  const other = await engine.open(await file("audio/voice_low.wav"));
+  const all = { from: 0, to: duration };
+  const { edit } = standard;
+  const { factor, floor, ceiling } = edit.lengthen;
+  const rawAc = standard.pitch.rawAc;
+  const kinds: EditStep[] = [
+    { kind: "keep", from: 0.05, to: 0.7 },
+    { kind: "insertSilence", at: 0.1, duration: 0.1 },
+    { kind: "silence", from: 0.2, to: 0.25 },
+    { kind: "reverse", from: 0.2, to: 0.3 },
+    { kind: "fadeIn", from: 0, to: 0.01 },
+    { kind: "fadeOut", from: 0.5, to: 0.6 },
+    { kind: "level", from: 0.1, to: 0.2, dB: -3 },
+    { kind: "multiply", ...all, factor: 0.5 },
+    { kind: "filter", ...all, filter: { kind: "passBand", ...edit.passBand }, scale: "none" },
+    { kind: "filter", ...all, filter: { kind: "stopBand", ...edit.passBand }, scale: "none" },
+    { kind: "filter", ...all, filter: { kind: "oneFormant", ...edit.oneFormant }, scale: "peak" },
+    { kind: "filter", ...all, filter: { kind: "preEmphasis", from: edit.emphasisFrom }, scale: "intensity" },
+    { kind: "filter", ...all, filter: { kind: "deEmphasis", from: edit.emphasisFrom }, scale: "peak" },
+    { kind: "reduceNoise", ...all, settings: edit.noise },
+    { kind: "subtractMean" },
+    { kind: "append", at: "start", source: "other", overlap: edit.overlap },
+    { kind: "extractChannel", channel: 1 },
+    { kind: "addChannels", source: "mono" },
+    { kind: "mono" },
+    { kind: "resample", sampleRate: 22050, precision: edit.resamplePrecision },
+    { kind: "lengthen", factor, floor, ceiling },
+    { kind: "manipulation", settings: rawAc, edits: null, pitch: [{ time: 0.1, value: 150 }], duration: [] },
+    { kind: "formants", settings: standard.formant, lines: [null, null] },
+    { kind: "scaleIntensity", dB: edit.intensity },
+    { kind: "scalePeak", peak: edit.peak },
+  ];
+  const sources = {
+    other: { recording: other.id, convert: true },
+    mono: { recording: other.id, steps: [], from: 0, to: 0.5, convert: false },
+  };
+  for (let n = 1; n <= kinds.length; n++) {
+    const steps = kinds.slice(0, n);
+    // The two channels cannot join a sound with another sampling frequency.
+    if (steps.at(-1)!.kind === "addChannels") {
+      const problem = await reason(engine.edit(id, steps, sources));
+      if (problem !== "no error") {
+        expect(problem).toMatch(/sampling frequencies/);
+        sources.mono.convert = true;
+      }
+    }
+    const result = await engine.edit(id, steps, sources).catch((e: Error) => {
+      throw new Error(`${kinds[n - 1]!.kind}: ${e.message}`);
+    });
+    expect(result.changes).toHaveLength(n);
+  }
+  const { id: last } = await engine.edit(id, kinds, sources);
+  const peak = (await engine.samples(last, 0, 99))[0]!.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
+  expect(peak).toBeCloseTo(0.99, 6);
+});
+
+test("one channel as a recording, and zero crossings", async () => {
+  const { id, duration } = await engine.open(await file("audio/stereo_offset.wav"));
+  const right = await engine.oneChannel(id, 1);
+  expect(right).toMatchObject({ channels: 1, duration });
+  expect((await engine.samples(right.id, 0, 1))[0]!).toEqual((await engine.samples(id, 0, 1))[1]!);
+  const measured = async (id: number) => (await engine.measure(id, settings, 0, duration)).intensity.mean!;
+  expect(await measured(right.id)).not.toBeCloseTo(await measured(id), 3);
+  const [found, none] = await engine.nearestZeroCrossings(right.id, 0, [0.2, -5]);
+  expect(Math.abs(found! - 0.2)).toBeLessThan(0.02);
+  expect(none).toBeNaN();
+  const near = (await engine.samples(right.id, found! - 1e-4, found! + 1e-4))[0]!;
+  expect(Math.min(...near) * Math.max(...near)).toBeLessThanOrEqual(0);
+  expect(await reason(engine.oneChannel(id, 2))).toBe("There is no such channel.");
 });
 
 test("a newer request replaces a waiting one of the same view only", async () => {
@@ -491,4 +696,86 @@ test("after a crash every recording is there again", async () => {
   expect(await all()).toEqual(before.slice(1));
   expect(await pitch()).toEqual(pitchBefore);
   expect(await reason(engine.samples(wav.id, 0, 1))).toBe("This recording is not open.");
+});
+
+test("pitch is corrected by hand", async () => {
+  const { id, duration } = await engine.open(await file("audio/sentence_male.wav"));
+  const pitch = settings.pitch;
+  const measured = await engine.pitch(id, pitch);
+  const all = await engine.pitchCandidates(id, pitch, null, 0, duration);
+  expect(all.axis).toEqual(measured.axis);
+  expect(all.starts.length).toBe(measured.axis.nx + 1);
+  expect(all.starts[measured.axis.nx]).toBe(all.hz.length);
+  expect(all.chosen.every((c) => c === 0)).toBe(true);
+
+  // A click on another candidate, in a part of the recording.
+  const frame = measured.hz.findIndex((f, i) => !Number.isNaN(f) && all.starts[i + 1]! - all.starts[i]! > 2);
+  const time = measured.axis.x1 + frame * measured.axis.dx;
+  const some = await engine.pitchCandidates(id, pitch, null, time - 0.05, time + 0.05);
+  const at = frame - some.first;
+  const candidate = [...some.hz.slice(some.starts[at], some.starts[at + 1])].findIndex((f, k) => k > 0 && f > 0);
+  const { edits, changed, without } = await engine.changePitch(id, pitch, null, { choose: { frame, candidate } });
+  expect([edits.corrections.length, changed, without]).toEqual([1, 1, 0]);
+  expect(edits.corrections[0]!.frequency).toBeCloseTo(some.hz[some.starts[at]! + candidate]!, 3);
+  const corrected = await engine.editedPitch(id, pitch, edits);
+  expect(corrected.hz[frame]).toBe(edits.corrections[0]!.frequency);
+  expect(corrected.edited.reduce((a, b) => a + b, 0)).toBe(1);
+  const again = await engine.pitchCandidates(id, pitch, edits, time, time);
+  expect([again.first, again.chosen[0]]).toEqual([frame, candidate]);
+
+  // Unvoice everything and voice it again; then the statistics follow.
+  const none = await engine.changePitch(id, pitch, edits, { move: "unvoice", from: 0, to: duration });
+  const pitchEdits = none.edits;
+  expect((await engine.measure(id, { ...settings, pitchEdits }, 0, duration)).pitch.hertz.mean).toBeNull();
+  expect((await engine.pitchPoints(id, pitch, null, "main", pitchEdits)).length).toBe(0);
+  const voice = await engine.changePitch(id, pitch, pitchEdits, { move: "voice", from: 0, to: duration });
+  expect(voice.changed + voice.without).toBe(measured.axis.nx);
+  const back = await engine.changePitch(id, pitch, voice.edits, { move: "measured", from: 0, to: duration });
+  expect(back.edits.corrections).toEqual([]);
+
+  const steps = [{ kind: "killOctaveJumps" as const }, { kind: "smooth" as const, bandwidth: 10 }];
+  const smooth = await engine.editedPitch(id, pitch, { corrections: [], steps });
+  expect(smooth.edited).toContain(2);
+  const m = await engine.measure(id, { ...settings, pitchEdits: { corrections: [], steps } }, 0, duration);
+  expect(m.pitch.semitones.meanAbsoluteSlope).toBeLessThan(
+    (await engine.measure(id, settings, 0, duration)).pitch.semitones.meanAbsoluteSlope!,
+  );
+  expect(m.pitchSlopeWithoutOctaveJumps).toBeGreaterThan(0);
+
+  // Another analysis has other candidates.
+  const other = { ...pitch, floor: 60 };
+  expect(await reason(engine.editedPitch(id, other, edits))).toMatch(/1 of 1 pitch corrections do not fit/);
+  const fit = await engine.fitPitchEdits(id, other, edits);
+  expect(fit.edits.corrections.length + fit.lost.length).toBeGreaterThan(0);
+  await engine.editedPitch(id, other, fit.edits);
+  const lost = await engine.fitPitchEdits(id, other, { ...edits, corrections: [{ ...edits.corrections[0]!, frequency: 7 }] });
+  expect(lost.lost.length).toBe(1);
+  // Other costs leave them.
+  const costs = { ...pitch, octaveJumpCost: 0.5 };
+  expect((await engine.fitPitchEdits(id, costs, edits)).lost).toEqual([]);
+  expect(await engine.writePitch(id, pitch, edits)).toStartWith('File type = "ooTextFile"\nObject class = "Pitch 1"\n\n0\n');
+});
+
+test("pulses are corrected by hand", async () => {
+  const { id, duration } = await engine.open(await file("audio/voice_low.wav"));
+  const measured = await engine.pulses(id, settings.voice, null, 0, duration);
+  expect(measured.times.length).toBeGreaterThan(20);
+  const third = measured.times[2]!;
+  const without = await engine.changePulses(id, settings.voice, null, { removeNear: third + 1e-4 });
+  expect(without).toEqual({ edits: { removed: [third], added: [] }, changed: 1 });
+  const time = (measured.times[0]! + measured.times[1]!) / 2;
+  const { edits: pulseEdits } = await engine.changePulses(id, settings.voice, without.edits, { add: time });
+  const now = await engine.pulses(id, settings.voice, pulseEdits, 0, duration);
+  expect(now.times.length).toBe(measured.times.length);
+  expect([...now.added].indexOf(1)).toBe(1);
+  expect([...now.removed]).toEqual([third]);
+  const before = await engine.measure(id, settings, 0, duration);
+  const after = await engine.measure(id, { ...settings, pulseEdits }, 0, duration);
+  expect(after.voice!.pulses).toBe(before.voice!.pulses);
+  expect(after.voice!.jitterLocal).not.toBe(before.voice!.jitterLocal);
+  expect(after.voice!.medianPitch).toBe(before.voice!.medianPitch);
+  const back = await engine.changePulses(id, settings.voice, pulseEdits, { measured: { from: 0, to: duration } });
+  expect(back).toEqual({ edits: { removed: [], added: [] }, changed: 2 });
+  const other = { ...settings.voice, floor: 60 };
+  expect((await engine.fitPulseEdits(id, other, { removed: [-1], added: [time] })).lost).toEqual([-1]);
 });

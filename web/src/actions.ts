@@ -8,17 +8,19 @@ import { editedGrid } from "./doc/formants";
 import { toResultTime } from "./doc/points";
 import { fromCodes, mapLabels } from "./labels/codes";
 import * as tiers from "./doc/tiers";
-import { lastCrash, opened, opening } from "./opening";
+import { lastCrash, opened, opening as markOpening } from "./opening";
+import { closeSources, goInHistory, soundOf } from "./sound/change";
+import { contourSettings, fit, pitchPointsOf } from "./sound/fit";
 import * as player from "./audio/player";
 import { type StoredAudio, audioKey, forget, listRecents, loadAudio, loadWork, saveAudio, saveWork, trim } from "./storage";
-import { type Layer, type Mode, type Origin, type SampleEntry, type State, type TierFocus, store } from "./store";
+import { type Layer, type Mode, type Origin, type Recording, type SampleEntry, type State, type TierFocus, store } from "./store";
 import { type Range, type View, clampRange, reveal, scrollBy, wholeView, zoomAt, zoomToRange } from "./view/timeline";
 
 const { get, set } = store;
 
 export const report = (e: unknown) => set({ error: messageOf(e), busy: null });
-export const notify = (notice: string) => set({ notice });
-export const dismiss = () => set({ error: null, notice: null });
+export const notify = (notice: string) => set({ notice, offerUndo: false });
+export const dismiss = () => set({ error: null, notice: null, offerUndo: false });
 
 // ---- Documents
 
@@ -41,12 +43,8 @@ function validFocus(f: TierFocus | null, d: Doc): TierFocus | null {
   const mark = f.mark !== null && f.mark < tiers.marks(d.tiers[tier]!).length ? f.mark : null;
   return { tier, item, mark };
 }
-function step(f: typeof undoHistory<Doc>): void {
-  const { history, focus } = get();
-  if (!history) return;
-  const next = f(history);
-  set({ history: next, focus: validFocus(focus, next.present), editingLabel: false, point: null });
-}
+const step = (f: typeof undoHistory<Doc>) =>
+  goInHistory(f, (next) => set({ history: next, focus: validFocus(get().focus, next.present), editingLabel: false, point: null, notice: null, offerUndo: false }));
 export const undo = () => step(undoHistory);
 export const redo = () => step(redoHistory);
 
@@ -69,19 +67,22 @@ async function show(
   const defaults = get().defaults ?? (await engine.defaults());
   const stored = Promise.resolve(named).then(async (key) => ({ key, work: await loadWork(key).catch(() => undefined) }));
   // The engine takes ownership of what it gets, so it gets a copy.
-  const info: RecordingInfo =
+  const first: RecordingInfo =
     audio.type === "file"
       ? await engine.open(audio.bytes.slice(0))
       : await engine.openSamples(audio.channels.map((c) => c.slice()), audio.sampleRate);
   const { key, work } = await stored;
-  opening(key);
+  markOpening(key);
   const previous = get().recording;
   const fresh = newDoc(defaults);
-  const doc = work ? complete(work.doc, fresh) : prepare(fresh, info.duration);
+  const doc = work ? complete(work.doc, fresh) : prepare(fresh, first.duration);
+  const past = (work?.past ?? []).map((d) => complete(d, fresh));
+  closeSources();
+  const { info, analysed } = await soundOf({ key, opened: first }, doc);
   set({
     defaults,
-    recording: { info, key, name, origin },
-    history: startHistory(doc),
+    recording: { info, analysed, opened: first, key, name, origin },
+    history: { ...startHistory(doc), past },
     view: work?.view.duration === info.duration ? work.view : wholeView(info.duration),
     selection: work?.selection ?? null,
     focus: doc.tiers.length ? { tier: 0, item: -1, mark: null } : null,
@@ -92,8 +93,9 @@ async function show(
     notice: null,
     crashedWith: null,
     medianPitch: null,
+    heard: null,
   });
-  if (previous) void engine.close(previous.info.id).catch(() => {});
+  if (previous) closeAll(previous);
   void claim(key).then((alone) => {
     if (!alone && get().recording?.key === key) notify("This recording is also open in another tab. Annotate it in one of them only: the last change in either replaces the work of the other.");
   });
@@ -102,6 +104,9 @@ async function show(
   else clearLink();
   return key;
 }
+
+/** The result of the steps is another recording than the opened one. */
+const closeAll = ({ info, analysed, opened }: Recording) => new Set([info.id, analysed.id, opened.id]).forEach((id) => void engine.close(id).catch(() => {}));
 
 export const clearLink = () => location.hash && globalThis.history.replaceState(null, "", location.pathname + location.search);
 
@@ -188,7 +193,7 @@ export async function openMicrophone(samples: Float32Array, sampleRate: number):
 }
 
 export async function openRecent(key: string): Promise<void> {
-  opening(key);
+  markOpening(key);
   try {
     const [audio, work] = await Promise.all([loadAudio(key), loadWork(key)]);
     if (!audio || !work) throw new Error("This recording is no longer stored in the browser.");
@@ -216,7 +221,8 @@ export async function forgetRecent(key: string): Promise<void> {
   if (get().crashedWith?.key === key) set({ crashedWith: null });
   if (get().recording?.key === key) {
     stopPlaying();
-    void engine.close(get().recording!.info.id).catch(() => {});
+    closeAll(get().recording!);
+    closeSources();
     set({ recording: null, history: null, selection: null, focus: null });
   }
   set({ recents: await listRecents().catch(() => []) });
@@ -226,7 +232,8 @@ async function saveNow(): Promise<void> {
   const { recording, history, view, selection } = get();
   if (!recording || !history) return;
   const { key, name, origin, info } = recording;
-  await saveWork({ key, name, origin, duration: info.duration, opened: Date.now(), doc: history.present, view, selection });
+  await saveWork({ key, name, origin, duration: info.duration, opened: Date.now(), doc: history.present, past: history.past, view, selection }, () =>
+    notify("The browser has little room left, so only the last changes can be undone after a reload."));
 }
 
 function autosave(): void {
@@ -245,7 +252,7 @@ function autosave(): void {
   addEventListener("pagehide", () => timer !== undefined && save());
 }
 
-const PREFERENCES = ["layers", "unit", "spectrumOpen", "spectrumType", "moreFormants", "moreVoice", "settingsOpen", "input"] as const;
+const PREFERENCES = ["layers", "unit", "spectrumOpen", "spectrumType", "morePitch", "moreSpectrum", "moreFormants", "moreVoice", "settingsOpen", "input"] as const;
 
 function preferences(): void {
   try {
@@ -431,7 +438,9 @@ export function stopPlaying(): void {
 type Played = "original" | "result" | "source";
 
 async function playSamples(info: RecordingInfo, r: Range, what: Played): Promise<void> {
-  const channels = await engine.samples(info.id, r.from, r.to);
+  const all = await engine.samples(info.id, r.from, r.to);
+  const { heard } = get();
+  const channels = heard !== null && all[heard] ? [all[heard]] : all;
   set({ playing: { what, from: r.from } });
   await player.play(channels, info.sampleRate, () => set({ playing: null }));
 }
@@ -447,6 +456,8 @@ function playRange(): Range {
 
 export async function play(what: Played = "original"): Promise<void> {
   if (!get().recording) return;
+  // Where the sound is edited, there is one sound: with everything that was changed.
+  if (what === "original" && get().mode === "edit" && get().editing === "sound") what = "result";
   stopPlaying();
   try {
     const r = playRange();
@@ -466,10 +477,10 @@ export async function play(what: Played = "original"): Promise<void> {
 /** The edited pitch points; before any edit, those of the recording itself. */
 export async function pitchPointsNow(): Promise<TierPoint[]> {
   const { recording, history, points } = get();
-  const { pitchPoints, manipulation } = history!.present;
+  const { pitchPoints } = history!.present;
   if (pitchPoints) return pitchPoints;
   if (points.value && !points.pending) return points.value;
-  return engine.pitchPoints(recording!.info.id, manipulation, null, "playback");
+  return pitchPointsOf(recording!.analysed.id, history!.present, "playback");
 }
 
 /** A recording computed from others, made again only when something it depends on has changed. */
@@ -494,7 +505,7 @@ const source = new Made();
 export const voiceSource = (): Promise<RecordingInfo> => {
   const { recording, history } = get();
   const { lpc } = history!.present;
-  return source.get([recording!.info.id, lpc], () => engine.voiceSource(recording!.info.id, lpc, "source"));
+  return source.get([recording!.analysed.id, lpc], () => engine.voiceSource(recording!.analysed.id, lpc, "source"));
 };
 
 const withFormants = new Made();
@@ -504,7 +515,8 @@ const withPitch = new Made();
 export async function result(): Promise<RecordingInfo> {
   const { recording, history, editing } = get();
   const { info } = recording!;
-  const { manipulation, pitchPoints, durationPoints, formantEdit } = history!.present;
+  const doc = history!.present;
+  const { pitchPoints, durationPoints, formantEdit } = doc;
   // Resynthesis by overlap-add changes the whole sound a little, so it is left out when only formants were moved.
   const overlap = pitchPoints !== null || durationPoints.length > 0 || (!formantEdit && editing === "pitch");
   const points = overlap ? await pitchPointsNow() : null;
@@ -514,7 +526,12 @@ export async function result(): Promise<RecordingInfo> {
   });
   if (formantEdit) set({ changed: { id: base.id, edit: formantEdit } });
   if (!points) return base;
-  return withPitch.get([base.id, manipulation, points, durationPoints], () => engine.resynthesise(base.id, manipulation, points, durationPoints));
+  // Pitch and duration are changed in what was analysed.
+  const mono = formantEdit ? base : recording!.analysed;
+  const settings = contourSettings(doc);
+  return withPitch.get([mono.id, settings, doc.pitchEdits, points, durationPoints], async () =>
+    // The corrections are fitted to what is resynthesised, which has other formants if these were moved.
+    engine.resynthesise(mono.id, settings, points, durationPoints, undefined, (await fit.pitch(mono.id, doc))?.edits ?? null));
 }
 
 /** Moving formants can make a sound louder than full scale, where the loudspeaker and a WAV file cut it off. */

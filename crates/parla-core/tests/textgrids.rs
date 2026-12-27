@@ -5,7 +5,10 @@
 //! `parity/regenerate.sh textgrids`, which lets Praat read them and save them again.
 mod common;
 use common::read;
-use parla_core::textgrid::{parse, write, AnnotationTier, Interval, Point, TextGrid};
+use parla_core::{
+    edit::{concatenate, extract_part, follow, Content, TimeChange},
+    textgrid::{parse, write, AnnotationTier, Interval, Point, TextGrid},
+};
 use std::path::PathBuf;
 
 fn folder(path: &str) -> PathBuf {
@@ -239,5 +242,105 @@ fn praat_reads_back_what_parla_writes() {
         let praat = read(&format!("expected/textgrids/{name}.TextGrid"));
         assert_eq!(parse(&praat).as_ref(), Ok(&grid), "{name}: same content");
         assert!(praat == ours.as_bytes(), "{name}: same bytes");
+    }
+}
+
+/// The labels of an interval tier or the points, with times.
+fn labels(tier: &AnnotationTier) -> Vec<(String, f64, f64)> {
+    match tier {
+        AnnotationTier::Intervals { intervals, .. } => intervals
+            .iter()
+            .map(|i| (i.text.clone(), i.start, i.end))
+            .collect(),
+        AnnotationTier::Points { points, .. } => points
+            .iter()
+            .map(|p| (p.text.clone(), p.time, p.time))
+            .collect(),
+    }
+}
+
+fn assert_close(ours: &TextGrid, praat: &TextGrid, place: &str) {
+    assert!((ours.xmax - praat.xmax).abs() < 1e-12, "{place}");
+    assert_eq!(ours.tiers.len(), praat.tiers.len(), "{place}");
+    for (ours, praat) in ours.tiers.iter().zip(&praat.tiers) {
+        let (ours, praat) = (labels(ours), labels(praat));
+        assert_eq!(ours.len(), praat.len(), "{place}: {ours:?} {praat:?}");
+        for (a, b) in ours.iter().zip(&praat) {
+            let close = (a.1 - b.1).abs() < 1e-12 && (a.2 - b.2).abs() < 1e-12;
+            assert!(a.0 == b.0 && close, "{place}: {a:?} {b:?}");
+        }
+    }
+}
+
+/// parity/scripts/measure_textgrid_parts.praat
+#[test]
+fn parts_and_parts_put_together_agree_with_praat() {
+    let change = |from: f64, to: f64, duration: f64| TimeChange {
+        from,
+        to,
+        duration,
+        content: Content::New,
+    };
+    for (name, file) in [
+        ("mixed", "textgrids/mixed.TextGrid"),
+        ("sentence", "../web/samples/sentence_woman.TextGrid"),
+    ] {
+        let grid = parse(&read(file)).unwrap();
+        let times =
+            String::from_utf8(read(&format!("expected/textgrid_parts/{name}.txt"))).unwrap();
+        let times: Vec<Vec<f64>> = times
+            .lines()
+            .map(|l| l.split('\t').skip(1).map(|x| x.parse().unwrap()).collect())
+            .collect();
+        let place = times.last().unwrap();
+        for (i, ab) in times.iter().enumerate() {
+            let praat = |what: &str| {
+                let file = format!("expected/textgrid_parts/{name}_{}_{what}.TextGrid", i + 1);
+                parse(&read(&file)).unwrap()
+            };
+            let (a, b) = (ab[0], ab[1]);
+            let part = extract_part(&grid, a, b).unwrap();
+            assert_close(&part, &praat("part"), &format!("{name} {a} {b}"));
+            let rest = |from, to| extract_part(&grid, from, to).unwrap();
+            let cut = concatenate(&[rest(0.0, a), rest(b, grid.xmax)]).unwrap();
+            assert_close(&cut, &praat("cut"), &format!("{name} without {a} {b}"));
+
+            // An interval that a change went through is one, unless a label was put inside; apart from that it is the same.
+            let joined = |mut praat: TextGrid, change: TimeChange, inserted: Option<&TextGrid>| {
+                for (i, (tier, before)) in praat.tiers.iter_mut().zip(&grid.tiers).enumerate() {
+                    let through =
+                        |l: &(String, f64, f64)| l.1 < change.from - 1e-4 && l.2 > change.to + 1e-4;
+                    let blank =
+                        inserted.is_none_or(|g| labels(&g.tiers[i]).iter().all(|l| l.0.is_empty()));
+                    if let AnnotationTier::Intervals { intervals, .. } = tier {
+                        if blank && labels(before).iter().any(through) {
+                            let near = |t: f64, other: f64| (t - other).abs() < 1e-9;
+                            let end = change.from + change.duration;
+                            let left = intervals
+                                .iter()
+                                .position(|i| near(i.end, change.from))
+                                .unwrap();
+                            let right = intervals.iter().position(|i| near(i.start, end)).unwrap();
+                            intervals[left].end = intervals[right].end;
+                            intervals.drain(left + 1..=right);
+                        }
+                    }
+                }
+                praat
+            };
+            let one = joined(praat("cut"), change(a, b, 0.0), None);
+            let (after, lost) = follow(&grid, &[change(a, b, 0.0)], None).unwrap();
+            assert_close(&after, &one, &format!("{name} after cutting {a} {b}"));
+            let count = |g: &TextGrid| -> usize {
+                let all = g.tiers.iter().flat_map(labels);
+                all.filter(|l| !l.0.trim().is_empty()).count()
+            };
+            assert_eq!(count(&grid), count(&after) + lost.len());
+
+            let change = change(place[0], place[1], b - a);
+            let (pasted, _) = follow(&grid, &[change], Some(&part)).unwrap();
+            let one = joined(praat("paste"), change, Some(&part));
+            assert_close(&pasted, &one, &format!("{name}, {a} {b} pasted"));
+        }
     }
 }
