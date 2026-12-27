@@ -6,5 +6,7 @@ A speech recogniser by dkaraush and contributors, GPL-3.0-or-later: https://gith
 Changed, each with a comment "parla":
 
 - without tinylid (which language is spoken) and without the C interface;
+- `ignore_turns`: it no longer asks at every pause whether the speaker has finished. That took two thirds of the time of 10 s of speech and
+  changed the word errors by less than their range;
 - a word also tells the log-probability of its least certain piece. In the beam search that is the probability among the pieces, given that one comes at
   this moment: hesitating about the moment is not doubt about the word.

@@ -87,15 +87,16 @@
       <h2 id="how">How it was made</h2>
       <p>
         Josh Mandel asked Claude Code, Anthropic’s coding agent, to reproduce Praat’s core in Rust and to build a web app on it that
-        is easier to find one’s way in. The first commit was at 20:28 on 26 December 2026. The site was public at 00:37, <b>about four hours later</b>, and an update an
-        hour after that filled gaps in the comparison with Praat.
+        is easier to find one’s way in. The first commit was at 20:28 on 26 December 2026, and the site was public at 00:30, <b>about four hours later</b>. By 13:18 it had
+        the vowels, corrections by hand, sound editing and the labelling of words that were missing in the first version, about 17 hours after the start.
       </p>
       <ul>
-        <li>One session wrote the specification and coordinated nine others, which worked at the same time: on pitch, formants, voice quality, files,
-          the app, Trials and its example, and this site. It is about 33,000 lines of Rust and TypeScript.</li>
-        <li>The test recordings were made and the tolerances fixed before any analysis was written. Each analysis was then compared with Praat’s own answers.</li>
-        <li>Two more sessions, which had not taken part, then tried to prove the result wrong with other recordings and as first-time users. They found
-          three errors in the analyses and file reading, and more in the pages. Those errors are corrected.</li>
+        <li>One session coordinated a dozen others, which worked at the same time, each on one part. It is about 64,000 lines of Rust and TypeScript, without the tests.</li>
+        <li>What was missing came to light because Josh asked for it: vowels, then aligned words, then a list of everything in Praat’s menus. What is still missing is
+          <a href="https://github.com/jmandel/parla/blob/main/docs/GAPS.md">in the same list</a>.</li>
+        <li>Every analysis taken from Praat was compared with Praat’s own answers. Independent sessions tried to prove the first version wrong and found three errors in the analyses and
+          file reading, and more in the pages. Those are corrected.</li>
+        <li>Speech-to-text is not from Praat. It uses <a href="https://github.com/dkaraush/tinyasr">TinyASR</a>, chosen from nine programs by measurement.</li>
         <li>Josh chose the goals and what to include. The code was written and reviewed by AI; the evidence that it is right is the comparison, not a
           person’s reading of every line.</li>
       </ul>

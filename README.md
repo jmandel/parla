@@ -67,6 +67,7 @@ The site needs the target `wasm32-unknown-unknown`, `wasm-bindgen` in the versio
     web/scripts/build-wasm.sh
     web/scripts/build-trials-wasm.sh
     web/scripts/get-wasi-sdk.sh ~/wasi-sdk && WASI_SDK=~/wasi-sdk web/scripts/build-align.sh    # aligning texts
+    web/scripts/build-transcribe.sh    # finding words; fetches 35 MB once
     cd web && bun install && bun run build    # static files in web/dist; `bun dev` while working on it
 
 | Folder | |

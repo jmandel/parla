@@ -50,6 +50,7 @@ mod kernels;
 mod model;
 // parla: without the C interface
 mod file;
+mod given; // parla
 // a static library without std carries its allocator (the host's malloc) and panic handler
 #[cfg(all(not(feature = "std"), not(target_arch = "wasm32"), not(test)))]
 mod no_std_runtime;
@@ -68,6 +69,7 @@ use alloc::vec::Vec;
 
 pub use context::DEFAULT_CONTEXT_SCORE;
 pub use file::Transcription;
+pub use given::Heard;
 pub use session::Session;
 pub use vad::{Vad, VadState};
 
@@ -176,6 +178,12 @@ impl Models {
             para: None,
             exec: None,
         })
+    }
+
+    /// parla: no longer asks at every pause whether the speaker has finished, which hears the whole piece again each time.
+    /// A piece then ends after 3 s of silence or at 20 s.
+    pub fn ignore_turns(&mut self) {
+        self.asr.drop_head();
     }
 
     /// Bind an optional `tinypar` paragraph / line-break model (`.tpar`, uncompressed). `None` disables paragraphing.

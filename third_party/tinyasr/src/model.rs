@@ -2217,7 +2217,8 @@ impl Model {
         lang: usize,
         beam: usize,
         ctx: Option<&crate::context::ContextGraph>,
-    ) -> Vec<Token> {
+        given: Option<&crate::given::Given>, // parla: writes only this text
+    ) -> Vec<Hyp> {
         let ep = self.joiner.enc.apply(enc, t);
         let mut ihc = IhCache::default();
         let (out, ids) = &self.joiner.out[lang];
@@ -2240,7 +2241,7 @@ impl Model {
         let mut buckets: Vec<Vec<Hyp>> = (0..t).map(|_| Vec::new()).collect();
         let mut done: Vec<Hyp> = Vec::new();
         if t == 0 {
-            return Vec::new();
+            return done;
         }
         let mut lt: Vec<f32> = Vec::new();
         let mut ld: Vec<f32> = Vec::new();
@@ -2283,7 +2284,13 @@ impl Model {
                     // this hypothesis' best `beam` (token, duration) pairs
                     let kk = beam.min(lt.len());
                     top.clear();
+                    let at = given.map(|g| g.reached(&self.pieces, &hy.toks));
                     for (idx, &val) in lt.iter().enumerate() {
+                        if let (Some(g), Some(at)) = (given, at) {
+                            if ids[idx] != 0 && g.after(at, &self.pieces[ids[idx] as usize]).is_none() {
+                                continue;
+                            }
+                        }
                         let biased = if let Some(cg) = ctx {
                             let id = ids[idx];
                             if id != 0 { val + cg.delta(hy.ctx, id) } else { val }
@@ -2353,7 +2360,7 @@ impl Model {
                 h.logp += cg.finalize(h.ctx);
             }
         }
-        Model::best(&done)
+        done
     }
 
     fn start_beam(&self, lang: usize) -> Vec<Hyp> {
@@ -2432,7 +2439,7 @@ impl Model {
         let search = || {
             if beam > 1 {
                 if let Some(dur) = &self.dur {
-                    return self.beam_tdt(dur, enc, te, lang, beam, ctx);
+                    return Model::best(&self.beam_tdt(dur, enc, te, lang, beam, ctx, None));
                 }
                 let mut hyps = self.start_beam(lang);
                 self.beam_rnnt(enc, te, lang, &mut hyps, 0, beam, ctx);
@@ -2447,6 +2454,12 @@ impl Model {
             self.greedy(enc, te, lang, &mut dec, 0)
         };
         if serial_dec { crate::par::serial(search) } else { search() }
+    }
+
+    /// parla: all readings that the beam search ends with, or those that write a given text; with their log-probabilities.
+    pub fn readings(&self, enc: &[f32], te: usize, lang: usize, beam: usize, given: Option<&crate::given::Given>) -> Vec<(Vec<Token>, f32)> {
+        let Some(dur) = &self.dur else { return Vec::new() };
+        self.beam_tdt(dur, enc, te, lang, beam, None, given).into_iter().map(|h| (h.toks, h.logp)).collect()
     }
 
     /// Second pass + P(the speaker has finished) from the end-of-turn head (None if the file has no head): the last
@@ -2490,6 +2503,11 @@ impl Model {
             h.prob(&last, n, &y)
         });
         (toks, p)
+    }
+
+    /// parla
+    pub fn drop_head(&mut self) {
+        self.head = None;
     }
 
     pub fn has_head(&self) -> bool {

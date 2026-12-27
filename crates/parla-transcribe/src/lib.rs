@@ -18,6 +18,11 @@ pub struct Word {
 /// because the speech detector needs some time before and after it; sentences are heard equally well.
 const SILENCE: f64 = 0.6;
 
+pub fn with_silence(samples: &[f32]) -> Vec<f32> {
+    let silence = vec![0.0; (SILENCE * f64::from(SAMPLE_RATE)) as usize];
+    [&silence[..], samples, &silence].concat()
+}
+
 /// At 16 kHz, one channel. `progress` gets the time up to which the words are found.
 pub fn transcribe(
     models: &Models,
@@ -27,10 +32,7 @@ pub fn transcribe(
 ) -> Result<Vec<Word>, String> {
     // It takes the sound in pieces that end in pauses.
     let mut pieces = Transcription::new(models, language, DEFAULT_BEAM)?;
-    let silence = vec![0.0; (SILENCE * f64::from(SAMPLE_RATE)) as usize];
-    pieces.push(&silence);
-    pieces.push(samples);
-    pieces.push(&silence);
+    pieces.push(&with_silence(samples));
     pieces.finish();
     let duration = samples.len() as f64 / f64::from(SAMPLE_RATE);
     let mut words = Vec::new();
@@ -53,6 +55,13 @@ fn word(w: tinyasr::Word, duration: f64) -> Option<Word> {
     })
 }
 
+/// The recogniser as the app uses it.
+pub fn load(files: Files) -> Result<Models, &'static str> {
+    let mut models = Models::load(files)?;
+    models.ignore_turns();
+    Ok(models)
+}
+
 #[wasm_bindgen]
 pub struct Recogniser(Models);
 
@@ -65,7 +74,7 @@ impl Recogniser {
             asr: weights,
             vad: detector,
         };
-        Models::load(files).map(Recogniser).map_err(JsError::new)
+        load(files).map(Recogniser).map_err(JsError::new)
     }
 
     /// A list of `Word`.

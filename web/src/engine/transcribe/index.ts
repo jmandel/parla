@@ -22,7 +22,7 @@ export interface HeardWord {
   /** In the time of the recording, in steps of 0.04 s: good enough to divide the text at pauses, not as boundaries. */
   start: number;
   end: number;
-  /** False if the recogniser hesitated about it: about a third to a half of such words are wrong, of the others about one in fifteen. */
+  /** False if the recogniser hesitated about it. Of such words a fifth (clear sentences) to a half (conversation) are wrong, of the others 4 to 6%. */
   sure: boolean;
 }
 
