@@ -121,7 +121,7 @@ for (let run = 0; run < RUNS; run++) {
     w.before = document.querySelector(".values.columns tbody td")!.textContent;
     addEventListener("change", () => (w.start = performance.now()), true);
   });
-  await page.getByLabel("Speaker").selectOption({ label: "Adult male" });
+  await page.getByLabel("Speaker").selectOption("male");
   note("Changed formant ceiling, new values", await until(page, `document.querySelector(".values.columns tbody td").textContent !== window.before`));
   await until(page, known("CPPS"));
   await page.waitForTimeout(500);

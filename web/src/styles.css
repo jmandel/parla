@@ -74,7 +74,7 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
 button:disabled { color: var(--muted); opacity: 0.55; cursor: default; }
-.button .text { display: inline-grid; }
+.button .text { display: inline-grid; justify-items: start; }
 .button .ghost { visibility: hidden; height: 0; overflow: hidden; }
 .link { background: none; border: 0; padding: 0; min-height: var(--row); color: var(--accent); text-align: left; cursor: pointer; }
 .link:hover:not(:disabled) { text-decoration: underline; }
@@ -103,6 +103,8 @@ input[aria-invalid=true] { border-color: var(--problem); outline-color: var(--pr
 
 /* Top */
 .top { display: flex; align-items: center; gap: 0.75rem; padding: 0 0.6rem 0 0; min-height: 2.5rem; border-bottom: 1px solid var(--line); background: var(--panel); }
+.home { align-self: stretch; display: flex; align-items: center; padding: 0 0 0 0.9rem; color: var(--muted); text-decoration: none; }
+a.home:hover { color: var(--ink); text-decoration: underline; }
 .modes { display: flex; align-self: stretch; flex: none; }
 .modes button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 2px 0.9rem 0; cursor: pointer; white-space: nowrap; }
 .modes button:hover { background: var(--hover); }
@@ -111,7 +113,7 @@ input[aria-invalid=true] { border-color: var(--problem); outline-color: var(--pr
 .file-name { min-width: 0; flex: 0 1 auto; border-color: transparent; font-weight: 600; }
 .file-name .text { overflow: hidden; text-overflow: ellipsis; display: block; }
 .note, .note a { color: var(--muted); }
-.top .note { white-space: nowrap; }
+.top .note { white-space: nowrap; flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .rename { flex: 1; max-width: 28rem; font-weight: 600; }
 .top.narrow .rename { display: block; width: calc(100% - 0.7rem); margin: 0 0.35rem 0.3rem; }
 .top.narrow { display: block; padding: 0; }
@@ -189,6 +191,13 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .field select { grid-column: 2 / -1; max-width: 13em; }
 .field input[type=checkbox] { grid-column: 2 / -1; justify-self: end; }
 .unit { color: var(--muted); font-weight: 400; }
+.range { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6em; margin-top: 0.15rem; }
+.range > span { white-space: nowrap; color: var(--muted); }
+.range .number { width: 5.4em; color: var(--ink); }
+.range .word { display: none; }
+.narrow .range .word { display: inline; color: var(--ink); }
+.narrow .range .number { width: 4.3em; padding-inline: 0.25em; }
+.hint { color: var(--muted); }
 /* Only when it takes a while: short recordings are measured at once. */
 .measuring { color: var(--muted); animation: appear 0s 0.7s both; }
 @keyframes appear { from { visibility: hidden; } }
@@ -286,6 +295,8 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .narrow .overview { height: 1.5rem; }
 .narrow .panel { width: auto; flex: none; border-left: 0; border-top: 1px solid var(--line); }
 .narrow .panel .measurements, .narrow .panel .settings { flex: none; max-height: none; overflow: visible; }
+.narrow .heading { flex-wrap: wrap; }
+.narrow .heading select { font-size: min(1em, 6.4vw); }
 .narrow .batch { flex: none; }
 .narrow .batch .table-scroll { max-height: 70vh; flex: none; }
 .narrow .batch .file .text { max-width: 9rem; }

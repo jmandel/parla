@@ -78,7 +78,7 @@ export function exportGroups(s: State): MenuGroup[] {
       heading: r ? `Export selection ${r.from.toFixed(3)}–${r.to.toFixed(3)} s` : "Export whole recording",
       items: [
         ...(s.selection && !r ? [] : [{ label: "Measurements (CSV)", onSelect: measurements }]),
-        ...track("Pitch track (CSV)", !!s.pitch.value, () => s.pitch.value && pitchCsv(s.pitch.value, r), "pitch"),
+        ...track("Pitch track (CSV)", s.layers.pitch && !!s.pitch.value, () => s.pitch.value && pitchCsv(s.pitch.value, r), "pitch"),
         ...track("Formant tracks (CSV)", !!s.formants.value, () => s.formants.value && formantCsv(s.formants.value, r), "formants"),
         ...track("Intensity track (CSV)", !!s.intensity.value, () => s.intensity.value && intensityCsv(s.intensity.value, r), "intensity"),
         ...track("Spectrum (CSV)", !!s.spectrum.value, () => s.spectrum.value && spectrumCsv(s.spectrum.value), "spectrum"),

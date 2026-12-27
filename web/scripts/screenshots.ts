@@ -16,7 +16,7 @@ async function shot(path: string, width: number, height: number, scale: number, 
   await settled(page);
   const phones = (await page.locator(".tier-body").nth(1).boundingBox())!;
   await page.mouse.click(phones.x + phones.width * 0.61, phones.y + phones.height / 2);
-  await page.mouse.move(2, 2);
+  await page.mouse.move(page.viewportSize()!.width - 2, page.viewportSize()!.height - 2);
   await settled(page);
   await page.screenshot({ path });
   if (problems.length) throw new Error(problems.join("\n"));
@@ -62,7 +62,7 @@ for (const scheme of ["light", "dark"] as const) {
     const [name, path] = demo.split(" ") as [string, string];
     const { page } = await open(speaking, site.url + path, { viewport: { width: 1100, height: 688 }, deviceScaleFactor: 1, colorScheme: scheme, permissions: ["microphone"] });
     await prepare(page);
-    await page.mouse.move(2, 2);
+    await page.mouse.move(page.viewportSize()!.width - 2, page.viewportSize()!.height - 2);
     await page.screenshot({ path: `${home}/x.png` });
     await $`magick ${home}/x.png -resize 800x500! -quality 82 ${home}/${name}-${scheme}.webp`;
     await page.context().close();

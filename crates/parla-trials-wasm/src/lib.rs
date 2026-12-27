@@ -540,6 +540,7 @@ impl Bench {
             list.push(&object([
                 ("kind", kind.into()),
                 ("reason", fix.reason.as_str().into()),
+                ("resolves", fix.resolves.into()),
                 ("settings", to_js(&fix.settings)?),
                 ("measurement", to_js(&fix.measurement)?),
                 (

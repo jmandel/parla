@@ -6,6 +6,10 @@
 - The app: Analyze, Edit pitch & duration, Batch, recording, samples, offline use
 - [Trials](docs/TRIALS.md): formants of whole experimental sessions, with a simulated participant as example
 
+## Under way
+- Vowels and formants: everything in [docs/VOWELS.md](docs/VOWELS.md)
+- Interface: changes after a review as four kinds of user
+
 ## Not tried yet
 - Real microphones other than the browser's test device; Safari; screen readers
 - Trials with a complete word session of a real participant that analysts have processed. Public recordings of held vowels and public files with

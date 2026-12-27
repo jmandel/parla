@@ -69,9 +69,11 @@ describe("trials", () => {
     const { page } = await openMock(browser, site.url);
     await step(page, "Check");
     await page.waitForSelector("main.check .picture");
+    await page.locator(".steps .part", { hasText: "Jump" }).click();
     expect(await page.locator(".provisional > .text").innerText()).toBe("With the recommended order 10; not accepted yet.");
     const [trial, before] = [await trialNow(page), await left(page)];
-    await page.keyboard.press("Enter");
+    await page.waitForSelector(".fixes .fix");
+    await page.keyboard.press("a");
     await page.waitForTimeout(150);
     expect(await left(page)).toBe(before - 1);
     await step(page, "Overview");
@@ -93,7 +95,7 @@ describe("trials", () => {
     const order = await page.locator("main.order .bar .primary").innerText();
     await page.keyboard.press("Enter");
     await page.waitForTimeout(150);
-    expect(order).toBe("Accept 11");
+    expect(order).toBe("Accept order 11");
     ({ settings } = await saved(page));
     expect(settings.vowels.EH!.nlpc).toBe(11);
   }, 30_000);
@@ -122,9 +124,85 @@ describe("trials", () => {
     expect(log.filter((e) => e.trial === b || e.trial === c)).toEqual([]);
   }, 30_000);
 
+  test("where no speech is found, Enter marks as bad; where it is only quiet, Enter chooses the fix first", async () => {
+    const { page } = await openMock(browser, site.url);
+    await acceptOrders(page);
+    await page.locator(".steps .part", { hasText: "No speech or formants" }).click();
+    const blue = page.locator("main.check > .bar .primary");
+    const find = async (trial: number) => {
+      for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowLeft");
+      for (let i = 0; i < 10 && (await trialNow(page)) !== trial; i++) await page.keyboard.press("ArrowRight");
+      expect(await trialNow(page)).toBe(trial);
+      await page.waitForSelector(".fixes:not(:has-text('Computing'))");
+    };
+    // What the pictures are scaled to: dark points in the spectrogram, and the height of the waveform.
+    const ink = () => page.evaluate(() => {
+      const dark = (selector: string) => {
+        const c = document.querySelector<HTMLCanvasElement>(selector)!;
+        const { data } = c.getContext("2d")!.getImageData(c.width / 4, 0, c.width / 2, c.height);
+        return data.filter((v, i) => i % 4 === 0 && v < 128 && data[i + 3]! > 0).length / (data.length / 4);
+      };
+      return [dark(".wave canvas"), dark(".spectrum-track canvas")] as const;
+    });
+    await find(90);
+    expect(await blue.innerText()).toStartWith("Choose fix 1");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector("main.check > .bar .primary")?.textContent?.startsWith("Accept fix 1"));
+    expect(await trialNow(page)).toBe(90);
+    await page.keyboard.press("Enter");
+    expect(await trialNow(page)).not.toBe(90);
+    const spoken = await ink();
+    await find(45);
+    expect(await blue.innerText()).toStartWith("Mark as bad");
+    await page.waitForTimeout(200);
+    const silent = await ink();
+    expect(silent[0]).toBeLessThan(spoken[0] / 5);
+    expect(silent[1]).toBeLessThan(spoken[1] / 5);
+    await page.keyboard.press("Enter");
+    const { settings } = await saved(page);
+    expect(settings.trials[45]).toEqual({ bad: true });
+    expect(settings.trials[90]).toEqual({ threshold: 0.005, checked: true });
+  }, 30_000);
+
+  test("where a fix takes the doubt away, Enter chooses it before it accepts; A accepts the trial as it is", async () => {
+    const { page } = await openMock(browser, site.url);
+    await acceptOrders(page);
+    await page.locator(".steps .part", { hasText: "Jump" }).click();
+    await page.waitForSelector(".fixes .fix");
+    const labels = () => page.locator("main.check > .bar .button:not(.bare) > .text").evaluateAll((l) => l.map((e) => e.firstChild!.textContent));
+    const places = () => page.locator("main.check > .bar .button").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().left));
+    const blue = page.locator("main.check > .bar .primary");
+    const [first, before] = [await trialNow(page), await places()];
+    expect(await labels()).toEqual(["Accept trial", "Mark as bad", "Choose fix 1"]);
+    expect(await blue.innerText()).toStartWith("Choose fix 1");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector("main.check > .bar .primary")?.textContent?.startsWith("Accept fix 1"));
+    expect(await trialNow(page)).toBe(first);
+    expect(await places()).toEqual(before);
+    await page.keyboard.press("Enter");
+    const second = await trialNow(page);
+    expect(second).not.toBe(first);
+    await page.waitForSelector(".fixes .fix");
+    await page.keyboard.press("a");
+    // Nothing takes this doubt away: the trial may be right as it is.
+    await page.locator(".steps .part", { hasText: "Unlike" }).click();
+    await page.waitForSelector(".fixes .fix");
+    expect(await blue.innerText()).toStartWith("Accept trial");
+    const { settings } = await saved(page);
+    expect(settings.trials).toEqual({ [first]: { preemph: 0.4, checked: true }, [second]: { checked: true } });
+  }, 30_000);
+
+  test("each trial counts once, under the reason that is shown first", async () => {
+    const { page } = await openMock(browser, site.url);
+    await acceptOrders(page);
+    const counts = (await page.locator('.steps .step:has-text("Check") ~ .part .count').allInnerTexts()).map(Number);
+    expect(counts.reduce((a, b) => a + b)).toBe(await left(page));
+  }, 30_000);
+
   test("an edge can be dragged and moved by keys, and the values follow", async () => {
     const { page } = await openMock(browser, site.url);
     await acceptOrders(page);
+    await page.locator(".steps .part", { hasText: "Jump" }).click();
     const trial = await trialNow(page);
     const edge = page.getByRole("slider", { name: "Vowel offset" });
     const at = async () => Number(await edge.getAttribute("aria-valuenow"));

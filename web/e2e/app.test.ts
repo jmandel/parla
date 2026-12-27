@@ -110,7 +110,7 @@ describe("analyze", () => {
 
   test("the speaker setting is the formant ceiling", async () => {
     const { page } = await opened("voice_low.wav");
-    await page.getByLabel("Speaker").selectOption({ label: "Child" });
+    await page.getByLabel("Speaker").selectOption("child");
     await openSettings(page);
     await page.locator(".settings summary", { hasText: "Formants" }).click();
     expect(await page.getByLabel("Formant ceiling").inputValue()).toBe("8000");
@@ -639,18 +639,84 @@ describe("a recording that crashes the page", () => {
 describe("speaker", () => {
   test("a low voice is asked about once, and only while nobody chose", async () => {
     const { page } = await opened("voice_low.wav");
-    const question = page.getByRole("button", { name: "Low voice: Adult male (5000 Hz)?" });
+    const question = page.getByRole("button", { name: "Low voice. Ceiling for men, 5000 Hz?" });
     await question.click();
-    expect(await page.getByLabel("Speaker").evaluate((s: HTMLSelectElement) => s.selectedOptions[0]!.text)).toBe("Adult male");
+    expect(await page.getByLabel("Speaker").evaluate((s: HTMLSelectElement) => s.selectedOptions[0]!.text)).toBe("Adult male, 5000 Hz");
     expect(await question.count()).toBe(0);
-    await page.getByLabel("Speaker").selectOption({ label: "Adult female" });
+    await page.getByLabel("Speaker").selectOption("female");
     await settled(page);
     expect(await question.count()).toBe(0);
     const other = await opened("voice_low.wav");
-    await other.page.getByRole("button", { name: "Keep Adult female" }).click();
+    await other.page.getByRole("button", { name: "Keep 5500 Hz" }).click();
     expect(await other.page.getByRole("button", { name: /^Low voice/ }).count()).toBe(0);
     const high = await opened("voice_high.wav");
     expect(await high.page.getByRole("button", { name: /^Low voice/ }).count()).toBe(0);
+  }, 40_000);
+});
+
+describe("what the panel and the bar say", () => {
+  test("voiceless parts are pointed out where formants are measured, vowels are not", async () => {
+    const { page } = await open(browser, `${site.app}#sample=woman`);
+    await settled(page);
+    const hint = page.getByText("select a vowel for its formants");
+    expect(await hint.innerText()).toStartWith("Partly voiceless");
+    const phones = (await page.locator(".tier-body").nth(1).boundingBox())!;
+    const pick = async (at: number) => {
+      await page.mouse.click(phones.x + phones.width * at, phones.y + phones.height / 2);
+      await settled(page);
+    };
+    // "ao", then "sh", of "shore".
+    await pick(0.61);
+    expect(await hint.count()).toBe(0);
+    await pick(0.54);
+    expect(await hint.innerText()).toStartWith("Mostly voiceless");
+    // The numbers are not touched by it, and the median comes first.
+    expect(await page.locator(".values.columns thead").innerText()).toMatch(/Median\s+Mean\s+SD/);
+  }, 40_000);
+
+  test("Play says what it plays, and nothing beside it moves", async () => {
+    const { page } = await opened("voice_low.wav");
+    const zoom = page.getByRole("button", { name: "Zoom out" });
+    const place = async () => (await zoom.boundingBox())!.x;
+    const at = await place();
+    await page.getByRole("button", { name: "Play", exact: true }).waitFor();
+    await drag(page, 0.3, 0.5);
+    await page.getByRole("button", { name: "Play selection" }).waitFor();
+    expect(await place()).toBe(at);
+    await drag(page, 0.6, 0.6);
+    await page.getByRole("button", { name: "Play from cursor" }).click();
+    await page.getByRole("button", { name: "Stop" }).waitFor();
+    expect(await place()).toBe(at);
+  }, 30_000);
+
+  test("the measures of voice quality are in view on a small laptop, also with a question about the voice", async () => {
+    for (const file of ["voice_low.wav", "voice_high.wav"]) {
+      const { page } = await open(browser, site.app, { viewport: { width: 1280, height: 720 } });
+      await openFiles(page, file);
+      await settled(page);
+      await drag(page, 0.2, 0.4);
+      await settled(page);
+      const settings = (await page.locator(".settings").boundingBox())!;
+      for (const label of ["HNR, voiced parts", "Jitter (local)", "Shimmer (local)", "CPPS"]) {
+        const row = (await page.getByRole("rowheader", { name: label, exact: true }).boundingBox())!;
+        expect([label, row.y + row.height <= settings.y]).toEqual([label, true]);
+      }
+    }
+  }, 40_000);
+
+  test("Parla leads to the start page, but not out of a recording", async () => {
+    const { page } = await opened("voice_low.wav");
+    await page.getByRole("link", { name: "Parla", exact: true }).click();
+    await page.getByRole("heading", { name: "Compared with Praat" }).waitFor();
+    const own = await launch(["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]);
+    try {
+      const recording = await open(own, site.app, { permissions: ["microphone"] });
+      await recording.page.getByRole("button", { name: "Record", exact: true }).click();
+      await recording.page.locator(".microphone").waitFor();
+      expect(await recording.page.getByRole("link", { name: "Parla", exact: true }).count()).toBe(0);
+    } finally {
+      await own.close();
+    }
   }, 40_000);
 });
 
@@ -855,6 +921,8 @@ describe("small screens", () => {
     const heights = await page.locator('[role="menuitemcheckbox"] .text').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().height));
     expect(new Set(heights).size).toBe(1);
     await page.keyboard.press("Escape");
+    // The next recording is one tap away.
+    expect(await page.getByRole("button", { name: "Record", exact: true }).isVisible()).toBe(true);
     // With the most fields that Settings and Spectrum can show.
     await openSettings(page);
     await page.locator(".settings summary", { hasText: "Formants" }).tap();

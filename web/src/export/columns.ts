@@ -32,7 +32,7 @@ const voice = (id: string, label: string, unit: string, digits: number, key: key
 
 const formants = (key: keyof FormantMeasurement, numbers: number[], id: (n: number) => string, label: (n: number) => string): Column[] =>
   numbers.map((n) => column("formants", id(n), label(n), "Hz", 0, (m) => m.formants[n - 1]?.[key] ?? null));
-const mean = (...numbers: number[]) => formants("frequency", numbers, (n) => `f${n}_mean_hz`, (n) => `F${n}`);
+const mean = (...numbers: number[]) => formants("frequency", numbers, (n) => `f${n}_mean_hz`, (n) => `F${n} mean`);
 const ALL = [1, 2, 3, 4, 5];
 
 /** The means of the first three formants come first: they are what a table of vowels is about. */

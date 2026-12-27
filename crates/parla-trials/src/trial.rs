@@ -127,6 +127,8 @@ pub struct Evidence {
     pub stray: f64,
     /// Samples at the limits of the recording, in runs of three or more.
     pub clipped: usize,
+    /// There is a vowel in the signal, but nothing in it is louder than the threshold.
+    pub too_quiet: bool,
     /// Seconds between the vowel's suggested edges and the ends of the recording.
     pub room: [f64; 2],
     /// The tracks in the vowel as they are drawn (between the edges that were set, or else those that are suggested), at the orders considered for the voice; the first place is for
@@ -294,6 +296,7 @@ impl Trial {
             evidence: Evidence {
                 blank: 1.0,
                 level: f64::from(crate::contour::decibels(0.0)),
+                too_quiet: suggested.is_some(),
                 ..Default::default()
             },
         };
@@ -378,6 +381,7 @@ impl Trial {
             stray,
             second_voice: edges::second_voice(&self.contour, onset, offset),
             clipped: self.clipped(onset, offset),
+            too_quiet: false,
             room: self
                 .edges
                 .vowel()

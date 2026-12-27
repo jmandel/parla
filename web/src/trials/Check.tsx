@@ -7,7 +7,7 @@ import { drawAxis, drawTimeAxis } from "../draw/tracks";
 import { fixed } from "../format";
 import { Button, NumberInput } from "../ui/controls";
 import { type View, secondsPerPixel, timeToX, wholeView, windowAt, xToTime, zoomAt } from "../view/timeline";
-import { pictureKey, sounds, spectrograms, trackKey, tracks as trackCache, viewKey, views, wantPictures, wantSounds, wantTracks, wantViews } from "./data";
+import { pictureKey, sounds, spectrograms, trackKey, tracks as trackCache, useBrightness, useLoudness, viewKey, views, wantPictures, wantSounds, wantTracks, wantViews } from "./data";
 import { type Fix, type Group, type Measurement, type Settings, type Tracks, type TrialSettings, type TrialView, applyRemedy } from "./engine/types";
 import { useKeys } from "./keys";
 import { analysisOf, isNote, median, same } from "./model";
@@ -165,9 +165,22 @@ function Trial({ trial, onGroup }: { trial: number; onGroup: (g: Group) => void 
   const vowel = shown?.measurement;
   const listen = (range?: { from: number; to: number }) => (store.get().playing ? stop() : void play(trial, range));
   const ofVowel = () => vowel?.onset != null && vowel.offset != null && listen({ from: vowel.onset, to: vowel.offset });
+  // What Enter does, on the blue button. Nothing is decided before it was on the screen.
+  // A fix that takes the stated doubt away comes before accepting, so that pressing Enter through the list does not approve
+  // what needed a fix. Where no fix does, the trial may well be right as it is: unusual is not wrong.
+  const decided = !!own.bad || !!own.checked;
+  const untried = !decided && !draft && basis !== null && same(analysisOf(own), analysisOf(basis.settings));
+  const silent = !decided && !draft && shown !== null && shown.measurement.onset === null;
+  // Speech may be too quiet for the threshold; then a fix finds the vowel, and the trial must not be lost by pressing Enter.
+  const rescue = silent ? (basis?.view.fixes.findIndex((f) => f.measurement.onset !== null && f.measurement.f1 !== null && !f.settings.bad) ?? -1) : -1;
+  const better = untried ? Math.max(basis.view.fixes.findIndex((f) => f.resolves), rescue) : -1;
+  const main = better >= 0 ? "fix" : silent && basis !== null ? "bad" : "accept";
+  const take = decided ? goOn : () => accept(trial);
+  const fixes = basis?.view.fixes.length ?? 0;
+  const ready = decided || (shown !== null && (basis !== null || !!failed || !same(own, {})));
+  const enter = { fix: () => choose(better + 1), bad, accept: take }[main];
   useKeys({
-    // Nothing is accepted before it was on the screen.
-    Enter: () => shown && accept(trial), b: bad, digit: choose, " ": () => listen(), v: ofVowel, g: () => (edges ?? offer) && onGroup((edges ?? offer)!),
+    Enter: () => ready && enter(), a: () => ready && take(), b: bad, digit: choose, " ": () => listen(), v: ofVowel, g: () => (edges ?? offer) && onGroup((edges ?? offer)!),
     ArrowLeft: () => move(-1), ArrowRight: () => move(1), ArrowUp: () => move(-1), ArrowDown: () => move(1),
   });
 
@@ -178,8 +191,9 @@ function Trial({ trial, onGroup }: { trial: number; onGroup: (g: Group) => void 
     <>
       <main className="check">
         <div className="bar" role="toolbar" aria-label="Decision">
-          <Button label="Accept" keys="Enter" primary disabled={!shown} onClick={() => accept(trial)} />
-          <Button label={own.bad ? "Not bad" : "Mark as bad"} alternative="Mark as bad" keys="B" onClick={bad} />
+          <Button label={decided ? "Next" : chosen >= 0 && !untried ? `Accept fix ${chosen + 1}` : "Accept trial"} alternative="Accept fix 1" keys={main === "accept" ? "Enter" : "A"} primary={main === "accept"} disabled={!ready} onClick={take} />
+          <Button label={own.bad ? "Not bad" : "Mark as bad"} alternative="Mark as bad" keys={main === "bad" ? "Enter" : "B"} primary={main === "bad"} onClick={bad} />
+          <Button label={`Choose fix ${Math.max(better, 0) + 1}`} keys={main === "fix" ? "Enter" : "1"} primary={main === "fix"} disabled={!untried || !fixes} onClick={() => choose(Math.max(better, 0) + 1)} />
           <Button icon="play" label="Play" bare keys="Space" onClick={() => listen()} />
           <h2>{trial} {info.word}</h2>
           <span className="detail">{info.vowel}, LPC order {own.nlpc ?? nlpc}{own.nlpc ? " (this trial only)" : ""}</span>
@@ -250,6 +264,8 @@ function Picture({ trial, shown, settings, own, others, onTry, onKeep }: {
   const pictures = spectrograms.useVersion();
   const samples = sounds.useVersion();
   const tracked = trackCache.useVersion();
+  const typical = useBrightness();
+  const loud = useLoudness();
   const { duration } = infoOf(trial)!;
   const layout = useMemo(() => layoutFor(size?.width ?? 0), [size?.width]);
   const plot = plotOf(layout);
@@ -285,16 +301,16 @@ function Picture({ trial, shown, settings, own, others, onTry, onKeep }: {
     return () => el.removeEventListener("wheel", wheel);
   }, [duration]);
 
-  const level = useMemo(() => sounds.get(pictureKey(trial))?.reduce((a, v) => Math.max(a, Math.abs(v)), 1e-4) ?? 1, [trial, samples]);
+  const level = useMemo(() => sounds.get(pictureKey(trial))?.reduce((a, v) => Math.max(a, Math.abs(v)), loud) ?? 1, [trial, samples, loud]);
   const wave: Draw = useMemo(() => (g, { height }) => {
     const s = sounds.get(pictureKey(trial));
     if (s) drawWave(g, s, session.sampleRate, level, view, plotOf(layout), height, theme.wave);
   }, [trial, samples, view, layout, theme, level]);
   const back: Draw = useMemo(() => (g, s) => {
     const data = spectrograms.get(pictureKey(trial));
-    if (data) drawSound(g, data, top, view, plotOf(layout), s.height, theme);
+    if (data && typical !== null) drawSound(g, data, typical, top, view, plotOf(layout), s.height, theme);
     drawAxis(g, { side: "left", scale: { lo: 0, hi: top }, unit: "Hz", colour: theme.muted }, layout, s, theme);
-  }, [trial, pictures, view, layout, theme, top]);
+  }, [trial, pictures, typical, view, layout, theme, top]);
   const measured = useMemo(() => new Map(review?.measurements.flatMap((x) => (x ? [[x.trial, x] as const] : []))), [review]);
   const over: Draw = useMemo(() => (g, { height }) => {
     const plot = plotOf(layout);
@@ -374,7 +390,7 @@ function Picture({ trial, shown, settings, own, others, onTry, onKeep }: {
         ))}
         {playing?.trial === trial && <Playhead from={playing.from} view={view} width={plot.width} />}
       </div>
-      {onset === null && shown && <p className="hint">No vowel found. Drag across it to mark it.</p>}
+      {onset === null && shown && <p className="hint">No vowel found. If there is one, drag across it.</p>}
     </div>
   );
 }
@@ -398,6 +414,7 @@ function Playhead({ from, view, width }: { from: number; view: View; width: numb
 function Small({ trial, shown, before, settings }: { trial: number; shown: Shown | null; before?: Shown | null; settings: Settings }) {
   const theme = useTheme();
   const pictures = spectrograms.useVersion();
+  const typical = useBrightness();
   const draw: Draw = useMemo(() => (g, { width, height }) => {
     const { duration } = infoOf(trial)!;
     const m = shown?.measurement;
@@ -409,14 +426,14 @@ function Small({ trial, shown, before, settings }: { trial: number; shown: Shown
     const plot = { left: 0, width };
     const top = topOf(settings.voice);
     const data = spectrograms.get(pictureKey(trial));
-    if (data) drawSound(g, data, top, view, plot, height, theme);
+    if (data && typical !== null) drawSound(g, data, typical, top, view, plot, height, theme);
     const old = before?.measurement;
     if (before && old?.onset != null && old.offset !== null) drawOther(g, before.tracks, { onset: old.onset, offset: old.offset! }, old.onset, top, view, plot, height, theme);
     if (m) {
       drawTracks(g, shown!.tracks, m.used.nlpc, { onset: m.onset, offset: m.offset, top, small: true }, view, plot, height, theme);
       drawEdges(g, [m.onset, m.offset], view, plot, height, theme);
     }
-  }, [trial, shown, before, theme, pictures, settings.voice]);
+  }, [trial, shown, before, theme, pictures, typical, settings.voice]);
   return <Canvas draw={draw} />;
 }
 
@@ -434,7 +451,7 @@ function Fixes({ trial, basis, chosen, settings, onChoose }: {
   return (
     <div className="fixes" role="group" aria-label="Fixes">
       {!basis && <p className="detail">Computing fixes…</p>}
-      {basis && !basis.view.fixes.length && <p className="detail">There is no ready fix for this trial. Drag an edge, change a value at the right, accept it or mark it as bad.</p>}
+      {basis && !basis.view.fixes.length && <p className="detail">There is no ready fix for this trial.{basis.view.measurement.onset !== null && " You can drag an edge, or change a value beside the picture."}</p>}
       {basis && basis.view.fixes.length > 0 && cells.map(({ n, text, shown }) => (
         <button key={n} type="button" className={`fix${chosen === n - 1 ? " chosen" : ""}`} aria-pressed={chosen === n - 1} title={text} onClick={() => onChoose(n)}>
           {shown ? <Small trial={trial} shown={shown} settings={settings} /> : <span className="track none" />}

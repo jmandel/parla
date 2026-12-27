@@ -13,10 +13,10 @@ export function Button(props: {
   onClick: () => void;
   disabled?: boolean;
   primary?: boolean;
-  /** Reserve the width of this other label, so that a button that changes its text does not move its neighbours. */
-  alternative?: string;
+  /** Reserve the width of this other label, or these, so that a button that changes its text does not move its neighbours. */
+  alternative?: string | string[];
 }) {
-  const { icon, label, bare, keys, primary, alternative } = props;
+  const { icon, label, bare, keys, primary, alternative = [] } = props;
   return (
     <button
       type="button"
@@ -31,7 +31,7 @@ export function Button(props: {
       {!bare && (
         <span className="text">
           {label}
-          {alternative && <span className="ghost" aria-hidden="true">{alternative}</span>}
+          {[alternative].flat().map((a) => <span key={a} className="ghost" aria-hidden="true">{a}</span>)}
         </span>
       )}
     </button>
@@ -248,6 +248,7 @@ export function NumberInput(p: NumberProps) {
       inputMode="decimal"
       autoComplete="off"
       aria-label={p.label}
+      title={p.label}
       value={draft ?? shown}
       placeholder={p.empty}
       data-draft={draft === null ? undefined : ""}

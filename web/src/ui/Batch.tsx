@@ -138,7 +138,7 @@ export function BatchPanel() {
           ))}
         </section>
       </div>
-      {doc && <SettingsList doc={doc} change={changeSettings} finish={() => {}} picture={false} />}
+      {doc && <SettingsList doc={doc} change={changeSettings} finish={() => {}} picture={false} speaker />}
     </>
   );
 }

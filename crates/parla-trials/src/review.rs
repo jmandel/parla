@@ -408,18 +408,18 @@ impl Desk {
 fn title(kind: DoubtKind, vowel: &str, n: usize) -> String {
     let trials = if n == 1 { "trial" } else { "trials" };
     let what = match kind {
-        DoubtKind::Missing => "formants are missing",
+        DoubtKind::Missing => "no speech or no formants were found",
         DoubtKind::Jump => "a formant jumps",
         DoubtKind::Short => "the vowel is very short",
         DoubtKind::Long => "the vowel is very long",
-        DoubtKind::Early => "speech begins before the recording",
-        DoubtKind::Late => "the vowel runs to the end of the recording",
+        DoubtKind::Early => "the beginning may be missing",
+        DoubtKind::Late => "the end may be missing",
         DoubtKind::Range => "F1 is outside 200 to 1100 Hz",
         DoubtKind::Edges => "the value depends on the edges",
-        DoubtKind::Order => "the track does not fit the spectrum",
+        DoubtKind::Order => "the track does not follow the formants well",
         DoubtKind::Unlike => "the vowel is unlike the other repetitions",
-        DoubtKind::Clipped => "the recording is clipped",
-        DoubtKind::Noise => "there is another sound",
+        DoubtKind::Clipped => "the recording is too loud",
+        DoubtKind::Noise => "there is a noise or another voice",
     };
     format!("In {n} {trials} of {vowel} {what}")
 }
@@ -438,7 +438,20 @@ fn wrong_if_apart(apart: f64) -> f64 {
     1.0 / (1.0 + (-(apart - 0.10) / 0.025).exp())
 }
 
-/// Everything that can be said against a trial. Only what probably changes its value, or may be a reason to leave it out,
+/// How far (|ln|) the value is from that at the suggested edges.
+fn moved_by_edges(m: &Measurement) -> f64 {
+    let one = |a, b| ratio(a, b).unwrap_or(0.0);
+    let [f1, f2] = m.evidence.at_suggested_edges;
+    one(m.f1, f1).max(one(m.f2, f2))
+}
+
+/// Whether the doubt about the edges is that the suggested ones give another value, rather than that no edges are sure.
+pub fn asks_for_edges(m: &Measurement) -> bool {
+    moved_by_edges(m) > MATTERS
+}
+
+/// Everything that can be said against a trial. Each reason says first what it means for the trial, in the words of somebody who
+/// looks at it, and then the number. Only what probably changes its value, or may be a reason to leave it out,
 /// has a confidence that puts it into the queue; the rest are notes.
 pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec<Doubt> {
     let mut doubts = Vec::new();
@@ -451,10 +464,10 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
     };
     let e = &m.evidence;
     let (Some(f1), Some(f2), Some(duration)) = (m.f1, m.f2, m.duration) else {
-        let reason = if m.onset.is_none() {
-            "Nothing is louder than the threshold"
-        } else {
-            "No formants in the middle of the vowel"
+        let reason = match (m.onset, e.too_quiet) {
+            (None, true) => "Too quiet for the amplitude threshold, so no vowel was found",
+            (None, false) => "No speech found; probably no response",
+            _ => "No formants found in the middle of the vowel, so there is no value",
         };
         add(DoubtKind::Missing, 0.98, reason.to_string());
         return doubts;
@@ -463,50 +476,49 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
         add(
             DoubtKind::Clipped,
             0.7,
-            format!("Clipped: {} samples are cut off", e.clipped),
+            format!("Recorded too loud: {} samples are cut off", e.clipped),
         );
     }
     if e.room[0] < 0.02 || m.check == Some(CheckError::Early) {
         add(
             DoubtKind::Early,
             0.9,
-            "The vowel begins at the very start of the recording".to_string(),
+            "The beginning may be missing: the vowel starts with the recording".to_string(),
         );
     }
     if e.room[1] < 0.02 {
         add(
             DoubtKind::Late,
             0.9,
-            "The recording ends in the vowel".to_string(),
+            "The end may be missing: the recording stops in the vowel".to_string(),
         );
     } else if m.check == Some(CheckError::Late) {
         let limit = stimulus.map_or(1.5, |s| 0.96 * s);
         add(
             DoubtKind::Late,
             0.1,
-            format!("The vowel goes on after {limit:.2} s"),
+            format!("The end may be missing: the vowel goes on after {limit:.2} s"),
         );
     }
     if e.blank > 0.0 {
         let share = (100.0 * e.blank).round().max(1.0);
-        let reason = format!("{share} % of the vowel's middle half has no formants");
+        let reason = format!(
+            "The value rests on a part of the vowel: {share} % of its middle half has no formants"
+        );
         add(DoubtKind::Missing, 0.05 + 0.7 * e.blank, reason);
     }
 
     // The value with better edges, and at the ends of what is plausible for them.
-    let apart = |values: [Option<f64>; 2]| {
-        let one = |a, b| ratio(a, b).unwrap_or(0.0);
-        one(m.f1, values[0]).max(one(m.f2, values[1]))
-    };
-    let moved = apart(e.at_suggested_edges);
+    let moved = moved_by_edges(m);
     if moved > MATTERS {
         let reason = format!(
-            "With edges where the formants begin and end, {}",
+            "The vowel's edges seem wrong: where the formants begin and end, {}",
             change(m, e.at_suggested_edges)
         );
         add(DoubtKind::Edges, wrong_if_apart(moved), reason);
     } else if e.edge_effect > MATTERS {
-        let reason = "The vowel's edges are not clear, and the value depends on them".to_string();
+        let reason = "It is not clear where the vowel begins or ends, and the value depends on it"
+            .to_string();
         add(
             DoubtKind::Edges,
             0.5 * wrong_if_apart(e.edge_effect),
@@ -525,7 +537,7 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
         let Some(usual) = usual else { continue };
         if away[n].abs() > UNLIKE {
             let reason = format!(
-                "F{} is {} Hz; nearby repetitions have about {} Hz",
+                "Unlike the nearby repetitions: F{} is {} Hz, in the others about {}",
                 n + 1,
                 hertz(own),
                 hertz(usual)
@@ -539,7 +551,12 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
         if away.abs() > UNLIKE {
             let ms = |s: f64| (1000.0 * s).round();
             let reason = format!(
-                "The vowel lasts {} ms; nearby repetitions last about {}",
+                "Much {} than the nearby repetitions: {} ms, the others about {}",
+                if duration < usual {
+                    "shorter"
+                } else {
+                    "longer"
+                },
                 ms(duration),
                 ms(usual)
             );
@@ -555,7 +572,7 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
             add(
                 DoubtKind::Noise,
                 0.3,
-                "Less periodic than nearby repetitions: a noise, or a creaky voice".to_string(),
+                "A noise or a creaky voice: less periodic than the nearby repetitions".to_string(),
             );
         }
     }
@@ -563,7 +580,7 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
     if let Some(after) = e.second_voice {
         let side = if after < 0.0 { "before" } else { "after" };
         let reason = format!(
-            "Another voiced sound {:.1} s {side} the vowel: a second attempt, or another voice",
+            "A second attempt or another voice: a voiced sound {:.1} s {side} the vowel",
             after.abs()
         );
         add(
@@ -574,7 +591,7 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
     }
     for (n, own, over) in [(1, f1, e.over_room[0]), (2, f2, e.over_room[1])] {
         if over < FAINT {
-            let reason = format!("F{n} lies at {} Hz, where the vowel hardly stands out from the room: a hum or tone in the recording?", hertz(own));
+            let reason = format!("Perhaps a hum in the recording instead of F{n}: at {} Hz the vowel hardly stands out from the room", hertz(own));
             add(DoubtKind::Noise, 0.5, reason);
         }
     }
@@ -583,12 +600,12 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
     for (n, step) in e.steps.iter().enumerate() {
         if *step > crate::free_speech::LARGEST_STEP {
             let inside = e.middle_steps[n] > crate::free_speech::LARGEST_STEP;
-            let place = if inside {
-                "in the middle of the vowel"
+            let meaning = if inside {
+                "The track breaks in the middle of the vowel"
             } else {
-                "near an edge, not where the value comes from"
+                "The track breaks near an edge, which does not change the value"
             };
-            let reason = format!("F{} jumps by {} Hz {place}", n + 1, hertz(*step));
+            let reason = format!("{meaning}: F{} jumps by {} Hz", n + 1, hertz(*step));
             // One break in a long vowel does not move a median.
             let harm = if inside {
                 (2.0 * e.stray).clamp(0.05, 0.6)
@@ -600,7 +617,7 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
     }
     match m.check {
         Some(CheckError::Short) => {
-            let reason = format!("The vowel lasts only {} ms", (1000.0 * duration).round());
+            let reason = format!("Very short for a vowel: {} ms", (1000.0 * duration).round());
             add(DoubtKind::Short, 0.4, reason);
         }
         Some(CheckError::Long) => {
@@ -610,16 +627,22 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
             add(
                 DoubtKind::Long,
                 confidence,
-                format!("The vowel lasts {duration:.1} s"),
+                format!("Very long for a vowel: {duration:.1} s"),
             );
         }
         Some(CheckError::Range) => {
-            let inside = !(200.0..=1100.0).contains(&f1);
-            add(
-                DoubtKind::Range,
-                if inside { 0.8 } else { 0.03 },
-                "F1 leaves the range from 200 to 1100 Hz".to_string(),
-            );
+            let (confidence, reason) = if (200.0..=1100.0).contains(&f1) {
+                (
+                    0.03,
+                    "F1 leaves the usual range for a moment: 200 to 1100 Hz".to_string(),
+                )
+            } else {
+                (
+                    0.8,
+                    format!("Unusual for any vowel: F1 is {} Hz", hertz(f1)),
+                )
+            };
+            add(DoubtKind::Range, confidence, reason);
         }
         _ => {}
     }
@@ -629,7 +652,9 @@ pub fn judge(m: &Measurement, expected: &Expected, stimulus: Option<f64>) -> Vec
         let confirmed = expected.believable > 0.3
             && expected.f1.is_some()
             && away.iter().all(|a| a.abs() < UNLIKE);
-        let reason = "The track is rough or beside the bands of energy".to_string();
+        let reason =
+            "The track does not follow the formants well: it is rough, or beside the dark bands"
+                .to_string();
         add(
             DoubtKind::Order,
             if confirmed { 0.1 * doubt } else { 0.8 * doubt },

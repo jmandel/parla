@@ -73,28 +73,39 @@ function Layers() {
   );
 }
 
-function Playback({ narrow, edit }: { narrow: boolean; edit: boolean }) {
+/** How much fits into the bar of a narrow screen, by its width in units of the text size. */
+type Room = "wide" | "narrow" | "small" | "tiny";
+const roomFor = (rems: number): Room => (rems >= 50 ? "wide" : rems >= 25 ? "narrow" : rems >= 17 ? "small" : "tiny");
+
+const PLAY = ["Play", "Play selection", "Play from cursor"];
+
+function Playback({ room, edit }: { room: Room; edit: boolean }) {
   const playing = useApp((s) => s.playing);
+  const selection = useApp((s) => s.selection);
   const [what, setWhat] = useState<"original" | "result">("result");
-  const button = (what: "original" | "result", label: string, keys?: string, name?: string) => {
+  const button = (what: "original" | "result", label: string, options: { keys?: string; alternatives: string[]; bare?: boolean }) => {
     const on = playing?.what === what;
     return (
       <Button
         icon={on ? "stop" : "play"}
         label={on ? "Stop" : label}
-        alternative={on ? label : "Stop"}
-        keys={keys}
-        name={on ? undefined : name}
+        alternative={[...options.alternatives, "Stop"]}
+        bare={options.bare}
+        keys={options.keys}
         primary={what === "result" || !edit}
         onClick={() => (on ? stopPlaying() : void play(what))}
       />
     );
   };
-  if (!edit) return button("original", "Play", "Space");
-  if (narrow) {
+  if (!edit) {
+    // The same choice as in `play`.
+    const label = !selection ? PLAY[0]! : selection.to > selection.from ? PLAY[1]! : PLAY[2]!;
+    return button("original", label, { keys: "Space", alternatives: PLAY, bare: room === "tiny" });
+  }
+  if (room !== "wide") {
     return (
       <>
-        <Button icon={playing ? "stop" : "play"} label={playing ? "Stop" : "Play"} bare primary onClick={() => (playing ? stopPlaying() : void play(what))} />
+        <Button icon={playing ? "stop" : "play"} label={playing ? "Stop" : `Play ${what}`} bare primary onClick={() => (playing ? stopPlaying() : void play(what))} />
         <select aria-label="Sound" value={what} onChange={(e) => setWhat(e.target.value as typeof what)}>
           <option value="result">Result</option>
           <option value="original">Original</option>
@@ -104,32 +115,30 @@ function Playback({ narrow, edit }: { narrow: boolean; edit: boolean }) {
   }
   return (
     <>
-      {button("original", "Original", undefined, "Play original")}
-      {button("result", "Result", "Space", "Play result")}
+      {button("original", "Play original", { alternatives: ["Play original"] })}
+      {button("result", "Play result", { keys: "Space", alternatives: ["Play result"] })}
       <Button label="Save result as WAV" onClick={saveResult} />
     </>
   );
 }
 
-function StageBar({ narrow, edit }: { narrow: boolean; edit: boolean }) {
+function StageBar({ room, edit }: { room: Room; edit: boolean }) {
   const selected = useApp((s) => s.selection !== null && s.selection.to > s.selection.from);
+  const wide = room === "wide";
   return (
     <div className="bar" role="toolbar" aria-label="Playback and view">
-      <Playback narrow={narrow} edit={edit} />
-      {!(narrow && edit) && (
+      <Playback room={room} edit={edit} />
+      {(wide || (room === "narrow" && !edit)) && (
         <>
           <Button icon="zoomOut" label="Zoom out" bare keys="Ctrl wheel" onClick={() => zoom(1 / 1.5)} />
           <Button icon="zoomIn" label="Zoom in" bare keys="Ctrl wheel" onClick={() => zoom(1.5)} />
         </>
       )}
-      {!narrow && <Button icon="all" label="Show all" bare onClick={showAll} />}
-      {!narrow && <Button icon="selection" label="Zoom to selection" bare disabled={!selected} onClick={showSelection} />}
-      {!edit && !narrow && (
-        <>
-          <span className="space" />
-          <Layers />
-        </>
-      )}
+      {wide && <Button icon="all" label="Show all" bare onClick={showAll} />}
+      {wide && <Button icon="selection" label="Zoom to selection" bare disabled={!selected} onClick={showSelection} />}
+      {!(wide && edit) && <span className="space" />}
+      {wide && !edit && <Layers />}
+      {!wide && <Button icon="record" label="Record" bare={room === "tiny" && edit} onClick={record} />}
     </div>
   );
 }
@@ -158,7 +167,11 @@ const sampleGroup = (samples: SampleEntry[]): MenuGroup => ({
   heading: "Samples",
   items: samples.map((s) => ({ label: s.title, about: s.shows, onSelect: () => void openSample(s.id) })),
 });
-const pages: MenuGroup = { items: [{ label: "Trials", href: "./trials.html" }, { label: "Start page", href: "./" }, { label: "About Parla", href: "./about.html" }] };
+const TRIALS = { label: "Trials", href: "./trials.html" };
+const ABOUT = { label: "About Parla", href: "./about.html" };
+const pages: MenuGroup = { items: [TRIALS, ABOUT] };
+/** Where there is no room for the name at the left, which leads to the start page. */
+const pagesNarrow: MenuGroup = { items: [TRIALS, { label: "Start page", href: "./" }, ABOUT] };
 
 /** What is known about a bundled recording. */
 function OriginNote({ origin }: { origin: Origin }) {
@@ -204,7 +217,8 @@ function FileName({ narrow }: { narrow: boolean }) {
   );
 }
 
-function TopBar({ narrow }: { narrow: boolean }) {
+function TopBar({ room }: { room: Room }) {
+  const narrow = room !== "wide";
   const mode = useApp((s) => s.mode);
   const recording = useApp((s) => s.recording);
   const canUndo = useApp((s) => !!s.history?.past.length) && mode !== "batch";
@@ -224,17 +238,18 @@ function TopBar({ narrow }: { narrow: boolean }) {
         ],
       },
       sampleGroup(samples),
-      pages,
+      pagesNarrow,
     ] : [
       {
         items: [
           { label: "Undo", disabled: !canUndo, onSelect: undo },
           { label: "Redo", disabled: !canRedo, onSelect: redo },
           { label: "Open…", onSelect: openPicker },
-          { label: "Record", onSelect: record },
+          // With a recording open, the bar has it.
+          ...(showFile ? [] : [{ label: "Record", onSelect: record }]),
           ...(showFile
             ? [
-                ...(mode === "edit" ? [{ label: "Zoom in", onSelect: () => zoom(1.5) }, { label: "Zoom out", onSelect: () => zoom(1 / 1.5) }] : []),
+                ...(mode === "edit" || room !== "narrow" ? [{ label: "Zoom in", onSelect: () => zoom(1.5) }, { label: "Zoom out", onSelect: () => zoom(1 / 1.5) }] : []),
                 { label: "Show all", onSelect: showAll },
                 { label: "Zoom to selection", disabled: !selected, onSelect: showSelection },
               ]
@@ -246,7 +261,7 @@ function TopBar({ narrow }: { narrow: boolean }) {
       ...(showFile && whole.recents.length > 1 ? [recentGroup(whole.recents, recording.key)] : []),
       ...(showFile ? [{ items: fileItems(recording.key) }] : []),
       sampleGroup(samples),
-      pages,
+      pagesNarrow,
     ];
     return (
       <header className="top narrow">
@@ -264,6 +279,8 @@ function TopBar({ narrow }: { narrow: boolean }) {
   }
   return (
     <header className="top">
+      {/* Leaving the page would end a recording. */}
+      {microphone ? <span className="home">Parla</span> : <a className="home" href="./">Parla</a>}
       <nav className="modes" aria-label="Mode">
         {MODES.map((m) => (
           <button key={m.id} type="button" disabled={microphone} aria-current={mode === m.id ? "page" : undefined} onClick={() => setMode(m.id)}>
@@ -401,7 +418,6 @@ export function App() {
   const microphone = useApp((s) => s.microphone);
   const busy = useApp((s) => s.busy);
   const history = useApp((s) => s.history);
-  const medianPitch = useApp((s) => s.medianPitch);
 
   useEffect(() => {
     void start();
@@ -451,7 +467,8 @@ export function App() {
   }, []);
 
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const narrow = (size?.width ?? innerWidth) < rem * 50;
+  const room = roomFor((size?.width ?? innerWidth) / rem);
+  const narrow = room !== "wide";
 
   let content: ReactNode;
   if (microphone) content = <Microphone />;
@@ -468,7 +485,7 @@ export function App() {
     content = (
       <>
         <main>
-          <StageBar narrow={narrow} edit={edit} />
+          <StageBar room={room} edit={edit} />
           {edit ? <Edit key={recording.info.id} info={recording.info} /> : <Analyze key={recording.info.id} info={recording.info} />}
           {!edit && <AnnotationBar narrow={narrow} />}
         </main>
@@ -476,7 +493,7 @@ export function App() {
           {edit ? <EditPanel /> : (
             <>
               <MeasurementPanel />
-              <SettingsList doc={history.present} medianPitch={medianPitch} />
+              <SettingsList doc={history.present} />
             </>
           )}
         </aside>
@@ -485,7 +502,7 @@ export function App() {
   }
   return (
     <div ref={root} className={`app${narrow ? " narrow" : ""}${dropping ? " dropping" : ""}`}>
-      <TopBar narrow={narrow} />
+      <TopBar room={room} />
       <Message />
       {busy && <div className="message" role="status"><span className="text">{busy}</span></div>}
       <div key={mode} className="content">{content}</div>

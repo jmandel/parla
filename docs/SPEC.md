@@ -14,7 +14,7 @@ In the first version:
 |---|---|
 | Recordings | open WAV, AIFF, FLAC, MP3, OGG, M4A; record from the microphone; export WAV |
 | Pitch | filtered and raw autocorrelation, filtered and raw cross-correlation; statistics in Hz, mel, semitones, ERB |
-| Formants | Burg; frequency, bandwidth, statistics, tracking |
+| Formants and vowels | all of Praat's methods, automatic ceiling, the vowel plane, making and changing vowels: [VOWELS.md](VOWELS.md) |
 | Intensity, harmonicity | Praat's intensity and HNR (ac, cc) |
 | Voice quality | pulses, jitter, shimmer, voice report, CPPS |
 | Spectra | spectrogram, spectrum of a selection, spectral moments, LTAS |
@@ -22,7 +22,7 @@ In the first version:
 | Modification | pitch and duration changes by overlap-add |
 | Output | CSV, TextGrid, WAV, PNG, an equivalent Praat script |
 
-Not in the first version: Praat's scripting language, the picture window, articulatory and Klatt
+Not planned: Praat's scripting language, the picture window, articulatory and full Klatt
 synthesis, listening experiments, statistics and neural networks, Optimality Theory, EEG.
 
 ## Differences from Praat, on purpose
@@ -152,7 +152,8 @@ then the settings of the visible layers, collapsed.
 - Drag to select, drag an edge to adjust, click to place the cursor.
 - Space plays the selection, or from the cursor; Escape stops. Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z.
   Ctrl/Cmd+wheel or pinch zooms at the pointer; wheel scrolls. Ctrl/Cmd+O, Ctrl/Cmd+S.
-- Speaker setting (adult male, adult female, child) sets the formant ceiling: 5000, 5500, 8000 Hz.
+- Speaker setting (adult male, adult female, child) sets the formant ceiling: 5000, 5500, 8000 Hz. It is in the heading of
+  the formants. A line there says when more than a fifth of the measured frames are voiceless.
 - Formant dots are hidden in frames more than 30 dB below the loudest frame of the whole recording (Praat's
   "dynamic range", but independent of the zoom). This affects drawing only, not measurements or exports.
 - Annotating: Enter adds a boundary at the cursor or around the selection; double-click edits a

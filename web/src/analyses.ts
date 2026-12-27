@@ -24,7 +24,7 @@ const wanted: Record<Kind, (s: State) => Request | null> = {
   pitch: (s) => {
     const id = s.recording?.info.id;
     const settings = s.history?.present.settings.pitch;
-    if (id === undefined || !settings || !(s.layers.pitch || s.mode === "edit")) return null;
+    if (id === undefined || !settings || s.mode === "batch") return null;
     return { on: [id, settings], run: () => engine.pitch(id, settings) };
   },
   formants: (s) => {

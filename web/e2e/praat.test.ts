@@ -151,7 +151,7 @@ const CASES: Case[] = [
       await setting(page, "Pitch", "Method", "Raw cross-correlation");
       await setting(page, "Pitch", "Pitch floor", "100");
       await setting(page, "Pitch", "Octave cost", "0.02");
-      await page.getByLabel("Speaker").selectOption({ label: "Child" });
+      await page.getByLabel("Speaker").selectOption("child");
       await setting(page, "Formants", "Window length", "0.03");
       await setting(page, "Formants", "Tracks", "2");
       await setting(page, "Formants", "Reference F1", "700");

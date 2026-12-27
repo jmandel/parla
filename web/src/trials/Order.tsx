@@ -4,7 +4,7 @@ import { Canvas, useSize } from "../draw/canvas";
 import { useTheme } from "../draw/theme";
 import { fixed, percent } from "../format";
 import { Button } from "../ui/controls";
-import { pictureKey, spectrograms, trackKey, tracks, wantPictures, wantTracks } from "./data";
+import { pictureKey, spectrograms, trackKey, tracks, useBrightness, wantPictures, wantTracks } from "./data";
 import type { Measurement, Settings, Tracks, Voice } from "./engine/types";
 import { useKeys } from "./keys";
 import { around, drawEdges, drawSound, drawTracks } from "./picture";
@@ -23,6 +23,7 @@ export function columnsAround(all: readonly number[], middle: number, count: num
 function Example({ trial, tracks: t, order, measurement, settings }: { trial: number; tracks: Tracks | undefined; order: number; measurement: Measurement | null; settings: Settings }) {
   const theme = useTheme();
   const version = spectrograms.useVersion();
+  const typical = useBrightness();
   const sound = useTrials((s) => s.sketches.get(trial)?.sound);
   const draw = useMemo(() => (g: CanvasRenderingContext2D, { width, height }: { width: number; height: number }) => {
     const data = spectrograms.get(pictureKey(trial));
@@ -31,10 +32,10 @@ function Example({ trial, tracks: t, order, measurement, settings }: { trial: nu
     const view = around(onset, offset, sound ?? { from: 0, to: duration }, duration, 0.05);
     const plot = { left: 0, width };
     const top = topOf(settings.voice);
-    if (data) drawSound(g, data, top, view, plot, height, theme);
+    if (data && typical !== null) drawSound(g, data, typical, top, view, plot, height, theme);
     if (t) drawTracks(g, t, order, { onset, offset, top, small: true }, view, plot, height, theme);
     drawEdges(g, [onset, offset], view, plot, height, theme);
-  }, [trial, t, order, measurement, sound, theme, version, settings.voice]);
+  }, [trial, t, order, measurement, sound, theme, version, typical, settings.voice]);
   return <Canvas draw={draw} />;
 }
 
@@ -107,7 +108,7 @@ export function Order() {
   return (
     <main className="order">
       <div className="bar" role="toolbar" aria-label="LPC order">
-        <Button label={`Accept ${order}`} name={`Accept LPC order ${order} for ${vowel}`} keys="Enter" primary disabled={!suggestion} onClick={accept} />
+        <Button label={`Accept order ${order}`} name={`Accept LPC order ${order} for ${vowel}`} keys="Enter" primary disabled={!suggestion} onClick={accept} />
         <h2>LPC order for {vowel}</h2>
         <span className="detail words">{info.words.join(", ")}; {info.trials.length} trials</span>
         <span className="space" />

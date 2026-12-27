@@ -2,6 +2,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import * as player from "../audio/player";
 import { Button } from "../ui/controls";
+import { useLoudness } from "./data";
 import { useKeys } from "./keys";
 import { type Heard, meantAt, playingAt, series } from "./model";
 import { chooseOrder, hear, markBad, report, settings, store, theEngine, useSettings, useTrials } from "./session";
@@ -140,8 +141,9 @@ const Sketch = memo(function Sketch({ sketch, scale }: { sketch: TrialSketch | u
     if (!sketch) return "";
     let path = "";
     const n = sketch.peaks.length / 2;
+    const full = sketch.peaks.reduce((m, v) => Math.max(m, Math.abs(v)), scale);
     for (let i = 0; i < n; i++) {
-      const y = (v: number) => 50 - 48 * Math.max(-1, Math.min(1, v / scale));
+      const y = (v: number) => 50 - 48 * (v / full);
       const [lo, hi] = [y(sketch.peaks[2 * i]!), y(sketch.peaks[2 * i + 1]!)];
       path += `M${i + 0.5} ${(hi - 1).toFixed(1)}V${(lo + 1).toFixed(1)}`;
     }
@@ -206,11 +208,7 @@ export function Listen() {
     grid.current?.querySelector(`[data-trial="${now}"]`)?.scrollIntoView({ block: "nearest" });
   }, [now]);
 
-  // The same scale for all trials, so that a quiet one looks quiet; one knock on the microphone must not flatten the rest.
-  const scale = useMemo(() => {
-    const tops = [...sketches.values()].map((s) => s.peaks.reduce((m, v) => Math.max(m, Math.abs(v)), 0)).sort((a, b) => a - b);
-    return tops.length ? Math.max(tops[Math.floor(tops.length * 0.9)]!, 1e-6) : 1;
-  }, [Math.floor(sketches.size / 40), sketches.size === session.trials.length]);
+  const scale = useLoudness();
   const doubts = useMemo(() => new Map(review?.queue.flatMap((q) => {
     const d = q.doubts.find((d) => HEARD.has(d.kind));
     return d ? [[q.trial, d.reason] as const] : [];
@@ -244,4 +242,4 @@ export function Listen() {
 }
 
 /** Doubts that ears can settle. */
-const HEARD = new Set(["early", "late", "unlike", "clipped", "noise", "short", "long"]);
+const HEARD = new Set(["missing", "early", "late", "unlike", "clipped", "noise", "short", "long"]);

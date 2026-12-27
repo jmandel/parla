@@ -1,8 +1,8 @@
 import { describe as group, expect, test } from "bun:test";
-import type { Measurement, Planted, Settings } from "./engine/types";
+import type { DoubtKind, Measurement, Planted, Settings } from "./engine/types";
 import {
   type Decision, type Patch, PAUSE, REACTION, arrange, badPatch, compare, decide, describe, difference, futureOf, latest, meantAt, neighbour, nextOpen,
-  inForce, phasesOf, playingAt, redo, replay, runningMedian, same, series, start, undo, undone, vowelPatch,
+  inForce, loudness, mainKind, phasesOf, playingAt, redo, replay, runningMedian, same, series, start, typical, undo, undone, vowelPatch,
 } from "./model";
 
 const vowel = { nlpc: 13, threshold: 0.0271, preemph: 0, window: "more narrowband" as const };
@@ -124,6 +124,27 @@ group("the review queue", () => {
   test("trials that were seen keep their places; the rest is by weight", () => {
     expect(arrange([7, 2], [4, 9, 7])).toEqual([7, 2, 4, 9]);
     expect(arrange([], [3, 1])).toEqual([3, 1]);
+  });
+});
+
+group("what the page shows", () => {
+  test("a trial is listed under its strongest doubt, notes aside", () => {
+    const d = (kind: DoubtKind, confidence: number) => ({ kind, confidence, reason: "" });
+    expect(mainKind([d("edges", 0.9), d("unlike", 0.8)])).toBe("edges");
+    expect(mainKind([d("jump", 0.05), d("unlike", 0.8)])).toBe("unlike");
+    expect(mainKind([d("jump", 0.05)])).toBe("jump");
+    expect(mainKind([])).toBeUndefined();
+  });
+  test("one loud knock does not set the scale, and silence has no scale of its own", () => {
+    const peaks = [...Array.from({ length: 20 }, (_, i) => 0.2 + i / 1000), 0.001, 1];
+    expect(loudness(peaks)).toBeCloseTo(0.217, 2);
+    expect(loudness([])).toBe(1);
+    expect(loudness([0, 0])).toBeGreaterThan(0);
+  });
+  test("typical trials are neither the silent nor the loud ones", () => {
+    const all = [0.001, 0.9, 0.2, 0.21, 0.19].map((peak, i) => ({ trial: i + 1, peak }));
+    expect(typical(all, 3).sort()).toEqual([3, 4, 5]);
+    expect(typical(all, 9)).toHaveLength(5);
   });
 });
 

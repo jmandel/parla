@@ -41,7 +41,7 @@ export const KEY_LIST: [group: string, keys: [key: string, what: string][]][] = 
   ["Listen", [["Space", "Play, pause"], ["B", "Mark the trial just heard as bad, or take it back"], ["R", "Hear it again"], ["← →", "Trial before, after"], ["Enter", "When all are heard, to LPC order"]]],
   ["LPC order", [["← →", "Another order"], ["↑ ↓", "Another trial"], ["Enter", "Accept the order"], ["Space", "Play the trial"]]],
   ["Check", [
-    ["Enter", "Accept and go on"], ["1 to 9", "Choose a fix"], ["0", "Back to how it was"], ["B", "Mark as bad and go on"], ["G", "One fix for all with this cause"],
+    ["Enter", "What the blue button says"], ["A", "Accept as it is now"], ["1 to 9", "Choose a fix"], ["0", "Back to how it was"], ["B", "Mark as bad and go on"], ["G", "One fix for all with this cause"],
     ["← →", "Trial before, after"], ["Space", "Play the trial"], ["V", "Play the vowel"],
   ]],
   ["Overview", [["Enter", "Check the selected trials; without any, to Save"], ["B", "Mark the selected trials as bad"], ["Escape", "Select nothing"]]],

@@ -1,6 +1,6 @@
 // The work on a session: what people decided, and what follows from it. Pure functions.
 import { type History, change, startHistory, undo as back } from "../doc/history";
-import type { Doubt, LogEntry, Measurement, Planted, Settings, TrialSettings, Voice, VowelSettings } from "./engine/types";
+import type { Doubt, DoubtKind, LogEntry, Measurement, Planted, Settings, TrialSettings, Voice, VowelSettings } from "./engine/types";
 
 export { redo, undo } from "../doc/history";
 
@@ -149,6 +149,22 @@ export function describe(before: TrialSettings = {}, after: TrialSettings = {}):
   return parts.join(", ");
 }
 
+// ---- Loudness ----
+
+/** The highest amplitude of a loud trial of the session. A picture scaled by it, or by the trial itself if that is louder,
+ * shows a quiet trial as quiet; one knock on the microphone does not flatten the rest. */
+export function loudness(peaks: readonly number[]): number {
+  const sorted = peaks.toSorted((a, b) => a - b);
+  return Math.max(sorted[Math.floor(sorted.length * 0.9)] ?? 1, 1e-6);
+}
+
+/** Up to `count` trials of middling amplitude, to compare the others with. */
+export const typical = (peaks: readonly { trial: number; peak: number }[], count: number): number[] => {
+  const sorted = peaks.toSorted((a, b) => a.peak - b.peak);
+  const from = Math.max(0, Math.floor((sorted.length - count) / 2));
+  return sorted.slice(from, from + count).map((p) => p.trial);
+};
+
 // ---- Along the session ----
 
 /** Trials of one condition that follow one another. */
@@ -187,6 +203,9 @@ export function median(values: readonly number[]): number | null {
 
 /** Weak doubts are notes: worth knowing at a trial, but no reason to look at it. */
 export const isNote = (d: Doubt): boolean => d.confidence < 0.1;
+
+/** What a trial is listed under: its strongest doubt, which is also the one shown first. Each trial counts once. */
+export const mainKind = (doubts: readonly Doubt[]): DoubtKind | undefined => (doubts.find((d) => !isNote(d)) ?? doubts[0])?.kind;
 
 /** Trials in the order in which they are visited: those seen keep their places, the rest follows by weight. */
 export function arrange(visited: readonly number[], ranked: readonly number[]): number[] {

@@ -245,11 +245,17 @@ function label(g: Context2D, text: string, x: number, y: number, theme: Theme, c
 }
 
 /** The name of a track, inside its top left corner. */
-export function drawTitle(g: Context2D, text: string, layout: Layout, theme: Theme): void {
+export function drawTitle(g: Context2D, text: string, layout: Layout, theme: Theme, legend?: { text: string; mark: (x: number, y: number) => void }): void {
   setFont(g, layout.font);
   g.textAlign = "left";
   g.textBaseline = "top";
-  label(g, text, layout.left + layout.font * (layout.left ? 0.5 : 4.2), layout.font * 0.4, theme, theme.muted, true);
+  const x = layout.left + layout.font * (layout.left ? 0.5 : 4.2);
+  label(g, text, x, layout.font * 0.4, theme, theme.muted, true);
+  if (!legend) return;
+  // After the title: how something else in the track looks, and what it is.
+  const after = x + g.measureText(text).width + layout.font * 1.5;
+  legend.mark(after, layout.font * 0.9);
+  label(g, legend.text, after + layout.font * 0.9, layout.font * 0.4, theme, theme.muted, true);
 }
 
 export interface AxisLabels {

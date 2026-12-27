@@ -2,7 +2,7 @@
 use crate::{
     order,
     quality::ratio,
-    review::{judge, Doubt, DoubtKind, Expected},
+    review::{asks_for_edges, judge, Doubt, DoubtKind, Expected},
     session::{TrialSettings, VowelSettings},
     trial::{Measurement, Trial},
 };
@@ -22,6 +22,8 @@ pub enum FixKind {
 pub struct Fix {
     pub kind: FixKind,
     pub reason: String,
+    /// It takes away the doubt that is stated first, and the value is then as in the speaker's other repetitions.
+    pub resolves: bool,
     pub settings: TrialSettings,
     pub measurement: Measurement,
     pub score: f64,
@@ -128,6 +130,12 @@ pub fn propose(
             tried.push((FixKind::Preemph, settings, format!("Pre-emphasis {amount}")));
         }
     }
+    // The doubt that is stated first: of equals the first, as after sorting.
+    let main = doubts
+        .iter()
+        .filter(|d| notable(d))
+        .min_by(|a, b| b.confidence.total_cmp(&a.confidence))
+        .map(|d| d.kind);
     let mut fixes: Vec<Fix> = Vec::new();
     for (kind, settings, name) in tried {
         let mut with = *used;
@@ -143,6 +151,13 @@ pub fn propose(
         }
         fixes.push(Fix {
             kind,
+            resolves: main.is_some_and(|main| {
+                // The suggested edges are what this doubt asks for, even if they are not quite sure.
+                let asked_for =
+                    main == DoubtKind::Edges && kind == FixKind::Edges && asks_for_edges(&now);
+                let gone = !left.iter().any(|d| d.kind == main && notable(d));
+                alike(&measurement, expected) && (asked_for || gone)
+            }),
             reason: format!("{name}: {}", outcome(&measurement, expected, &left)),
             settings,
             measurement,
@@ -170,14 +185,22 @@ fn outcome(m: &Measurement, expected: &Expected, left: &[Doubt]) -> String {
         return "no value".to_string();
     };
     let values = format!("F1 {}, F2 {} Hz", f1.round(), f2.round());
-    if expected.f1.is_some() && distance(m.f1, m.f2, expected) < ALIKE {
+    if alike(m, expected) {
         return format!("{values}, as in the other trials");
     }
-    let strongest = left.iter().filter(|d| d.confidence >= NOTABLE);
+    let strongest = left.iter().filter(|d| notable(d));
     match strongest.max_by(|a, b| a.confidence.total_cmp(&b.confidence)) {
         None => values,
         Some(d) => format!("{values}, still {}", name(d.kind)),
     }
+}
+
+fn alike(m: &Measurement, expected: &Expected) -> bool {
+    m.f1.is_some() && expected.f1.is_some() && distance(m.f1, m.f2, expected) < ALIKE
+}
+
+fn notable(d: &Doubt) -> bool {
+    d.confidence >= NOTABLE
 }
 
 /// Spreads from the other repetitions within which a value is like them.
@@ -197,7 +220,7 @@ fn name(kind: DoubtKind) -> &'static str {
         DoubtKind::Edges => "unclear edges",
         DoubtKind::Order => "a rough track",
         DoubtKind::Unlike => "unlike the others",
-        DoubtKind::Clipped => "clipped",
-        DoubtKind::Noise => "another sound",
+        DoubtKind::Clipped => "too loud",
+        DoubtKind::Noise => "a noise or another voice",
     }
 }

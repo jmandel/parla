@@ -2,6 +2,7 @@
 const PATHS = {
   play: "M4 2.5v11l9-5.5z",
   stop: "M3.5 3.5h9v9h-9z",
+  record: "M8 3.2a4.8 4.8 0 1 0 0 9.6a4.8 4.8 0 0 0 0-9.6z",
   undo: "M6.5 3 3 6.5 6.5 10M3 6.5h6a4 4 0 0 1 0 8H7",
   redo: "M9.5 3 13 6.5 9.5 10M13 6.5H7a4 4 0 0 0 0 8h2",
   zoomIn: "M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7M7 5v4M5 7h4",
@@ -20,7 +21,7 @@ const PATHS = {
 export type IconName = keyof typeof PATHS;
 
 export function Icon({ name }: { name: IconName }) {
-  const solid = name === "play" || name === "stop";
+  const solid = name === "play" || name === "stop" || name === "record";
   return (
     <svg className={`icon${solid ? " solid" : ""}${name === "more" ? " heavy" : ""}`} viewBox="0 0 16 16" aria-hidden="true">
       <path d={PATHS[name]} />

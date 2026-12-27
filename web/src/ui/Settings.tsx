@@ -4,11 +4,10 @@ import { edit, finishGesture } from "../actions";
 import type { FormantTracking, PitchMethod, Settings } from "../engine/types";
 import { FITS } from "../export/praatScript";
 import {
-  type Doc, DYNAMIC_RANGE, SPEAKERS, type SettingsGroup, type Speaker, asksForMale, ceilingOf, isStandard, speakerFor, standardFor, withSetting, withSpeaker,
+  type Doc, DYNAMIC_RANGE, SPEAKERS, type SettingsGroup, type Speaker, isStandard, speakerFor, standardFor, withSetting, withSpeaker,
 } from "../doc/doc";
 import { store, useApp } from "../store";
 import { Field, NumberInput } from "./controls";
-import { Icon } from "./icons";
 
 interface NumberField {
   key: string;
@@ -266,16 +265,35 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
   );
 }
 
-export function SettingsList({ doc, change = edit, finish = finishGesture, picture = true, medianPitch = null }: {
+/** The speaker, which is the formant ceiling by another name; the ceiling is shown with it. */
+export function SpeakerSelect({ doc, change = edit, id }: { doc: Doc; change?: Change; id?: string }) {
+  const { ceiling } = doc.settings.formant;
+  const speaker = speakerFor(ceiling);
+  return (
+    <select
+      id={id}
+      aria-label={id ? undefined : "Speaker"}
+      title="Sets the formant ceiling"
+      value={speaker ?? ""}
+      onChange={(e) => change((d) => withSpeaker(d, e.target.value as Speaker))}
+    >
+      {!speaker && <option value="" disabled>{ceiling} Hz</option>}
+      {SPEAKERS.map((x) => (
+        <option key={x.id} value={x.id}>{x.label}, {x.ceiling} Hz</option>
+      ))}
+    </select>
+  );
+}
+
+export function SettingsList({ doc, change = edit, finish = finishGesture, picture = true, speaker = false }: {
   doc: Doc;
   change?: Change;
   finish?: () => void;
   /** Include the settings that only affect the picture. */
   picture?: boolean;
-  /** Of the recording that these settings are for. */
-  medianPitch?: number | null;
+  /** Include the speaker, where there is no heading for the formants. */
+  speaker?: boolean;
 }) {
-  const speaker = speakerFor(doc.settings.formant.ceiling);
   const open = useApp((s) => s.settingsOpen);
   const id = useId();
   const groups = GROUPS.filter((g) => picture || g.group !== "spectrogram");
@@ -286,32 +304,7 @@ export function SettingsList({ doc, change = edit, finish = finishGesture, pictu
           Settings
         </button>
       </h2>
-      <Field label="Speaker">
-        {(id) => (
-          <select
-            id={id}
-            value={speaker ?? ""}
-            onChange={(e) => {
-              change((d) => withSpeaker(d, e.target.value as Speaker));
-            }}
-          >
-            {!speaker && <option value="" disabled>Other</option>}
-            {SPEAKERS.map((x) => (
-              <option key={x.id} value={x.id}>{x.label}</option>
-            ))}
-          </select>
-        )}
-      </Field>
-      {asksForMale(doc, medianPitch) && (
-        <div className="suggestion">
-          <button type="button" className="link" onClick={() => change((d) => withSpeaker(d, "male"))}>
-            Low voice: Adult male ({ceilingOf("male")} Hz)?
-          </button>
-          <button type="button" className="button bare" aria-label="Keep Adult female" title="Keep Adult female" onClick={() => change((d) => withSpeaker(d, "female"))}>
-            <Icon name="close" />
-          </button>
-        </div>
-      )}
+      {speaker && <Field label="Speaker">{(field) => <SpeakerSelect id={field} doc={doc} change={change} />}</Field>}
       <div id={id} hidden={!open}>
         {open && groups.map((g) => <Group key={g.group} {...g} doc={doc} change={change} finish={finish} />)}
       </div>

@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
 import { useCallback, useMemo } from "react";
 import { edit, finishGesture, selectAndShow } from "../actions";
+import { asksForMale, ceilingOf, withSpeaker } from "../doc/doc";
 import { type Draw, Canvas } from "../draw/canvas";
 import { setFont } from "../draw/tracks";
 import { useTheme } from "../draw/theme";
-import type { LtasData, MeasuredQuantity, PitchUnit } from "../engine/types";
+import type { LtasData, MeasuredQuantity, PitchData, PitchUnit } from "../engine/types";
 import { UNITS, count, fixed, percent } from "../format";
 import { store, useApp, useDoc } from "../store";
 import { ticks } from "../view/timeline";
 import { Field, NumberInput } from "./controls";
+import { Icon } from "./icons";
+import { SpeakerSelect } from "./Settings";
 
 export function PitchUnitSelect({ id }: { id?: string }) {
   const unit = useApp((s) => s.unit);
@@ -151,41 +154,82 @@ function SpectrumGroup({ cursor }: { cursor: boolean }) {
   );
 }
 
-/** Start, end and duration, which can be typed. */
+/** The measured range in one line; every number can be typed. */
 export function TimeRange() {
   const selection = useApp((s) => s.selection);
   const duration = useApp((s) => s.view.duration);
   const { from, to } = selection ?? { from: 0, to: duration };
-  const cursor = from === to;
-  const title = !selection ? "Whole recording" : cursor ? "Cursor" : "Selection";
+  const number = (label: string, value: number, min: number, max: number, set: (v: number) => void) => (
+    <NumberInput label={label} value={value} digits={4} min={min} max={max} onChange={(v) => set(v!)} />
+  );
+  if (selection && from === to) {
+    return (
+      <section>
+        <h2>Cursor</h2>
+        <div className="range">
+          <span>{number("Time", from, 0, duration, (v) => selectAndShow({ from: v, to: v }, v))} s</span>
+        </div>
+      </section>
+    );
+  }
   return (
     <section>
-      <h2>{title}</h2>
-      {cursor ? (
-        <Field label="Time" unit="s">
-          {(id) => <NumberInput id={id} value={from} digits={4} min={0} max={duration} onChange={(v) => selectAndShow({ from: v!, to: v! }, v!)} />}
-        </Field>
-      ) : (
-        <>
-          <Field label="Start" unit="s">
-            {(id) => <NumberInput id={id} value={from} digits={4} min={0} max={to} onChange={(v) => selectAndShow({ from: v!, to }, v!)} />}
-          </Field>
-          <Field label="End" unit="s">
-            {(id) => <NumberInput id={id} value={to} digits={4} min={from} max={duration} onChange={(v) => selectAndShow({ from, to: v! }, v!)} />}
-          </Field>
-          <Field label="Duration" unit="s">
-            {(id) => (
-              <NumberInput id={id} value={to - from} digits={4} min={0} max={duration - from}
-                onChange={(v) => selectAndShow({ from, to: from + v! }, from + v!)} />
-            )}
-          </Field>
-        </>
-      )}
+      <h2>{selection ? "Selection" : "Whole recording"}</h2>
+      <div className="range">
+        <span>
+          {number("Start", from, 0, to, (v) => selectAndShow({ from: v, to }, v))} –{" "}
+          {number("End", to, from, duration, (v) => selectAndShow({ from, to: v }, v))} s
+        </span>
+        <span>
+          <span className="word">Duration </span>
+          {number("Duration", to - from, 0, duration - from, (v) => selectAndShow({ from, to: from + v }, from + v))} s
+        </span>
+      </div>
     </section>
   );
 }
 
+/** From this share of voiceless frames on, the formants are partly those of noise. */
+const VOICELESS = 0.2;
+
+/** The share of frames without pitch in the measured range; null when it has no frames. */
+function voiceless(pitch: PitchData, { from, to }: { from: number; to: number }): number | null {
+  const { x1, dx, nx } = pitch.axis;
+  let [count, without] = [0, 0];
+  for (let i = Math.max(0, Math.ceil((from - x1) / dx)); i < nx && x1 + i * dx <= to; i++) {
+    count++;
+    if (Number.isNaN(pitch.hz[i]!)) without++;
+  }
+  return count ? without / count : null;
+}
+
+/** What to know before trusting the formants: noise in the range, and a ceiling that hardly fits the voice. */
+function FormantNotes({ from, to }: { from: number; to: number }) {
+  const doc = useDoc();
+  const pitch = useApp((s) => s.pitch.value);
+  const medianPitch = useApp((s) => s.medianPitch);
+  const share = useMemo(() => (pitch && from < to ? voiceless(pitch, { from, to }) : null), [pitch, from, to]);
+  return (
+    <>
+      {share !== null && share > VOICELESS && (
+        <p className="hint">{share > 0.95 ? "Voiceless" : share > 0.5 ? "Mostly voiceless" : "Partly voiceless"}: select a vowel for its formants.</p>
+      )}
+      {asksForMale(doc, medianPitch) && (
+        <div className="suggestion">
+          <button type="button" className="link" onClick={() => edit((d) => withSpeaker(d, "male"))}>
+            Low voice. Ceiling for men, {ceilingOf("male")} Hz?
+          </button>
+          <button type="button" className="button bare" aria-label={`Keep ${ceilingOf("female")} Hz`} title={`Keep ${ceilingOf("female")} Hz`} onClick={() => edit((d) => withSpeaker(d, "female"))}>
+            <Icon name="close" />
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function MeasurementPanel() {
+  const doc = useDoc();
   const { value: m, error, pending } = useApp((s) => s.measurements);
   const unit = useApp((s) => s.unit);
   const { short, digits } = UNITS.find((u) => u.id === unit)!;
@@ -230,13 +274,14 @@ export function MeasurementPanel() {
               </tbody>
             </table>
           </Group>
-          <Group label="Formants" problem={problem("formants")}>
+          <Group label="Formants" problem={problem("formants")} extra={<SpeakerSelect doc={doc} />}>
+            <FormantNotes from={m.from} to={m.to} />
             <table className="values columns">
               <thead>
                 <tr>
                   <th scope="col">Hz</th>
-                  <th scope="col">{cursor ? "Frequency" : "Mean"}</th>
-                  {!cursor && <th scope="col">Median</th>}
+                  <th scope="col">{cursor ? "Frequency" : "Median"}</th>
+                  {!cursor && <th scope="col">Mean</th>}
                   {!cursor && <th scope="col">SD</th>}
                   <th scope="col"><abbr title={cursor ? "Bandwidth" : "Bandwidth (median)"}>BW</abbr></th>
                 </tr>
@@ -245,27 +290,12 @@ export function MeasurementPanel() {
                 {m.formants.map((f, i) => (
                   <tr key={i}>
                     <th scope="row">F{i + 1}</th>
-                    <td>{fixed(f.frequency, 0)}</td>
-                    {!cursor && <td>{fixed(f.median, 0)}</td>}
+                    <td>{fixed(cursor ? f.frequency : f.median, 0)}</td>
+                    {!cursor && <td>{fixed(f.frequency, 0)}</td>}
                     {!cursor && <td>{fixed(f.standardDeviation, 0)}</td>}
                     <td>{fixed(f.bandwidth, 0)}</td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </Group>
-          <Group label="Intensity" problem={problem("intensity")}>
-            <table className="values">
-              <tbody>
-                {cursor ? (
-                  <Row label="Intensity" value={fixed(audible(m.intensity.mean), 2)} unit="dB" />
-                ) : (
-                  <>
-                    <Row label="Mean" value={fixed(audible(m.intensity.mean), 2)} unit="dB" />
-                    <Row label="Minimum" value={fixed(audible(m.intensity.minimum), 2)} unit="dB" />
-                    <Row label="Maximum" value={fixed(audible(m.intensity.maximum), 2)} unit="dB" />
-                  </>
-                )}
               </tbody>
             </table>
           </Group>
@@ -313,6 +343,21 @@ export function MeasurementPanel() {
               {problem("cpps") && <p className="problem">{problem("cpps")}</p>}
             </Group>
           )}
+          <Group label="Intensity" problem={problem("intensity")}>
+            <table className="values">
+              <tbody>
+                {cursor ? (
+                  <Row label="Intensity" value={fixed(audible(m.intensity.mean), 2)} unit="dB" />
+                ) : (
+                  <>
+                    <Row label="Mean" value={fixed(audible(m.intensity.mean), 2)} unit="dB" />
+                    <Row label="Minimum" value={fixed(audible(m.intensity.minimum), 2)} unit="dB" />
+                    <Row label="Maximum" value={fixed(audible(m.intensity.maximum), 2)} unit="dB" />
+                  </>
+                )}
+              </tbody>
+            </table>
+          </Group>
           <Group label="Harmonicity" problem={problem("harmonicity")}>
             <table className="values">
               <tbody>

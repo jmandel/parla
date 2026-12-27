@@ -51,7 +51,7 @@ test("analyze: a phone, and the wrong speaker", async () => {
   await settled(page);
   const before = (await text(page)).match(/F1 \d+/)?.[0];
   expect(before).toBeDefined();
-  await page.getByLabel("Speaker").selectOption({ label: "Adult male" });
+  await page.getByLabel("Speaker").selectOption("male");
   await settled(page);
   expect((await text(page)).match(/F1 \d+/)?.[0]).not.toBe(before!);
 }, 40_000);

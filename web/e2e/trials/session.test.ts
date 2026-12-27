@@ -60,7 +60,7 @@ const fastClock = (speed: number) => {
   Object.assign(globalThis, { AudioContext: Context, AudioBufferSourceNode: Source });
 };
 
-async function plantedOnes(): Promise<{ trial: number; exclude: boolean }[]> {
+async function plantedOnes(): Promise<{ trial: number; exclude: boolean; f1?: number; f2?: number }[]> {
   const file = (await folder.list()).find((f) => f.path.endsWith("simulated.json"));
   if (!file) return [];
   return JSON.parse(await (await folder.read(file.path)).text()).trials ?? [];
@@ -109,7 +109,7 @@ test("the example session, by keyboard only", async () => {
     await press("Enter");
   }
 
-  // Checking: a fix for all with one cause if there is one, else the first fix if it leaves no doubt, else accept as it is.
+  // Checking: a fix for all with one cause if there is one, else the first fix if it makes the trial like the others, else what the blue button says.
   part = "check";
   let [visits, slowest] = [0, 0];
   const groups = new Set<string>();
@@ -130,7 +130,8 @@ test("the example session, by keyboard only", async () => {
       continue;
     }
     const first = await page.evaluate(() => document.querySelectorAll(".fix")[1]?.getAttribute("title"));
-    if (first && /no doubts left/i.test(first)) await press("1");
+    if (first && /as in the other trials/i.test(first)) await press("1");
+    else if ((await page.locator("main.check > .bar .primary").innerText()).startsWith("Choose")) await press("Enter");
     await press("Enter");
     await page.waitForFunction((h) => document.querySelector("main .bar h2")?.textContent !== h, heading, { timeout: 5000 });
   }
@@ -177,6 +178,54 @@ test("the example session, by keyboard only", async () => {
   console.log(JSON.stringify({ session, here: { ...counts, total: sum(Object.values(counts)) }, manual: { ...Object.fromEntries(manual.map((m) => [m.step, m.actions])), total: sum(manual.map((m) => m.actions)) }, edgesSetTogether: together.size, visits, slowestFixesMs: Math.round(slowest) }, null, 1));
   expect(sum(Object.values(counts))).toBeLessThan(sum(manual.map((m) => m.actions)));
 }, 400_000);
+
+/** Values more than 10 % from what was synthesised, in trials that belong into the results. */
+async function wrongValues(csv: string): Promise<number[]> {
+  const truth = new Map((await plantedOnes()).map((p) => [p.trial, p]));
+  const [head, ...rows] = csv.trim().split("\n").map((l) => l.split(","));
+  const at = (name: string) => head!.indexOf(name);
+  return rows.flatMap((r) => {
+    const t = truth.get(Number(r[at("trial")]));
+    if (!t || t.exclude || !t.f1 || !t.f2) return [];
+    const off = (name: string, right: number) => !(Math.abs(Number(r[at(name)] || NaN) / right - 1) <= 0.1);
+    return r[at("excluded")] === "1" || off("f1_hz", t.f1) || off("f2_hz", t.f2) ? [t.trial] : [];
+  });
+}
+
+test("somebody who only presses Enter", async () => {
+  const { page } = await open(browser, `${site.url}about.html`, { viewport: { width: 1280, height: 720 } });
+  await page.route("**/samples/session.zip", async (r) => r.fulfill({ body: Buffer.from(await Bun.file(ZIP).arrayBuffer()), contentType: "application/zip" }));
+  await page.goto(`${site.url}trials.html#sample`);
+  await page.waitForSelector(".steps", { timeout: 20_000 });
+  await page.waitForFunction(() => !document.querySelector(".analysing"), null, { timeout: 60_000 });
+  await page.locator(".steps .step", { hasText: "LPC order" }).click();
+  const actions: Record<string, number[]> = {};
+  let current = "";
+  for (let i = 0; i < 200; i++) {
+    await page.waitForSelector("main.order .bar .primary:not(:disabled), main.check > .bar .primary:not(:disabled), .message button.primary:not(:disabled)");
+    if (await page.locator(".message button.primary").count()) break;
+    if (await page.locator("main.check").count()) {
+      await page.waitForSelector(".fixes:not(:has-text('Computing'))");
+      const heading = await page.locator("main .bar h2").innerText();
+      if (heading !== current) {
+        const label = await page.locator("main.check > .bar .primary > .text").evaluate((e) => e.firstChild!.textContent!);
+        (actions[label] ??= []).push(Number.parseInt(heading));
+      }
+      current = heading;
+    }
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(120);
+  }
+  await page.keyboard.press("Control+s");
+  await page.waitForSelector(".save .primary:not(:disabled)");
+  const waiting = page.waitForEvent("download", { timeout: 60_000 });
+  await page.keyboard.press("Enter");
+  const result = await zipFolder(Bun.file((await (await waiting).path())!), "results.zip");
+  const wrong = await wrongValues(await (await result.read("trials.csv")).text());
+  console.log(JSON.stringify({ firstAction: actions, wrong }));
+  // When Enter accepted every trial with a vowel as it was, twelve values were wrong.
+  if (!process.env.SESSION) expect(wrong.length).toBeLessThanOrEqual(1);
+}, 200_000);
 
 test("a vowel with the name of something in JavaScript is refused", async () => {
   const wav = await Bun.file(join(AUDIO, "voice_low.wav")).bytes();

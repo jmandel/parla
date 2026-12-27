@@ -16,10 +16,11 @@ export function clip(g: Context2D, plot: Plot, height: number, draw: () => void)
   g.restore();
 }
 
-export function drawSound(g: Context2D, data: SpectrogramData, top: number, view: View, plot: Plot, height: number, theme: Theme): void {
+/** `typical`: the strongest point of a typical trial. Quieter trials are drawn lighter, louder ones as if they were typical. */
+export function drawSound(g: Context2D, data: SpectrogramData, typical: number, top: number, view: View, plot: Plot, height: number, theme: Theme): void {
   const { time, frequency } = data;
   if (!time.nx) return;
-  const image = shaded(data, Math.max(0, strongest(data)), DYNAMIC_RANGE, theme);
+  const image = shaded(data, Math.max(0, typical, strongest(data)), DYNAMIC_RANGE, theme);
   const x = timeToX(view, plot, time.x1 - time.dx / 2);
   const right = timeToX(view, plot, time.x1 + (time.nx - 0.5) * time.dx);
   const low = frequency.x1 - frequency.dx / 2;

@@ -7,7 +7,7 @@ import { Check } from "./Check";
 import type { DoubtKind } from "./engine/types";
 import { KEY_LIST, handle } from "./keys";
 import { Listen } from "./Listen";
-import { type Step, isNote } from "./model";
+import { type Step, mainKind } from "./model";
 import { Order } from "./Order";
 import { Overview } from "./Overview";
 import { Save } from "./Save";
@@ -18,8 +18,8 @@ import {
 import { canWrite } from "../files";
 
 const KINDS: Record<DoubtKind, string> = {
-  missing: "Missing values", jump: "Jump in F1 or F2", short: "Short vowel", long: "Long vowel", early: "Starts too early", late: "Cut off at the end", range: "F1 out of range",
-  edges: "Vowel edges uncertain", order: "Depends on the order", unlike: "Unlike the other trials", clipped: "Clipped", noise: "Noise or no speech",
+  missing: "No speech or formants", jump: "Jump in F1 or F2", short: "Short vowel", long: "Long vowel", early: "Beginning missing", late: "End missing", range: "F1 out of range",
+  edges: "Vowel edges uncertain", order: "Track off the formants", unlike: "Unlike the others", clipped: "Too loud", noise: "Noise or another voice",
 };
 
 const folder = () => void open(pickFolder());
@@ -34,7 +34,10 @@ function useCounts() {
     const left = openTrials(s);
     const open = new Set(left);
     const kinds = new Map<DoubtKind, number>();
-    for (const q of review?.queue ?? []) if (open.has(q.trial)) for (const k of new Set(q.doubts.filter((d) => !isNote(d)).map((d) => d.kind))) kinds.set(k, (kinds.get(k) ?? 0) + 1);
+    for (const q of review?.queue ?? []) {
+      const kind = open.has(q.trial) && mainKind(q.doubts);
+      if (kind) kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+    }
     return { left: left.length, kinds: [...kinds].sort((a, b) => b[1] - a[1]) };
   }, [history, review]);
 }
@@ -66,7 +69,7 @@ function Steps() {
       {session.vowels.map((v) => (
         <button key={v.vowel} type="button" className="part" aria-current={step === "order" && vowel === v.vowel ? "true" : undefined} onClick={() => showVowel(v.vowel)}>
           <span className="text">{v.vowel}</span>
-          <span className="count">{work.accepted[v.vowel] ? `${work.settings.vowels[v.vowel]!.nlpc} ✓` : suggestions[v.vowel] ? `${suggestions[v.vowel]!.nlpc} ?` : ""}</span>
+          <span className="count">{work.accepted[v.vowel] ? `${work.settings.vowels[v.vowel]!.nlpc} ✓` : suggestions[v.vowel] ? `${suggestions[v.vowel]!.nlpc} suggested` : ""}</span>
         </button>
       ))}
       {item("check", "Check", reviewed ? `${left} left` : "")}
@@ -100,7 +103,7 @@ function NarrowSteps() {
   return (
     <select aria-label="Step" value={value} onChange={(e) => choose(e.target.value)}>
       <option value="listen">Listen ({s.heard.size})</option>
-      {s.session!.vowels.map((v) => <option key={v.vowel} value={`order/${v.vowel}`}>LPC order: {v.vowel}{s.history!.present.accepted[v.vowel] ? " ✓" : ""}</option>)}
+      {s.session!.vowels.map((v) => <option key={v.vowel} value={`order/${v.vowel}`}>LPC order: {v.vowel}{s.history!.present.accepted[v.vowel] ? ` (${s.history!.present.settings.vowels[v.vowel]!.nlpc} ✓)` : s.suggestions[v.vowel] ? ` (${s.suggestions[v.vowel]!.nlpc} suggested)` : ""}</option>)}
       <option value="check">Check ({left})</option>
       {kinds.map(([k, n]) => <option key={k} value={`check/${k}`}>{KINDS[k]} ({n})</option>)}
       <option value="overview">Overview</option>
@@ -169,7 +172,7 @@ function Top({ narrow }: { narrow: boolean }) {
       <div className="bar">
         <Button icon="undo" label="Undo" bare keys="Z" disabled={!s.history.past.length} onClick={undo} />
         <Button icon="redo" label="Redo" bare keys="Shift Z" disabled={!s.history.future.length} onClick={redo} />
-        <Button label="Keys" keys="?" onClick={() => store.set({ keys: true })} />
+        <Button label="Shortcuts" keys="?" onClick={() => store.set({ keys: true })} />
       </div>
     </header>
   );
@@ -215,6 +218,7 @@ function Start() {
   }
   return (
     <div className="empty">
+      <p className="purpose">Check the formants of hundreds of short trials: listen, choose the LPC order, look at the doubtful ones, save.</p>
       <div className="buttons">
         <Button label="Open folder" primary onClick={folder} />
         <Button label="Open zip or files" onClick={files} />
@@ -252,7 +256,7 @@ function KeyList() {
   }, [shown]);
   const close = () => store.set({ keys: false });
   return (
-    <dialog ref={dialog} className="keys" aria-label="Keys" onClose={close} onClick={(e) => e.target === dialog.current && close()} onKeyDown={(e) => e.key === "?" && close()}>
+    <dialog ref={dialog} className="keys" aria-label="Shortcuts" onClose={close} onClick={(e) => e.target === dialog.current && close()} onKeyDown={(e) => e.key === "?" && close()}>
       <table>
         {KEY_LIST.map(([group, keys]) => (
           <tbody key={group}>

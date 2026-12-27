@@ -149,7 +149,13 @@ function PitchTrack({ original, points, scale, active }: { original: PitchData |
         drawPoints(g, points, null, scale, chosen, view, plot, size.height, theme.pitch, theme);
       }
       drawAxis(g, { side: "left", scale, unit: "Hz", colour: theme.pitch }, layout, size, theme);
-      drawTitle(g, "Pitch", layout, theme);
+      const grey = (x: number, y: number) => {
+        g.globalAlpha = 0.45;
+        g.fillStyle = theme.muted;
+        g.fillRect(x - 5, y - 3, 10, 6);
+        g.globalAlpha = 1;
+      };
+      drawTitle(g, "Pitch", layout, theme, original ? { text: "original", mark: grey } : undefined);
     },
     [original, points, scale, view, layout, theme, selected, active],
   );
@@ -240,7 +246,7 @@ export function Edit({ info }: { info: RecordingInfo }) {
             tabIndex={0}
             role="application"
             aria-roledescription="signal"
-            aria-label="Waveform, pitch points and duration points"
+            aria-label="Waveform, pitch points over the original pitch in grey, and duration points"
             aria-describedby="position"
             onDoubleClick={(e) => {
               const box = area!.getBoundingClientRect();

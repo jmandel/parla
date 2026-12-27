@@ -236,6 +236,8 @@ export interface Fix {
   kind: "preemph" | "edges" | "threshold" | "bad" | "keep";
   /** One line, what it achieves, e.g. "Suggested edges: F1 663, F2 2386 Hz, as in the other trials". */
   reason: string;
+  /** It takes away the doubt that is stated first, and the value is then as in the speaker's other repetitions. */
+  resolves: boolean;
   /** Complete: to store as Settings.trials[trial], in place of what is there. */
   settings: TrialSettings;
   measurement: Measurement;

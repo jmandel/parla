@@ -22,7 +22,7 @@ interface Truth {
   onset: number;
   offset: number;
   duration: number;
-  fault: "jump" | "edges" | "missing" | "unlike" | null;
+  fault: "jump" | "edges" | "missing" | "unlike" | "silent" | "quiet" | null;
 }
 const truth = (trial: number): Truth => {
   const [word, vowel, f1, f2] = WORDS[Math.floor(noise(trial * 7) * WORDS.length)]!;
@@ -30,9 +30,10 @@ const truth = (trial: number): Truth => {
   const r = noise(trial * 3.7);
   return {
     word, vowel, f1: f1 * (0.94 + 0.12 * noise(trial * 1.3)), f2: f2 * (0.96 + 0.08 * noise(trial * 2.1)), onset, offset: onset + 0.18 + 0.12 * noise(trial * 5.1), duration: 1.5,
-    fault: trial % 9 === 0 ? (r < 0.4 ? "jump" : r < 0.7 ? "edges" : r < 0.85 ? "missing" : "unlike") : null,
+    fault: trial === 45 ? "silent" : trial === 90 ? "quiet" : trial % 9 === 0 ? (r < 0.4 ? "jump" : r < 0.7 ? "edges" : r < 0.85 ? "missing" : "unlike") : null,
   };
 };
+const loudOf = (x: Truth) => (x.fault === "silent" ? 0 : x.fault === "quiet" ? 0.06 : 1);
 const trials = Array.from({ length: COUNT }, (_, i) => i + 1);
 const vowelsOf = (t: number) => truth(t).vowel;
 
@@ -47,7 +48,7 @@ function tracksOf(t: number, s: VowelSettings, orders: number[]): Tracks {
     orders.forEach((o, r) => {
       for (let i = 0; i < nx; i++) {
         const time = 0.04 + i * dx;
-        const quiet = time < x.onset - 0.03 || time > x.offset + 0.05 || (x.fault === "missing" && s.threshold > 0.01 && Math.abs(time - (x.onset + 0.06)) < 0.012);
+        const quiet = x.fault === "silent" || (x.fault === "quiet" && s.threshold > 0.01) || time < x.onset - 0.03 || time > x.offset + 0.05 || (x.fault === "missing" && s.threshold > 0.01 && Math.abs(time - (x.onset + 0.06)) < 0.012);
         out[r * nx + i] = quiet ? NaN : f(time, o, i);
       }
     });
@@ -79,6 +80,9 @@ function measure(t: number, s: Settings, tracks: Tracks): Measurement {
     return all.length ? all[all.length >> 1]! : null;
   };
   const { nlpc, threshold, preemph, window } = own;
+  if (!set && (x.fault === "silent" || (x.fault === "quiet" && threshold > 0.01))) {
+    return { trial: t, bad: !!own.bad, onset: null, offset: null, edges: "threshold", duration: null, f1: null, f2: null, f0: null, used: { nlpc, threshold, preemph, window }, check: own.bad ? "bad" : "nanF" };
+  }
   return {
     trial: t, bad: !!own.bad, onset, offset, edges: set ? "set" : "threshold", duration: offset - onset, f1: middle(tracks.f1), f2: middle(tracks.f2), f0: 200,
     used: { nlpc, threshold, preemph, window }, check: own.bad ? "bad" : null,
@@ -91,6 +95,8 @@ function doubtsOf(t: number, s: Settings): Doubt[] {
   if (x.fault === "jump" && own.preemph < 0.3) return [{ kind: "jump", reason: "F2 jumps by 640 Hz inside the vowel", confidence: 0.7 }];
   if (x.fault === "edges" && own.offset === undefined) return [{ kind: "edges", reason: "The vowel ends 50 ms after the voice", confidence: 0.4 }];
   if (x.fault === "missing" && own.threshold > 0.01) return [{ kind: "missing", reason: "No formants in 24 ms of the vowel", confidence: 0.6 }];
+  if (x.fault === "silent") return [{ kind: "missing", reason: "No speech found; probably no response", confidence: 0.98 }];
+  if (x.fault === "quiet" && own.threshold > 0.01) return [{ kind: "missing", reason: "Too quiet for the amplitude threshold, so no vowel was found", confidence: 0.98 }];
   if (x.fault === "unlike") return [{ kind: "unlike", reason: `Unlike the other repetitions of ${x.word}`, confidence: 0.3 }];
   return [];
 }
@@ -101,12 +107,13 @@ function fixesOf(t: number, s: Settings): Fix[] {
   const options: [Fix["kind"], string, TrialSettings][] = !doubtsOf(t, s).length ? []
     : x.fault === "jump" ? [["preemph", "Pre-emphasis 0.4: no jump, F2 as in the other trials", { ...own, preemph: 0.4 }], ["edges", "Vowel ends 70 ms earlier, before the jump", { ...own, onset: x.onset, offset: x.offset - 0.07 }]]
     : x.fault === "edges" ? [["edges", "Vowel ends where the voice ends", { ...own, onset: x.onset, offset: x.offset }]]
-    : x.fault === "missing" ? [["threshold", "Amplitude threshold 0.005: no gap", { ...own, threshold: 0.005 }]]
+    : x.fault === "silent" ? []
+    : x.fault === "missing" || x.fault === "quiet" ? [["threshold", "Amplitude threshold 0.005: no gap", { ...own, threshold: 0.005 }]]
     : [["bad", "Mark as bad: probably another word", { ...own, bad: true }]];
   return options.map(([kind, reason, settings], i) => {
     const after = { ...s, trials: { ...s.trials, [t]: settings } };
     const tracks = tracksOf(t, settingsOf(after, t), [settingsOf(after, t).nlpc]);
-    return { kind, reason, settings, measurement: measure(t, after, tracks), tracks, score: 1 - i / 10 };
+    return { kind, reason, resolves: kind !== "bad" && !doubtsOf(t, after).length, settings, measurement: measure(t, after, tracks), tracks, score: 1 - i / 10 };
   });
 }
 
@@ -115,7 +122,7 @@ function soundOf(t: number): Float32Array {
   const out = new Float32Array(x.duration * RATE);
   for (let i = 0; i < out.length; i++) {
     const time = i / RATE;
-    const u = Math.min((time - x.onset) / 0.02, (x.offset + 0.03 - time) / 0.04, 1);
+    const u = Math.min((time - x.onset) / 0.02, (x.offset + 0.03 - time) / 0.04, 1) * loudOf(x);
     out[i] = 0.002 * (noise(i) - 0.5) + (u > 0 ? 0.25 * u * (0.5 * Math.sin(2 * Math.PI * 200 * time) + 0.3 * Math.sin(2 * Math.PI * x.f1 * time) + 0.2 * Math.sin(2 * Math.PI * x.f2 * time)) : 0);
   }
   return out;
@@ -155,7 +162,7 @@ export function mockEngine({ delay = 4 } = {}): TrialsEngine {
             const x = truth(t);
             const peaks = Float32Array.from({ length: 120 }, (_, i) => {
               const time = x.onset - 0.1 + ((x.offset - x.onset + 0.25) * (i >> 1)) / 60;
-              const u = Math.max(0.01, Math.min((time - x.onset) / 0.02, (x.offset + 0.03 - time) / 0.04, 1)) * 0.2;
+              const u = Math.max(0.01, Math.min((time - x.onset) / 0.02, (x.offset + 0.03 - time) / 0.04, 1)) * 0.2 * Math.max(0.01, loudOf(x));
               return (i % 2 ? 1 : -1) * u * (0.7 + 0.3 * noise(t + (i >> 1)));
             });
             return { trial: t, sound: { from: x.onset - 0.1, to: x.offset + 0.15 }, peaks };
@@ -194,7 +201,7 @@ export function mockEngine({ delay = 4 } = {}): TrialsEngine {
       const db = new Float32Array(time.nx * frequency.nx);
       for (let i = 0; i < time.nx; i++) {
         const s = time.x1 + i * time.dx;
-        const on = Math.max(0, Math.min((s - x.onset + 0.01) / 0.02, (x.offset + 0.03 - s) / 0.04, 1));
+        const on = Math.max(0, Math.min((s - x.onset + 0.01) / 0.02, (x.offset + 0.03 - s) / 0.04, 1)) * (x.fault === "silent" ? 0 : x.fault === "quiet" ? 0.6 : 1);
         for (let b = 0; b < frequency.nx; b++) {
           const hz = 25 + b * 50;
           const peak = (f: number, w: number) => 1 / (1 + ((hz - f) / w) ** 2);

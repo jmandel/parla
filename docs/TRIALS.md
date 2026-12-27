@@ -36,11 +36,12 @@ same files, so a lab can use it for one step and carry on with its own scripts. 
 ## One screen
 
 - **Left: progress and lists.** Steps in order, with counts: Listen, LPC order (per vowel), Check, Overview, Save. Each is available at
-  any time. Under Check, the reasons as groups (jump in F1, missing values, short vowel, edge uncertain, unlike the others, ...).
+  any time. Under Check, the reasons as groups (jump in F1, no speech, short vowel, edge uncertain, unlike the others, ...); a trial counts
+  once, under its main reason.
 - **Middle: the trial.** Waveform and spectrogram with the tracks and the vowel's edges; the alternatives beside it, small and
   numbered. Next to them the same word's other trials, faint, for comparison.
 - **Right: the vowel plane**, all trials of this vowel, this one marked.
-- **Keyboard first:** Space plays, Enter accepts and goes on, 1-9 choose an alternative, B marks bad, arrows move, Z undoes. All also by mouse and touch.
+- **Keyboard first:** Space plays, Enter does what the blue button says: choose the fix, if one takes the stated doubt away, then accept it; accept the trial as it is, if none does; mark as bad, where there is no speech. A accepts as it is, 1-9 choose an alternative, B marks bad, arrows move, Z undoes. All also by mouse and touch.
 
 A decision that applies to many trials for one reason is offered once.
 

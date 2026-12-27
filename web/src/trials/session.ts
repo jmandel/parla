@@ -14,7 +14,7 @@ import {
 import { findSessions } from "./engine/folder";
 import {
   type Decision, type Patch, type Step, type Work, analysisOf, arrange, badPatch, decide, describe, difference, futureOf, latest, neighbour, nextOpen,
-  inForce, isNote, redo as again, replay, same, undo as back, undone, vowelPatch,
+  inForce, isNote, mainKind, redo as again, replay, same, undo as back, undone, vowelPatch,
 } from "./model";
 import * as storage from "./storage";
 
@@ -450,7 +450,7 @@ async function suggest(vowel: string): Promise<void> {
 
 // ---- The queue
 
-const ofKind = (r: Review, kind: string) => r.queue.filter((q) => q.doubts.some((d) => d.kind === kind && !isNote(d))).map((q) => q.trial);
+const ofKind = (r: Review, kind: string) => r.queue.filter((q) => mainKind(q.doubts) === kind).map((q) => q.trial);
 
 /** Whether the review still holds: with another setting for a whole vowel, all its doubts are to be found anew. */
 export const isReviewed = (s: State): boolean => s.review !== null && s.reviewOf?.vowels === shownSettings(s).vowels;
