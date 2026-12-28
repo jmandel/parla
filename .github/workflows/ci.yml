@@ -1,10 +1,15 @@
-name: CI
-# For the main branch, pages.yml runs these jobs and then publishes the site that they built and tested.
+name: Tests
+# pages.yml publishes the main branch without waiting for these.
 on:
   pull_request:
-  workflow_call:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   rust:
     runs-on: ubuntu-latest
@@ -35,35 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install 1.100.0 --profile minimal --target wasm32-unknown-unknown && rustup default 1.100.0
-      - uses: Swatinem/rust-cache@v2
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.4
-      - name: Install wasm-bindgen
-        run: |
-          version=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' crates/parla-wasm/Cargo.toml)
-          curl -sSfL "https://github.com/rustwasm/wasm-bindgen/releases/download/$version/wasm-bindgen-$version-x86_64-unknown-linux-musl.tar.gz" \
-            | tar xz --strip-components=1 -C "$HOME/.cargo/bin" --wildcards '*/wasm-bindgen'
-      - run: web/scripts/build-wasm.sh
-      - run: web/scripts/build-trials-wasm.sh
-      - name: wasi-sdk, to compile eSpeak NG
-        id: wasi-sdk
-        uses: actions/cache@v5
-        with:
-          path: ~/wasi-sdk
-          key: ${{ hashFiles('web/scripts/get-wasi-sdk.sh') }}
-      - if: steps.wasi-sdk.outputs.cache-hit != 'true'
-        run: web/scripts/get-wasi-sdk.sh ~/wasi-sdk
-      - run: WASI_SDK=~/wasi-sdk web/scripts/build-align.sh
-      - run: WASI_SDK=~/wasi-sdk web/scripts/build-amr.sh
-      - name: Weights of the recogniser
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/parla-speech
-          key: speech-${{ hashFiles('web/scripts/build-transcribe.sh') }}
-      - run: web/scripts/build-transcribe.sh
-      - run: bun install --frozen-lockfile
-        working-directory: web
+      - uses: ./.github/actions/engines
       - name: Notices are up to date
         run: bun scripts/notices.ts && git diff --exit-code public/licences.txt
         working-directory: web
@@ -74,7 +51,3 @@ jobs:
       - name: Build the site and test it in Chrome
         run: bun run e2e
         working-directory: web
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
-        with:
-          path: web/dist

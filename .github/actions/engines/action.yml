@@ -1,0 +1,60 @@
+name: Engines and packages
+description: Everything that building the site needs. The compiled engines are kept from one run to the next while their sources stay the same.
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: 1.4.4
+    - name: Engines from an earlier run
+      id: engines
+      uses: actions/cache@v5
+      with:
+        path: |
+          web/src/engine/pkg
+          web/src/engine/align/pkg
+          web/src/engine/transcribe/pkg
+          web/src/trials/engine/pkg
+          web/src/audio/amr/pkg
+        # The workers are bundled with the engines, so their TypeScript counts too.
+        key: engines-${{ hashFiles('.github/actions/engines/action.yml', 'Cargo.toml', 'Cargo.lock', 'crates/**', 'third_party/**', 'web/scripts/**', 'web/bun.lock', 'web/src/**/*.ts', '!web/src/**/*.test.ts') }}
+    - if: steps.engines.outputs.cache-hit != 'true'
+      shell: bash
+      run: rustup toolchain install 1.100.0 --profile minimal --target wasm32-unknown-unknown && rustup default 1.100.0
+    - if: steps.engines.outputs.cache-hit != 'true'
+      uses: Swatinem/rust-cache@v2
+    - name: Install wasm-bindgen
+      if: steps.engines.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        version=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' crates/parla-wasm/Cargo.toml)
+        curl -sSfL "https://github.com/rustwasm/wasm-bindgen/releases/download/$version/wasm-bindgen-$version-x86_64-unknown-linux-musl.tar.gz" \
+          | tar xz --strip-components=1 -C "$HOME/.cargo/bin" --wildcards '*/wasm-bindgen'
+    - name: wasi-sdk, to compile eSpeak NG
+      if: steps.engines.outputs.cache-hit != 'true'
+      id: wasi-sdk
+      uses: actions/cache@v5
+      with:
+        path: ~/wasi-sdk
+        key: ${{ hashFiles('web/scripts/get-wasi-sdk.sh') }}
+    - if: steps.engines.outputs.cache-hit != 'true' && steps.wasi-sdk.outputs.cache-hit != 'true'
+      shell: bash
+      run: web/scripts/get-wasi-sdk.sh ~/wasi-sdk
+    - name: Weights of the recogniser
+      if: steps.engines.outputs.cache-hit != 'true'
+      uses: actions/cache@v5
+      with:
+        path: ~/.cache/parla-speech
+        key: speech-${{ hashFiles('web/scripts/build-transcribe.sh') }}
+    - name: Build the engines
+      if: steps.engines.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        web/scripts/build-wasm.sh
+        web/scripts/build-trials-wasm.sh
+        WASI_SDK=~/wasi-sdk web/scripts/build-align.sh
+        WASI_SDK=~/wasi-sdk web/scripts/build-amr.sh
+        web/scripts/build-transcribe.sh
+    - shell: bash
+      run: bun install --frozen-lockfile
+      working-directory: web
