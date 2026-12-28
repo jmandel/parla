@@ -8,6 +8,7 @@ import {
   withSetting, withSpeaker,
 } from "../doc/doc";
 import { store, useApp } from "../store";
+import { AudapterSwitch } from "./Audapter";
 import { Field, NumberInput } from "./controls";
 
 interface NumberField {
@@ -325,7 +326,7 @@ function PictureSettings({ doc, change, finish }: { doc: Doc; change: Change; fi
   );
 }
 
-function Group({ group, label, doc, change, finish }: { group: SettingsGroup; label: string; doc: Doc; change: Change; finish: () => void }) {
+function Group({ group, label, doc, change, finish, experiments }: { group: SettingsGroup; label: string; doc: Doc; change: Change; finish: () => void; experiments: boolean }) {
   const defaults = useApp((x) => x.defaults);
   if (!defaults) return null;
   const { settings } = doc;
@@ -414,6 +415,7 @@ function Group({ group, label, doc, change, finish }: { group: SettingsGroup; la
       {group === "formant" && method === "robust" && <Robust value={robust} finish={finish} set={(patch, key) => nested("robust", key, patch)} />}
       {group === "formant" && automaticCeiling && <Ceilings value={automaticCeiling} finish={finish} set={(patch, key) => nested("automaticCeiling", key, patch)} />}
       {group === "formant" && <Tracking doc={doc} standard={defaults.tracking} change={change} finish={finish} />}
+      {group === "formant" && experiments && <AudapterSwitch />}
       {group === "spectrogram" && doc.picture !== "mfcc" && (
         <Field label="Dynamic range" unit="dB">
           {(id) => (
@@ -508,7 +510,7 @@ export function SettingsList({ doc, change = edit, finish = finishGesture, pictu
   picture?: boolean;
   /** Include the speaker, where there is no heading for the formants. */
   speaker?: boolean;
-  /** Include those of linear prediction. */
+  /** Include those of linear prediction, and experiments: for the open recording. */
   prediction?: boolean;
 }) {
   const open = useApp((s) => s.settingsOpen);
@@ -523,7 +525,7 @@ export function SettingsList({ doc, change = edit, finish = finishGesture, pictu
       </h2>
       {speaker && <Field label="Speaker">{(field) => <SpeakerSelect id={field} doc={doc} change={change} />}</Field>}
       <div id={id} hidden={!open}>
-        {open && groups.map((g) => <Group key={g.group} {...g} doc={doc} change={change} finish={finish} />)}
+        {open && groups.map((g) => <Group key={g.group} {...g} doc={doc} change={change} finish={finish} experiments={prediction} />)}
         {open && prediction && <LinearPrediction doc={doc} change={change} finish={finish} />}
       </div>
     </section>

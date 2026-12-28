@@ -122,6 +122,8 @@ export function complete(saved: Doc, fresh: Doc): Doc {
   // The fit method was first a check box, which chose between two of the four.
   const { robustFit, ...cpps } = settings.cpps as Settings["cpps"] & { robustFit?: boolean };
   if (robustFit !== undefined) settings.cpps = { ...cpps, fit: robustFit ? "robustSlow" : "leastSquares" };
+  // An experiment for one visit: a recording never comes back with it.
+  settings.formant = praatFormants(settings.formant);
   return { ...fresh, ...saved, settings };
 }
 

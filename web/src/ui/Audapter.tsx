@@ -26,13 +26,15 @@ function Difference({ from, to }: { from: number; to: number }) {
   );
 }
 
+/** An experiment, among the settings; it is never saved with a recording. */
 export function AudapterSwitch() {
   const { audapter } = useDoc().settings.formant;
   const standard = useApp((s) => s.defaults?.audapter);
-  return standard && (
-    <label>
-      Audapter’s method <input type="checkbox" checked={!!audapter} onChange={(e) => edit((d) => withSetting(d, "formant", { audapter: e.target.checked ? standard : null }))} />
-    </label>
+  if (!standard) return null;
+  return (
+    <Field label="Audapter’s method">
+      {(id) => <input id={id} type="checkbox" checked={!!audapter} onChange={(e) => edit((d) => withSetting(d, "formant", { audapter: e.target.checked ? standard : null }))} />}
+    </Field>
   );
 }
 
@@ -62,6 +64,7 @@ export function AudapterControls({ from, to }: { from: number; to: number }) {
       </Field>
       <Field label="Cepstral liftering">{(id) => <input id={id} type="checkbox" checked={audapter.liftering} onChange={(e) => set({ liftering: e.target.checked })} />}</Field>
       <Difference from={from} to={to} />
+      <button type="button" className="link" onClick={() => edit((d) => withSetting(d, "formant", { audapter: null }))}>Back to Praat’s method</button>
     </>
   );
 }

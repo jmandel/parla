@@ -1,6 +1,6 @@
 // Measuring many files with the same settings.
 import { useSyncExternalStore } from "react";
-import { type Doc, moreSettings, newDoc, withoutCeilingChoices } from "./doc/doc";
+import { type Doc, moreSettings, newDoc, praatFormants, withSetting, withoutCeilingChoices } from "./doc/doc";
 import { fromCodes, mapLabels } from "./labels/codes";
 import { engine, messageOf } from "./engine-instance";
 import type { TextGrid } from "./engine/types";
@@ -46,7 +46,7 @@ export function useBatch<U>(select: (s: BatchState) => U): U {
 /** Starts with the settings of the open recording, or the standard ones. */
 export function prepare(): void {
   const { defaults, history } = store.get();
-  if (!batch.get().doc && defaults) batch.set({ doc: history ? withoutCeilingChoices(history.present) : newDoc(defaults) });
+  if (!batch.get().doc && defaults) batch.set({ doc: history ? withoutCeilingChoices(withSetting(history.present, "formant", praatFormants(history.present.settings.formant))) : newDoc(defaults) });
 }
 
 const withSymbols = (grid: TextGrid): TextGrid => ({ ...grid, tiers: mapLabels(grid.tiers, fromCodes).tiers });

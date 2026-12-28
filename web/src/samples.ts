@@ -1,6 +1,6 @@
 // The bundled recordings, described in samples/index.json. A link ending in #sample=<id> opens one; with &edit,
 // &formants, &prediction or &vowels, in that place.
-import { report, showSample } from "./actions";
+import { edit, report, showSample } from "./actions";
 import { addFiles, changeSettings } from "./batch";
 import { type Doc, withSetting, withSpeaker } from "./doc/doc";
 import { fitTiers } from "./doc/tiers";
@@ -84,11 +84,8 @@ export async function openSample(id: string, place?: Place): Promise<void> {
       fetchFile(sample.file!),
       sample.textGrid ? fetchFile(sample.textGrid).then(async (f) => engine.parseTextGrid(await f.arrayBuffer())) : null,
     ]);
-    const standard = store.get().defaults?.audapter;
-    await showSample(sample, audio, (d, duration) => {
-      const doc = { ...suited(d, sample), tiers: grid ? fitTiers(grid, duration).tiers : [] };
-      return place === "audapter" && standard ? withSetting(doc, "formant", { audapter: standard }) : doc;
-    });
+    await showSample(sample, audio, (d, duration) => ({ ...suited(d, sample), tiers: grid ? fitTiers(grid, duration).tiers : [] }));
+    if (place === "audapter") edit((d) => withSetting(d, "formant", { audapter: store.get().defaults!.audapter }));
     if (place) store.set(PLACES[place]);
   } catch (e) {
     report(e);

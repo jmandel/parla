@@ -12,7 +12,8 @@ import {
 
 describe("saved work", () => {
   const cpps = { floor: 60, fit: "robustSlow", interpolation: "parabolic" };
-  const fresh = { settings: { cpps }, tiers: [], dynamicRange: 70 } as unknown as Doc;
+  const formant = { ceiling: 5500, audapter: null };
+  const fresh = { settings: { cpps, formant }, tiers: [], dynamicRange: 70 } as unknown as Doc;
   const restored = (saved: object) => complete({ settings: { cpps: saved }, tiers: [] } as unknown as Doc, fresh);
   test("the former check box for a robust fit becomes a fit method", () => {
     const old = (robustFit: boolean) => restored({ floor: 75, robustFit }).settings.cpps as object;
@@ -24,6 +25,10 @@ describe("saved work", () => {
   test("a saved method stays, and what was not saved is standard", () => {
     expect(restored({ fit: "robustSiegel" }).settings.cpps as object).toEqual({ ...cpps, fit: "robustSiegel" });
     expect(restored({}).dynamicRange).toBe(70);
+  });
+  test("the experiment with Audapter's method does not come back", () => {
+    const saved = { settings: { formant: { ceiling: 5000, audapter: { order: null, liftering: true, past: "average" } } }, tiers: [] } as unknown as Doc;
+    expect(complete(saved, fresh).settings.formant as object).toEqual({ ceiling: 5000, audapter: null });
   });
 });
 

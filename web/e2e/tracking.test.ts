@@ -60,7 +60,14 @@ test("Audapter's method: from the page, switched on, changed and off again", asy
     await page.getByLabel("Earlier snapshots").selectOption(past);
     await difference.waitFor();
   }
-  await page.getByLabel("Audapter’s method").uncheck();
+  // The experiment does not come back with the recording, by its own address or from the list.
+  await page.waitForTimeout(1500);
+  const again = await page.context().newPage();
+  await again.goto(`${site.app}#sample=woman`);
+  await settled(again);
+  expect(await again.getByLabel("LPC order").count()).toBe(0);
+  await again.close();
+  await page.getByRole("button", { name: "Back to Praat’s method" }).click();
   await settled(page);
   expect(await page.getByLabel("LPC order").count()).toBe(0);
   const praat = await f2();

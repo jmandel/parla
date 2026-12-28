@@ -16,7 +16,7 @@ import { CorrectPitch, CorrectPulses } from "./Correct";
 import { Button, Field, NumberInput } from "./controls";
 import { saveSource } from "./exports";
 import { Icon } from "./icons";
-import { AudapterControls, AudapterSwitch } from "./Audapter";
+import { AudapterControls } from "./Audapter";
 import { BandInput, SpeakerSelect } from "./Settings";
 
 export function PitchUnitSelect({ id }: { id?: string }) {
@@ -710,14 +710,11 @@ export function MeasurementPanel() {
             {(pending && !outdated) || analysing
               ? <p className="measuring" role="status">Analysing…</p>
               : tracks && <UsedCeilings data={tracks} from={m.from} to={m.to} />}
-            <div className="more-and-switch">
-              {!cursor && (
-                <button type="button" className="more" aria-label={moreFormants ? "Fewer formant values" : "More formant values"} aria-expanded={moreFormants} onClick={() => store.set({ moreFormants: !moreFormants })}>
-                  {moreFormants ? "Less" : "More"}
-                </button>
-              )}
-              <AudapterSwitch />
-            </div>
+            {!cursor && (
+              <button type="button" className="more" aria-label={moreFormants ? "Fewer formant values" : "More formant values"} aria-expanded={moreFormants} onClick={() => store.set({ moreFormants: !moreFormants })}>
+                {moreFormants ? "Less" : "More"}
+              </button>
+            )}
             <AudapterControls from={m.from} to={m.to} />
             {!cursor && moreFormants && <MoreFormants m={m} />}
             {!cursor && selected && !audapter && <CeilingChooser />}
