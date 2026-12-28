@@ -16,7 +16,7 @@ import { CorrectPitch, CorrectPulses } from "./Correct";
 import { Button, Field, NumberInput } from "./controls";
 import { saveSource } from "./exports";
 import { Icon } from "./icons";
-import { AudapterControls } from "./Audapter";
+import { AudapterControls, AudapterSwitch } from "./Audapter";
 import { BandInput, SpeakerSelect } from "./Settings";
 
 export function PitchUnitSelect({ id }: { id?: string }) {
@@ -685,7 +685,6 @@ export function MeasurementPanel() {
           </Group>
           <Group label="Formants" problem={problem("formants")} extra={<SpeakerSelect doc={doc} />}>
             <FormantNotes from={m.from} to={m.to} />
-            <AudapterControls from={m.from} to={m.to} />
             <table className="values columns">
               <thead>
                 <tr>
@@ -711,11 +710,15 @@ export function MeasurementPanel() {
             {(pending && !outdated) || analysing
               ? <p className="measuring" role="status">Analysing…</p>
               : tracks && <UsedCeilings data={tracks} from={m.from} to={m.to} />}
-            {!cursor && (
-              <button type="button" className="more" aria-label={moreFormants ? "Fewer formant values" : "More formant values"} aria-expanded={moreFormants} onClick={() => store.set({ moreFormants: !moreFormants })}>
-                {moreFormants ? "Less" : "More"}
-              </button>
-            )}
+            <div className="more-and-switch">
+              {!cursor && (
+                <button type="button" className="more" aria-label={moreFormants ? "Fewer formant values" : "More formant values"} aria-expanded={moreFormants} onClick={() => store.set({ moreFormants: !moreFormants })}>
+                  {moreFormants ? "Less" : "More"}
+                </button>
+              )}
+              <AudapterSwitch />
+            </div>
+            <AudapterControls from={m.from} to={m.to} />
             {!cursor && moreFormants && <MoreFormants m={m} />}
             {!cursor && selected && !audapter && <CeilingChooser />}
             {choices > 0 && !audapter && (

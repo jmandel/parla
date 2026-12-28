@@ -227,6 +227,9 @@ main > .bar { padding: 0.25rem 0.5rem; }
 .group > summary::-webkit-details-marker { display: none; }
 .more { display: flex; align-items: center; gap: 0.4em; width: 100%; min-height: 1.55rem; padding: 0; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .values .more, .measurements section > .more { color: var(--accent); }
+.more-and-switch { display: flex; justify-content: flex-end; align-items: center; min-height: 1.55rem; }
+.more-and-switch > .more { flex: 1; width: auto; color: var(--accent); }
+.more-and-switch > label { display: flex; align-items: center; gap: 0.4em; }
 .more::before, .group > summary::before { content: ""; width: 0.38em; height: 0.38em; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); margin: 0 0.25em 0 0.1em; flex: none; }
 .group[open] > summary::before, .more[aria-expanded=true]::before { transform: rotate(45deg); }
 .group > summary .detail { margin-left: auto; }

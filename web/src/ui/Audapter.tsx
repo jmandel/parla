@@ -26,37 +26,42 @@ function Difference({ from, to }: { from: number; to: number }) {
   );
 }
 
+export function AudapterSwitch() {
+  const { audapter } = useDoc().settings.formant;
+  const standard = useApp((s) => s.defaults?.audapter);
+  return standard && (
+    <label>
+      Audapter’s method <input type="checkbox" checked={!!audapter} onChange={(e) => edit((d) => withSetting(d, "formant", { audapter: e.target.checked ? standard : null }))} />
+    </label>
+  );
+}
+
+/** What can be changed, and the result, once it is on. */
 export function AudapterControls({ from, to }: { from: number; to: number }) {
   const { audapter, ceiling } = useDoc().settings.formant;
-  const standard = useApp((s) => s.defaults?.audapter);
-  if (!standard) return null;
-  const set = (patch: Partial<AudapterSettings> | null) =>
-    edit((d) => withSetting(d, "formant", { audapter: patch && { ...(d.settings.formant.audapter ?? standard), ...patch } }));
+  if (!audapter) return null;
+  const set = (patch: Partial<AudapterSettings>) =>
+    edit((d) => withSetting(d, "formant", { audapter: { ...(d.settings.formant.audapter ?? audapter), ...patch } }));
   // As in the engine.
   const usual = ceiling > 0 && ceiling < 5250 ? 13 : 11;
   return (
     <>
-      <Field label="Audapter’s method">{(id) => <input id={id} type="checkbox" checked={!!audapter} onChange={(e) => set(e.target.checked ? {} : null)} />}</Field>
-      {audapter && (
-        <>
-          <Field label="LPC order">
-            {(id) => (
-              <select id={id} value={audapter.order ?? usual} onChange={(e) => set({ order: Number(e.target.value) === usual ? null : Number(e.target.value) })}>
-                {ORDERS.map((n) => <option key={n} value={n}>{n === usual ? `${n}, standard` : n}</option>)}
-              </select>
-            )}
-          </Field>
-          <Field label="Earlier snapshots">
-            {(id) => (
-              <select id={id} value={audapter.past} onChange={(e) => set({ past: e.target.value as AudapterSettings["past"] })}>
-                {Object.entries(PAST).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-              </select>
-            )}
-          </Field>
-          <Field label="Cepstral liftering">{(id) => <input id={id} type="checkbox" checked={audapter.liftering} onChange={(e) => set({ liftering: e.target.checked })} />}</Field>
-          <Difference from={from} to={to} />
-        </>
-      )}
+      <Field label="LPC order">
+        {(id) => (
+          <select id={id} value={audapter.order ?? usual} onChange={(e) => set({ order: Number(e.target.value) === usual ? null : Number(e.target.value) })}>
+            {ORDERS.map((n) => <option key={n} value={n}>{n === usual ? `${n}, standard` : n}</option>)}
+          </select>
+        )}
+      </Field>
+      <Field label="Earlier snapshots">
+        {(id) => (
+          <select id={id} value={audapter.past} onChange={(e) => set({ past: e.target.value as AudapterSettings["past"] })}>
+            {Object.entries(PAST).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+          </select>
+        )}
+      </Field>
+      <Field label="Cepstral liftering">{(id) => <input id={id} type="checkbox" checked={audapter.liftering} onChange={(e) => set({ liftering: e.target.checked })} />}</Field>
+      <Difference from={from} to={to} />
     </>
   );
 }
