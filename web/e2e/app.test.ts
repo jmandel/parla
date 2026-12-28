@@ -176,6 +176,65 @@ describe("tracking, window shapes and the long-term average", () => {
     expect(await quiet.page.locator(".track-error").innerText()).toContain("tracked");
   }, 40_000);
 
+  test("all formants that were found stay behind the lines as gray dots, also where tracking is refused", async () => {
+    const { page, problems } = await opened("sentence_female.wav");
+    for (const layer of ["Spectrogram", "Pitch"]) await page.getByLabel(layer, { exact: true }).uncheck();
+    await openSettings(page);
+    await page.locator(".settings summary", { hasText: "Formants" }).click();
+    /** Pixels in the colours of the lines and of the dots, from one frequency to another. */
+    const seen = async (from: number, to: number) => {
+      await settled(page);
+      return page.evaluate(([from, to]) => {
+        const canvas = [...document.querySelectorAll("canvas")].sort((a, b) => b.clientHeight - a.clientHeight)[0]!;
+        const scale = canvas.width / canvas.clientWidth;
+        const [left, right] = [70 * scale, canvas.width - 60 * scale];
+        const y = (hz: number) => Math.round(canvas.height * (1 - hz / 5000));
+        const { data } = canvas.getContext("2d")!.getImageData(left, y(to!), right - left, y(from!) - y(to!));
+        const near = (i: number, [r, g, b]: number[]) => Math.abs(data[i]! - r!) + Math.abs(data[i + 1]! - g!) + Math.abs(data[i + 2]! - b!) < 24;
+        const found = { orange: 0, gray: 0 };
+        for (let i = 0; i < data.length; i += 4) {
+          if (near(i, [0xd1, 0x4a, 0])) found.orange++;
+          else if (near(i, [0x59, 0x5e, 0x68])) found.gray++;
+        }
+        return found;
+      }, [from, to]);
+    };
+    const tracks = (n: string) => page.getByLabel("Tracks").selectOption(n);
+    const none = await seen(100, 4900);
+    expect(none.orange).toBeGreaterThan(200);
+    expect(none.gray).toBe(0);
+
+    await tracks("3");
+    await page.waitForFunction(() => /F4\s*–/.test(document.querySelector<HTMLElement>(".values.columns tbody")!.innerText));
+    const all = await seen(100, 4900);
+    expect(all.orange).toBeGreaterThan(200);
+    expect(all.gray).toBeGreaterThan(200);
+    // Above the third line there are only dots.
+    const high = await seen(4000, 4900);
+    expect(high.gray).toBeGreaterThan(50);
+    expect(high.orange).toBeLessThan(high.gray / 5);
+
+    await page.getByLabel("Speaker").selectOption("automatic");
+    await page.waitForTimeout(800);
+    const automatic = await seen(100, 4900);
+    expect(automatic.orange).toBeGreaterThan(200);
+    expect(automatic.gray).toBeGreaterThan(200);
+    await page.getByLabel("Speaker").selectOption("female");
+
+    // Some frames have fewer than five.
+    await tracks("5");
+    await page.locator(".track-error").waitFor();
+    expect(await page.locator(".track-error").innerText()).toContain("5 formants cannot be tracked");
+    const refused = await seen(100, 4900);
+    expect(refused.gray).toBeGreaterThan(200);
+    expect(refused.orange).toBe(0);
+
+    await tracks("0");
+    await page.locator(".track-error").waitFor({ state: "detached" });
+    expect(await seen(100, 4900)).toEqual(none);
+    expect(problems).toEqual([]);
+  }, 40_000);
+
   test("each window shape gives another picture", async () => {
     const { page, problems } = await opened("voice_low.wav");
     for (const layer of ["Pitch", "Formants"]) await page.getByLabel(layer, { exact: true }).uncheck();

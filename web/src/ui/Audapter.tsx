@@ -16,7 +16,7 @@ const PAST: Record<AudapterSettings["past"], string> = {
 
 function Difference({ from, to }: { from: number; to: number }) {
   const { value, pending } = useApp((s) => s.formants);
-  const far = !pending && value?.praat && from < to ? shareFar(value, value.praat, from, to) : null;
+  const far = !pending && value?.behind && from < to ? shareFar(value, value.behind, from, to) : null;
   return (
     <p className="hint">
       Lines are Audapter’s formants, and gray dots are Praat’s.

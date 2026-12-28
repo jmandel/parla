@@ -122,7 +122,7 @@ export function exportGroups(s: State): MenuGroup[] {
         ...(s.selection && !r ? [] : [{ label: "Measurements (CSV)", onSelect: measurements }]),
         ...track("Pitch track (CSV)", s.layers.pitch && !!s.pitch.value, () => s.pitch.value && pitchCsv(s.pitch.value, r), "pitch"),
         ...(s.history!.present.pitchEdits ? [{ label: "Corrected pitch for Praat (Pitch)", onSelect: pitchFile }] : []),
-        ...track("Formant tracks (CSV)", !!s.formants.value, () => s.formants.value && formantCsv(s.formants.value, r), "formants"),
+        ...track("Formant tracks (CSV)", !!s.formants.value && !s.formants.value.refused, () => s.formants.value && formantCsv(s.formants.value, r), "formants"),
         ...track("Intensity track (CSV)", !!s.intensity.value, () => s.intensity.value && intensityCsv(s.intensity.value, r), "intensity"),
         ...(s.history!.present.picture !== "spectrogram" ? [{ label: `${PICTURE_NAMES[s.history!.present.picture]} (CSV)`, onSelect: pictureNumbers }] : []),
         ...track("Spectrum (CSV)", !!s.spectrum.value, () => s.spectrum.value && spectrumCsv(s.spectrum.value), "spectrum"),

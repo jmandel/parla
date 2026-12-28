@@ -1,11 +1,11 @@
 // Keeps the results in the store up to date with the recording, settings, layers and selection.
 import { engine, messageOf } from "./engine-instance";
 import { type Measurements, SupersededError } from "./engine/types";
-import { editedFormants, isAutomatic, moreSettings, praatFormants } from "./doc/doc";
+import { editedFormants, isAutomatic, moreSettings, praatFormants, untracked } from "./doc/doc";
 import { opened } from "./opening";
 import { measuring } from "./sound/corrections";
 import { contourSettings, fit, pitchPointsOf } from "./sound/fit";
-import { type Result, type State, nothing, store } from "./store";
+import { type Result, type ShownFormants, type State, nothing, store } from "./store";
 
 type Kind = "pitch" | "pitchFit" | "pulseFit" | "candidates" | "pulses" | "formants" | "intensity" | "measurements" | "spectrum" | "ltas" | "trend" | "more" | "gne" | "tract" | "ceilings" | "points" | "grid" | "changedGrid";
 
@@ -74,13 +74,21 @@ const wanted: Record<Kind, (s: State) => Request | null> = {
     const settings = s.history?.present.settings.formant;
     if (id === undefined || !settings || !s.layers.formants) return null;
     const { audapter, tracking } = settings;
-    if (!audapter) return { on: [id, settings], run: async () => ({ ...(await engine.formants(id, settings)), tracked: tracking !== null, praat: null }) };
+    if (!audapter && !tracking) return { on: [id, settings], run: async (): Promise<ShownFormants> => ({ ...(await engine.formants(id, settings)), tracked: false, behind: null, refused: null }) };
+    // What the lines are compared with, or chosen from.
+    const dots = audapter ? praatFormants(settings) : untracked(settings);
     return {
       on: [id, settings],
       // One after the other: a second request for formants takes the place of the first.
-      run: async () => {
-        const praat = await engine.formants(id, praatFormants(settings));
-        return { ...(await engine.formants(id, settings)), tracked: true, praat };
+      run: async (): Promise<ShownFormants> => {
+        const behind = await engine.formants(id, dots);
+        try {
+          return { ...(await engine.formants(id, settings)), tracked: true, behind, refused: null };
+        } catch (e) {
+          if (e instanceof SupersededError || audapter) throw e;
+          // Praat refuses to track where a frame has too few formants. The dots show where.
+          return { ...behind, tracked: true, behind, refused: messageOf(e) };
+        }
       },
     };
   },

@@ -98,14 +98,20 @@ export function newDoc(defaults: DefaultSettings): Doc {
 /** The analysis whose formants are edited. */
 export const editedFormants = (d: Doc): FormantSettings => d.formantEdit?.settings ?? praatFormants(d.settings.formant);
 
-const ofPraat = new WeakMap<FormantSettings, FormantSettings>();
-/** The same settings with Praat's method. */
-export function praatFormants(f: FormantSettings): FormantSettings {
-  if (!f.audapter) return f;
-  let settings = ofPraat.get(f);
-  if (!settings) ofPraat.set(f, (settings = { ...f, audapter: null }));
-  return settings;
-}
+/** The same settings without one of them; always the same object for the same settings, so that nothing is analysed again. */
+const without = (key: "audapter" | "tracking") => {
+  const made = new WeakMap<FormantSettings, FormantSettings>();
+  return (f: FormantSettings): FormantSettings => {
+    if (!f[key]) return f;
+    let settings = made.get(f);
+    if (!settings) made.set(f, (settings = { ...f, [key]: null }));
+    return settings;
+  };
+};
+/** With Praat's method. */
+export const praatFormants = without("audapter");
+/** As found: numbered from low to high in each frame. */
+export const untracked = without("tracking");
 
 /** The settings of `more` with the one bandwidth that there is for long-term averages. */
 export const moreSettings = ({ more, ltasBandwidth, ltasOf }: Pick<Doc, "more" | "ltasBandwidth" | "ltasOf">): MoreSettings => ({

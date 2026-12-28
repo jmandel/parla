@@ -77,10 +77,10 @@ export function Spectrogram({ info, times }: { info: RecordingInfo; times: numbe
       if (correcting && candidates && pitchScale && apart(candidates.axis.dx, view, plot)) drawCandidates(g, candidates, pitchScale, view, plot, size.height, theme);
       if (!correcting && layers.intensity && intensity.value && dbScale) drawIntensity(g, intensity.value, dbScale, view, plot, size.height, theme);
       if (!correcting && layers.formants && formants.value && (!other || piece?.hertz.length)) {
-        const { praat } = formants.value;
-        if (praat) drawFormants(g, piece ? placed(praat, piece) : praat, piece ? 1 : top, view, plot, size.height, theme, theme.muted);
+        const { behind, tracked, refused } = formants.value;
+        if (behind) drawFormants(g, piece ? placed(behind, piece) : behind, piece ? 1 : top, view, plot, size.height, theme, theme.muted);
         const [d, highest] = piece ? [placed(formants.value, piece), 1] : [formants.value, top];
-        (formants.value.tracked ? drawFormantTracks : drawFormants)(g, d, highest, view, plot, size.height, theme);
+        if (!refused) (tracked ? drawFormantTracks : drawFormants)(g, d, highest, view, plot, size.height, theme);
       }
       if ((layers.pitch || correcting) && pitch.value && pitchScale) {
         drawPitch(g, pitch.value, pitchScale, view, plot, size.height, theme);
@@ -102,7 +102,7 @@ export function Spectrogram({ info, times }: { info: RecordingInfo; times: numbe
   const errors = [
     layers.spectrogram && (other ? otherError(other, view) : spectrogramError(source)),
     layers.pitch && pitch.error,
-    layers.formants && formants.error,
+    layers.formants && (formants.error ?? formants.value?.refused),
     layers.intensity && intensity.error,
   ].filter((e, i, all): e is string => !!e && all.indexOf(e) === i);
   const share = pointer !== null && box.current ? 1 - pointer / box.current.clientHeight : null;

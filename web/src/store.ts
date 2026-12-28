@@ -89,6 +89,15 @@ export interface Playing {
   from: number;
 }
 
+/** The formants themselves, which are lines if they are tracked. */
+export interface ShownFormants extends FormantData {
+  tracked: boolean;
+  /** Dots behind the lines: all formants that were found, or with Audapter's method those of Praat. */
+  behind: FormantData | null;
+  /** Why the recording cannot be tracked. The formants are then those of `behind`, and there are no lines. */
+  refused: string | null;
+}
+
 export interface State {
   defaults: DefaultSettings | null;
   mode: Mode;
@@ -153,8 +162,7 @@ export interface State {
   /** In view. */
   candidates: Result<PitchCandidates>;
   pulses: Result<PulseData>;
-  /** `praat`: with Praat's method, to compare with that of Audapter. */
-  formants: Result<FormantData & { tracked: boolean; praat: FormantData | null }>;
+  formants: Result<ShownFormants>;
   intensity: Result<IntensityData>;
   measurements: Result<Measurements>;
   spectrum: Result<SpectrumData>;

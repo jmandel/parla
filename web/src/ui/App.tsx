@@ -40,7 +40,7 @@ const record = () => {
 
 /** How a layer looks in the picture. */
 function Sample({ layer }: { layer: Layer }) {
-  const tracked = useApp((s) => s.formants.value?.tracked);
+  const tracked = useApp((s) => s.formants.value?.tracked && !s.formants.value.refused);
   return (
     <svg className={`sample ${layer}`} viewBox="0 0 24 12" aria-hidden="true">
       {layer === "spectrogram" && <path d="M1 2h22M1 6h22M1 10h22" />}
