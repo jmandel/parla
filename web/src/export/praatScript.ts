@@ -120,7 +120,8 @@ export function praatScript(file: string, settings: Settings, rawCc: PitchSettin
   }
 
   part("Formants");
-  const { tracking, automaticCeiling } = settings.formant;
+  const { tracking, automaticCeiling, audapter } = settings.formant;
+  if (audapter) lines.push("# In Parla, the formants were found with the method of Audapter. Praat does not have it, so here they are found with that of Praat.");
   if (automaticCeiling?.choices.length) {
     lines.push("# In Parla, the ceiling was chosen by hand in a part of the recording. Praat can do that in a FormantPath (Set path),");
     lines.push("# but it cannot extract the formants afterwards, so the formants here are without that choice and can differ.");

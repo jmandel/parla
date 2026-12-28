@@ -96,7 +96,16 @@ export function newDoc(defaults: DefaultSettings): Doc {
 }
 
 /** The analysis whose formants are edited. */
-export const editedFormants = (d: Doc): FormantSettings => d.formantEdit?.settings ?? d.settings.formant;
+export const editedFormants = (d: Doc): FormantSettings => d.formantEdit?.settings ?? praatFormants(d.settings.formant);
+
+const ofPraat = new WeakMap<FormantSettings, FormantSettings>();
+/** The same settings with Praat's method. */
+export function praatFormants(f: FormantSettings): FormantSettings {
+  if (!f.audapter) return f;
+  let settings = ofPraat.get(f);
+  if (!settings) ofPraat.set(f, (settings = { ...f, audapter: null }));
+  return settings;
+}
 
 /** The settings of `more` with the one bandwidth that there is for long-term averages. */
 export const moreSettings = ({ more, ltasBandwidth, ltasOf }: Pick<Doc, "more" | "ltasBandwidth" | "ltasOf">): MoreSettings => ({

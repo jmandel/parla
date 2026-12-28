@@ -1,7 +1,7 @@
 // "How Praat tracks formants": reachable, its example works under the rules of the site for scripts, and it fits small screens.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import type { Browser } from "playwright-core";
-import { launch, open, serve } from "./harness";
+import { launch, open, serve, settled } from "./harness";
 
 const site = serve();
 let browser: Browser;
@@ -44,3 +44,30 @@ test("nothing is wider than a small screen with large text", async () => {
     expect(problems).toEqual([]);
   }
 }, 30_000);
+
+test("Audapter's method: from the page, switched on, changed and off again", async () => {
+  const { page, problems } = await open(browser, `${site.url}praat-and-audapter.html`);
+  await page.getByRole("link", { name: "Try it in Parla." }).click();
+  const difference = page.getByText(/F1 is more than 20 % away from Praat’s in \d+ %/);
+  await difference.waitFor();
+  await settled(page);
+  const f2 = () => page.locator(".values.columns tbody tr").nth(1).innerText();
+  const audapter = await f2();
+  const standard = await difference.innerText();
+  await page.getByLabel("LPC order").selectOption("9");
+  await page.waitForFunction((before) => ![...document.querySelectorAll(".hint")].some((e) => (e as HTMLElement).innerText === before) && /F1 is more/.test(document.body.innerText), standard);
+  for (const past of ["viterbi", "nothing"]) {
+    await page.getByLabel("Earlier snapshots").selectOption(past);
+    await difference.waitFor();
+  }
+  await page.getByLabel("Audapter’s method").uncheck();
+  await settled(page);
+  expect(await page.getByLabel("LPC order").count()).toBe(0);
+  const praat = await f2();
+  expect(praat).not.toBe(audapter);
+  // The same as if it had never been on.
+  const other = await open(browser, `${site.app}#sample=woman`);
+  await settled(other.page);
+  expect(await other.page.locator(".values.columns tbody tr").nth(1).innerText()).toBe(praat);
+  expect([...problems, ...other.problems]).toEqual([]);
+}, 40_000);

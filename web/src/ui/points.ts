@@ -24,7 +24,7 @@ export const setPoints = (kind: PointKind, points: TierPoint[], gesture: string 
   edit((d) => {
     if (kind === "pitch") return { ...d, pitchPoints: points };
     if (kind === "duration") return { ...d, durationPoints: points };
-    return { ...d, formantEdit: withLine(d.formantEdit ?? { settings: d.settings.formant, lines: [] }, kind, points) };
+    return { ...d, formantEdit: withLine(d.formantEdit ?? { settings: editedFormants(d), lines: [] }, kind, points) };
   }, gesture);
 
 export function pointsOf(kind: PointKind): TierPoint[] | null {

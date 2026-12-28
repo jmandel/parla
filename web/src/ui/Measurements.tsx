@@ -16,6 +16,7 @@ import { CorrectPitch, CorrectPulses } from "./Correct";
 import { Button, Field, NumberInput } from "./controls";
 import { saveSource } from "./exports";
 import { Icon } from "./icons";
+import { AudapterControls } from "./Audapter";
 import { BandInput, SpeakerSelect } from "./Settings";
 
 export function PitchUnitSelect({ id }: { id?: string }) {
@@ -638,6 +639,7 @@ export function MeasurementPanel() {
   const analysing = useApp((s) => s.formants.pending);
   const selected = useApp((s) => s.selection !== null);
   const choices = doc.settings.formant.automaticCeiling?.choices.length ?? 0;
+  const audapter = doc.settings.formant.audapter !== null;
   return (
     <div className={`measurements${outdated ? " outdated" : ""}`} aria-busy={pending || outdated}>
       <TimeRange />
@@ -683,6 +685,7 @@ export function MeasurementPanel() {
           </Group>
           <Group label="Formants" problem={problem("formants")} extra={<SpeakerSelect doc={doc} />}>
             <FormantNotes from={m.from} to={m.to} />
+            <AudapterControls from={m.from} to={m.to} />
             <table className="values columns">
               <thead>
                 <tr>
@@ -714,8 +717,8 @@ export function MeasurementPanel() {
               </button>
             )}
             {!cursor && moreFormants && <MoreFormants m={m} />}
-            {!cursor && selected && <CeilingChooser />}
-            {choices > 0 && (
+            {!cursor && selected && !audapter && <CeilingChooser />}
+            {choices > 0 && !audapter && (
               <p className="hint">
                 Ceiling chosen by hand in {choices === 1 ? "1 stretch" : `${choices} stretches`}.{" "}
                 <button type="button" className="link" onClick={() => edit(withoutCeilingChoices)}>Undo all</button>

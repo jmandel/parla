@@ -229,6 +229,10 @@ impl Analyses {
     /// The filter for pitch is always done here: as a job it is no quicker, because of the copying.
     pub fn start(&mut self, request: &Request, resample_elsewhere: bool) -> Result<Option<Task>> {
         if let Request::Formants(s) = request {
+            // Made when they are asked for.
+            if s.audapter.is_some() {
+                return Ok(None);
+            }
             if let Some(AutomaticCeiling { finder: None, .. }) = s.automatic_ceiling {
                 let settings = untracked(s);
                 if self.formants.knows(&settings) {

@@ -61,6 +61,7 @@ const PLACES = {
   pitch: { mode: "analyze", correcting: "pitch" },
   sound: { mode: "edit", editing: "sound" },
   vowels: { mode: "vowels" },
+  audapter: { mode: "analyze" },
 } as const;
 type Place = keyof typeof PLACES;
 
@@ -83,14 +84,18 @@ export async function openSample(id: string, place?: Place): Promise<void> {
       fetchFile(sample.file!),
       sample.textGrid ? fetchFile(sample.textGrid).then(async (f) => engine.parseTextGrid(await f.arrayBuffer())) : null,
     ]);
-    await showSample(sample, audio, (d, duration) => ({ ...suited(d, sample), tiers: grid ? fitTiers(grid, duration).tiers : [] }));
+    const standard = store.get().defaults?.audapter;
+    await showSample(sample, audio, (d, duration) => {
+      const doc = { ...suited(d, sample), tiers: grid ? fitTiers(grid, duration).tiers : [] };
+      return place === "audapter" && standard ? withSetting(doc, "formant", { audapter: standard }) : doc;
+    });
     if (place) store.set(PLACES[place]);
   } catch (e) {
     report(e);
   }
 }
 
-const LINK = /^#sample=([\w-]+)(?:&(edit|formants|prediction|vowels|pitch|sound))?$/;
+const LINK = /^#sample=([\w-]+)(?:&(edit|formants|prediction|vowels|pitch|sound|audapter))?$/;
 /** The sample named in the address, if any, and the place to open it in. */
 export const linkedSample = (): string | null => LINK.exec(location.hash)?.[1] ?? null;
 export const linkedPlace = (): Place | undefined => LINK.exec(location.hash)?.[2] as Place | undefined;

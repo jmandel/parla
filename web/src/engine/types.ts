@@ -53,6 +53,18 @@ export interface FormantSettings {
   automaticCeiling: AutomaticCeiling | null;
   /** null = as found: the formants of each frame are numbered from low to high. */
   tracking: FormantTracking | null;
+  /** The method of Audapter in place of all this; of the other settings, only the ceiling counts, as the kind of speaker. */
+  audapter: AudapterSettings | null;
+}
+
+/** The formant tracker of Audapter, a program that changes a voice while the person speaks. */
+export interface AudapterSettings {
+  /** null = 13 for a man and 11 for others. */
+  order: number | null;
+  /** The harmonics are smoothed away before linear prediction. */
+  liftering: boolean;
+  /** How earlier snapshots take part in the choice. Only "average" is Audapter's. */
+  past: "average" | "viterbi" | "nothing";
 }
 
 /** Praat: "burg", "keep all" (Burg with formants within 50 Hz of 0 and of the ceiling as well), "sl" and "robust". */
@@ -376,6 +388,8 @@ export interface DefaultSettings extends OtherSettings {
   pitch: Record<PitchMethod, PitchSettings>;
   /** For when tracking is turned on; `formant.tracking` itself is null. */
   tracking: FormantTracking;
+  /** For when it is turned on; `formant.audapter` itself is null. */
+  audapter: AudapterSettings;
   /** Bandwidth for `ltas`, Hz. */
   ltasBandwidth: number;
   silences: SilenceSettings;

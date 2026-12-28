@@ -1,7 +1,7 @@
 // Keeps the results in the store up to date with the recording, settings, layers and selection.
 import { engine, messageOf } from "./engine-instance";
 import { type Measurements, SupersededError } from "./engine/types";
-import { editedFormants, isAutomatic, moreSettings } from "./doc/doc";
+import { editedFormants, isAutomatic, moreSettings, praatFormants } from "./doc/doc";
 import { opened } from "./opening";
 import { measuring } from "./sound/corrections";
 import { contourSettings, fit, pitchPointsOf } from "./sound/fit";
@@ -73,7 +73,16 @@ const wanted: Record<Kind, (s: State) => Request | null> = {
     const id = s.recording?.analysed.id;
     const settings = s.history?.present.settings.formant;
     if (id === undefined || !settings || !s.layers.formants) return null;
-    return { on: [id, settings], run: async () => ({ ...(await engine.formants(id, settings)), tracked: settings.tracking !== null }) };
+    const { audapter, tracking } = settings;
+    if (!audapter) return { on: [id, settings], run: async () => ({ ...(await engine.formants(id, settings)), tracked: tracking !== null, praat: null }) };
+    return {
+      on: [id, settings],
+      // One after the other: a second request for formants takes the place of the first.
+      run: async () => {
+        const praat = await engine.formants(id, praatFormants(settings));
+        return { ...(await engine.formants(id, settings)), tracked: true, praat };
+      },
+    };
   },
   measurements: (s) => {
     if (!s.recording || !s.history || s.mode !== "analyze") return null;

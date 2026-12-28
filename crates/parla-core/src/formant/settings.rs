@@ -1,5 +1,5 @@
 //! Settings for everything about formants; the standard values are those of Praat's forms.
-use super::Tracking;
+use super::{AudapterSettings, Tracking};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -25,6 +25,9 @@ pub struct FormantSettings {
     /// `None` = the formants of each frame are numbered from low to high.
     #[serde(default)]
     pub tracking: Option<Tracking>,
+    /// The method of Audapter in place of all this; of the other settings, only the ceiling counts, as the kind of speaker.
+    #[serde(default)]
+    pub audapter: Option<AudapterSettings>,
 }
 
 impl Default for FormantSettings {
@@ -39,6 +42,7 @@ impl Default for FormantSettings {
             robust: RobustSettings::default(),
             automatic_ceiling: None,
             tracking: None,
+            audapter: None,
         }
     }
 }

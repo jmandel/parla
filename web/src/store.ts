@@ -153,7 +153,8 @@ export interface State {
   /** In view. */
   candidates: Result<PitchCandidates>;
   pulses: Result<PulseData>;
-  formants: Result<FormantData & { tracked: boolean }>;
+  /** `praat`: with Praat's method, to compare with that of Audapter. */
+  formants: Result<FormantData & { tracked: boolean; praat: FormantData | null }>;
   intensity: Result<IntensityData>;
   measurements: Result<Measurements>;
   spectrum: Result<SpectrumData>;

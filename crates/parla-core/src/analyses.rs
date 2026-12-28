@@ -4,7 +4,8 @@ use crate::{
     auditory::{self, AuditorySettings, AuditorySpectrogram, Mfcc, MfccSettings},
     cepstrum::{self, CppsSettings},
     formant::{
-        self, AutomaticCeiling, Formant, FormantPoint, FormantSettings, TrackFit, SAFETY_MARGIN,
+        self, AudapterSettings, AutomaticCeiling, Formant, FormantPoint, FormantSettings, Past,
+        Resonances, TrackFit, SAFETY_MARGIN,
     },
     formant_path::{self, CandidateStress, Candidates, Corrected, FormantPath},
     gne::GneSettings,
@@ -149,6 +150,7 @@ fn for_manipulation(settings: &PitchSettings) -> PitchSettings {
 fn untracked(settings: &FormantSettings) -> FormantSettings {
     FormantSettings {
         tracking: None,
+        audapter: None,
         ..settings.clone()
     }
 }
@@ -217,6 +219,10 @@ pub struct Analyses {
     manipulation: Cache<(PitchSettings, Option<PitchEdits>), Melody>,
     /// Many, because corrected ones are made of analyses with several ceilings.
     formants: Cache<FormantSettings, Formant, 16>,
+    /// With the ceiling, which says who speaks.
+    audapter: Cache<(AudapterSettings, f64), Formant>,
+    /// The same with the standard `past`, which comes after them.
+    resonances: Cache<(AudapterSettings, f64), Resonances, 2>,
     /// By `ceiling_settings`.
     ceilings: Cache<FormantSettings, Ceilings, 2>,
     /// By `path_settings`.
@@ -246,6 +252,8 @@ impl Analyses {
             reports: Cache(Vec::new()),
             manipulation: Cache(Vec::new()),
             formants: Cache(Vec::new()),
+            audapter: Cache(Vec::new()),
+            resonances: Cache(Vec::new()),
             ceilings: Cache(Vec::new()),
             paths: Cache(Vec::new()),
             intensity: Cache(Vec::new()),
@@ -313,6 +321,19 @@ impl Analyses {
 
     /// Tracking is quick, so with other settings for it, the analysis itself is not made again.
     pub fn formants(&mut self, settings: &FormantSettings) -> Result<Rc<Formant>> {
+        if let Some(own) = settings.audapter {
+            let key = (own, settings.ceiling);
+            let measured = AudapterSettings {
+                past: Past::Average,
+                ..own
+            };
+            let resonances = self.resonances.get(&(measured, settings.ceiling), || {
+                Resonances::new(&self.sound, &own, settings.ceiling)
+            })?;
+            return self
+                .audapter
+                .get(&key, || Ok(resonances.formants(own.past)));
+        }
         let untracked = untracked(settings);
         let formants = match &settings.automatic_ceiling {
             Some(AutomaticCeiling { finder: None, .. }) if !self.formants.knows(&untracked) => {
@@ -371,6 +392,9 @@ impl Analyses {
         let Some(automatic) = &settings.automatic_ceiling else {
             return Ok(None);
         };
+        if settings.audapter.is_some() {
+            return Ok(None);
+        }
         if automatic.finder.is_none() {
             let axis = self.formants(settings)?.axis;
             return formant_path::ceilings_chosen(&self.sound, settings, &axis).map(Some);

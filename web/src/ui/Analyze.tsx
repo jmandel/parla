@@ -77,6 +77,8 @@ export function Spectrogram({ info, times }: { info: RecordingInfo; times: numbe
       if (correcting && candidates && pitchScale && apart(candidates.axis.dx, view, plot)) drawCandidates(g, candidates, pitchScale, view, plot, size.height, theme);
       if (!correcting && layers.intensity && intensity.value && dbScale) drawIntensity(g, intensity.value, dbScale, view, plot, size.height, theme);
       if (!correcting && layers.formants && formants.value && (!other || piece?.hertz.length)) {
+        const { praat } = formants.value;
+        if (praat) drawFormants(g, piece ? placed(praat, piece) : praat, piece ? 1 : top, view, plot, size.height, theme, theme.muted);
         const [d, highest] = piece ? [placed(formants.value, piece), 1] : [formants.value, top];
         (formants.value.tracked ? drawFormantTracks : drawFormants)(g, d, highest, view, plot, size.height, theme);
       }

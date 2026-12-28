@@ -34,6 +34,14 @@ impl RootFinder {
         &self.roots
     }
 
+    /// As `find`, but without the last digits, which take most of the time.
+    pub fn find_quickly(&mut self, coefficients: &[f64]) -> &[C64] {
+        self.n = coefficients.len().saturating_sub(1);
+        self.eigenvalues_of_companion(coefficients);
+        self.roots.retain(|root| root.im > 0.0);
+        &self.roots
+    }
+
     /// As `find`, but with the real roots, and in the order in which LAPACK finds them, which decides the order of
     /// formants with the same frequency.
     pub fn find_with_real(&mut self, coefficients: &[f64]) -> &[C64] {

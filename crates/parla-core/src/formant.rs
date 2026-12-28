@@ -13,12 +13,15 @@ use crate::{
 use serde::Serialize;
 use std::{f64::consts::PI, ops::Range};
 
+mod audapter;
 mod intensity;
 mod queries;
 mod settings;
 mod slope;
 mod split_levinson;
 mod tracking;
+pub(crate) use audapter::Resonances;
+pub use audapter::{AudapterSettings, Past};
 pub use settings::*;
 pub use slope::{FormantSlope, SlopeCurve};
 pub use tracking::{Tracking, MAX_TRACKS};
@@ -60,6 +63,9 @@ pub(crate) const MAX_VALUES: usize = 1 << 28;
 const FRAMES_PER_PIECE: usize = 128;
 
 pub fn analyse(sound: &Sound, settings: &FormantSettings) -> Result<Formant> {
+    if let Some(own) = &settings.audapter {
+        return Ok(Resonances::new(sound, own, settings.ceiling)?.formants(own.past));
+    }
     if settings.automatic_ceiling.is_some() {
         return formant_path::analyse(sound, settings);
     }

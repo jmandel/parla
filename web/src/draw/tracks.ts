@@ -175,7 +175,7 @@ export function drawFormantTracks(g: Context2D, d: FormantData, top: number, vie
   for (const track of tracksOf(d)) line(g, d.axis, track, { lo: 0, hi: top }, view, plot, height, theme.formant, theme, 1.25);
 }
 
-export function drawFormants(g: Context2D, d: FormantData, top: number, view: View, plot: Plot, height: number, theme: Theme): void {
+export function drawFormants(g: Context2D, d: FormantData, top: number, view: View, plot: Plot, height: number, theme: Theme, colour = theme.formant): void {
   const [from, to] = framesIn(d.axis, view);
   const apart = (d.axis.dx / span(view)) * plot.width;
   const r = Math.min(2.4, 0.85 + apart * 0.25);
@@ -207,12 +207,12 @@ export function drawFormants(g: Context2D, d: FormantData, top: number, view: Vi
     };
     if (square) {
       if (apart > 0.5) fill(r + 0.75, theme.halo);
-      return fill(r * 0.9, theme.formant);
+      return fill(r * 0.9, colour);
     }
     g.strokeStyle = theme.halo;
     g.lineWidth = 1.5;
     g.stroke(dots);
-    g.fillStyle = theme.formant;
+    g.fillStyle = colour;
     g.fill(dots);
   });
 }
