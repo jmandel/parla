@@ -4,6 +4,7 @@ web/dist/
 web/src/engine/pkg/
 web/src/engine/align/pkg/
 web/src/engine/transcribe/pkg/
+web/src/engine/mfa/pkg/
 web/src/trials/engine/pkg/
 web/scripts/bench/index.html
 isolate-*.log

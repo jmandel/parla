@@ -12,7 +12,7 @@ mod tables;
 
 const IS_LIBRARY: bool = cfg!(all(target_os = "linux", target_env = "gnu"));
 
-pub(crate) fn exp(x: f64) -> f64 {
+pub fn exp(x: f64) -> f64 {
     if IS_LIBRARY {
         x.exp()
     } else {
@@ -20,7 +20,7 @@ pub(crate) fn exp(x: f64) -> f64 {
     }
 }
 
-pub(crate) fn sin(x: f64) -> f64 {
+pub fn sin(x: f64) -> f64 {
     if IS_LIBRARY {
         x.sin()
     } else {
@@ -28,7 +28,7 @@ pub(crate) fn sin(x: f64) -> f64 {
     }
 }
 
-pub(crate) fn cos(x: f64) -> f64 {
+pub fn cos(x: f64) -> f64 {
     if IS_LIBRARY {
         x.cos()
     } else {
@@ -51,7 +51,7 @@ pub(crate) fn sin_cos(x: f64) -> (f64, f64) {
 }
 
 /// To base 10.
-pub(crate) fn log10(x: f64) -> f64 {
+pub fn log10(x: f64) -> f64 {
     if IS_LIBRARY {
         x.log10()
     } else {

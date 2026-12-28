@@ -1,0 +1,22 @@
+[package]
+name = "parla-mfa"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Aligning a text with a recording as the Montreal Forced Aligner does, as a library and a WebAssembly module of its own"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+parla-core = { workspace = true }
+serde = { workspace = true }
+js-sys = "0.3"
+serde-wasm-bindgen = "0.6"
+# Must be the version of the wasm-bindgen command (web/scripts/build-wasm.sh).
+wasm-bindgen = "=0.2.131"
+
+[dev-dependencies]
+parla-core = { workspace = true, features = ["compressed", "simd"] }
+parla-espeak = { path = "../parla-espeak" }
+serde_json = { workspace = true }

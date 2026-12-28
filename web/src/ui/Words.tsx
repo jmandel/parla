@@ -5,7 +5,8 @@ import type { IntervalTier } from "../engine/types";
 import { fixed } from "../format";
 import { store, useApp, useDoc } from "../store";
 import { intervalAt, isUnsure, textOf, tokens } from "../words/realign";
-import { alignAgain, closeWords, findWords, knowDownload, setWords, showWord, stopAligning, wordTiers, words } from "../words/words";
+import { MFA_LANGUAGES } from "../engine/mfa";
+import { alignAgain, closeWords, findWords, knowDownload, setWords, showWord, stopAligning, usesMfa, wordTiers, words } from "../words/words";
 import { Button, Menu } from "./controls";
 import { Icon } from "./icons";
 
@@ -16,10 +17,11 @@ const mb = (bytes: number) => fixed(bytes / 1e6, 1);
 
 export function WordLine() {
   const doc = useDoc();
-  const { open, range, busy, download, findDownload, none } = useSyncExternalStore(words.subscribe, words.get);
+  const { open, range, busy, download, findDownload, none, guessed } = useSyncExternalStore(words.subscribe, words.get);
   const language = useApp((s) => s.wordLanguage);
   const praatSilence = useApp((s) => s.praatSilence);
   const autoWords = useApp((s) => s.autoWords);
+  const mfa = useApp(usesMfa);
   const at = wordTiers(doc.tiers, doc.words);
   const labelled = at ? textOf(doc.tiers[at.words] as IntervalTier) : "";
   const [draft, setDraft] = useState(labelled);
@@ -29,7 +31,7 @@ export function WordLine() {
   const shown = open || !!at;
   useEffect(() => {
     if (shown) void knowDownload();
-  }, [shown, language]);
+  }, [shown, language, mfa]);
   if (!shown) return null;
 
   const changed = tokens(draft).join(" ") !== labelled;
@@ -37,13 +39,14 @@ export function WordLine() {
     if (changed) void setWords(draft);
     document.getElementById("tracks")?.focus({ preventScroll: true });
   };
-  // Another language or rule for silence counts for what is there too.
-  const choose = (patch: { wordLanguage?: string; praatSilence?: boolean }) => {
+  // Another language, method or rule for silence counts for what is there too.
+  const choose = (patch: { wordLanguage?: string; praatSilence?: boolean; aligner?: "mfa" | "praat" }) => {
     store.set(patch);
     if (at && labelled) void alignAgain();
   };
   const tier = at ? (doc.tiers[at.words] as IntervalTier) : null;
   const unsure = tier?.intervals.flatMap((v, item) => (isUnsure(doc.words!.unsure, v) ? [{ item, text: v.text }] : [])) ?? [];
+  const unknown = tier?.intervals.flatMap((v, item) => (guessed.some((g) => g.time > v.start && g.time < v.end && g.text === v.text) ? [{ item, text: v.text }] : [])) ?? [];
   const canFind = findDownload !== null;
   const note = busy
     ? busy.step === "download" ? `Downloading, ${mb(busy.loaded)} of ${mb(busy.total)} MB` : busy.step === "transcribe" ? `Finding the words${busy.done > 0 && busy.done < 1 ? `, ${fixed(100 * busy.done, 0)} %` : ""}` : "Finding the boundaries"
@@ -96,8 +99,12 @@ export function WordLine() {
                 { label: "Find words in new recordings", checked: autoWords, onSelect: () => store.set({ autoWords: !autoWords }) },
               ] : []),
               { label: "Align all words again", disabled: !labelled || !!busy, onSelect: () => void alignAgain() },
-              { label: "Silence belongs to the outer words, as in Praat", checked: praatSilence, onSelect: () => choose({ praatSilence: !praatSilence }) },
+              ...(mfa ? [] : [{ label: "Silence belongs to the outer words, as in Praat", checked: praatSilence, onSelect: () => choose({ praatSilence: !praatSilence }) }]),
             ] },
+            ...(MFA_LANGUAGES.includes(language) ? [{ heading: "Boundaries", items: [
+              { label: "Montreal Forced Aligner", checked: mfa, onSelect: () => mfa || choose({ aligner: "mfa" }) },
+              { label: "Praat’s aligner", checked: !mfa, onSelect: () => mfa && choose({ aligner: "praat" }) },
+            ] }] : []),
           ]}
         />
       </div>
@@ -113,6 +120,15 @@ export function WordLine() {
               <button key={u.item} type="button" className="link" onClick={() => showWord(at!.words, u.item)}>{u.text}</button>
             ))}
             {unsure.length > UNSURE && <span className="hint">and {unsure.length - UNSURE} more, with dots below</span>}
+          </span>
+        )}
+        {!note && unknown.length > 0 && (
+          <span className="unsure">
+            <span className="hint">Not in the dictionary, so the sounds are a guess:</span>
+            {unknown.slice(0, UNSURE).map((u) => (
+              <button key={u.item} type="button" className="link" onClick={() => showWord(at!.words, u.item)}>{u.text}</button>
+            ))}
+            {unknown.length > UNSURE && <span className="hint">and {unknown.length - UNSURE} more</span>}
           </span>
         )}
         {!at && (

@@ -1,0 +1,558 @@
+case	sentence_woman
+likelihood	-45.611607033667696
+word	0	0.17	
+word	0.17	0.31	They
+word	0.31	0.45	were
+word	0.45	1	following
+word	1	1.07	the
+word	1.07	1.49	shore
+word	1.49	1.63	of
+word	1.63	1.67	a
+word	1.67	2.1	lake.
+word	2.1	2.1350625	
+phone	0	0.17	
+phone	0.17	0.23	DH
+phone	0.23	0.31	EY1
+phone	0.31	0.36	W
+phone	0.36	0.45	ER0
+phone	0.45	0.56	F
+phone	0.56	0.67	AA1
+phone	0.67	0.74	L
+phone	0.74	0.81	OW0
+phone	0.81	0.89	IH0
+phone	0.89	1	NG
+phone	1	1.03	DH
+phone	1.03	1.07	AH0
+phone	1.07	1.23	SH
+phone	1.23	1.35	AO1
+phone	1.35	1.49	R
+phone	1.49	1.57	AH1
+phone	1.57	1.63	V
+phone	1.63	1.67	AH0
+phone	1.67	1.77	L
+phone	1.77	1.93	EY1
+phone	1.93	2.1	K
+phone	2.1	2.1350625	
+case	sentence_man
+likelihood	-48.23288252468593
+word	0	0.05	
+word	0.05	0.15	They
+word	0.15	0.3	were
+word	0.3	0.8	following
+word	0.8	0.88	the
+word	0.88	1.25	shore
+word	1.25	1.36	of
+word	1.36	1.41	a
+word	1.41	1.86	lake.
+word	1.86	1.9050625	
+phone	0	0.05	
+phone	0.05	0.09	DH
+phone	0.09	0.15	EY1
+phone	0.15	0.23	W
+phone	0.23	0.3	ER0
+phone	0.3	0.42	F
+phone	0.42	0.51	AA1
+phone	0.51	0.59	L
+phone	0.59	0.68	OW0
+phone	0.68	0.73	IH0
+phone	0.73	0.8	NG
+phone	0.8	0.85	DH
+phone	0.85	0.88	AH0
+phone	0.88	1.03	SH
+phone	1.03	1.16	AO1
+phone	1.16	1.25	R
+phone	1.25	1.3	AH0
+phone	1.3	1.36	V
+phone	1.36	1.41	AH0
+phone	1.41	1.58	L
+phone	1.58	1.72	EY1
+phone	1.72	1.86	K
+phone	1.86	1.9050625	
+case	clb_hands
+likelihood	-45.61841100882292
+word	0	0.16	
+word	0.16	0.51	Wash
+word	0.51	0.62	your
+word	0.62	1.09	hands
+word	1.09	1.26	of
+word	1.26	1.6	me.
+word	1.6	1.815	
+phone	0	0.16	
+phone	0.16	0.23	W
+phone	0.23	0.34	AA1
+phone	0.34	0.51	SH
+phone	0.51	0.54	Y
+phone	0.54	0.59	UH1
+phone	0.59	0.62	R
+phone	0.62	0.76	HH
+phone	0.76	0.93	AE1
+phone	0.93	1.02	N
+phone	1.02	1.09	Z
+phone	1.09	1.15	AH0
+phone	1.15	1.26	V
+phone	1.26	1.34	M
+phone	1.34	1.6	IY1
+phone	1.6	1.815	
+case	clb_hate
+likelihood	-48.472148885929585
+word	0	0.14	
+word	0.14	0.46	Don't
+word	0.46	0.57	you
+word	0.57	0.96	see
+word	0.96	1.12	I
+word	1.12	1.47	hate
+word	1.47	1.8	you.
+word	1.8	2.065	
+phone	0	0.14	
+phone	0.14	0.2	D
+phone	0.2	0.3	OW1
+phone	0.3	0.35	N
+phone	0.35	0.46	T
+phone	0.46	0.52	Y
+phone	0.52	0.57	UW1
+phone	0.57	0.75	S
+phone	0.75	0.96	IY1
+phone	0.96	1.12	AY1
+phone	1.12	1.29	HH
+phone	1.29	1.41	EY1
+phone	1.41	1.47	T
+phone	1.47	1.61	Y
+phone	1.61	1.8	UW1
+phone	1.8	2.065	
+case	clb_land
+likelihood	-43.27113989008964
+word	0	0.14	
+word	0.14	0.25	Do
+word	0.25	0.42	you
+word	0.42	0.67	know
+word	0.67	0.88	any
+word	0.88	1.09	good
+word	1.09	1.51	land
+word	1.51	1.88	around
+word	1.88	2.31	here.
+word	2.31	2.545	
+phone	0	0.14	
+phone	0.14	0.2	D
+phone	0.2	0.25	UW1
+phone	0.25	0.37	Y
+phone	0.37	0.42	UW1
+phone	0.42	0.5	N
+phone	0.5	0.67	OW1
+phone	0.67	0.72	EH1
+phone	0.72	0.78	N
+phone	0.78	0.88	IY0
+phone	0.88	0.97	G
+phone	0.97	1.04	UH1
+phone	1.04	1.09	D
+phone	1.09	1.2	L
+phone	1.2	1.38	AE1
+phone	1.38	1.46	N
+phone	1.46	1.51	D
+phone	1.51	1.61	ER0
+phone	1.61	1.77	AW1
+phone	1.77	1.83	N
+phone	1.83	1.88	D
+phone	1.88	1.98	HH
+phone	1.98	2.13	IY1
+phone	2.13	2.31	R
+phone	2.31	2.545	
+case	clb_old
+likelihood	-41.5541640143571
+word	0	0.09	
+word	0.09	0.37	How
+word	0.37	0.65	old
+word	0.65	0.79	are
+word	0.79	0.97	you,
+word	0.97	1.49	daddy.
+word	1.49	1.695	
+phone	0	0.09	
+phone	0.09	0.24	HH
+phone	0.24	0.37	AW1
+phone	0.37	0.4	OW1
+phone	0.4	0.59	L
+phone	0.59	0.65	D
+phone	0.65	0.72	AA1
+phone	0.72	0.79	R
+phone	0.79	0.94	Y
+phone	0.94	0.97	UW1
+phone	0.97	1.04	D
+phone	1.04	1.2	AE1
+phone	1.2	1.25	D
+phone	1.25	1.49	IY0
+phone	1.49	1.695	
+case	slt_hands
+likelihood	-44.54915073860511
+word	0	0.2	
+word	0.2	0.53	Wash
+word	0.53	0.62	your
+word	0.62	0.99	hands
+word	0.99	1.13	of
+word	1.13	1.43	me.
+word	1.43	1.5750625	
+phone	0	0.2	
+phone	0.2	0.26	W
+phone	0.26	0.39	AA1
+phone	0.39	0.53	SH
+phone	0.53	0.56	Y
+phone	0.56	0.59	UH1
+phone	0.59	0.62	R
+phone	0.62	0.71	HH
+phone	0.71	0.85	AE1
+phone	0.85	0.94	N
+phone	0.94	0.99	Z
+phone	0.99	1.05	AH0
+phone	1.05	1.13	V
+phone	1.13	1.17	M
+phone	1.17	1.43	IY1
+phone	1.43	1.5750625	
+case	slt_hate
+likelihood	-45.76502951923969
+word	0	0.19	
+word	0.19	0.44	Don't
+word	0.44	0.55	you
+word	0.55	0.84	see
+word	0.84	0.97	I
+word	0.97	1.3	hate
+word	1.3	1.57	you.
+word	1.57	1.7550625	
+phone	0	0.19	
+phone	0.19	0.26	D
+phone	0.26	0.38	OW1
+phone	0.38	0.41	N
+phone	0.41	0.44	T
+phone	0.44	0.51	Y
+phone	0.51	0.55	UW1
+phone	0.55	0.72	S
+phone	0.72	0.84	IY1
+phone	0.84	0.97	AY1
+phone	0.97	1.09	HH
+phone	1.09	1.24	EY1
+phone	1.24	1.3	T
+phone	1.3	1.4	Y
+phone	1.4	1.57	UW1
+phone	1.57	1.7550625	
+case	slt_land
+likelihood	-44.06172938936517
+word	0	0.19	
+word	0.19	0.29	Do
+word	0.29	0.41	you
+word	0.41	0.66	know
+word	0.66	0.86	any
+word	0.86	1.07	good
+word	1.07	1.44	land
+word	1.44	1.79	around
+word	1.79	2.18	here.
+word	2.18	2.345	
+phone	0	0.19	
+phone	0.19	0.24	D
+phone	0.24	0.29	UW1
+phone	0.29	0.38	Y
+phone	0.38	0.41	UW1
+phone	0.41	0.48	N
+phone	0.48	0.66	OW1
+phone	0.66	0.72	EH1
+phone	0.72	0.78	N
+phone	0.78	0.86	IY0
+phone	0.86	0.94	G
+phone	0.94	1.02	UH1
+phone	1.02	1.07	D
+phone	1.07	1.16	L
+phone	1.16	1.34	AE1
+phone	1.34	1.39	N
+phone	1.39	1.44	D
+phone	1.44	1.53	ER0
+phone	1.53	1.69	AW1
+phone	1.69	1.74	N
+phone	1.74	1.79	D
+phone	1.79	1.85	HH
+phone	1.85	1.95	IY1
+phone	1.95	2.18	R
+phone	2.18	2.345	
+case	slt_old
+likelihood	-45.0735696926774
+word	0	0.14	
+word	0.14	0.38	How
+word	0.38	0.68	old
+word	0.68	0.81	are
+word	0.81	0.96	you,
+word	0.96	1.44	daddy.
+word	1.44	1.5950625	
+phone	0	0.14	
+phone	0.14	0.27	HH
+phone	0.27	0.38	AW1
+phone	0.38	0.52	OW1
+phone	0.52	0.62	L
+phone	0.62	0.68	D
+phone	0.68	0.74	AA1
+phone	0.74	0.81	R
+phone	0.81	0.91	Y
+phone	0.91	0.96	UW1
+phone	0.96	1.01	D
+phone	1.01	1.17	AE1
+phone	1.17	1.21	D
+phone	1.21	1.44	IY0
+phone	1.44	1.5950625	
+case	part
+likelihood	-43.36126558439142
+word	0.5	1	following
+word	1	1.0699999999999998	the
+word	1.0699999999999998	1.47	shore
+word	1.47	1.5	
+phone	0.5	0.56	F
+phone	0.56	0.67	AA1
+phone	0.67	0.73	L
+phone	0.73	0.81	OW0
+phone	0.81	0.89	IH0
+phone	0.89	1	NG
+phone	1	1.03	DH
+phone	1.03	1.0699999999999998	AH0
+phone	1.0699999999999998	1.23	SH
+phone	1.23	1.35	AO1
+phone	1.35	1.47	R
+phone	1.47	1.5	
+case	unknown
+likelihood	-46.436313669198995
+word	0	0.17	
+word	0.17	0.31	They
+word	0.31	0.45	were
+word	0.45	1.01	followink
+word	1.01	1.07	the
+word	1.07	1.45	shoar
+word	1.45	1.63	of
+word	1.63	1.67	a
+word	1.67	2.1	lake.
+word	2.1	2.1350625	
+phone	0	0.17	
+phone	0.17	0.23	DH
+phone	0.23	0.31	EY1
+phone	0.31	0.36	W
+phone	0.36	0.45	ER0
+phone	0.45	0.56	F
+phone	0.56	0.67	AA1
+phone	0.67	0.74	L
+phone	0.74	0.81	OW0
+phone	0.81	0.89	IH0
+phone	0.89	0.98	NG
+phone	0.98	1.01	K
+phone	1.01	1.04	DH
+phone	1.04	1.07	AH0
+phone	1.07	1.23	SH
+phone	1.23	1.34	OW1
+phone	1.34	1.45	ER0
+phone	1.45	1.57	AH0
+phone	1.57	1.63	V
+phone	1.63	1.67	AH0
+phone	1.67	1.77	L
+phone	1.77	1.93	EY1
+phone	1.93	2.1	K
+phone	2.1	2.1350625	
+unknown	0.45	1.01	followink
+case	numbers
+likelihood	-56.223053022086816
+word	0	0.17	
+word	0.17	0.31	(They)
+word	0.31	0.36	"were"
+word	0.36	0.59	42
+word	0.59	0.94	&
+word	0.94	0.98	the
+word	0.98	1.52	well-shoreless —
+word	1.52	1.63	of
+word	1.63	1.67	a
+word	1.67	1.84	lake's
+word	1.84	1.87	[noise]
+word	1.87	2.11	3.5%
+word	2.11	2.1350625	
+phone	0	0.17	
+phone	0.17	0.23	DH
+phone	0.23	0.31	EY1
+phone	0.31	0.35	W
+phone	0.35	0.36	ER0
+phone	0.36	0.37	F
+phone	0.37	0.4	AO0
+phone	0.4	0.45	R
+phone	0.45	0.48	T
+phone	0.48	0.51	IY0
+phone	0.51	0.56	T
+phone	0.56	0.59	UW1
+phone	0.59	0.88	AE1
+phone	0.88	0.91	N
+phone	0.91	0.94	D
+phone	0.94	0.95	DH
+phone	0.95	0.98	AH0
+phone	0.98	1.01	W
+phone	1.01	1.04	EH1
+phone	1.04	1.07	L
+phone	1.07	1.23	SH
+phone	1.23	1.35	AO1
+phone	1.35	1.42	R
+phone	1.42	1.45	L
+phone	1.45	1.49	AH0
+phone	1.49	1.52	S
+phone	1.52	1.57	AH1
+phone	1.57	1.63	V
+phone	1.63	1.67	AH0
+phone	1.67	1.77	L
+phone	1.77	1.82	EY1
+phone	1.82	1.83	K
+phone	1.83	1.84	S
+phone	1.84	1.87	spn
+phone	1.87	1.88	TH
+phone	1.88	1.89	R
+phone	1.89	1.9	IY1
+phone	1.9	1.91	P
+phone	1.91	1.92	OY0
+phone	1.92	1.95	N
+phone	1.95	1.98	T
+phone	1.98	1.99	F
+phone	1.99	2	AY0
+phone	2	2.01	V
+phone	2.01	2.04	P
+phone	2.04	2.05	ER0
+phone	2.05	2.06	S
+phone	2.06	2.07	EH0
+phone	2.07	2.08	N
+phone	2.08	2.11	T
+phone	2.11	2.1350625	
+unknown	0.36	0.59	42
+unknown	0.59	0.94	&
+unknown	1.87	2.11	3.5%
+case	other text
+likelihood	-62.31197037501839
+word	0	0.08	
+word	0.08	0.88	Nobody
+word	0.88	1.09	said
+word	1.09	1.26	any
+word	1.26	1.34	of
+word	1.34	1.43	these
+word	1.43	1.63	words
+word	1.63	1.72	here.
+word	1.72	1.9050625	
+phone	0	0.08	
+phone	0.08	0.11	N
+phone	0.11	0.16	OW1
+phone	0.16	0.2	B
+phone	0.2	0.81	AH0
+phone	0.81	0.85	D
+phone	0.85	0.88	IY0
+phone	0.88	1.03	S
+phone	1.03	1.06	EH1
+phone	1.06	1.09	D
+phone	1.09	1.2	EH1
+phone	1.2	1.23	N
+phone	1.23	1.26	IY0
+phone	1.26	1.3	AH0
+phone	1.3	1.34	V
+phone	1.34	1.37	DH
+phone	1.37	1.4	IY1
+phone	1.4	1.43	Z
+phone	1.43	1.56	W
+phone	1.56	1.59	ER1
+phone	1.59	1.6	D
+phone	1.6	1.63	Z
+phone	1.63	1.66	HH
+phone	1.66	1.69	IY1
+phone	1.69	1.72	R
+phone	1.72	1.9050625	
+case	44100 Hz
+likelihood	-85.52075365835151
+word	0	0.04	
+word	0.04	0.13	The
+word	0.13	0.37	north
+word	0.37	0.45	
+word	0.45	0.71	wind
+word	0.71	0.85	
+word	0.85	0.97	and
+word	0.97	1.08	
+word	1.08	1.16	the
+word	1.16	1.2	
+word	1.2	1.38	sun
+word	1.38	1.49	
+word	1.49	1.64	were
+word	1.64	1.68	
+word	1.68	2.12	arguing
+word	2.12	2.15	
+word	2.15	2.37	about
+word	2.37	2.55	
+word	2.55	2.71	which
+word	2.71	2.86	
+word	2.86	3.01	of
+word	3.01	3.26	them
+word	3.26	3.29	
+word	3.29	3.48	was
+word	3.48	4.12	stronger.
+word	4.12	4.151201814058957	
+phone	0	0.04	
+phone	0.04	0.07	DH
+phone	0.07	0.13	AH0
+phone	0.13	0.2	N
+phone	0.2	0.27	AO1
+phone	0.27	0.34	R
+phone	0.34	0.37	TH
+phone	0.37	0.45	
+phone	0.45	0.52	W
+phone	0.52	0.6	IH1
+phone	0.6	0.67	N
+phone	0.67	0.71	D
+phone	0.71	0.85	
+phone	0.85	0.91	AE1
+phone	0.91	0.94	N
+phone	0.94	0.97	D
+phone	0.97	1.08	
+phone	1.08	1.11	DH
+phone	1.11	1.16	AH0
+phone	1.16	1.2	
+phone	1.2	1.27	S
+phone	1.27	1.35	AH1
+phone	1.35	1.38	N
+phone	1.38	1.49	
+phone	1.49	1.57	W
+phone	1.57	1.64	ER0
+phone	1.64	1.68	
+phone	1.68	1.74	AA1
+phone	1.74	1.83	R
+phone	1.83	1.9	G
+phone	1.9	1.93	Y
+phone	1.93	1.99	UW0
+phone	1.99	2.07	IH0
+phone	2.07	2.12	NG
+phone	2.12	2.15	
+phone	2.15	2.21	AH0
+phone	2.21	2.26	B
+phone	2.26	2.34	AW1
+phone	2.34	2.37	T
+phone	2.37	2.55	
+phone	2.55	2.58	HH
+phone	2.58	2.64	W
+phone	2.64	2.68	IH1
+phone	2.68	2.71	CH
+phone	2.71	2.86	
+phone	2.86	2.94	AH1
+phone	2.94	3.01	V
+phone	3.01	3.1	DH
+phone	3.1	3.19	EH1
+phone	3.19	3.26	M
+phone	3.26	3.29	
+phone	3.29	3.34	W
+phone	3.34	3.42	AH1
+phone	3.42	3.48	Z
+phone	3.48	3.51	S
+phone	3.51	3.67	T
+phone	3.67	3.72	R
+phone	3.72	3.85	AO1
+phone	3.85	3.97	NG
+phone	3.97	4.03	G
+phone	4.03	4.12	ER0
+phone	4.12	4.151201814058957	
+case	silence
+error	There is no sound here.
+case	noise
+likelihood	-54.98123621458241
+word	0	0.21	
+word	0.21	0.48	Hello
+word	0.48	0.7	
+phone	0	0.21	
+phone	0.21	0.39	HH
+phone	0.39	0.42	AH0
+phone	0.42	0.45	L
+phone	0.45	0.48	OW1
+phone	0.48	0.7	

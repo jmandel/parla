@@ -14,6 +14,7 @@ runs:
           web/src/engine/pkg
           web/src/engine/align/pkg
           web/src/engine/transcribe/pkg
+          web/src/engine/mfa/pkg
           web/src/trials/engine/pkg
           web/src/audio/amr/pkg
         # The workers are bundled with the engines, so their TypeScript counts too.
@@ -46,6 +47,12 @@ runs:
       with:
         path: ~/.cache/parla-speech
         key: speech-${{ hashFiles('web/scripts/build-transcribe.sh') }}
+    - name: Model and dictionary of the MFA aligner
+      if: steps.engines.outputs.cache-hit != 'true'
+      uses: actions/cache@v5
+      with:
+        path: ~/.cache/parla-mfa
+        key: mfa-${{ hashFiles('web/scripts/build-mfa.sh') }}
     - name: Build the engines
       if: steps.engines.outputs.cache-hit != 'true'
       shell: bash
@@ -55,6 +62,7 @@ runs:
         WASI_SDK=~/wasi-sdk web/scripts/build-align.sh
         WASI_SDK=~/wasi-sdk web/scripts/build-amr.sh
         web/scripts/build-transcribe.sh
+        web/scripts/build-mfa.sh
     - shell: bash
       run: bun install --frozen-lockfile
       working-directory: web

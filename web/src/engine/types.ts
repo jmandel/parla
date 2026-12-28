@@ -4,6 +4,7 @@
 
 /** Evenly spaced samples or frames; sample i lies at x1 + i * dx. */
 import type { AlignedText, AlignOptions } from "./align";
+import type { MfaAlignedText, MfaOptions } from "./mfa";
 import type { TranscribeOptions, Transcript } from "./transcribe";
 
 export interface Axis {
@@ -1121,7 +1122,14 @@ export interface Engine {
    */
   transcribe(id: number, from: number, to: number, options?: TranscribeOptions): Promise<Transcript>;
   /** Loads what `transcribe` and `align` need in these languages ahead of time, for instance while somebody is still speaking. */
-  prepareWords(heard: string, aligned: string): Promise<void>;
+  prepareWords(heard: string, aligned: string | null): Promise<void>;
+  /**
+   * As `align`, for English, by the method and the model of the Montreal Forced Aligner (docs/WORDS.md). `to` lies in the recording.
+   * The first time it loads files: `mfaDownload` says how many bytes. Rejects with a `NoAlignment` if this method has no answer.
+   */
+  alignMfa(id: number, from: number, to: number, text: string, options?: MfaOptions): Promise<MfaAlignedText>;
+  /** Loads what `alignMfa` needs ahead of time. */
+  prepareMfa(): Promise<void>;
 
   // ---- Vowels and formants, docs/VOWELS.md ----
 

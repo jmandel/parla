@@ -49,6 +49,7 @@ synthesis, listening experiments, statistics and neural networks, Optimality The
     crates/parla-wasm   thin wasm-bindgen layer over parla-core
     crates/parla-align  the same for aligning texts: a module of its own, loaded when it is used
     crates/parla-transcribe  the same for finding words, with the recogniser in third_party/tinyasr
+    crates/parla-mfa    the alignment of the Montreal Forced Aligner, with its layer for the web app
     crates/parla-espeak eSpeak NG (third_party/espeak-ng, C++) for the command line
     web/                Bun + React + TypeScript; canvas drawing; static files, no server
     parity/             recordings, Praat scripts and Praat's answers

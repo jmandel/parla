@@ -8,7 +8,7 @@ use crate::pair::Pair;
 use std::f64::consts::{FRAC_1_SQRT_2, PI, SQRT_2};
 
 /// Unnormalised transforms of a fixed length between samples and `[re 0, re 1, im 1, re 2, ..., re n/2]`.
-pub(crate) struct Fftpack {
+pub struct Fftpack {
     n: usize,
     /// Passes in the order of the backward transform.
     passes: Vec<Pass>,

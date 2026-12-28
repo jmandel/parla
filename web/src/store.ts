@@ -133,6 +133,8 @@ export interface State {
   /** For labelling words: eSpeak's code of the language, and whether the outer words keep the silence beside them, as in Praat. */
   wordLanguage: string;
   praatSilence: boolean;
+  /** Finds the boundaries of words and phones, in the languages that it has. */
+  aligner: "mfa" | "praat";
   /** Whether to find the words of new recordings by itself. */
   autoWords: boolean;
   /** The microphone chosen last. */
@@ -209,6 +211,7 @@ export const initialState: State = {
   settingsOpen: false,
   wordLanguage: "gmw/en-US",
   praatSilence: false,
+  aligner: "mfa",
   autoWords: true,
   input: null,
   playing: null,

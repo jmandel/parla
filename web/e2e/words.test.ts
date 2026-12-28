@@ -21,6 +21,14 @@ const write = async (page: Page, text: string) => {
   await line(page).press("Enter");
   await page.locator(".word-line").getByRole("button", { name: "Update" }).waitFor();
 };
+const ready = (page: Page) => page.waitForFunction(() => !document.querySelector(".word-line [role=status]")?.textContent && !!document.querySelector(".word-line textarea"));
+/** Something in the menu beside the line. */
+const choose = async (page: Page, name: string | RegExp) => {
+  await page.locator(".word-line").getByRole("button", { name: "More about words" }).click();
+  await page.getByRole("menuitemcheckbox", { name }).click();
+  await page.waitForTimeout(100);
+  await ready(page);
+};
 type Tier = { name: string; intervals: [from: number, to: number, text: string][] };
 async function tiers(page: Page): Promise<Tier[]> {
   const waiting = page.waitForEvent("download");
@@ -97,12 +105,12 @@ test("record, type what was said, correct a word", async () => {
   await record(page);
   await line(page).waitFor();
   await settled(page);
-  expect(await page.locator(".word-line").innerText()).toContain("Downloads 0.7 MB the first time.");
+  expect(await page.locator(".word-line").innerText()).toContain("Downloads 8.2 MB the first time.");
   await write(page, "They were following the shore of a leak.");
   const [words, phones] = (await tiers(page)) as [Tier, Tier];
   expect([words.name, phones.name]).toEqual(["words", "phones"]);
   expect(said(words)).toBe("They were following the shore of a leak.");
-  expect(phones.intervals.map((v) => v[2])).toContain("iː");
+  expect(phones.intervals.map((v) => v[2])).toContain("IY1");
   // The silence around the words is not part of them.
   expect([words.intervals[0]![2], words.intervals.at(-1)![2]]).toEqual(["", ""]);
 
@@ -112,8 +120,8 @@ test("record, type what was said, correct a word", async () => {
   // Only the last word was aligned again.
   const last = words.intervals.findIndex((v) => v[2] === "leak.");
   expect(after[0].intervals.slice(0, last)).toEqual(words.intervals.slice(0, last));
-  expect(after[1].intervals.map((v) => v[2])).toContain("eɪ");
-  expect(after[1].intervals.map((v) => v[2])).not.toContain("iː");
+  expect(after[1].intervals.map((v) => v[2])).toContain("EY1");
+  expect(after[1].intervals.map((v) => v[2])).not.toContain("IY1");
   await page.keyboard.press("Control+z");
   await page.waitForFunction(() => document.querySelector<HTMLTextAreaElement>(".word-line textarea")!.value.endsWith("leak."));
   await page.waitForTimeout(700);
@@ -188,12 +196,59 @@ describe("with a sample", () => {
   test("silence as in Praat, if somebody wants it", async () => {
     const { page } = await sample();
     await write(page, SENTENCE);
-    await page.locator(".word-line").getByRole("button", { name: "More about words" }).click();
-    await page.getByRole("menuitemcheckbox", { name: /as in Praat/ }).click();
+    await choose(page, "Praat’s aligner");
+    await choose(page, /as in Praat/);
     await page.waitForFunction(() => !document.querySelector(".word-line [role=status]")?.textContent);
     const words = (await tiers(page))[2]!;
     expect(words.intervals[0]![2]).toBe("They");
     expect(words.intervals.at(-1)![2]).toBe("lake.");
+  }, 60_000);
+
+  test("the Montreal Forced Aligner or Praat's, and back", async () => {
+    const { page, problems } = await sample();
+    await write(page, SENTENCE);
+    const phones = async () => said((await tiers(page))[3]!);
+    const montreal = await tiers(page);
+    // The shore of the corpus' own labels, within a few hundredths of a second.
+    const shore = (t: Tier) => t.intervals.find((v) => v[2] === "shore")!;
+    expect(shore(montreal[2]!)[0]).toBeCloseTo(shore(montreal[0]!)[0], 1);
+    expect(await phones()).toContain("EY1");
+    await choose(page, "Praat’s aligner");
+    expect(await phones()).toContain("eɪ");
+    await choose(page, "Montreal Forced Aligner");
+    expect(await tiers(page)).toEqual(montreal);
+    // Another kind of English has only Praat's method.
+    await page.getByLabel("Language").selectOption({ label: "English (Great Britain)" });
+    await ready(page);
+    expect(await phones()).not.toContain("EY1");
+    await page.locator(".word-line").getByRole("button", { name: "More about words" }).click();
+    expect(await page.getByRole("menuitemcheckbox", { name: "Montreal Forced Aligner" }).count()).toBe(0);
+    expect(problems).toEqual([]);
+  }, 60_000);
+
+  test("a word that the dictionary lacks gets sounds, and is named", async () => {
+    const { page } = await sample();
+    await write(page, "They were following the shore of a zorlake.");
+    const guess = page.getByText("Not in the dictionary, so the sounds are a guess:");
+    await guess.waitFor();
+    await page.locator(".word-line .unsure").getByRole("button", { name: "zorlake." }).click();
+    const word = (await tiers(page))[2]!.intervals.find((v) => v[2] === "zorlake.")!;
+    expect(Number(await page.getByLabel("Start", { exact: true }).inputValue())).toBeCloseTo(word[0], 3);
+    expect((await tiers(page))[3]!.intervals.filter((v) => v[2] && v[0] >= word[0] - 1e-6 && v[1] <= word[1] + 1e-6).length).toBeGreaterThan(3);
+    await write(page, SENTENCE);
+    await guess.waitFor({ state: "detached" });
+  }, 60_000);
+
+  test("without the files of the Montreal Forced Aligner, Praat's method finds the boundaries and the page says so", async () => {
+    const { page } = await open(browser, `${site.app}#sample=man`, { serviceWorkers: "block" });
+    await page.route(/model\.data/, (r) => r.abort());
+    await settled(page);
+    await page.getByRole("button", { name: "Label words" }).click();
+    await write(page, SENTENCE);
+    await page.getByText("The Montreal Forced Aligner could not be loaded.").waitFor();
+    const own = await tiers(page);
+    expect(said(own[2]!)).toBe(SENTENCE);
+    expect(said(own[3]!)).toContain("eɪ");
   }, 60_000);
 
   test("text that cannot be aligned leaves everything as it is", async () => {

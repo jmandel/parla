@@ -1,10 +1,11 @@
 // Labelling words and phones: the line of text above the tiers, and the tiers that follow it.
-import { edit, finishGesture, focusItem, report } from "../actions";
+import { edit, finishGesture, focusItem, notify, report } from "../actions";
 import type { Doc, WordTiers } from "../doc/doc";
 import { change } from "../doc/history";
 import { insertTier, itemCount, newTier, uniqueName } from "../doc/tiers";
 import { engine } from "../engine-instance";
 import { alignDownload, type AlignProgress } from "../engine/align";
+import { MFA_LANGUAGES, mfaDownload, NoAlignment } from "../engine/mfa";
 import { TRANSCRIBE_LANGUAGES, type TranscribeProgress, transcribeDownload } from "../engine/transcribe";
 import { type AnnotationTier, type Interval, type IntervalTier, SupersededError } from "../engine/types";
 import { Store, store } from "../store";
@@ -23,8 +24,10 @@ export interface WordTools {
   findDownload: number | null;
   /** The recording was searched, and there were none. */
   none: boolean;
+  /** Words that the dictionary of the Montreal Forced Aligner lacks, with sounds that are a guess; of the last alignment. */
+  guessed: { text: string; time: number }[];
 }
-export const words = new Store<WordTools>({ open: false, range: null, busy: null, download: null, findDownload: null, none: false });
+export const words = new Store<WordTools>({ open: false, range: null, busy: null, download: null, findDownload: null, none: false, guessed: [] });
 
 /** The two tiers, or null if somebody deleted or changed the kind of one. */
 export function wordTiers(tiers: AnnotationTier[], names: WordTiers | null): { words: number; phones: number } | null {
@@ -42,11 +45,14 @@ const heardLanguage = (code: string): string | null => {
   return TRANSCRIBE_LANGUAGES.find((l) => l.code === plain)?.code ?? null;
 };
 
+/** The method of the Montreal Forced Aligner, unless Praat's is chosen or the language is another one. */
+export const usesMfa = ({ aligner, wordLanguage } = store.get()): boolean => aligner === "mfa" && MFA_LANGUAGES.includes(wordLanguage);
+
 export async function knowDownload(): Promise<void> {
-  const { wordLanguage } = store.get();
+  const { wordLanguage, aligner } = store.get();
   const heard = heardLanguage(wordLanguage);
-  const [download, findDownload] = await Promise.all([alignDownload(wordLanguage).catch(() => null), heard ? transcribeDownload(heard).catch(() => null) : null]);
-  if (store.get().wordLanguage === wordLanguage) words.set({ download, findDownload });
+  const [download, findDownload] = await Promise.all([(usesMfa() ? mfaDownload() : alignDownload(wordLanguage)).catch(() => null), heard ? transcribeDownload(heard).catch(() => null) : null]);
+  if (store.get().wordLanguage === wordLanguage && store.get().aligner === aligner) words.set({ download, findDownload });
 }
 
 export function openWords(): void {
@@ -62,7 +68,9 @@ export function prepareWords(): void {
   const { autoWords, wordLanguage } = store.get();
   const heard = heardLanguage(wordLanguage);
   // If it fails, the search says so.
-  if (autoWords && heard) engine.prepareWords(heard, wordLanguage).catch(() => {});
+  if (!autoWords || !heard) return;
+  engine.prepareWords(heard, usesMfa() ? null : wordLanguage).catch(() => {});
+  if (usesMfa()) engine.prepareMfa().catch(() => {});
 }
 
 export function closeWords(): void {
@@ -94,22 +102,41 @@ export function settle(tier: AnnotationTier, item: number): void {
 let running: AbortController | null = null;
 export const stopAligning = () => running?.abort();
 
+interface AlignedPiece {
+  piece: Piece;
+  words: Interval[];
+  phones: Interval[];
+  guessed?: WordTools["guessed"];
+}
+
 /** Words and phones for these stretches, one after the other. */
-async function aligned(id: number, stretches: Piece[], signal: AbortSignal): Promise<{ piece: Piece; words: Interval[]; phones: Interval[] }[]> {
+async function aligned(id: number, stretches: Piece[], signal: AbortSignal): Promise<AlignedPiece[]> {
   const { wordLanguage: language, praatSilence } = store.get();
-  const all = [];
+  const all: AlignedPiece[] = [];
+  const progress = (busy: AlignProgress) => running?.signal === signal && words.set({ busy });
+  let mfa = usesMfa();
   for (const piece of stretches) {
     if (!tokens(piece.text).length) {
       const silence = [{ start: piece.from, end: piece.to, text: "" }];
       all.push({ piece, words: silence, phones: silence });
       continue;
     }
-    const r = await engine.align(id, piece.from, piece.to, piece.text, {
-      language,
-      separateSilence: !praatSilence,
-      signal,
-      progress: (busy) => running?.signal === signal && words.set({ busy }),
-    });
+    if (mfa) {
+      try {
+        const r = await engine.alignMfa(id, piece.from, piece.to, piece.text, { signal, progress });
+        all.push({ piece, words: r.words.intervals, phones: r.phones.intervals, guessed: r.unknown.map((u) => ({ text: u.text, time: (u.start + u.end) / 2 })) });
+        continue;
+      } catch (e) {
+        if (e instanceof SupersededError) throw e;
+        // Better boundaries by the other method than none. If that has no answer either, its reason is shown.
+        if (e instanceof NoAlignment) notify("The Montreal Forced Aligner found no boundaries for a part of this text. There they were found with Praat’s method, which is less exact.");
+        else {
+          mfa = false;
+          notify("The Montreal Forced Aligner could not be loaded. The boundaries were found with Praat’s method, which is less exact.");
+        }
+      }
+    }
+    const r = await engine.align(id, piece.from, piece.to, piece.text, { language, separateSilence: usesMfa() || !praatSilence, signal, progress });
     all.push({ piece, words: r.words.intervals, phones: r.phones.intervals });
   }
   return all;
@@ -201,7 +228,9 @@ async function put(stretches: (tier: IntervalTier) => Piece[], heard: HeardWord[
         const history = unasked && !at ? { ...h, past: h.past.map(everywhere), present: labelledDoc(h.present), future: h.future.map(everywhere) } : change(h, labelledDoc(h.present), null);
         return { history, focus, view, editingLabel: false };
       });
-      words.set({ range: null, download: 0 });
+      // Those outside the stretches stay as they were.
+      const outside = at ? words.get().guessed.filter((g) => !found.some((f) => g.time >= f.piece.from && g.time <= f.piece.to)) : [];
+      words.set({ range: null, download: 0, guessed: [...outside, ...found.flatMap((f) => f.guessed ?? [])] });
       return;
     }
   } catch (e) {

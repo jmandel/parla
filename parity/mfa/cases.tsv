@@ -1,0 +1,18 @@
+name	recording	from	to	text
+sentence_woman	web/samples/sentence_woman.wav	0	0	They were following the shore of a lake.
+sentence_man	web/samples/sentence_man.wav	0	0	They were following the shore of a lake.
+clb_hands	web/samples/batch/clb_hands.wav	0	0	Wash your hands of me.
+clb_hate	web/samples/batch/clb_hate.wav	0	0	Don't you see I hate you.
+clb_land	web/samples/batch/clb_land.wav	0	0	Do you know any good land around here.
+clb_old	web/samples/batch/clb_old.wav	0	0	How old are you, daddy.
+slt_hands	web/samples/batch/slt_hands.wav	0	0	Wash your hands of me.
+slt_hate	web/samples/batch/slt_hate.wav	0	0	Don't you see I hate you.
+slt_land	web/samples/batch/slt_land.wav	0	0	Do you know any good land around here.
+slt_old	web/samples/batch/slt_old.wav	0	0	How old are you, daddy.
+part	web/samples/sentence_woman.wav	0.5	1.5	following the shore
+unknown	web/samples/sentence_woman.wav	0	0	They were followink the shoar of a lake.
+numbers	web/samples/sentence_woman.wav	0	0	(They) "were" 42 & the well-shoreless — of a lake's [noise] 3.5%
+other text	web/samples/sentence_man.wav	0	0	Nobody said any of these words here.
+44100 Hz	parity/audio/sentence_male.wav	0	0	The north wind and the sun were arguing about which of them was stronger.
+silence	parity/audio/silence.wav	0	0	Hello
+noise	parity/audio/noise_burst.wav	0	0	Hello

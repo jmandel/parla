@@ -38,3 +38,13 @@ copied. The script `measure_pitch_edits.praat` needs it:
 
     PRAAT_SRC=$PWD /path/to/parla/parity/praat/build.sh /some/folder/praat_pitch_editor
     PRAAT_PITCH_EDITOR=/some/folder/praat_pitch_editor PRAAT=$PWD/praat_barren /path/to/parla/parity/regenerate.sh pitch_edits
+
+## The Montreal Forced Aligner
+
+`mfa/` compares `crates/parla-mfa` with the real program and both with people. `mfa/expected/mfa.txt` has what MFA 3.4.5 gives for the sample recordings in `web/samples`,
+written by `mfa/expected.py` from what `mfa/dump_reference.py` dumps. `mfa/expected/packed.txt` has what Parla's packed model gives for `mfa/cases.tsv`; the web app must give the same bits. The tests need the model, which is not in git:
+
+    PARLA_MFA_MODEL=/folder/with/the/files cargo test --release -p parla-mfa      # PARLA_WRITE=1 writes packed.txt
+    cd web && bun test src/engine/mfa
+
+The folder has `final.alimdl`, `tree`, `lda.mat` and `phones.txt` from `english_us_arpa.zip`, and `english_us_arpa.dict`; `web/scripts/build-mfa.sh` fetches both.

@@ -1348,7 +1348,7 @@ describe("small screens", () => {
     await page.getByRole("button", { name: "Ceiling for this selection" }).tap();
     await page.locator(".ceilings label").first().tap();
     await page.locator(".tract").waitFor();
-    await page.locator(".settings details", { has: page.locator("summary", { hasText: "Formants" }) }).getByLabel("Method").selectOption("robust");
+    await page.locator(".settings details", { has: page.locator("summary", { hasText: "Formants" }) }).getByLabel("Method", { exact: true }).selectOption("robust");
     await page.waitForTimeout(500);
     expect(await wide()).toEqual([]);
     await page.locator(".content").evaluate((e) => e.scrollTo(0, 0));

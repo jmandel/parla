@@ -14,7 +14,7 @@ mod correlation;
 mod correlators;
 mod dft;
 pub mod edit;
-mod elementary;
+pub mod elementary;
 pub mod error;
 pub mod fft;
 mod fftpack;

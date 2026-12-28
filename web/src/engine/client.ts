@@ -1,6 +1,7 @@
 import { readAmr } from "../audio/amr";
 import { readByBrowser } from "../audio/browser-decoder";
 import { TextAligner } from "./align";
+import { MfaAligner } from "./mfa";
 import { Transcriber } from "./transcribe";
 import { slow } from "./edits";
 import { type Edited, Host, type Recipe, type Trace } from "./host";
@@ -314,8 +315,12 @@ export class Client implements Engine {
   #transcriber = new Transcriber((id, from, to) => this.#drawing.call("transcribeJob", [id, from, to], { id }));
   transcribe: Engine["transcribe"] = (...args) => this.#transcriber.transcribe(...args);
   prepareWords: Engine["prepareWords"] = async (heard, aligned) => {
-    await Promise.all([this.#transcriber.prepare(heard), this.#aligner.prepare(aligned)]);
+    await Promise.all([this.#transcriber.prepare(heard), aligned === null ? null : this.#aligner.prepare(aligned)]);
   };
+
+  #mfaAligner = new MfaAligner((id, from, to) => this.#drawing.call("transcribeJob", [id, from, to], { id }));
+  alignMfa: Engine["alignMfa"] = (...args) => this.#mfaAligner.align(...args);
+  prepareMfa: Engine["prepareMfa"] = () => this.#mfaAligner.prepare();
 
   parseTextGrid: Engine["parseTextGrid"] = (bytes) =>
     this.#drawing.call("parseTextGrid", [bytes], { transfer: [bytes] });
@@ -622,6 +627,7 @@ export class Client implements Engine {
   /** Stops the workers. They start again if the engine is used again. */
   terminate(): void {
     this.#aligner.stop();
+    this.#mfaAligner.stop();
     this.#transcriber.stop();
     for (const host of [this.#drawing, this.#analysis, ...this.#pool.hosts]) host.stop();
   }

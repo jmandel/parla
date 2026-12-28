@@ -111,7 +111,29 @@
         words said alone, 25. So read them through. Words that it was not sure of are marked: a little more than half of all mistakes are among them, and a fifth to a half of the marked
         words are wrong. Words that differ only in a vowel are often confused.
         <a href="https://github.com/jmandel/parla/blob/main/docs/speech-models.md">How it was chosen and measured</a>. Where each word and
-        sound begins is then found by Praat’s method, which is typically within 25 to 35 ms of where people put the boundary. English only for now.
+        sound begins is then found by an aligner; see below. English only for now.
+      </p>
+      <h3>Where words and sounds begin</h3>
+      <p>
+        For American English, the boundaries are found with the method and the model of the
+        <a href="https://montreal-forced-aligner.readthedocs.io">Montreal Forced Aligner</a>, which learned from LibriSpeech, a large collection of audiobooks. It was translated into Rust like Praat’s
+        analyses. With the original model file, it gave the same boundaries as the original program in 159 of 160 sentences; for the web, the model is stored in less detail.
+        The menu beside the line of words offers Praat’s method instead, which is also used for all other languages. This is how far both are from boundaries that people set:
+      </p>
+      <div class="scroll">
+        <table class="numbers">
+          <thead><tr><th scope="col">Boundary</th><th scope="col">Compared</th><th scope="col">Montreal, within 20 ms</th><th scope="col">Praat, within 20 ms</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Start of a word in a clearly read sentence</th><td>1,211</td><td>73 %</td><td>41 %</td></tr>
+          <tr><th scope="row">Start of a sound in a clearly read sentence</th><td>4,039</td><td>89 %</td><td>47 %</td></tr>
+          <tr><th scope="row">Start of a word, with other people talking</th><td>1,211</td><td>56 %</td><td>30 %</td></tr>
+          <tr><th scope="row">Start of a word, with the words from speech-to-text</th><td>1,268</td><td>66 %</td><td>45 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The first word of a recording and words after a pause start about 26 ms too early with the Montreal method. Words that its dictionary lacks get the sounds that a speech synthesiser would say, and are
+        named below the line of words. Strong accents and disordered voices were not tested. Correct the edges before you measure the length of a sound.
       </p>
       <h3>Differences on purpose</h3>
       <ul>
@@ -132,7 +154,7 @@
           formants, the result is the one that Praat makes with the new ones. In 54 vowels of natural speech, F1 moved by 100 Hz
           was then measured within 27 Hz of its target in half of them, and within 73 Hz in nine out of ten. Most of this is the measurement, which is
           drawn towards the harmonics of the voice: synthetic vowels showed the same differences while their true F1 was 10 to 15 Hz from the target.</li>
-        <li><b>Aligned words</b> have the boundaries of Praat’s “Align interval”, with one difference: silence before the first and after the last word
+        <li><b>Words aligned with Praat’s method</b> have the boundaries of Praat’s “Align interval”, with one difference: silence before the first and after the last word
           stays outside them. Praat makes it part of these words. The menu beside the line of words has Praat’s way too.</li>
         <li><b>Undefined values</b> are shown as “–”.</li>
         <li><b>MP3, OGG and M4A</b> are read by other software than in Praat. Samples from MP3 differ by up to a millionth of full scale.</li>

@@ -71,12 +71,14 @@ The site needs the target `wasm32-unknown-unknown`, `wasm-bindgen` in the versio
     web/scripts/build-trials-wasm.sh
     web/scripts/get-wasi-sdk.sh ~/wasi-sdk && WASI_SDK=~/wasi-sdk web/scripts/build-align.sh    # aligning texts
     web/scripts/build-transcribe.sh    # finding words; fetches 35 MB once
+    web/scripts/build-mfa.sh           # aligning English texts as MFA does; after build-align.sh; needs unzip; fetches 99 MB once
     cd web && bun install && bun run build    # static files in web/dist; `bun dev` while working on it
 
 | Folder | |
 |---|---|
 | `crates/parla-core` | the analyses, as a library without input or output |
 | `crates/parla-cli`, `crates/parla-wasm` | command line; bindings for the browser |
+| `crates/parla-mfa` | aligning English texts by the method of the Montreal Forced Aligner |
 | `web` | the site: React and TypeScript, which draw but do not analyse |
 | `parity` | the comparison with Praat |
 

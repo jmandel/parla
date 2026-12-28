@@ -343,6 +343,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "parla-mfa"
+version = "0.1.0"
+dependencies = [
+ "js-sys",
+ "parla-core",
+ "parla-espeak",
+ "serde",
+ "serde-wasm-bindgen",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "parla-transcribe"
 version = "0.1.0"
 dependencies = [

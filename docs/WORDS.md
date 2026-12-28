@@ -41,7 +41,7 @@ Measured from Stop, on a laptop, for 10 s of speech: words within 3 s, boundarie
    cannot set its headers).
 3. **Several readings.** The recogniser's best few, each aligned and scored against the sound.
 4. **A better aligner than Praat's**, only if measured to be better against boundaries placed by people. Praat's method stays available and
-   comparable. Candidates: a small network with phone probabilities; a better voice than eSpeak's as reference.
+   comparable. Done for English: the method of the Montreal Forced Aligner, see the end.
 
 ## Rules
 
@@ -125,3 +125,81 @@ once a page has loaded them.
 
 A recogniser should give the same: words in order, each with the text that was heard, and may leave out `phones`. To align its words, join
 their texts with spaces.
+
+## The method of the Montreal Forced Aligner
+
+`crates/parla-mfa`, for English. The Montreal Forced Aligner (MFA) knows how each phone sounds between its neighbours from 1000 hours of speech, and finds the
+places for the phones of the text that make the recording most probable. Parla has its alignment in Rust, with its model `english_us_arpa` 3.0.0 in a packed
+form. Against boundaries set by people it is much better than Praat's method, and equal to MFA itself: [speech-models.md](speech-models.md#boundaries-mfas-method).
+Praat's method stays: it knows many languages, and it gives what Praat gives.
+
+How it works, as in MFA's program `mfa align_one`:
+
+1. The sound at 16 kHz gives 13 cepstral coefficients every 10 ms, less their mean over the recording. Seven frames at a time go through a linear transform to 40 features.
+2. The words of the text are looked up in MFA's dictionary, which has 199,860 words and says how probable each pronunciation is, and a silence before and after it. All
+   pronunciations, with and without silences between the words, make a network of the model's states. Each state is a mixture of Gaussians, chosen from 5,912 by the phone and the phones beside it.
+3. The best path through the network is searched frame by frame. A phone starts where its first frame starts, so boundaries are multiples of 10 ms.
+
+There is only one pass. `mfa align` adapts to the speaker and aligns a second time, but only if the speaker has more than 5 s of speech, and for a single recording that brings nothing.
+
+**Noise.** The model was trained on sound with a little random noise, one unit of 16 bits, and MFA adds the same before it computes the coefficients. Parla does it too, in the copy
+from which it computes, never in the recording. Without it, recordings with digital silence are aligned badly, or not at all. The random numbers are those of the C library that MFA
+uses, and they start anew for each alignment. So the same sound always gives the same result, whatever was aligned before, natively and in WebAssembly, and it is the
+result of `mfa align_one`. One consequence: a cut or shifted copy of a recording gets other noise, so that a boundary may move by a frame of 10 ms.
+
+**Agreement with MFA.** With the full model, all 396 phones of 15 recordings have the starts that MFA 3.4.5 gives, with its noise and without. In three larger sets, 1,926 of the
+1,927 recordings that MFA aligns are the same in every phone; the numbers and the reason for the other one are in speech-models.md. `crates/parla-mfa/tests/mfa.rs` compares the sample
+recordings, and `web/src/engine/mfa/mfa.test.ts` shows that WebAssembly gives the bits of the native program.
+
+### Different from MFA, on purpose
+
+- **Words that the dictionary does not have get phones.** MFA takes such a word for one noise (`spn`). Parla asks eSpeak how it would say it and gives the model one or two
+  pronunciations for each vowel that could have the stress. These words are named in `unknown`, so that the page can say so. Their phones are a guess: of the
+  dictionary's own words, eSpeak has 59% right without regard to stress, and 10% of the phones wrong. Boundaries hardly suffer from that.
+- **Numbers and signs** such as "3.5%", "$5" or "&" go to eSpeak whole, which says them as words. MFA leaves numbers unknown and drops signs. eSpeak says "$5" in the order in which it is
+  written, and it cannot know how somebody has read "1984". Writing numbers as words is safer.
+- **Words in round brackets are words.** MFA takes everything in brackets for a noise. Here only square, curly and angle brackets mean that: "[laughs]".
+- **The labels are those of the text**, with capitals and punctuation. MFA divides "well-known" into two words if the dictionary has only these. Here it stays one label.
+- **The search is wider** (beam 40, then 200, then everything, instead of 10, then 40). MFA's narrow search sometimes loses the path that is the best by its own measure. So there is a result for
+  every text that has no more phones than the recording has frames.
+
+### Weak sides
+
+- The first word starts 26 ms early in the median, and a word after a pause 28 ms early. The last word ends 20 ms late, vowels before "d" 14 ms late.
+- A text that does not fit is aligned all the same. `likelihood` says something about that: in clear recordings about -47 with the right text (99% above -54), with another text about -57.
+  Noise lowers it as well, so it is no verdict.
+- Speech in a recording so quiet that its mean level is below about -65 dB of full scale loses accuracy, because the noise is always equally loud.
+- English only, with American pronunciations.
+
+### Speed and size
+
+The browser loads 7.6 MB when somebody uses it for the first time: the model 6.1 MB, the dictionary 1.4 MB, the program 91 KB; and 0.6 MB for eSpeak, unless Praat's method has brought it. One thread,
+Chromium, Ryzen 3600, as in the app, with files loaded:
+
+| | MFA's method | Praat's method |
+|---|---|---|
+| 2 s | 47 ms | 21 ms |
+| 10 s | 0.15 s | 0.10 s |
+| 30 s | 0.42 s | 0.33 s |
+| 60 s | 0.82 s | 0.79 s |
+| 2 minutes | 1.6 s | not measured |
+| 5 minutes | 4.1 s | not measured |
+
+The first use takes 0.3 s more, to unpack the files. The memory of the program is 72 MB up to 2 minutes and 117 MB for 5. A text that has nothing to do with the sound takes longer:
+30 s of noise or of a hum with 250 words took about 10 s. `bun web/scripts/bench-mfa.ts` repeats this.
+
+### For the app
+
+```ts
+await mfaDownload()                                      // bytes still to load; 0 if they are kept
+const { words, phones, sounding, unknown, likelihood } = await engine.alignMfa(id, from, to, text, {
+  progress: (p) => {},                                   // { step: "download", loaded, total }, then { step: "align" }
+  signal,                                                // stops at once; the promise is rejected with a SupersededError
+});
+await engine.prepareMfa()                                // loads everything ahead
+```
+
+`words` and `phones` are tiers as from `engine.align`, with every silence as an interval of its own without a label, also between words. If the method has no answer, the promise is rejected with a
+`NoAlignment`, whose message is meant for the user; then Praat's method may have one. Several calls are done one after the other.
+
+A whole recording can be aligned in one piece: time and memory grow only with its length. It need not be divided at pauses.

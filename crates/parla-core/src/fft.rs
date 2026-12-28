@@ -12,6 +12,8 @@
 use rustfft::{num_complex::Complex, Fft, FftPlanner};
 use std::sync::Arc;
 
+pub use crate::fftpack::Fftpack;
+
 pub type C64 = Complex<f64>;
 
 /// Unnormalised transforms of a fixed length: `inverse(forward(x)) == n * x`,
