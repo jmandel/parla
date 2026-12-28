@@ -35,6 +35,12 @@ test("from the start page, through the example, to the end and back", async () =
 }, 30_000);
 
 test("nothing is wider than a small screen with large text", async () => {
-  const { page } = await open(browser, `${site.url}formant-tracking.html`, { viewport: { width: 320, height: 690 }, text: 200 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  for (const name of ["formant-tracking", "praat-and-audapter"]) {
+    const { page, problems } = await open(browser, `${site.url}${name}.html`, { viewport: { width: 320, height: 690 }, text: 200 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector("figure svg")!).display)).toBe("block");
+    const links = await page.locator("a").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
+    for (const link of links.filter((l) => l.startsWith(site.url))) expect([link, (await fetch(link.replace(/#.*/, ""))).status]).toEqual([link, 200]);
+    expect(problems).toEqual([]);
+  }
 }, 30_000);
