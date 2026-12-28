@@ -24,6 +24,9 @@ Samples: [a sentence by a woman](https://joshuamandel.com/parla/app.html#sample=
 ([sources and licences](web/samples/LICENSES.md)). Shortcuts, privacy and differences from Praat are on the
 [About page](https://joshuamandel.com/parla/about.html).
 
+[How Praat tracks formants](https://joshuamandel.com/parla/formant-tracking.html) explains with pictures how formants are found and
+connected into lines.
+
 **[Trials](https://joshuamandel.com/parla/trials.html)** is a second page for experiments with hundreds of short recordings, such as
 altered-feedback sessions made with Audapter. It follows the procedure in the public manual of the Speech Motor Neuroscience Group at
 UW–Madison ([guide](https://kb.wisc.edu/smng/89601)), and reads and writes the files of the group's tools. It is independent of the
